@@ -77,7 +77,7 @@ bloques:
       Ethernet, PCIe Gen5 und schnelle Wandler auf 512-Bit-Lanes mit fester
       Latenz, die parallel laufen und ausgerichtet ankommen.
     puntos:
-      - "Auf FPGA-Silizium: 3,19 Billionen AXI4-Transfers in neun einstündigen Läufen, null Fehler; heilt sich selbst um einen ausgefallenen Switch herum in ≈0,6 µs, 405.522-mal in einer Stunde, ohne ein Wort zu verlieren."
+      - "Auf FPGA-Silizium: 3,19 Billionen AXI4-Transfers in neun einstündigen Läufen, null Fehler; heilt sich selbst um einen ausgefallenen Switch herum in ≈0,6 µs, mehr als 810.000-mal auf Silizium, ohne ein Wort zu verlieren."
       - "Chipplan: 7,7 Tbit/s auf 19 geschützten Verbindungen; ein Knoten kann unter Volllast ausfallen, ohne dass ein Wort verloren geht (Simulation)."
       - "Durchgängig vollständiges AXI4; 16 AXI4-Ports mit 512 Bit zur FPGA-Fabric."
       - "Hardware-Isolation: ein PMP pro Kern und ein IOPMP vor jedem DMA-Master."
@@ -91,7 +91,7 @@ bloques:
       Beschleuniger oder einen Host-Rechner: rund 1,5 Tbit/s pro Richtung.
     puntos:
       - "Gen5: 32 GT/s pro Lane."
-      - "Hercoss' eigener Controller PCIE_G5: Gen4 und Gen5, 1 bis 16 Lanes, COTS und Rad-hard aus einer Quelle; der Physical Layer läuft auf Silizium mit 4 × 16 Gbit/s, eine Stunde mit null Fehlern; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein."
+      - "Hercoss' eigener Controller PCIE_G5: ausgelegt für PCI Express Gen1 bis Gen5 (2,5 bis 32 GT/s), 1 bis 16 Lanes, COTS und Rad-hard aus einer Quelle; der Physical Layer läuft auf Silizium mit 4 × 16 Gbit/s, eine Stunde mit null Fehlern; Geschwindigkeitsaushandlung von 2,5 bis 32 GT/s und Equalization in der Simulation; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein."
       - "Bitstreams lassen sich auch über PCIe laden."
 
   - id: enlaces
@@ -108,7 +108,7 @@ bloques:
       - "Weitere 400G auf NRZ-Lanes: 1 × 400G, 4 × 100G, 8 × 50G oder 16 × 25G / 10G."
       - "Gemeinsame PTP- / IEEE-802.1AS-Zeitbasis für alle Ports."
       - "Die eigene Ethernet- und SerDes-IP von Hercoss läuft bereits auf FPGA gegen kommerzielle Netzwerkkarten."
-      - "Der 1.6TbE-Core ist Hercoss' eigener, vom MAC bis zur Fehlerkorrektur: auf FPGA-Silizium 312 Milliarden Frames in einer Stunde mit null Fehlern; bitgenau zu den IEEE-802.3-Vektoren."
+      - "Der 1.6TbE-Core ist Hercoss' eigener, vom MAC bis zur Fehlerkorrektur: auf FPGA-Silizium 312 Milliarden Frames in einer Stunde mit null Fehlern; 16 Lanes auf Silizium mit 326,4 Gbit/s; der vollständige 1.6T-Empfänger bestand über 120 Millionen Codewörter in der Emulation ohne stille Fehler; bitgenau zu den IEEE-802.3-Vektoren."
 
   - id: espacio
     nombre: "SpaceWire · 1553 · CAN"
@@ -188,16 +188,16 @@ fases:
         texto: "SpaceWire, MIL-STD-1553, CAN, UART, I²C, I³C, SPI, SD, PTP, Post-Quanten-Krypto, 25G- und 40G-Ethernet gegen eine kommerzielle Netzwerkkarte, 103-Gbit/s-SerDes-Verbindung."
       - estado: hecho
         titulo: "Network-on-Chip NOC_512: selbstreparierend auf FPGA"
-        texto: "Neun einstündige Läufe, 3,19 Billionen AXI4-Transfers, null Fehler; Fehler live korrigiert; auf Silizium heilt sich das Netz in ≈0,6 µs um einen ausgefallenen Switch herum, 405.522-mal in einer Stunde, ohne ein Wort zu verlieren. 5 × 5-Chipplan in der Simulation verifiziert."
+        texto: "Neun einstündige Läufe, 3,19 Billionen AXI4-Transfers, null Fehler; Fehler live korrigiert; auf Silizium heilt sich das Netz in ≈0,6 µs um einen ausgefallenen Switch herum, mehr als 810.000-mal mit zwei Builds, ohne ein Wort zu verlieren. 5 × 5-Chipplan in der Simulation verifiziert."
       - estado: hecho
         titulo: "1.6TbE-Link-Layer auf Silizium"
-        texto: "MAC, PCS, Reed-Solomon-FEC und Lane-Ausrichtung: 312 Milliarden Frames in einer Stunde mit null Fehlern, Fehlerbursts bei voller Geschwindigkeit repariert, bitgenau zu den IEEE-Referenzvektoren."
+        texto: "MAC, PCS, Reed-Solomon-FEC und Lane-Ausrichtung: 312 Milliarden Frames in einer Stunde mit null Fehlern, Fehlerbursts bei voller Geschwindigkeit repariert, bitgenau zu den IEEE-Referenzvektoren; danach 16 Lanes auf Silizium mit 326,4 Gbit/s und über 120 Millionen Codewörter durch den vollständigen Empfänger in der Emulation, null stille Fehler."
       - estado: hecho
         titulo: "Selbstheilendes Network-on-Chip, auf Silizium und formal verifiziert"
-        texto: "Ein Switch 405.522-mal in einer Stunde abgeschaltet, jede Reparatur in ≈0,6 µs, keine Daten verloren; neun Sicherheitsregeln innerhalb der geprüften Tiefe formal verifiziert."
+        texto: "Ein Switch mehr als 810.000-mal auf Silizium abgeschaltet, jede Reparatur in ≈0,6 µs, keine Daten verloren; neun Sicherheitsregeln innerhalb der geprüften Tiefe formal verifiziert."
       - estado: curso
         titulo: "Ring für 16 Kerne und Speichercontroller DDRC_72"
-        texto: "Ring mit 17 Stationen unter Volllast auf Silizium, 0 Fehler, Dienstpriorität per Software; selbstheilender DDR4-Controller, RTL v0.1 in der Simulation verifiziert."
+        texto: "Ring mit 17 Stationen unter Volllast auf Silizium, 0 Fehler, Dienstpriorität per Software; Kapazität, die dem Verkehr folgt (−20 % Job-Zeit unter Last, Simulation); selbstheilender DDRC_72 für DDR4, danach DDR5: 240 / 240 Simulationsläufe, 0 Datenfehler, 0 JEDEC-Timing-Verletzungen."
       - estado: curso
         titulo: "A1-Architektur und RTL"
         texto: "SoC-RTL mit dem RV128IMAC-Cluster; Regression in der Simulation; Prüfung jedes IP-Cores für den Chip."

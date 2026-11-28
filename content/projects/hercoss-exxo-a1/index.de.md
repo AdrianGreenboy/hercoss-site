@@ -27,8 +27,8 @@ Verfahren es erlaubt.
 
 {{< stats >}}
 {{< stat "129 MB/s" "SHA-3 in Hardware aus Linux, ohne Treiber, auf unserem eigenen 128-Bit-RISC-V-Kern" >}}
-{{< stat "≈0,6 µs" "bis sich das Network-on-Chip um einen ausgefallenen Switch herum repariert, 405.522-mal in einer Stunde" >}}
-{{< stat "312 Mrd." "Ethernet-Frames in einer Stunde durch unseren eigenen 1.6T-Link-Layer, null Fehler" >}}
+{{< stat "≈0,6 µs" "bis sich das Network-on-Chip um einen ausgefallenen Switch herum repariert, mehr als 810.000-mal auf Silizium" >}}
+{{< stat "120 Mio.+" "Codewörter durch unseren eigenen vollständigen 1.6T-Empfänger in der Emulation, null stille Fehler" >}}
 {{< stat "1 Chip" "Speicher kann ausfallen, und die Daten kommen trotzdem korrekt zurück (DDRC_72, Simulation)" >}}
 {{< /stats >}}
 
@@ -112,7 +112,7 @@ Alles hängt an einem einzigen 512-Bit-Network-on-Chip, Hercoss' eigenem
 KI-Array, der Speicher und alle I/O. Auf FPGA-Silizium hat es in neun
 einstündigen Läufen 3,19 Billionen AXI4-Transfers ohne einen einzigen Fehler
 getragen, und es repariert sich in etwa 0,6 µs um einen ausgefallenen Switch
-herum, auf Silizium gemessen über 405.522 Ausfälle in einer Stunde, ohne ein Wort
+herum, auf Silizium mit zwei Builds gemessen über mehr als 810.000 Ausfälle, ohne ein Wort
 zu verlieren.
 
 {{< fig "a1-architecture.svg" "Gesamtarchitektur des HERCOSS Exxo A1. Konzeptionell; nicht maßstäblich." >}}
@@ -234,8 +234,8 @@ ist, was im Design ist und was noch aussteht.
 | Network-on-Chip NOC_512 | Neun einstündige Läufe unter Volllast: 3,19 Billionen AXI4-Transfers, 0 Fehler; 375 MHz ungeschützt, 265 MHz mit allen Schutzschichten | Auf FPGA validiert |
 | Fehlertoleranz von NOC_512 | 10,5 Mio. Fehler live korrigiert; Zustand 159 Mio. Takte lang in jedem Takt verfälscht, mit einem Ergebnis identisch zu einem fehlerfreien Lauf; 199 Mio. Wörter/s rekonstruiert, keines verloren; 14 Selbstreparaturen in ~10 µs, 0 Wörter verloren | Auf FPGA validiert (Fehlerinjektion, kein Strahltest) |
 | NOC_512, 5 × 5-Chipplan | 7,73 Tbit/s auf 19 geschützten Verbindungen; 6 Einzelknotenausfälle unter Volllast mit 0 verlorenen Wörtern | Simulation |
-| Selbstheilung von NOC_512 | Auf Silizium: ein Switch 405.522-mal in einer Stunde unter Volllast abgeschaltet, jede Reparatur in 148–156 Takten (≈0,6 µs), 0 von über 160 Mrd. Wörtern verloren; Gesamtchip in der Simulation: 65 von 66 Lanes wiederhergestellt; Selbstheilungslogik formal verifiziert (9 / 9 Sicherheitsregeln) | Auf FPGA validiert (2 × 2); formal verifiziert; Chipmaßstab in der Simulation |
-| Speichercontroller DDRC_72 | Gesamtsystem-Lauf mit injizierten Bitkippern, einem toten Speicherchip und einer ausfallenden Zeile: 2.727 Schreib- und 4.120 Lesezugriffe verifiziert, 0 Datenfehler, 0 JEDEC-Timing-Verletzungen | Simulation |
+| Selbstheilung von NOC_512 | Auf Silizium, zwei Builds: mehr als 810.000 Switch-Ausfälle unter Volllast, jede Reparatur in 148–156 Takten (≈0,6 µs), 0 Wörter verloren; vollständig dreifach redundante Selbstheilungslogik in Simulation und Synthese (344 MHz) | Auf FPGA validiert (2 × 2) |
+| Speichercontroller DDRC_72 | 240 / 240 Simulationsläufe mit injizierten Bitkippern, einem toten Speicherchip und einer fehlerhaften Zeile: 0 Datenfehler, 0 JEDEC-Timing-Verletzungen; DDR4 jetzt, DDR5 als Nächstes | Simulation |
 | A1-SoC-Infrastruktur | Cluster, Crossbar, Kohärenz, Mailbox, Interrupt-Controller, IOPMP; zwei isolierte Linux-Domänen | Auf FPGA validiert |
 | Cache- und Prefetch-Tuning | 64-KiB-I-Cache: −69 % Fehlzugriffe unter Linux; Prefetcher: kaltes Kopieren −32 %, kaltes Lesen −39 % | Auf FPGA gemessen (früherer 64-Bit-Kern) |
 | Eigene eFPGA-Fabric | Läuft in einem AMD Versal; Selbsttest der Laufzeit-Rekonfiguration bestanden | Auf FPGA validiert |
@@ -247,11 +247,11 @@ ist, was im Design ist und was noch aussteht.
 | Netzwerk-IP | 25G- und 40G-Ethernet-MAC/PCS gegen eine kommerzielle NIC, einstündiger Dauertest mit null Fehlern; 103-Gbit/s-SerDes-Verbindung | Auf FPGA validiert |
 | NPU | INT8-CNN-Inferenz: 0,333 ms pro Bild, ~3.000 Inferenzen/s | Auf FPGA validiert |
 | AOCS-Beschleuniger | Modellprädiktive Lageregelung in Hardware, 70 × 70 float32, bitgenau zur Simulation | Auf FPGA validiert |
-| PCIe-Controller, Physical Layer (PCIE_G5) | 4 Lanes mit 16,0 Gbit/s: eine Stunde, 389.812.475.855 Wörter, 0 Fehler; Störungen im Empfänger in ~4 und ~7 µs repariert, ohne den Datenmodus zu verlassen; Verbindung trainiert sich selbst, eine Stunde auf der trainierten Verbindung mit 0 Fehlern und 0 Recoveries | Auf FPGA validiert (4 Lanes, Gen4-Geschwindigkeit, interne Schleife) |
+| PCIe-Controller, Physical Layer (PCIE_G5) | Silizium: 4 Lanes mit 16,0 Gbit/s, eine Stunde, 0 Fehler; Empfängerstörungen in ~4 und ~7 µs repariert, ohne den Datenmodus zu verlassen; die Verbindung trainiert sich selbst. Simulation: vollständiger Physical Layer von 2,5 bis 32 GT/s mit Geschwindigkeitsaushandlung und Equalization, 82 / 82 Läufe | Physical Layer auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interne Schleife); Gen1–Gen5 in der Simulation |
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
-| 1.6TbE-Link-Layer (ETH_1T6) | MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung: 312 Milliarden Frames in einer Stunde, 0 Fehler; 1 bis 15 Symbolfehler pro Codewort korrigiert; Fehlerbursts bei voller Geschwindigkeit repariert; bitgenau zu den Vektoren von IEEE 802.3 200G/400G/800G und P802.3dj | Auf FPGA validiert (skaliert: ein FEC-Strom, 8 Lanes) |
+| 1.6TbE-Link-Layer (ETH_1T6) | Silizium: MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung, 312 Milliarden Frames in einer Stunde, 0 Fehler; 16-Lane-Struktur mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 120 Millionen Codewörter, ~10 Mrd. Blöcke, keiner falsch ohne Markierung | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
 
 ## Was noch aussteht
 
@@ -268,25 +268,24 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   Erholung bei zwei gleichzeitig ausgefallenen Switches und Integration mit den
   RV128IMAC-Kernen und echter Peripherie.
 - **L2-Caches:** RTL muss noch geschrieben werden.
-- **DDR4-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** RTL v0.1
-  fertig; in der Simulation verifiziert mit 0 Datenfehlern und 0
-  JEDEC-Timing-Verletzungen, einschließlich eines toten Speicherchips und einer
-  ausfallenden Zeile, die automatisch repariert wird. Als Nächstes folgt die
-  FPGA-Synthese.
+- **DDR4-/DDR5-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** 240 / 240
+  Simulationsläufe mit 0 Datenfehlern und 0 JEDEC-Timing-Verletzungen,
+  einschließlich eines toten Speicherchips und einer fehlerhaften Zeile, die
+  automatisch repariert werden; ein gehärteter Build für das FPGA-Timing ist in
+  Arbeit. DDR5-Unterstützung ist der nächste Schritt desselben Controllers.
 - **Analoge und Mixed-Signal-Blöcke:** die 224G-PAM4- und 32G-NRZ-SerDes, die
   physikalischen Schichten für PCIe Gen5 und DDR, PLLs und die Frontends der
   Sigma-Delta-ADCs, selbst zu entwickeln oder zu lizenzieren.
-- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** Der vollständige
-  Link-Layer (MAC, PCS, RS(544,514)-FEC, Lane-Ausrichtung) läuft auf
-  FPGA-Silizium in skalierter Konfiguration (ein FEC-Strom, 8 Lanes): 129 Gbit/s,
-  312 Milliarden Frames in einer Stunde mit null Fehlern, 1 bis 15 Symbolfehler
-  pro Codewort korrigiert, Fehlerbursts bei voller Geschwindigkeit repariert. Die
-  volle Struktur (zwei FEC-Ströme, 16 Lanes) ist in der Simulation verifiziert
-  und braucht einen größeren Baustein; als Nächstes kommt die Anbindung an echte
-  Transceiver.
+- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** auf Silizium die
+  skalierte Korrekturverbindung (312 Milliarden Frames in einer Stunde, null
+  Fehler) und die volle 16-Lane-Struktur (326,4 Gbit/s, 1,08 Billionen Wörter,
+  null Abweichungen). Der vollständige 1.6T-Empfänger mit zwei Strömen ist in
+  der Emulation Ende zu Ende verifiziert (über 120 Millionen Codewörter, null
+  stille Fehler) und braucht für Silizium einen größeren Baustein; die
+  Anbindung an echte Transceiver ist der nächste Schritt.
 - **AI Engine und DSP-Kerne:** Architektur festgelegt, RTL ausstehend; die NPU
   und der AOCS-Beschleuniger sind bereits als Bausteine validiert.
-- **PCIe-Gen5-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026; der logische Teil des Physical Layer und seine Transceiver-Schnittstelle bestehen die Simulation (45 / 45 Läufe, 286 MHz auf dem FPGA) und laufen auf Silizium: 4 Lanes mit 16 Gbit/s, eine Stunde mit null Fehlern. Auch der erste Teil des Link-Trainings läuft auf Silizium: Die Verbindung trainiert sich selbst und kommt auf zwei Lanes zurück, wenn eine abgeschaltet wird. Der Rest des Link-Trainings, Data Link und Transaction Layer folgen noch.
+- **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026. Der Physical Layer läuft auf Silizium (4 Lanes mit 16 Gbit/s, eine Stunde, null Fehler), und der vollständige Physical Layer für alle fünf Raten, 2,5 bis 32 GT/s, mit Geschwindigkeitsaushandlung und Equalization besteht die Simulation (82 / 82 Läufe). Data Link und Transaction Layer fehlen noch; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein.
 - **Übrige Peripherie:** MIPI-Controller in Entwicklung.
 - **Die FPGA-Fabric skalieren**, von der Kachel des 130-nm-Testchips auf 500.000
   LUTs.

@@ -22,12 +22,12 @@
 - nombre: NOC_512
   cat: Interconexión
   estado: validado
-  que: 'Red en chip de 512 bits que se repara sola, con planos de paquetes y de flujo: 3.19 billones de transferencias AXI4 en silicio FPGA con cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs en silicio, 405,522 veces en una hora, 0 de más de 160 mil millones de palabras perdidas; lógica de autorreparación verificada formalmente.'
+  que: 'Red en chip de 512 bits que se repara sola, con planos de paquetes y de flujo: 3.19 billones de transferencias AXI4 en silicio FPGA con cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs en silicio, más de 810,000 veces en dos compilaciones, 0 de más de 160 mil millones de palabras perdidas; lógica de autorreparación verificada formalmente.'
   a1: Une todos los bloques del chip
 - nombre: DDRC_72
   cat: Memoria
   estado: desarrollo
-  que: 'Controlador DDR4 de 72 bits que se repara solo, hasta 128 GiB: sobrevive a un chip de memoria muerto y repara fallos por sí mismo; la variante rad-hard repara su propia lógica tras un latch-up. Verificado en simulación: 0 errores de datos.'
+  que: 'Controlador de memoria de 72 bits que se repara solo, para DDR4 hoy y DDR5 después, hasta 128 GiB: sobrevive a un chip de memoria muerto y repara fallos por sí mismo; la variante rad-hard repara su propia lógica tras un latch-up. 240 / 240 corridas de simulación: 0 errores de datos, 0 violaciones de timing JEDEC.'
   a1: Memoria externa del chip
 - nombre: NPU
   cat: IA y control
@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Enlaces
   estado: validado
-  que: 'Capa de enlace Ethernet completa de 1.6 Tb/s: MAC, PCS, FEC RS(544,514), alineación de carriles. En silicio FPGA (a escala): 312 mil millones de tramas en una hora, cero errores; de 1 a 15 errores de símbolo corregidos; ráfagas reparadas a velocidad completa; ancho completo en simulación.'
+  que: 'Capa de enlace Ethernet completa de 1.6 Tb/s: MAC, PCS, FEC RS(544,514), alineación de carriles. En silicio FPGA (a escala): 312 mil millones de tramas en una hora, cero errores; de 1 a 15 errores de símbolo corregidos; ráfagas reparadas a velocidad completa; estructura de 16 carriles en silicio a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias; receptor 1.6T completo en emulación: más de 120 millones de palabras de código, 0 errores silenciosos.'
   a1: El puerto 1.6TbE
 - nombre: SERDES_256G v1.0
   cat: Enlaces
@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: 'Controlador PCI Express Gen4 / Gen5 propio, de 1 a 16 carriles, COTS y rad-hard del mismo código, diseñado para reparar en el lugar las perturbaciones comunes por partículas mientras los datos siguen fluyendo. Capa física en silicio: 4 × 16 Gb/s, una hora, 389.8 mil millones de palabras, cero errores; perturbaciones del receptor reparadas en microsegundos sin salir del modo de datos; el enlace se entrena solo en silicio y vuelve en dos carriles cuando se apaga uno.' 
+  que: 'Controlador PCI Express propio, diseñado para Gen1 a Gen5 (2.5 a 32 GT/s), de 1 a 16 carriles, COTS y rad-hard del mismo código, diseñado para reparar en el lugar las perturbaciones comunes por partículas mientras los datos siguen fluyendo. Capa física en silicio: 4 × 16 Gb/s, una hora, 389.8 mil millones de palabras, cero errores; perturbaciones del receptor reparadas en microsegundos sin salir del modo de datos; el enlace se entrena solo en silicio y vuelve en dos carriles cuando se apaga uno.' 
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces

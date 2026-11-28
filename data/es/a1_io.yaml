@@ -69,8 +69,8 @@
   cat: Almacenamiento y sensores
   estado: pending
   detalle: 1 canal diferencial cada uno, hasta 4 MS/s
-- nombre: Controlador DDR4 DDRC_72
+- nombre: Controlador de memoria DDRC_72 (DDR4, después DDR5)
   n: 2
   cat: Memoria
   estado: design
-  detalle: Se repara solo, 64 bits + 8 bits de ECC, hasta 128 GiB cada uno
+  detalle: Se repara solo, 64 bits + 8 bits de ECC, hasta 128 GiB cada uno; DDR5 planeado

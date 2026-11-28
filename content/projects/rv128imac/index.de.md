@@ -13,6 +13,7 @@ datos:
   - "214 / 214 auf Silizium"
   - "Ring mit 17 Stationen auf Silizium"
   - "Priorität per Software"
+  - "Adaptive Kapazität: −20 % unter Last (Simulation)"
 ---
 
 {{< stats >}}
@@ -27,6 +28,67 @@ Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
 Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
+
+## Neu am 29. November: Kapazität, die dem Verkehr folgt {#adaptive}
+
+**Auf einem gesättigten 16-Stationen-Ring ist der Hash-Job des Prozessors unter
+Last 20 % früher fertig, seine langsamste Schleife läuft 2,3-mal schneller, und
+niemand sonst zahlt dafür.** Diese Ergebnisse stammen aus **taktgenauer
+Simulation**, Befehl für Befehl gegen ein Referenzmodell geprüft. Der
+Silizium-Build läuft gerade.
+
+{{< stats >}}
+{{< stat "−20 %" "Job-Zeit unter Volllast, in der Simulation" >}}
+{{< stat "2,3×" "schnellere langsamste Schleife" >}}
+{{< stat "−1 %" "Hintergrundverkehr: Der Rest des Rings läuft weiter" >}}
+{{< stat "14 / 14" "absichtlich injizierte Fehler erkannt" >}}
+{{< /stats >}}
+
+Auf jeder gemeinsam genutzten Verbindung darf jeder Sender eine feste Menge
+Verkehr gleichzeitig zu jedem Empfänger unterwegs haben. Ist sie klein, kriecht
+ein Core, der Daten an einen Beschleuniger streamt, weil Entfernung auf dem Ring
+zu Warten wird. Ist sie groß, trägt jede Station Speicher, der fast immer leer
+ist.
+
+**Die HERCOSS-Fabric trifft diese Wahl nicht mehr beim Entwurf. Die Kapazität
+folgt dem Verkehr, automatisch:** Ein Stationspaar, das streamt, bekommt mehr
+Raum, solange der Strom dauert, und gibt ihn von selbst zurück, wenn er endet.
+Die Software tut nichts: kein Einrichtungsaufruf, kein Abbau, kein Tuning. Ein
+Ansatz, den wir sonst nirgends gesehen haben.
+
+{{< fig "rv-adaptive.de.svg" "Ein Prozessor-Core hasht 1 MiB über den SHA-3-Beschleuniger, während 14 Verkehrsstationen den Ring sättigen. Taktgenaue Simulation." >}}
+
+| In taktgenauer Simulation | Vorher | Mit adaptiver Kapazität |
+|---|---|---|
+| Gesamter Job | 723.586 Takte | **577.139 (−20 %)** |
+| Langsamste Hash-Schleife | 30,1 Takte pro 8 Byte | **13,3 (2,3× schneller)** |
+| Schnellste Hash-Schleife | 7,36 | 7,11 |
+| Hintergrundverkehr pro Takt | 0,641 Nachrichten | 0,633 (−1 %) |
+
+**So wurde verifiziert, in der Simulation:**
+
+- **14 absichtliche Fehler** in die neue Logik injiziert, einer nach dem
+  anderen. Alle 14 werden von den Testbenches erkannt.
+- **Die Bilanz geht nach jedem Lauf exakt auf:** keine Kapazität verloren,
+  keine doppelt, keine zurückbehalten.
+- **Es funktioniert auch mit auf das Minimum gekürzter adaptiver Reserve:**
+  langsamer, nie blockiert.
+- **Die vollständige Regression besteht mit und ohne die Funktion:** Cores,
+  Caches, drei Betriebssysteme, beide Wortbreiten, der Ring.
+
+{{< detalle "Für Chip-Enthusiasten: Die erste Version machte zwei Zahlen schlechter" >}}
+Die erste Version dieser Funktion beschleunigte die Hauptschleife und machte
+zwei andere Zahlen um 14 % schlechter. Die Regression zeigte es am selben Tag.
+Unsere erste Erklärung war falsch, und eine Messung sagte das; die zweite
+Messung fand die echte Ursache, und die Korrektur holte alles zurück und mehr.
+Die Tabelle oben ist die Version danach. Wir veröffentlichen keine Zahl, bevor
+derselbe Prüfstand, der das Problem gefunden hat, sagt, dass es weg ist.
+{{< /detalle >}}
+
+**Reichweite, ehrlich:** Der Gewinn ist für einen Core gemessen, der auf einem
+belasteten Ring an einen Beschleuniger streamt; auf einem leeren oder kurzen
+Ring sind es einige Prozent. Der Prototyp hat einen echten Prozessor-Core und
+Verkehrsstationen, nicht 16 echte Cores.
 
 ## Neu am 27. November: Software entscheidet, wer zuerst drankommt {#priority}
 

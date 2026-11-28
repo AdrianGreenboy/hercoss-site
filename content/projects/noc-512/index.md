@@ -2,24 +2,24 @@
 title: "NOC_512 — the self-healing network on chip of the Exxo A1"
 layout: article
 weight: 3
-estado: "Self-healing validated in silicon · whole network formally verified (2 × 2) · 5 × 5 chip plan in simulation"
+estado: "Self-healing validated in silicon on two builds · whole network formally verified (2 × 2, bounded) · fully triple-redundant self-healing logic in simulation and synthesis"
 hidecover: true
 seotitle: "NOC_512 — self-healing 512-bit network-on-chip for space, validated in silicon — Hercoss"
-summary: "A 512-bit network on chip that carries guaranteed high-bandwidth streams and repairs itself around a failed switch in about 0.6 µs, with no software and no lost data. Validated in silicon: 405,522 switch failures in one hour, more than 160 billion data words, none lost or damaged."
+summary: "A 512-bit network on chip that carries guaranteed high-bandwidth streams and repairs itself around a failed switch in about 0.6 µs, with no software and no lost data. Validated in silicon on two builds: more than 810,000 switch failures, zero data words lost. The self-healing logic now also exists fully triple-redundant, at no cost in speed."
 datos:
   - "Self-heals in ≈0.6 µs, in silicon"
-  - "405,522 failures, 0 words lost"
-  - "Whole network formally verified"
-  - "9 / 9 safety rules formally verified"
-  - "3.19 trillion transfers, 0 errors"
+  - "> 810,000 failures, 0 words lost"
+  - "Two builds, identical behaviour"
+  - "Fully triple-redundant option: 344 MHz"
+  - "Whole network formally verified (bounded)"
   - "7.7 Tb/s chip plan"
 ---
 
 {{< stats >}}
 {{< stat "≈0.6 µs" "for the network to repair itself around a dead switch, measured in silicon" >}}
-{{< stat "405,522" "switch failures in one hour under full traffic, every one handled" >}}
-{{< stat "0" "of more than 160 billion data words lost or damaged" >}}
-{{< stat "3.19 T" "AXI4 transfers on silicon in nine one-hour runs, without a single error" >}}
+{{< stat "> 810,000" "switch failures in silicon over two builds, every one handled" >}}
+{{< stat "0" "data words lost or damaged, in either build" >}}
+{{< stat "344 MHz" "for the fully triple-redundant self-healing logic, faster than the single copy (synthesis)" >}}
 {{< /stats >}}
 
 {{< aviso "Patent analysis in progress" >}}
@@ -45,6 +45,62 @@ under full traffic**. Every time, the network restored the affected data lane
 and no central controller, and went back to its original configuration when
 the switch returned. **Not one of more than 160 billion data words was lost
 or damaged.**
+
+## New on 29 November: a second build, and self-healing that protects itself
+
+**The self-healing logic has been restructured, rebuilt and taken back to the
+board. It behaves exactly like the first build:** same repair time, same
+statistics, zero loss. Two independent one-hour runs on two different builds
+now add up to **more than 810,000 switch failures in silicon without losing a
+single data word.**
+
+{{< fig "noc-builds.svg" "Two one-hour silicon runs at 255 MHz on two different builds of the self-healing logic. In silicon." >}}
+
+Repair times in the second build: 311,836 repairs in 0–150 clock cycles,
+12,846 in 151–200, **none above 200.** No long tail: the repair time is
+practically deterministic.
+
+### Self-healing logic that is itself triple-redundant
+
+Until now only the stored state of the self-healing logic was kept in three
+voted copies. **The new version triplicates everything:** decision logic,
+internal registers, voters and outputs. A fault anywhere inside one copy,
+transient or permanent, is outvoted. It is verified in simulation on the full
+25-node chip, synthesised, and formally checked to behave exactly like the
+single-copy version (16 clock cycles deep, with faults injected at will into
+its stored state). In the full-chip simulation, **with one copy corrupted on
+every clock cycle in all 25 switches, the results were identical word for
+word.**
+
+{{< fig "noc-tmrcost.svg" "FPGA cost and speed of one 8-lane switch for each version of the self-healing logic. Synthesis. In the A1 this is dedicated silicon." >}}
+
+| Version of the self-healing logic | LUTs | Max. clock |
+|---|---|---|
+| Single copy | 16,400 | 301 MHz |
+| Stored state in three voted copies, half-rate control | 28,000 | 314 MHz |
+| **Fully triple-redundant, half-rate control** | **75,500** | **344 MHz** |
+
+- **Half-rate control:** the self-healing logic decides every other clock while
+  the data keeps moving at full speed. It costs a few clock cycles of repair
+  time and buys timing margin.
+- **About 4.6 times the logic of the single copy, and no loss of speed.** It is
+  intended for the radiation-hardened variant of the A1; the commercial variant
+  can use the single copy. One design, selectable per variant.
+- **The data path is untouched in every version:** data words never pass
+  through the self-healing logic.
+- The triple-redundant versions do not fit our small evaluation FPGA together
+  with everything else, so **the silicon runs use the single copy.**
+
+### Three lines of evidence that agree
+
+1. **Simulation predicted 149 clock cycles.**
+2. **Silicon measured 149 clock cycles**, then 148–156 over more than 810,000
+   repairs on two builds.
+3. **Formal checking found no violation:** one switch (nine safety rules, 32
+   clock cycles deep with every waiting time reachable, 24 with the real ones),
+   and a whole 2 × 2 network (no loop in 20 cycles, 44 in the long run; full
+   return home in 44 cycles, after 27 h 41 min of solver time). Reachability of
+   every behaviour was shown separately, so the checks are not empty.
 
 ## New on 28 November: the whole network, formally verified
 
@@ -122,7 +178,7 @@ rebuilds every word. That works, but the stream is running without a safety
 net: one more fault and data is lost. **With self-healing, the safety net is
 restored in under a microsecond.**
 
-### One hour, 405,522 failures
+### One hour, 405,522 failures (first build)
 
 A single success proves the idea works. To show it is reliable, the switch
 was killed and revived again and again for one hour, with random timing,
@@ -312,8 +368,9 @@ On the 25-node A1 plan, in RTL simulation:
 | Automatic re-route with return | Silicon at **265 MHz**: no word lost while moving to the backup route and back |
 | Wider data units for the 25-node chip | Silicon at **265 MHz**, one-hour soak, zero errors |
 | 25-node A1 plan | Full circuit plan in simulation, 7.73 Tb/s guaranteed |
-| **Self-healing** | Simulation on the full chip, then **silicon at 255 MHz: 405,522 failures repaired in ≈ 0.6 µs, no data lost** |
+| **Self-healing** | Simulation on the full chip, then **silicon at 255 MHz on two builds: more than 810,000 failures repaired in ≈ 0.6 µs, no data lost** |
 | **Formal verification** | Self-healing logic of one switch: nine safety rules hold for every input sequence within the checked depth; hardened version equivalent under fault injection; **whole 2 × 2 network: no loops, no wrong delivery, complete return home** |
+| **Fully triple-redundant self-healing logic** | Simulation on the full 25-node chip, synthesis at **344 MHz**, formal equivalence with the single copy |
 
 Every step followed the same rule: **simulate it, put it on silicon, run it
 for an hour, publish the number.** What does not fit our board yet is
@@ -328,6 +385,7 @@ labelled as simulation, not as a result.
 | Self-healing logic of one switch, basic and hardened | **Formally verified** within the checked depth (32 / 24 cycles; hardened version 16 cycles under arbitrary fault injection) |
 | 25-node A1 network, two simultaneous failures, hardened self-healing logic | Simulation and synthesis |
 | Whole network (2 × 2): no loops, no data to the wrong destination, complete return home after failures | **Formally verified** (bounded checks of 20 to 44 clock cycles) |
+| Fully triple-redundant self-healing logic | Simulation on the full chip, synthesis (344 MHz), **formally checked** equivalent to the single copy (16 cycles) |
 | Radiation testing | Not done yet. Fault injection shows tolerance to the faults we inject, nothing more. **No radiation qualification is claimed** |
 | ASIC implementation | Part of the HERCOSS Exxo A1 chip programme |
 

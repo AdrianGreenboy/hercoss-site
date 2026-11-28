@@ -2,43 +2,46 @@
 title: "PCIE_G5: PCIe Gen5 para el espacio, un enlace que se repara solo"
 layout: article
 weight: 8
-estado: "En desarrollo · capa física y primera parte del entrenamiento del enlace funcionando en silicio, una hora sin errores (27 nov 2026)"
+estado: "En desarrollo · capa física completa · 4 × 16 Gb/s en silicio, una hora sin errores · negociación de Gen1 a Gen5 en simulación (29 nov 2026)"
 hidecover: true
-seotitle: "PCIE_G5: IP de controlador PCI Express Gen4 / Gen5 europeo para el espacio — Hercoss"
-summary: "El controlador PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde cero en VHDL-2008. Un solo núcleo cubre Gen4 y Gen5, de 1 a 16 carriles, en una versión comercial y otra endurecida contra radiación a partir del mismo código, y está diseñado para que las perturbaciones más comunes por partículas se reparen en el lugar mientras los datos siguen fluyendo. En su primer día corrió en transceptores reales: cuatro carriles a 16 Gb/s, una hora, cero errores. Esa misma noche el enlace se entrenó solo en la placa y siguió funcionando en dos carriles cuando se apagó uno."
+seotitle: "PCIE_G5: IP de controlador PCI Express Gen1–Gen5 europeo para el espacio — Hercoss"
+summary: "El controlador PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde cero en VHDL-2008. Un solo núcleo cubre las cinco velocidades, de 2.5 GT/s a 32 GT/s, de 1 a 16 carriles, en una versión comercial y otra endurecida contra radiación a partir del mismo código. Dos días desde la primera línea de código hasta un enlace que se entrena solo y funciona sin errores en transceptores reales, con autorreparación ante radiación medida en microsegundos."
 datos:
-  - "Gen4 + Gen5 · 16 / 32 GT/s"
+  - "Gen1 a Gen5 · 2.5 a 32 GT/s"
   - "De 1 a 16 carriles"
-  - "COTS y rad-hard del mismo código"
   - "Silicio: 4 × 16 Gb/s, 1 hora, 0 errores"
-  - "El enlace se entrena solo en silicio"
-  - "50 / 50 corridas de simulación pasan"
-  - "286 MHz en FPGA; Gen5 necesita ~246"
+  - "Autorreparación en µs, en silicio"
+  - "82 / 82 corridas de simulación pasan"
 ---
 
 {{< stats >}}
-{{< stat "0" "errores en una hora en silicio: 389,812,475,855 palabras de prueba a 4 × 16.0 Gb/s, todas recibidas correctas" >}}
-{{< stat "~4 µs" "para reparar una perturbación en un receptor en silicio, sin salir del modo de datos; la cura estándar toma milisegundos" >}}
-{{< stat "~504 Gb/s" "de carga útil en cada sentido por un puerto Gen5 x16; tres planeados en el Exxo A1" >}}
-{{< stat "286 MHz" "en la FPGA tras una ronda de rediseño, por encima de los ~246 MHz que necesita Gen5" >}}
+{{< stat "2 días" "desde la primera línea de código hasta un enlace que se entrena solo y funciona sin errores en transceptores reales" >}}
+{{< stat "0" "errores en una hora en silicio: 389,812,506,472 palabras a 4 × 16.0 Gb/s, en el enlace que el núcleo entrenó solo" >}}
+{{< stat "~4 µs" "para reparar una perturbación en un receptor en silicio, sin salir del modo de datos; un reentrenamiento estándar toma milisegundos" >}}
+{{< stat "2.5 → 32" "GT/s: el enlace sube a la velocidad más alta que soportan ambos lados, en simulación" >}}
 {{< /stats >}}
 
 {{< aviso "Análisis de patente en curso" >}}
-Las funciones de autorreparación de PCIE_G5 están en análisis de patente. Esta
-página muestra lo que buscan lograr y dónde están; cómo funcionan no se
-publica.
+Las funciones nuevas de PCIE_G5 que se listan abajo están en análisis de
+patente. Esta página dice qué hacen y qué se midió, nunca cómo funcionan.
 {{< /aviso >}}
 
 ## Qué es
 
 **PCIE_G5 es el núcleo controlador PCI Express propio de Hercoss** para el FPGA
 SoC [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/), escrito desde cero en
-VHDL-2008. Un solo núcleo cubre **Gen4 (16 GT/s) y Gen5 (32 GT/s), de 1 a 16
-carriles**, y se construye en dos versiones a partir del mismo código: una
-comercial (COTS) y otra endurecida contra radiación para el espacio. El plan del
-Exxo A1 tiene **tres puertos PCIe Gen5 x16.**
+VHDL-2008. Un solo núcleo cubre **las cinco velocidades, de 2.5 GT/s (Gen1) a
+32 GT/s (Gen5), de 1 a 16 carriles**, y se construye en dos versiones a partir
+del mismo código: una comercial (COTS) y otra endurecida contra radiación para
+el espacio. El plan del Exxo A1 tiene **tres puertos PCIe Gen5 x16.**
 
-El desarrollo empezó el 27 de noviembre de 2026. **Ese mismo día** la parte lógica de la capa física y su interfaz con los transceptores quedaron escritas, pasaron la simulación **y corrieron en transceptores reales: cuatro carriles a 16 Gb/s cada uno en una placa AMD Versal, una hora con cero errores.** Esa misma noche corrió en la misma placa la primera parte del entrenamiento del enlace: **el enlace se entrena solo, y cuando se apaga un carril con tráfico vuelve en dos carriles.**
+El desarrollo empezó el 27 de noviembre de 2026. **El primer día la capa física
+corrió en transceptores reales:** cuatro carriles a 16 Gb/s cada uno en una
+placa AMD Versal, con el enlace entrenado por el propio núcleo, una hora con
+cero errores. **A los dos días ya existe la capa física completa:** el enlace
+arranca a 2.5 GT/s, negocia ancho y velocidad, se ecualiza y sube a la velocidad
+más alta que soportan ambos lados, hasta 32 GT/s. Esa subida está demostrada en
+simulación.
 
 {{< fig "pcie-a1.es.svg" "Dónde va PCIE_G5 en el HERCOSS Exxo A1: tres puertos Gen5 x16 entre la red de 512 bits del chip y el mundo exterior. Plan." >}}
 
@@ -46,30 +49,47 @@ El desarrollo empezó el 27 de noviembre de 2026. **Ese mismo día** la parte l�
 
 **PCIe es la forma en que un chip habla con el resto de la computadora:**
 almacenamiento, aceleradores, tarjetas de red y otros procesadores. Un puerto
-Gen5 x16 lleva unos **504 Gb/s de carga útil en cada sentido.** Para la
-computadora de una nave espacial, eso significa grabadores de estado sólido,
-aceleradores de IA y procesadores de carga útil conectados a toda velocidad.
+Gen5 x16 lleva unos **504 Gb/s de carga útil en cada sentido.**
 
-**Tener el controlador propio cambia la economía y el riesgo:**
-
-- **Sin licencia por chip.** Cada Exxo A1 que se venda lleva tres de estos
-  puertos sin volver a pagarlos.
+- **Sin licencia por chip.** Cada Exxo A1 lleva tres de estos puertos sin
+  volver a pagarlos.
 - **Control total de la versión endurecida contra radiación.** Un controlador
   comprado es una caja negra; el nuestro se puede endurecer donde el espacio lo
   pide.
 - **Una fuente europea** para un bloque que normalmente se compra a un puñado
   de proveedores de IP.
+- **Hecho para el espacio.** Una partícula puede sacar de paso a un enlace de
+  alta velocidad. Un enlace estándar entonces se detiene y se reentrena, lo que
+  toma milisegundos. PCIE_G5 está diseñado para que las perturbaciones más
+  comunes se **reparen en el lugar en microsegundos**, mientras los datos
+  siguen fluyendo por los demás carriles.
 
-## Un enlace que se repara solo
+## Qué es nuevo en este núcleo
 
-En el espacio, una sola partícula puede sacar de paso a un carril de un enlace
-de alta velocidad. **Un enlace estándar entonces se detiene y se reentrena:**
-todos los carriles se callan, el dispositivo del otro extremo lo nota y el
-sistema espera.
+1. **Un carril que se repara solo.** Dos tipos de perturbación del receptor que
+   normalmente obligan a reentrenar todo el enlace los repara el propio
+   carril. *En silicio:* unos 4 y unos 7 µs de interrupción, solo en el carril
+   afectado; el enlace nunca salió del modo de datos. Repetido en el enlace
+   autoentrenado: cero recuperaciones del enlace.
+2. **Un enlace que sobrevive a un carril muerto.** Con uno de cuatro carriles
+   apagado con tráfico, el enlace volvió en dos carriles a los 25 ms sin
+   empezar el entrenamiento desde el principio. *En silicio.*
+3. **Carriles que se realinean solos.** En las velocidades bajas, cuando un
+   carril pierde una marca, el receptor realinea todos los carriles dentro del
+   flujo de datos en marcha. *En simulación, de 1 a 16 carriles.*
+4. **Un solo reloj de 2.5 a 32 GT/s.** Ambas codificaciones de línea corren con
+   el mismo reloj del núcleo, así que un cambio de velocidad no cambia relojes
+   dentro del núcleo. *En simulación; timing cerrado en la FPGA.*
+5. **Una ecualización que sirve para cualquier transceptor.** El núcleo lleva
+   toda la negociación y solo le pide al receptor un número: qué tan buena está
+   la señal ahora. Así el mismo núcleo puede ir sobre un transceptor de FPGA o
+   sobre el front-end analógico propio de Hercoss en el chip. *En simulación.*
+6. **COTS y endurecido contra radiación del mismo código.** Las funciones de
+   endurecimiento son interruptores del mismo código, no un segundo diseño.
 
-**PCIE_G5 está diseñado para que las perturbaciones más comunes se reparen en
-el lugar**, en el carril afectado, **mientras los datos siguen fluyendo por los
-demás carriles y sin que el dispositivo del otro extremo lo note.** Esa es la intención, y **en silicio ya se cumple con los fallos probados hasta ahora.**
+*Planeado, aún sin escribir:* retirar un carril dañado sin ninguna
+interrupción, monitoreo de salud por carril y un búfer de reenvío tolerante a
+la radiación en la capa de enlace de datos.
 
 {{< fig "pcie-upset.es.svg" "La intención, lado a lado. Izquierda: un enlace estándar se detiene en todos los carriles. Derecha: PCIE_G5 repara en el lugar el carril afectado mientras los demás siguen, como se midió en silicio. Concepto, no a escala." >}}
 
@@ -78,17 +98,20 @@ demás carriles y sin que el dispositivo del otro extremo lo note.** Esa es la i
 El 27 de noviembre de 2026, el mismo día en que empezó el desarrollo, PCIE_G5
 corrió en una placa Trenz TE0950 con un dispositivo AMD Versal: **cuatro
 carriles a 16.0000 Gb/s cada uno (medido)**, con los transceptores en lazo
-interno.
+interno. Todas las cifras de esta sección son **en silicio.**
 
-{{< fig "pcie-hour.es.svg" "La corrida de una hora en silicio: 389,812,475,855 palabras de prueba enviadas y el mismo número recibidas correctas, en los cuatro carriles." >}}
+{{< fig "pcie-hour.es.svg" "La corrida de una hora de la ruta de datos: 389,812,475,855 palabras de prueba enviadas y el mismo número recibidas correctas, en los cuatro carriles." >}}
 
-- **389,812,475,855 palabras de prueba** enviadas en una hora, y el mismo
-  número recibidas correctas. **Cero malas, cero perdidas, cero errores de
-  ningún tipo en ningún carril.**
-- Unos **200 terabits de carga útil revisada a 55.4 Gb/s**, y 2.3 × 10¹⁴ bits en
-  la línea: una **tasa de error de bit menor a 1.3 × 10⁻¹⁴** (95 % de
-  confianza).
-- La compilación en la FPGA cumplió timing con 1.5 ns de margen a 125 MHz.
+- **Corrida de una hora en el enlace que el núcleo entrenó solo:**
+  389,812,506,472 palabras de prueba enviadas y el mismo número recibidas
+  correctas. **Cero errores de ningún tipo en ningún carril, cero
+  recuperaciones del enlace.** 2.3 × 10¹⁴ bits en la línea: una **tasa de error
+  de bit menor a 1.3 × 10⁻¹⁴** (95 % de confianza). Carga útil revisada a
+  55.4 Gb/s.
+- Una corrida anterior de una hora de la ruta de datos el mismo día:
+  389,812,475,855 palabras, el mismo resultado.
+- La compilación en FPGA de la prueba en placa cumplió timing con 1.4 ns de
+  margen a 125 MHz.
 
 ### Después lo golpeamos a propósito
 
@@ -101,123 +124,110 @@ interno.
 | Deslizamiento de bit en la recuperación de reloj de un carril | **Reparado por el propio receptor**; 724 palabras perdidas (unos 7 µs); el enlace nunca salió del modo de datos |
 | Reentrenamiento con tráfico | 54 millones de palabras, ninguna mala ni perdida |
 
-**En cada inyección solo el carril afectado reportó algo; los otros tres se
-quedaron en cero.** La cura estándar para la perturbación del desaleatorizador
-y el deslizamiento de bit es una recuperación del enlace, que toma
-milisegundos. PCIE_G5 los reparó en microsegundos y mantuvo el enlace en modo
-de datos. Las palabras afectadas durante una interrupción son la única pérdida;
-la capa de enlace de datos, que todavía no está escrita, las reenviará.
-
-## Entrenamiento del enlace en silicio: se entrena solo
-
-Esa misma noche, en la misma placa, corrió en silicio la primera parte de la
-**máquina de estados de entrenamiento del enlace**. Aquí el puerto está
-conectado consigo mismo a través de los transceptores.
-
-{{< stats >}}
-{{< stat "x4" "el enlace se entrena solo a cuatro carriles y lleva datos" >}}
-{{< stat "0" "errores y 0 recuperaciones del enlace en una hora en el enlace entrenado: 389,812,506,472 palabras" >}}
-{{< stat "25 ms" "para volver en dos carriles tras apagar un carril con el enlace en marcha" >}}
-{{< stat "0" "recuperaciones del enlace al repetir los dos casos de autorreparación en el enlace entrenado" >}}
-{{< /stats >}}
-
 {{< fig "pcie-train.es.svg" "Un carril apagado con el enlace en marcha: el enlace vuelve en dos carriles a los 25 ms con una recuperación, y regresa a cuatro carriles cuando el carril se vuelve a encender. Qué carril aparece apagado es ilustrativo." >}}
 
-- **El enlace se entrena solo a cuatro carriles** y lleva datos.
-- **Corrida de una hora en el enlace entrenado:** 389,812,506,472 palabras de
-  prueba enviadas y el mismo número recibidas correctas, **cero errores de
-  ningún tipo y cero recuperaciones del enlace.** 2.3 × 10¹⁴ bits en la línea:
-  tasa de error de bit menor a 1.3 × 10⁻¹⁴ (95 % de confianza).
-- **Los dos casos de autorreparación**, repetidos en el enlace entrenado, se
-  repararon ambos **con cero recuperaciones del enlace.**
-- **Un carril apagado con el enlace en marcha:** el enlace volvió en dos
-  carriles a los 25 ms, con una recuperación y **sin empezar el entrenamiento
-  desde el principio.** Tráfico en dos carriles: cero errores a 27.7 Gb/s.
+- **Un carril apagado con el enlace en marcha:** de vuelta en dos carriles a
+  los 25 ms, una recuperación, sin reiniciar el entrenamiento. Tráfico en dos
+  carriles: cero errores a 27.7 Gb/s.
 - **Carril encendido de nuevo** y enlace reiniciado: cuatro carriles, cero
   errores a 55.4 Gb/s.
 
-## Probado también en simulación
+## De 2.5 a 32 GT/s
 
-{{< stats >}}
-{{< stat "50 / 50" "corridas de simulación automatizadas, todas pasan, incluido el diseño de prueba que corre en la placa" >}}
-{{< stat "1–16" "carriles cubiertos: 1, 2, 4, 8 y 16, a 8, 16 y 32 GT/s" >}}
-{{< stat "±5000 ppm" "de diferencia de frecuencia entre dos relojes independientes" >}}
-{{< stat "128 / 128" "alineaciones de bit posibles de un carril, recorridas" >}}
-{{< /stats >}}
+Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
+2026.
 
-Las corridas de simulación también cubren el desfase entre carriles y los
-errores de bit inyectados, y las mismas tres inyecciones de fallos pasan en
-simulación igual que en silicio.
+{{< fig "pcie-speed.es.svg" "Negociación de velocidad entre dos puertos con relojes independientes: el enlace termina en la velocidad más alta que soportan ambos lados. En simulación." >}}
 
-## Rápido desde el primer rediseño
-
-{{< fig "pcie-timing.es.svg" "Timing en la FPGA, 4 carriles: de 138 MHz en la primera versión a 286 MHz tras una ronda de rediseño, con menos lógica. En esta arquitectura Gen5 necesita unos 246 MHz y Gen4 unos 123 MHz." >}}
-
-Tras una ronda de rediseño, el núcleo pasó **de 138 MHz a 286 MHz** a nivel de
-bloque (284 MHz con la interfaz con los transceptores, frente a un objetivo de
-250 MHz), y la lógica **se redujo de 10.7k a 8.3k LUT.** En esta arquitectura
-Gen5 necesita unos 246 MHz y Gen4 unos 123 MHz, así que el timing ya tiene
-espacio para Gen5 en la FPGA.
+- Dos puertos, cada uno con su propio reloj, **arrancan a 2.5 GT/s, se dicen qué
+  velocidades soportan y pasan a la más alta en común con un solo cambio de
+  velocidad**, sin volver al inicio del entrenamiento.
+- **Combinaciones probadas:** ambos hasta 32 GT/s → 32; 16 contra 32 → 16; 32
+  contra 8 → 8; 5 contra 32 → 5; solo 2.5 contra 32 → se queda en 2.5.
+- **Desde 8 GT/s los puertos se ecualizan primero:** cada lado prueba diez
+  ajustes de transmisor del otro, su receptor califica cada uno y, carril por
+  carril, se queda con el mejor. En la prueba cada carril quiere un ajuste
+  distinto, y cada transmisor termina en el que se le pidió.
+- **Después del cambio:** datos en ambos sentidos sin nada malo ni perdido, un
+  reentrenamiento sin un segundo cambio de velocidad, y enlace apagado y
+  encendido de nuevo.
 
 ## Dónde está
 
-{{< fig "pcie-status.es.svg" "Cada capa de PCIE_G5 y su estado al 27 de noviembre de 2026." >}}
+{{< fig "pcie-status.es.svg" "Cada parte de PCIE_G5 y su estado al 29 de noviembre de 2026, con el tipo de evidencia de cada una." >}}
 
-| Capa | Estado al 27 nov 2026 |
-|---|---|
-| Capa física, parte lógica (codificación 128b/130b, 1–16 carriles, 8 / 16 / 32 GT/s) | Escrita, pasa simulación |
-| Interfaz con los transceptores (alineación de bits, cruce de dominios de reloj, alineación de carriles) | Escrita, pasa simulación |
-| Timing en FPGA (AMD Versal xcve2302-1LP, 4 carriles, fuera de contexto) | 286 MHz para la parte a nivel de bloque, 284 MHz con la interfaz con los transceptores; el objetivo era 250 MHz |
-| Prueba en transceptores reales (placa TE0950, 4 carriles × 16.0 Gb/s, lazo interno) | **Superada**: autoprueba con inyección de fallos y una corrida de una hora con cero errores |
-| Máquina de estados de entrenamiento del enlace (LTSSM), primera parte: el enlace sube solo, negociación de ancho, recuperación | **Superada en la placa**: autoprueba y una corrida de una hora con cero errores y cero recuperaciones |
-| LTSSM, parte restante: arranque a 2.5 GT/s, cambio de velocidad, ecualización | Sin empezar |
-| Capa de enlace de datos (reenvío, control de flujo) | Sin empezar |
-| Capa de transacciones, espacio de configuración, roles Root Complex / Endpoint | Sin empezar |
-| Prueba contra un dispositivo PCIe comercial | Hito posterior, necesita otra placa |
+| Parte | Estado al 29 nov 2026 | Evidencia |
+|---|---|---|
+| Capa física para 8 / 16 / 32 GT/s (128b/130b), 1–16 carriles | Escrita | **En silicio** a 4 × 16 Gb/s; todas las velocidades y anchos en simulación |
+| Interfaz con los transceptores (alineación de bits, cruce de reloj, alineación de carriles) | Escrita | **En silicio** |
+| Entrenamiento del enlace, primera parte: sube solo, negociación de ancho, recuperación | Escrita | **En silicio**: autoprueba y una hora, cero errores, cero recuperaciones |
+| Capa física para 2.5 / 5 GT/s (8b/10b), 1–16 carriles | Escrita | En simulación; timing cerrado en FPGA con 4 y 16 carriles |
+| Entrenamiento con todas las velocidades: arranque a 2.5 GT/s, negociación y cambio de velocidad | Escrita | En simulación: velocidad final de 2.5, 5, 8, 16 o 32 GT/s según lo que soporten ambos lados |
+| Ecualización (las cuatro fases) | Escrita | En simulación: cada transmisor termina en el ajuste que pidió el receptor del otro lado |
+| Capa física completa en un bloque, 4 carriles | Escrita | Timing cerrado en FPGA a 250 MHz (Gen5 necesita 246) |
+| Capa de enlace de datos (reenvío, control de flujo) | Sin empezar | |
+| Capa de transacciones, espacio de configuración, roles Root Complex / Endpoint | Sin empezar | |
+| Prueba contra un dispositivo PCIe comercial | Hito posterior | Necesita otra placa |
 
-Hasta ahora, unas 2,700 líneas de VHDL-2008, más los testbenches.
+**Tamaño y ritmo:** empezó el 27 de noviembre de 2026; dos días después, unas
+5,600 líneas de VHDL-2008 en 28 archivos de diseño, más unas 3,450 líneas de
+testbenches. **82 corridas de simulación automatizadas, todas pasan:** 1, 2, 4,
+8 y 16 carriles, las cinco velocidades de línea, dos extremos con relojes
+independientes con hasta ±5000 ppm de diferencia, desfase entre carriles,
+errores de bit inyectados, secuencias ordenadas dañadas, enlaces que se
+estrechan y se vuelven a ensanchar, y el diseño de prueba que corre en la
+placa.
+
+## Timing
+
+{{< fig "pcie-timing.es.svg" "Timing en la FPGA AMD Versal xcve2302-1LP, fuera de contexto. En esta arquitectura Gen5 necesita unos 246 MHz y Gen4 unos 123 MHz." >}}
+
+- **Capa 128b/130b, 4 carriles:** 286 MHz. La primera versión llegó a 138 MHz;
+  una ronda de rediseño después, 286 MHz, con la lógica reducida de 10.7k a
+  8.3k LUT.
+- **Capa 8b/10b:** 270 MHz con 16 carriles.
+- **Capa física completa con entrenamiento y ecualización, 4 carriles:** cierra
+  a 250 MHz sin ninguna ruta fallida, unos 26,000 LUT. La corrida de 16
+  carriles del bloque completo está en curso.
 
 ## Límites, con honestidad
 
-- **Existen la capa física y la primera parte del entrenamiento del enlace.**
-  Un controlador PCIe completo necesita además el resto del entrenamiento
-  (arranque a 2.5 GT/s, cambio de velocidad, ecualización), la capa de enlace
-  de datos y la capa de transacciones.
-- **La prueba en placa revisa el núcleo contra sí mismo** por el lazo interno
-  de los transceptores: sin conector, sin cable, sin dispositivos de otro
-  fabricante. Demuestra la ruta de datos y las funciones de autorreparación en
-  transceptores reales; no demuestra la compatibilidad con dispositivos de
-  otros fabricantes.
-- **La primera corrida de la capa física usó un pequeño secuenciador de
-  prueba** para levantar el enlace; la máquina de entrenamiento del enlace ya
-  corre en la placa, pero solo su primera parte.
-- **Diseñado para PCI Express Gen4 / Gen5; las pruebas de compatibilidad con
+- **Solo existe la capa física.** Un controlador PCIe completo necesita las
+  capas de enlace de datos y de transacciones.
+- **En silicio hasta ahora:** 4 carriles a 16 Gb/s, el núcleo contra sí mismo
+  por el lazo interno de los transceptores. Sin conector, sin cable, sin
+  dispositivos de otro fabricante.
+- **El arranque a 2.5 GT/s, el cambio de velocidad y la ecualización solo están
+  demostrados en simulación.** La placa disponible hoy no puede cambiar su
+  velocidad de línea en marcha, y está limitada a cuatro carriles y a velocidad
+  Gen4.
+- **En la prueba de ecualización, la calificación del receptor viene de un
+  modelo,** no de un transceptor real.
+- **Las simulaciones ponen al núcleo contra sí mismo.** Demuestran que es
+  consistente, no que sea compatible con dispositivos de otros fabricantes.
+- **Diseñado para PCI Express de Gen1 a Gen5; las pruebas de compatibilidad con
   dispositivos comerciales son un hito posterior.**
-- **La placa disponible hoy** (Trenz TE0950) limita la prueba en silicio a
-  cuatro carriles y a velocidad Gen4. Gen5 y los 16 carriles se quedan en
-  simulación hasta tener una placa más grande; el mismo código sirve para
-  ambas.
 - **Los retimers** en el camino todavía no están soportados.
 
 ## Hoja de ruta
 
-1. **Hecho el 27 nov 2026, primer silicio:** 4 carriles a 16 Gb/s en la TE0950,
-   autoprueba y una corrida de una hora con cero errores. Lo siguiente en la
-   placa: la misma prueba por un cable externo.
-2. **Máquina de estados de entrenamiento del enlace:** primera parte hecha el
-   27 nov 2026 (el enlace sube solo, negociación de ancho, recuperación, en
-   silicio); después el arranque a 2.5 GT/s, el cambio de velocidad y la
-   ecualización.
-3. **Capa de enlace de datos con reenvío tolerante a la radiación.**
-4. **Capa de transacciones** sobre la red de 512 bits del chip
+1. **Hecho, 27 nov 2026, primer silicio:** 4 carriles a 16 Gb/s, enlace
+   entrenado por el núcleo, una hora con cero errores, autorreparación medida.
+2. **Hecho en simulación, 28 nov 2026, capa física completa:** las cinco
+   velocidades, negociación de velocidad, ecualización.
+3. **Siguiente:** timing de la capa física completa con 16 carriles;
+   ecualización en cada escalón de la subida; la prueba en placa por un cable
+   externo.
+4. **Capa de enlace de datos con reenvío tolerante a la radiación.**
+5. **Capa de transacciones** sobre la red de 512 bits del chip
    ([NOC_512](/es/projects/noc-512/)), Root Complex y Endpoint en un solo núcleo.
-5. **Más funciones contra la radiación:** retirar un carril dañado sin tirar el
+6. **Más funciones contra la radiación:** retirar un carril dañado sin tirar el
    enlace, monitoreo de salud por carril, reenlace rápido tras una
    perturbación.
-6. **Membresía en PCI-SIG y especificación;** pruebas contra dispositivos
+7. **Membresía en PCI-SIG y especificación;** pruebas contra dispositivos
    comerciales en una placa con conector PCIe y reloj de referencia de 100 MHz.
-7. **Gen5 y 16 carriles en una placa FPGA más grande**, y después el silicio
-   del Exxo A1.
+8. **Gen5 y 16 carriles en una placa FPGA más grande**, y después el silicio del
+   Exxo A1.
 
 ## Parte de la familia IP de Hercoss
 

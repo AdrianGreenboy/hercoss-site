@@ -76,7 +76,7 @@ bloques:
       1.6 Tb/s, PCIe Gen5 y convertidores rápidos, por carriles de 512 bits de
       latencia fija que corren en paralelo y llegan alineados.
     puntos:
-      - "En silicio FPGA: 3.19 billones de transferencias AXI4 en nueve corridas de una hora, cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs, 405,522 veces en una hora, sin perder una palabra."
+      - "En silicio FPGA: 3.19 billones de transferencias AXI4 en nueve corridas de una hora, cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs, más de 810,000 veces en silicio, sin perder una palabra."
       - "Plan del chip: 7.7 Tb/s en 19 circuitos protegidos; un nodo puede morir a plena carga sin perder una palabra (simulación)."
       - "AXI4 completo en todas partes; 16 puertos AXI4 de 512 bits hacia el tejido FPGA."
       - "Aislamiento en hardware: un PMP por núcleo y un IOPMP delante de cada maestro DMA."
@@ -91,7 +91,7 @@ bloques:
       en cada sentido.
     puntos:
       - "Gen5: 32 GT/s por carril."
-      - "Controlador propio de Hercoss, PCIE_G5: Gen4 y Gen5, de 1 a 16 carriles, COTS y rad-hard del mismo código; la capa física funciona en silicio a 4 × 16 Gb/s, una hora con cero errores; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior."
+      - "Controlador propio de Hercoss, PCIE_G5: diseñado para PCI Express de Gen1 a Gen5 (2.5 a 32 GT/s), de 1 a 16 carriles, COTS y rad-hard del mismo código; la capa física funciona en silicio a 4 × 16 Gb/s, una hora con cero errores; negociación de velocidad de 2.5 a 32 GT/s y ecualización en simulación; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior."
       - "Los bitstreams también se pueden cargar por PCIe."
 
   - id: enlaces
@@ -108,7 +108,7 @@ bloques:
       - "400G más en carriles NRZ: 1 × 400G, 4 × 100G, 8 × 50G o 16 × 25G / 10G."
       - "Base de tiempo común PTP / IEEE 802.1AS para todos los puertos."
       - "El IP Ethernet y SerDes propio de Hercoss ya funciona en FPGA contra tarjetas de red comerciales."
-      - "El núcleo 1.6TbE es propio de Hercoss, del MAC a la corrección de errores: en silicio FPGA, 312 mil millones de tramas en una hora con cero errores; idéntico bit a bit a los vectores del IEEE 802.3."
+      - "El núcleo 1.6TbE es propio de Hercoss, del MAC a la corrección de errores: en silicio FPGA, 312 mil millones de tramas en una hora con cero errores; 16 carriles en silicio a 326.4 Gb/s; el receptor 1.6T completo pasó más de 120 millones de palabras de código en emulación con cero errores silenciosos; idéntico bit a bit a los vectores del IEEE 802.3."
 
   - id: espacio
     nombre: "SpaceWire · 1553 · CAN"
@@ -189,16 +189,16 @@ fases:
         texto: "SpaceWire, MIL-STD-1553, CAN, UART, I²C, I³C, SPI, SD, PTP, criptografía post-cuántica, Ethernet 25G y 40G contra una tarjeta de red comercial, enlace SerDes de 103 Gb/s."
       - estado: hecho
         titulo: "Red en chip NOC_512: se repara sola en FPGA"
-        texto: "Nueve corridas de una hora, 3.19 billones de transferencias AXI4, cero errores; fallos corregidos en vivo; en silicio la red se repara sola alrededor de un switch muerto en ≈0.6 µs, 405,522 veces en una hora, sin perder una palabra. Plan del chip de 5 × 5 verificado en simulación."
+        texto: "Nueve corridas de una hora, 3.19 billones de transferencias AXI4, cero errores; fallos corregidos en vivo; en silicio la red se repara sola alrededor de un switch muerto en ≈0.6 µs, más de 810,000 veces en dos compilaciones, sin perder una palabra. Plan del chip de 5 × 5 verificado en simulación."
       - estado: hecho
         titulo: "Capa de enlace 1.6TbE en silicio"
-        texto: "MAC, PCS, FEC Reed-Solomon y alineación de carriles: 312 mil millones de tramas en una hora con cero errores, ráfagas de errores reparadas a velocidad completa, idéntica bit a bit a los vectores de referencia del IEEE."
+        texto: "MAC, PCS, FEC Reed-Solomon y alineación de carriles: 312 mil millones de tramas en una hora con cero errores, ráfagas de errores reparadas a velocidad completa, idéntica bit a bit a los vectores de referencia del IEEE; después, 16 carriles en silicio a 326.4 Gb/s y más de 120 millones de palabras de código por el receptor completo en emulación, cero errores silenciosos."
       - estado: hecho
         titulo: "Red en chip que se repara sola, en silicio y verificada formalmente"
-        texto: "Un switch apagado 405,522 veces en una hora, cada reparación en ≈0.6 µs, sin perder datos; nueve reglas de seguridad verificadas formalmente dentro de la profundidad comprobada."
+        texto: "Un switch apagado más de 810,000 veces en silicio, cada reparación en ≈0.6 µs, sin perder datos; nueve reglas de seguridad verificadas formalmente dentro de la profundidad comprobada."
       - estado: curso
         titulo: "Anillo para 16 núcleos y controlador de memoria DDRC_72"
-        texto: "Anillo de 17 estaciones a plena carga en silicio, 0 errores, prioridad de servicio fijada por software; controlador DDR4 que se repara solo, RTL v0.1 verificado en simulación."
+        texto: "Anillo de 17 estaciones a plena carga en silicio, 0 errores, prioridad de servicio fijada por software; capacidad que sigue al tráfico (−20 % de tiempo con carga, simulación); DDRC_72 que se repara solo, para DDR4 y después DDR5: 240 / 240 corridas de simulación, 0 errores de datos, 0 violaciones de timing JEDEC."
       - estado: curso
         titulo: "Arquitectura y RTL del A1"
         texto: "RTL del SoC con el clúster RV128IMAC; regresión en simulación; revisión de cada núcleo IP para el chip."

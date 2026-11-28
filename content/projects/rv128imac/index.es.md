@@ -13,6 +13,7 @@ datos:
   - "214 / 214 en silicio"
   - "Anillo de 17 estaciones en silicio"
   - "Prioridad fijada por software"
+  - "Capacidad adaptativa: −20 % con carga (simulación)"
 ---
 
 {{< stats >}}
@@ -27,6 +28,68 @@ El anillo de núcleos y las innovaciones de esta página están en proceso de
 patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 29 de noviembre: capacidad que sigue al tráfico {#adaptive}
+
+**En un anillo de 16 estaciones saturado, el trabajo de hash del procesador
+termina 20 % antes bajo carga, su bucle más lento corre 2.3 veces más rápido y
+nadie más lo paga.** Estos resultados son de **simulación exacta al ciclo**,
+revisada instrucción por instrucción contra un modelo de referencia. La
+compilación en silicio está corriendo ahora.
+
+{{< stats >}}
+{{< stat "−20 %" "de tiempo del trabajo a plena carga, en simulación" >}}
+{{< stat "2.3×" "más rápido el bucle más lento" >}}
+{{< stat "−1 %" "de tráfico de fondo: el resto del anillo sigue moviéndose" >}}
+{{< stat "14 / 14" "fallos inyectados a propósito, detectados" >}}
+{{< /stats >}}
+
+En cualquier interconexión compartida, cada emisor tiene permitida una
+cantidad fija de tráfico en vuelo hacia cada receptor. Si es baja, un núcleo
+que envía datos a un acelerador se arrastra, porque la distancia en el anillo
+se convierte en espera. Si es alta, cada estación carga memoria que está vacía
+casi todo el tiempo.
+
+**La fábrica HERCOSS ya no toma esa decisión en tiempo de diseño. La capacidad
+sigue al tráfico, automáticamente:** un par de estaciones que está transmitiendo
+recibe más espacio mientras dura el flujo, y lo devuelve solo cuando el flujo
+termina. El software no hace nada: ni llamada de configuración, ni cierre, ni
+ajuste. Es un enfoque que no hemos visto en otra parte.
+
+{{< fig "rv-adaptive.es.svg" "Un núcleo de procesador calcula el hash de 1 MiB con el acelerador SHA-3 mientras 14 estaciones de tráfico saturan el anillo. Simulación exacta al ciclo." >}}
+
+| En simulación exacta al ciclo | Antes | Con capacidad adaptativa |
+|---|---|---|
+| Trabajo completo | 723,586 ciclos | **577,139 (−20 %)** |
+| Bucle de hash más lento | 30.1 ciclos por 8 bytes | **13.3 (2.3× más rápido)** |
+| Bucle de hash más rápido | 7.36 | 7.11 |
+| Tráfico de fondo por ciclo | 0.641 mensajes | 0.633 (−1 %) |
+
+**Cómo se verificó, en simulación:**
+
+- **14 fallos deliberados** inyectados en la nueva lógica, uno a la vez. Los
+  testbenches detectan los 14.
+- **Las cuentas cuadran exactamente después de cada corrida:** nada de
+  capacidad perdida, duplicada ni retenida.
+- **Sigue funcionando con la reserva adaptativa al mínimo:** más lento, nunca
+  atascado.
+- **La regresión completa pasa con la función activada y desactivada:**
+  núcleos, cachés, tres sistemas operativos, ambos tamaños de palabra, el
+  anillo.
+
+{{< detalle "Para los amantes de los chips: la primera versión empeoró dos números" >}}
+La primera versión de esta función aceleró el bucle principal y empeoró otros
+dos números en 14 %. La regresión lo mostró el mismo día. Nuestra primera
+explicación era incorrecta, y una medición lo dijo; la segunda medición
+encontró la causa real, y la corrección lo recuperó todo y más. La tabla de
+arriba es la versión posterior. No publicamos un número hasta que el mismo
+banco de pruebas que encontró el problema dice que ya no está.
+{{< /detalle >}}
+
+**Alcance, con honestidad:** la ganancia se mide para un núcleo que envía datos
+a un acelerador en un anillo cargado; en un anillo vacío o corto es de unos
+pocos por ciento. El prototipo tiene un núcleo de procesador real y estaciones
+de tráfico, no 16 núcleos reales.
 
 ## Nuevo, 27 de noviembre: el software decide quién va primero {#priority}
 

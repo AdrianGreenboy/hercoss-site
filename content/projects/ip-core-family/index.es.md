@@ -3,7 +3,7 @@ title: "Familia de núcleos IP"
 layout: article
 weight: 12
 estado: "La mayoría de los núcleos validados en silicio FPGA · En camino a ser el Exxo A1"
-summary: "La biblioteca propia de bloques de hardware de Hercoss, escrita en VHDL-2008: un procesador RISC-V de 128 bits, una red en chip que se repara sola, un núcleo Ethernet de 1.6 Tb/s, un controlador DDR4 que se repara solo, IA, RF, buses espaciales y criptografía post-cuántica. La mayoría ya están validados en silicio FPGA; juntos se convierten en el HERCOSS Exxo A1."
+summary: "La biblioteca propia de bloques de hardware de Hercoss, escrita en VHDL-2008: un procesador RISC-V de 128 bits, una red en chip que se repara sola, un núcleo Ethernet de 1.6 Tb/s, un controlador de memoria DDR4 / DDR5 que se repara solo, un controlador PCI Express, IA, RF, buses espaciales y criptografía post-cuántica. La mayoría ya están validados en silicio FPGA; juntos se convierten en el HERCOSS Exxo A1."
 datos:
   - "VHDL-2008"
   - "Simulación + hardware real"
@@ -16,19 +16,19 @@ seotitle: "Núcleos IP espaciales: SpaceWire, MIL-STD-1553, CAN, Ethernet, PQC �
 
 {{< stats >}}
 {{< stat "129 MB/s" "RV128IMAC: SHA-3 en hardware desde Linux sin driver, ~140× el software" >}}
-{{< stat "≈0.6 µs" "NOC_512: se repara sola alrededor de un switch muerto, 405,522 veces en una hora, 0 palabras perdidas" >}}
-{{< stat "312 mil mill." "ETH_1T6: tramas Ethernet 1.6T en una hora, cero errores, ráfagas corregidas" >}}
-{{< stat "1 chip" "DDRC_72: un chip de memoria completo puede morir y los datos siguen correctos (simulación)" >}}
+{{< stat "≈0.6 µs" "NOC_512: se repara sola alrededor de un switch muerto, más de 810,000 veces en silicio, 0 palabras perdidas" >}}
+{{< stat "120 M+" "ETH_1T6: palabras de código por el receptor 1.6T completo en emulación, cero errores silenciosos" >}}
+{{< stat "DDR4 + DDR5" "DDRC_72: un solo controlador que se repara solo para ambas generaciones de memoria; un chip entero puede morir y los datos siguen correctos (simulación)" >}}
 {{< /stats >}}
 
 | Núcleo | Qué hace | Último resultado | Estado | Página |
 |---|---|---|---|---|
-| **RV128IMAC** | Procesador RISC-V de 128 bits, los 16 núcleos del A1 | Linux 6.6 SMP; llamadas entre CPUs en 1.35 µs; SHA-3 a 129 MB/s sin driver; 214/214 pruebas en placa | Validado en FPGA | [Ver](/es/projects/rv128imac/) |
+| **RV128IMAC** | Procesador RISC-V de 128 bits, los 16 núcleos del A1 | Linux 6.6 SMP; llamadas entre CPUs en 1.35 µs; SHA-3 a 129 MB/s sin driver; 214/214 pruebas en placa; capacidad del anillo que sigue al tráfico, −20 % de tiempo con carga (simulación) | Validado en FPGA | [Ver](/es/projects/rv128imac/) |
 | **Anillo de núcleos** | Núcleos y aceleradores se llaman directamente | Anillo de 17 estaciones en silicio a plena carga: ~9 M de mensajes por corrida, 0 errores; el software fija la prioridad en ejecución, trabajo crítico un 36 % antes | Validado en FPGA (17 estaciones) | [Ver](/es/projects/rv128imac/#priority) |
-| **NOC_512** | Red en chip de 512 bits que se repara sola | Se repara sola en ≈0.6 µs, 405,522 fallas en una hora, 0 de más de 160 mil millones de palabras perdidas; verificada formalmente | Validado en FPGA (2 × 2) | [Ver](/es/projects/noc-512/) |
-| **ETH_1T6** | Ethernet de 1.6 Tb/s: MAC, PCS, FEC, alineación de carriles | 312 mil millones de tramas en una hora, 0 errores; de 1 a 15 errores de símbolo corregidos; idéntico bit a bit a los vectores del IEEE | Validado en FPGA (a escala) | [Ver](/es/projects/eth-1t6/) |
-| **DDRC_72** | Controlador de memoria DDR4 que se repara solo, hasta 128 GiB | 0 errores de datos y 0 violaciones de timing JEDEC, con un chip de memoria muerto y una fila fallando | Simulación | [Ver](/es/projects/ddrc-72/) |
-| **PCIE_G5** | PCI Express Gen4 / Gen5, 1–16 carriles, COTS y rad-hard; diseñado para reparar en el lugar las perturbaciones comunes por partículas | Capa física en silicio a 4 × 16 Gb/s: una hora, 389.8 mil millones de palabras, 0 errores; perturbaciones del receptor reparadas en microsegundos sin salir del modo de datos; el enlace se entrena solo y sigue al apagar un carril | Validado en FPGA (capa física + primera parte del entrenamiento, 4 carriles) | [Ver](/es/projects/pcie-g5/) |
+| **NOC_512** | Red en chip de 512 bits que se repara sola | Se repara sola en ≈0.6 µs: más de 810,000 fallas en dos compilaciones, 0 palabras perdidas; opción con triple redundancia completa a 344 MHz; verificada formalmente dentro de la profundidad comprobada | Validado en FPGA (2 × 2) | [Ver](/es/projects/noc-512/) |
+| **ETH_1T6** | Ethernet de 1.6 Tb/s: MAC, PCS, FEC, alineación de carriles | Silicio: 312 mil millones de tramas en una hora, 0 errores; 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 120 millones de palabras de código, 0 errores silenciosos | Validado en FPGA (a escala + estructura de 16 carriles) | [Ver](/es/projects/eth-1t6/) |
+| **DDRC_72** | Controlador de memoria que se repara solo, DDR4 hoy y DDR5 después, hasta 128 GiB | 240 / 240 corridas de simulación, 0 errores de datos, 0 violaciones de timing JEDEC, con un chip de memoria muerto y una fila fallando | Simulación | [Ver](/es/projects/ddrc-72/) |
+| **PCIE_G5** | PCI Express diseñado para Gen1 a Gen5 (2.5–32 GT/s), 1–16 carriles, COTS y rad-hard; diseñado para reparar en el lugar las perturbaciones comunes por partículas | Silicio: 4 × 16 Gb/s, una hora, 389.8 mil millones de palabras, 0 errores; perturbaciones del receptor reparadas en microsegundos. Simulación: capa física completa, negociación de velocidad y ecualización, 82 / 82 corridas | Capa física en FPGA (4 carriles) + simulación | [Ver](/es/projects/pcie-g5/) |
 | **NPU + acelerador AOCS** | IA a bordo y control de actitud | 0.333 ms por imagen; MPC de 70 × 70 idéntico bit a bit de la simulación al silicio | Validado en FPGA | [Ver](/es/projects/onboard-ai/) |
 | **Front-end de RF + cadena ADC** | Radio definida por software y ADC de alta resolución | DDC/DUC idéntico bit a bit en seis dominios; ~16.4–18.9 bits efectivos | Validado en FPGA | [Ver](/es/projects/rf/) |
 | **SerDes, Ethernet 25G/40G, PTP** | Enlaces de alta velocidad | Enlace de 103 Gb/s, 0 errores en 1 h; 40GbE contra una NIC comercial | Validado en FPGA | [Ver](/es/projects/high-speed-links/) |
@@ -59,7 +59,7 @@ construidos con IP ya validado en FPGA. El [RV128IMAC](/es/projects/rv128imac/)
 se convierte en los dieciséis procesadores del chip, unidos por su propio
 anillo; los núcleos SerDes, PCS, MAC y PTP y [ETH_1T6](/es/projects/eth-1t6/)
 son su Ethernet de hasta 1.6 Tb/s; [NOC_512](/es/projects/noc-512/) es la red
-que se repara sola y que los conecta a todos; [DDRC_72](/es/projects/ddrc-72/) es su controlador de memoria DDR4 que se repara solo, verificado en simulación y con la síntesis en FPGA como siguiente paso; y [PCIE_G5](/es/projects/pcie-g5/), el miembro más nuevo, iniciado el 27 de noviembre de 2026, se convierte en sus tres puertos PCIe Gen5 x16.
+que se repara sola y que los conecta a todos; [DDRC_72](/es/projects/ddrc-72/) es su controlador de memoria que se repara solo, para DDR4 hoy y DDR5 después, verificado en simulación y con la síntesis en FPGA como siguiente paso; y [PCIE_G5](/es/projects/pcie-g5/), el miembro más nuevo, iniciado el 27 de noviembre de 2026, se convierte en sus tres puertos PCIe Gen5 x16.
 
 Cada núcleo se está revisando ahora para el chip, con una convención común de
 registros e interfaces AXI4 completas, y con funciones de vuelo como el borrado

@@ -70,8 +70,8 @@
   cat: "Storage and sensors"
   estado: pending
   detalle: "1 differential channel each, up to 4 MS/s"
-- nombre: "DDRC_72 DDR4 controller"
+- nombre: "DDRC_72 memory controller (DDR4, DDR5 next)"
   n: 2
   cat: "Memory"
   estado: design
-  detalle: "Self-healing, 64-bit + 8-bit ECC, up to 128 GiB each"
+  detalle: "Self-healing, 64-bit + 8-bit ECC, up to 128 GiB each; DDR5 planned"

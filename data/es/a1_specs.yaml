@@ -62,7 +62,7 @@
   - - Tolerancia a fallos de la NoC
     - Corrección de errores, control tolerante a fallos, circuitos de flujo y búferes protegidos, enrutamiento que se repara solo, plano de flujo que se repara solo
     - proven
-    - 'En silicio FPGA: se repara sola alrededor de un switch muerto en ≈0.6 µs, 405,522 fallas en una hora, 0 palabras perdidas; lógica de autorreparación verificada formalmente; escala de chip en simulación; aún sin pruebas con haz'
+    - 'En silicio FPGA: se repara sola alrededor de un switch muerto en ≈0.6 µs, más de 810,000 fallas en dos compilaciones, 0 palabras perdidas; lógica de autorreparación verificada formalmente; escala de chip en simulación; aún sin pruebas con haz'
   - - Procesador ↔ tejido
     - 16 puertos AXI4 de 512 bits (4 por cuadrante, uno coherente ACE-Lite)
     - pending
@@ -76,9 +76,9 @@
     - design
     - ''
   - - Memoria externa
-    - 2 × controladores DDR4 DDRC_72 que se reparan solos, 64 bits + 8 bits de ECC cada uno, hasta 128 GiB cada uno; sobrevive a un chip de memoria muerto
+    - 2 × controladores de memoria DDRC_72 que se reparan solos (DDR4 hoy, DDR5 en la hoja de ruta), 64 bits + 8 bits de ECC cada uno, hasta 128 GiB cada uno; sobrevive a un chip de memoria muerto
     - design
-    - 'RTL v0.1 verificado en simulación: 0 errores de datos, 0 violaciones de timing JEDEC'
+    - '240 / 240 corridas de simulación: 0 errores de datos, 0 violaciones de timing JEDEC'
 - grupo: Tejido FPGA
   filas:
   - - Lógica
@@ -122,7 +122,7 @@
   - - Ethernet (TSN)
     - 'Hasta ~2 Tbps a la vez: 1 × 1.6TbE (o 2 × 800G, 4 × 400G, 8 × 200G) + 400G en NRZ (1 × 400G, 4 × 100G, 8 × 50G, 16 × 25G / 10G) + 1 × 1G de gestión'
     - design
-    - 'MAC/PCS de 25G y 40G validados contra una NIC comercial; capa de enlace 1.6T (MAC, PCS, FEC, alineación de carriles) en silicio FPGA: 312 mil millones de tramas en una hora, cero errores; ancho completo en simulación'
+    - 'MAC/PCS de 25G y 40G validados contra una NIC comercial; capa de enlace 1.6T (MAC, PCS, FEC, alineación de carriles) en silicio FPGA: 312 mil millones de tramas en una hora, cero errores; estructura de 16 carriles en silicio a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias; receptor 1.6T completo en emulación: más de 120 millones de palabras de código, 0 errores silenciosos'
   - - Base de tiempo
     - PTP / IEEE 802.1AS común para todos los puertos Ethernet
     - proven
@@ -130,7 +130,7 @@
   - - PCIe
     - 3 × Gen5 x16 (48 carriles)
     - design
-    - 'Controlador propio PCIE_G5 en desarrollo: capa física en silicio a 4 × 16 Gb/s, una hora, 0 errores'
+    - 'Controlador propio PCIE_G5 en desarrollo: capa física en silicio a 4 × 16 Gb/s, una hora, 0 errores; negociación de Gen1 a Gen5 y ecualización en simulación'
   - - Acceso desde el tejido
     - El tejido FPGA puede manejar cada carril de los transceptores
     - pending

@@ -13,6 +13,7 @@ datos:
   - "214 / 214 on silicon"
   - "17-station ring on silicon"
   - "Priority set by software"
+  - "Adaptive capacity: −20 % under load (simulation)"
 ---
 
 {{< stats >}}
@@ -27,6 +28,65 @@ The core fabric and the innovations on this page are in the patent process.
 This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
+
+## New on 29 November: capacity that follows the traffic {#adaptive}
+
+**On a saturated 16-station ring, the processor's hashing job finishes 20 %
+sooner under load, its slowest loop runs 2.3 times faster, and nobody else pays
+for it.** These results are from **cycle-accurate simulation**, checked
+instruction by instruction against a reference model. The silicon build is
+running now.
+
+{{< stats >}}
+{{< stat "−20 %" "job time under full load, in simulation" >}}
+{{< stat "2.3×" "faster slowest loop" >}}
+{{< stat "−1 %" "background traffic: the rest of the ring keeps moving" >}}
+{{< stat "14 / 14" "deliberately injected faults caught" >}}
+{{< /stats >}}
+
+On any shared interconnect, each sender is allowed a fixed amount of traffic in
+flight towards each receiver. Set it low and a core that streams data to an
+accelerator crawls, because distance on the ring turns into waiting. Set it
+high and every station carries memory that sits empty almost all the time.
+
+**The HERCOSS fabric no longer makes that choice at design time. Capacity
+follows the traffic, automatically:** a pair of stations that is streaming gets
+more room while the stream lasts, and gives it back by itself when the stream
+ends. Software does nothing: no setup call, no teardown, no tuning. It is an
+approach we have not seen elsewhere.
+
+{{< fig "rv-adaptive.svg" "One processor core hashing 1 MiB through the SHA-3 accelerator while 14 traffic stations saturate the ring. Cycle-accurate simulation." >}}
+
+| In cycle-accurate simulation | Before | With adaptive capacity |
+|---|---|---|
+| Whole job | 723,586 cycles | **577,139 (−20 %)** |
+| Slowest hashing loop | 30.1 cycles per 8 bytes | **13.3 (2.3× faster)** |
+| Best hashing loop | 7.36 | 7.11 |
+| Background traffic per cycle | 0.641 messages | 0.633 (−1 %) |
+
+**How it was verified, in simulation:**
+
+- **14 deliberate faults** injected into the new logic, one at a time. All 14
+  are caught by the testbenches.
+- **The books balance exactly after every run:** no capacity lost, none
+  duplicated, none kept.
+- **It still works with the adaptive reserve cut to its minimum:** slower,
+  never stuck.
+- **The full regression passes with the feature on and off:** cores, caches,
+  three operating systems, both word sizes, the ring.
+
+{{< detalle "For chip enthusiasts: the first version made two numbers worse" >}}
+The first version of this feature sped up the main loop and made two other
+numbers 14 % worse. The regression showed it the same day. Our first
+explanation was wrong, and a measurement said so; the second measurement found
+the real cause, and the fix recovered everything and more. The table above is
+the version after that. We do not publish a number until the same test bench
+that found the problem says it is gone.
+{{< /detalle >}}
+
+**Scope, honestly:** the gain is measured for a core streaming to an
+accelerator on a loaded ring; on an idle or short ring it is a few percent. The
+prototype has one real processor core and traffic stations, not 16 real cores.
 
 ## New on 27 November: software decides who goes first {#priority}
 

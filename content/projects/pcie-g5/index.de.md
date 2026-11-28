@@ -2,43 +2,47 @@
 title: "PCIE_G5: PCIe Gen5 für die Raumfahrt, eine Verbindung, die sich selbst repariert"
 layout: article
 weight: 8
-estado: "In Entwicklung · Physical Layer und erster Teil des Link-Trainings laufen auf Silizium, eine Stunde fehlerfrei (27. Nov. 2026)"
+estado: "In Entwicklung · Physical Layer vollständig · 4 × 16 Gbit/s auf Silizium, eine Stunde fehlerfrei · Aushandlung Gen1 bis Gen5 in der Simulation (29. Nov. 2026)"
 hidecover: true
-seotitle: "PCIE_G5: europäische PCI-Express-Gen4/Gen5-Controller-IP für die Raumfahrt — Hercoss"
-summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben. Ein Core deckt Gen4 und Gen5 ab, von 1 bis 16 Lanes, in einer kommerziellen und einer strahlungsgehärteten Version aus derselben Quelle, und er ist so ausgelegt, dass die häufigsten Störungen durch Teilchen an Ort und Stelle repariert werden, während die Daten weiterfließen. Am ersten Tag lief er auf echten Transceivern: vier Lanes mit 16 Gbit/s, eine Stunde, null Fehler. Am selben Abend trainierte sich die Verbindung auf dem Board selbst und lief auf zwei Lanes weiter, als eine abgeschaltet wurde."
+seotitle: "PCIE_G5: europäische PCI-Express-Gen1–Gen5-Controller-IP für die Raumfahrt — Hercoss"
+summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben. Ein Core deckt alle fünf Raten ab, von 2,5 GT/s bis 32 GT/s, auf 1 bis 16 Lanes, in einer kommerziellen und einer strahlungsgehärteten Version aus einer Quelle. Zwei Tage von der ersten Codezeile bis zu einer selbst trainierten Verbindung, die fehlerfrei auf echten Transceivern läuft, mit Strahlungs-Selbstreparatur in Mikrosekunden gemessen."
 datos:
-  - "Gen4 + Gen5 · 16 / 32 GT/s"
+  - "Gen1 bis Gen5 · 2,5 bis 32 GT/s"
   - "1 bis 16 Lanes"
-  - "COTS und Rad-hard aus einer Quelle"
   - "Silizium: 4 × 16 Gbit/s, 1 Stunde, 0 Fehler"
-  - "Verbindung trainiert sich auf Silizium selbst"
-  - "50 / 50 Simulationsläufe bestanden"
-  - "286 MHz auf FPGA, Gen5 braucht ~246"
+  - "Selbstreparatur in µs, auf Silizium"
+  - "82 / 82 Simulationsläufe bestanden"
 ---
 
 {{< stats >}}
-{{< stat "0" "Fehler in einer Stunde auf Silizium: 389.812.475.855 Testwörter bei 4 × 16,0 Gbit/s, jedes korrekt empfangen" >}}
-{{< stat "~4 µs" "um eine Störung in einem Empfänger auf Silizium zu reparieren, ohne den Datenmodus zu verlassen; die Standardlösung dauert Millisekunden" >}}
-{{< stat "~504 Gbit/s" "Nutzlast pro Richtung durch einen Gen5-x16-Port; drei davon im Exxo A1 geplant" >}}
-{{< stat "286 MHz" "auf dem FPGA nach einer Redesign-Runde, über den ~246 MHz, die Gen5 braucht" >}}
+{{< stat "2 Tage" "von der ersten Codezeile bis zu einer selbst trainierten Verbindung, die fehlerfrei auf echten Transceivern läuft" >}}
+{{< stat "0" "Fehler in einer Stunde auf Silizium: 389.812.506.472 Wörter bei 4 × 16,0 Gbit/s, auf der vom Core selbst trainierten Verbindung" >}}
+{{< stat "~4 µs" "um eine Störung in einem Empfänger auf Silizium zu reparieren, ohne den Datenmodus zu verlassen; ein Standard-Neutraining dauert Millisekunden" >}}
+{{< stat "2,5 → 32" "GT/s: Die Verbindung steigt auf die höchste Rate, die beide Seiten können, in der Simulation" >}}
 {{< /stats >}}
 
 {{< aviso "Patentprüfung läuft" >}}
-Die Selbstreparaturfunktionen von PCIE_G5 befinden sich in der Patentprüfung.
-Diese Seite zeigt, was sie erreichen sollen und wo sie stehen; wie sie
-funktionieren, wird nicht veröffentlicht.
+Die unten aufgeführten neuen Funktionen von PCIE_G5 befinden sich in der
+Patentprüfung. Diese Seite sagt, was sie tun und was gemessen wurde, nie wie
+sie funktionieren.
 {{< /aviso >}}
 
 ## Was es ist
 
 **PCIE_G5 ist Hercoss' eigener PCI-Express-Controller-Core** für den FPGA-SoC
 [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/), von Grund auf in VHDL-2008
-geschrieben. Ein Core deckt **Gen4 (16 GT/s) und Gen5 (32 GT/s) ab, von 1 bis
-16 Lanes**, und er entsteht in zwei Versionen aus derselben Quelle: einer
-kommerziellen (COTS) und einer strahlungsgehärteten für die Raumfahrt. Der Plan
-des Exxo A1 sieht **drei PCIe-Gen5-x16-Ports** vor.
+geschrieben. Ein Core deckt **alle fünf Raten ab, von 2,5 GT/s (Gen1) bis
+32 GT/s (Gen5), auf 1 bis 16 Lanes**, und er entsteht in zwei Versionen aus
+derselben Quelle: einer kommerziellen (COTS) und einer strahlungsgehärteten für
+die Raumfahrt. Der Plan des Exxo A1 sieht **drei PCIe-Gen5-x16-Ports** vor.
 
-Die Entwicklung begann am 27. November 2026. **Am selben Tag** wurden der logische Teil des Physical Layer und seine Transceiver-Schnittstelle geschrieben, bestanden die Simulation **und liefen auf echten Transceivern: vier Lanes mit je 16 Gbit/s auf einem AMD-Versal-Board, eine Stunde mit null Fehlern.** Am selben Abend lief auf demselben Board der erste Teil des Link-Trainings: **Die Verbindung trainiert sich selbst, und wird eine Lane unter Verkehr abgeschaltet, kommt sie auf zwei Lanes zurück.**
+Die Entwicklung begann am 27. November 2026. **Am ersten Tag lief der Physical
+Layer auf echten Transceivern:** vier Lanes mit je 16 Gbit/s auf einem
+AMD-Versal-Board, die Verbindung vom Core selbst trainiert, eine Stunde mit
+null Fehlern. **Nach zwei Tagen existiert der vollständige Physical Layer:** Die
+Verbindung startet mit 2,5 GT/s, handelt Breite und Geschwindigkeit aus,
+führt die Equalization durch und steigt auf die höchste Rate, die beide Seiten
+können, bis 32 GT/s. Dieser Aufstieg ist in der Simulation bewiesen.
 
 {{< fig "pcie-a1.de.svg" "Wo PCIE_G5 im HERCOSS Exxo A1 sitzt: drei Gen5-x16-Ports zwischen dem 512-Bit-Netz des Chips und der Außenwelt. Plan." >}}
 
@@ -46,30 +50,47 @@ Die Entwicklung begann am 27. November 2026. **Am selben Tag** wurden der logisc
 
 **Über PCIe spricht ein Chip mit dem Rest des Rechners:** Speicher,
 Beschleuniger, Netzwerkkarten und andere Prozessoren. Ein Gen5-x16-Port trägt
-etwa **504 Gbit/s Nutzlast pro Richtung.** Für den Rechner eines Raumfahrzeugs
-heißt das: Halbleiterspeicher, KI-Beschleuniger und Nutzlastprozessoren mit
-voller Geschwindigkeit angebunden.
+etwa **504 Gbit/s Nutzlast pro Richtung.**
 
-**Ein eigener Controller verändert Wirtschaftlichkeit und Risiko:**
-
-- **Keine Lizenzgebühr pro Chip.** Jeder ausgelieferte Exxo A1 trägt drei
-  dieser Ports, ohne sie erneut zu bezahlen.
+- **Keine Lizenzgebühr pro Chip.** Jeder Exxo A1 trägt drei dieser Ports, ohne
+  sie erneut zu bezahlen.
 - **Volle Kontrolle über die strahlungsgehärtete Version.** Ein zugekaufter
   Controller ist eine Blackbox; unseren können wir dort härten, wo die
   Raumfahrt es verlangt.
 - **Eine europäische Quelle** für einen Block, der normalerweise bei einer
   Handvoll IP-Anbieter gekauft wird.
+- **Für die Raumfahrt gebaut.** Ein Teilchentreffer kann eine
+  Hochgeschwindigkeitsverbindung aus dem Takt bringen. Eine Standardverbindung
+  stoppt dann und trainiert neu, was Millisekunden dauert. PCIE_G5 ist so
+  ausgelegt, dass die häufigsten dieser Störungen **lokal in Mikrosekunden
+  repariert** werden, während die Daten auf den anderen Lanes weiterfließen.
 
-## Eine Verbindung, die sich selbst repariert
+## Was an diesem Core neu ist
 
-Im All kann ein einzelnes Teilchen eine Lane einer Hochgeschwindigkeitsverbindung
-aus dem Takt bringen. **Eine Standardverbindung stoppt dann und trainiert neu:**
-Alle Lanes verstummen, das Gerät am anderen Ende bemerkt es, und das System
-wartet.
+1. **Eine Lane, die sich selbst repariert.** Zwei Arten von Empfängerstörungen,
+   die normalerweise die ganze Verbindung zum Neutraining zwingen, repariert
+   die Lane selbst. *Auf Silizium:* etwa 4 und etwa 7 µs Ausfall, nur auf der
+   betroffenen Lane; die Verbindung hat den Datenmodus nie verlassen. Auf der
+   selbst trainierten Verbindung wiederholt: null Link-Recoveries.
+2. **Eine Verbindung, die eine tote Lane übersteht.** Wurde eine von vier Lanes
+   unter Verkehr abgeschaltet, kam die Verbindung nach 25 ms auf zwei Lanes
+   zurück, ohne das Link-Training von vorne zu beginnen. *Auf Silizium.*
+3. **Lanes, die sich selbst wieder ausrichten.** Bei den niedrigeren Raten
+   richtet der Empfänger alle Lanes im laufenden Datenstrom neu aus, wenn eine
+   Lane eine Markierung verliert. *In der Simulation, 1 bis 16 Lanes.*
+4. **Ein Takt von 2,5 bis 32 GT/s.** Beide Leitungscodierungen laufen mit
+   demselben Core-Takt, sodass ein Geschwindigkeitswechsel im Core keine Takte
+   umschaltet. *In der Simulation; Timing auf dem FPGA geschlossen.*
+5. **Equalization, die zu jedem Transceiver passt.** Der Core führt die gesamte
+   Aushandlung und fragt den Empfänger nur nach einer Zahl: wie gut es gerade
+   ist. Derselbe Core kann deshalb auf einem FPGA-Transceiver oder auf
+   Hercoss' eigenem analogen Frontend im Chip sitzen. *In der Simulation.*
+6. **COTS und strahlungsgehärtet aus einer Quelle.** Die Härtungsfunktionen
+   sind Schalter desselben Codes, kein zweites Design.
 
-**PCIE_G5 ist so ausgelegt, dass die häufigsten dieser Störungen lokal repariert
-werden**, auf der getroffenen Lane, **während die Daten auf den anderen Lanes
-weiterfließen und ohne dass das Gerät am anderen Ende es bemerkt.** Das ist die Absicht, und **auf Silizium gilt sie bereits für die bisher getesteten Fehler.**
+*Geplant, noch nicht geschrieben:* eine beschädigte Lane ganz ohne
+Unterbrechung stilllegen, Zustandsüberwachung pro Lane und ein
+strahlungstoleranter Replay-Puffer im Data Link Layer.
 
 {{< fig "pcie-upset.de.svg" "Die Absicht im Vergleich. Links: Eine Standardverbindung stoppt auf allen Lanes. Rechts: PCIE_G5 repariert die getroffene Lane lokal, während die anderen weiterlaufen, so auf Silizium gemessen. Konzept, nicht maßstäblich." >}}
 
@@ -77,16 +98,20 @@ weiterfließen und ohne dass das Gerät am anderen Ende es bemerkt.** Das ist di
 
 Am 27. November 2026, dem Tag, an dem die Entwicklung begann, lief PCIE_G5 auf
 einem Trenz-TE0950-Board mit einem AMD-Versal-Baustein: **vier Lanes mit je
-16,0000 Gbit/s (gemessen)**, die Transceiver in interner Schleife.
+16,0000 Gbit/s (gemessen)**, die Transceiver in interner Schleife. Alle Werte
+in diesem Abschnitt sind **auf Silizium** gemessen.
 
-{{< fig "pcie-hour.de.svg" "Der einstündige Lauf auf Silizium: 389.812.475.855 Testwörter gesendet und genauso viele korrekt empfangen, auf allen vier Lanes." >}}
+{{< fig "pcie-hour.de.svg" "Der einstündige Lauf des reinen Datenpfads: 389.812.475.855 Testwörter gesendet und genauso viele korrekt empfangen, auf allen vier Lanes." >}}
 
-- **389.812.475.855 Testwörter** in einer Stunde gesendet und genauso viele
-  korrekt empfangen. **Null fehlerhaft, null verloren, null Fehler jeder Art
-  auf jeder Lane.**
-- Etwa **200 Terabit geprüfte Nutzlast bei 55,4 Gbit/s** und 2,3 × 10¹⁴ Bit auf
-  der Leitung: eine **Bitfehlerrate unter 1,3 × 10⁻¹⁴** (95 % Konfidenz).
-- Der FPGA-Build erfüllte das Timing mit 1,5 ns Reserve bei 125 MHz.
+- **Einstündiger Lauf auf der vom Core selbst trainierten Verbindung:**
+  389.812.506.472 Testwörter gesendet und genauso viele korrekt empfangen.
+  **Null Fehler jeder Art auf jeder Lane, null Link-Recoveries.** 2,3 × 10¹⁴
+  Bit auf der Leitung: eine **Bitfehlerrate unter 1,3 × 10⁻¹⁴** (95 %
+  Konfidenz). Nutzlast bei 55,4 Gbit/s geprüft.
+- Ein früherer einstündiger Lauf des reinen Datenpfads am selben Tag:
+  389.812.475.855 Wörter, dasselbe Ergebnis.
+- Der FPGA-Build des Board-Tests erfüllte das Timing mit 1,4 ns Reserve bei
+  125 MHz.
 
 ### Dann haben wir absichtlich zugeschlagen
 
@@ -99,122 +124,112 @@ einem Trenz-TE0950-Board mit einem AMD-Versal-Baustein: **vier Lanes mit je
 | Bit-Slip in der Taktrückgewinnung einer Lane | **Vom Empfänger selbst repariert**; 724 Wörter verloren (etwa 7 µs); die Verbindung hat den Datenmodus nie verlassen |
 | Neutraining unter Verkehr | 54 Millionen Wörter, keines fehlerhaft oder verloren |
 
-**Bei jeder Injektion meldete nur die betroffene Lane etwas; die anderen drei
-blieben bei null.** Die Standardlösung für die Descrambler-Störung und den
-Bit-Slip ist eine Link-Recovery, die Millisekunden dauert. PCIE_G5 hat sie in
-Mikrosekunden repariert und die Verbindung im Datenmodus gehalten. Die während
-eines Ausfalls getroffenen Wörter sind der einzige Verlust; der Data Link Layer,
-der noch nicht geschrieben ist, wird sie erneut senden.
-
-## Link-Training auf Silizium: Die Verbindung trainiert sich selbst
-
-Am selben Abend lief auf demselben Board der erste Teil des
-**Link-Training-Zustandsautomaten** auf Silizium. Der Port ist dabei über die
-Transceiver mit sich selbst verbunden.
-
-{{< stats >}}
-{{< stat "x4" "die Verbindung trainiert sich selbst auf vier Lanes und trägt Daten" >}}
-{{< stat "0" "Fehler und 0 Link-Recoveries in einer Stunde auf der trainierten Verbindung: 389.812.506.472 Wörter" >}}
-{{< stat "25 ms" "bis zur Rückkehr auf zwei Lanes, nachdem eine Lane unter laufender Verbindung abgeschaltet wurde" >}}
-{{< stat "0" "Link-Recoveries, als die beiden Selbstreparaturfälle auf der trainierten Verbindung wiederholt wurden" >}}
-{{< /stats >}}
-
 {{< fig "pcie-train.de.svg" "Eine Lane unter laufender Verbindung abgeschaltet: Die Verbindung kommt nach 25 ms mit einer Recovery auf zwei Lanes zurück und kehrt auf vier Lanes zurück, wenn die Lane wieder eingeschaltet wird. Welche Lane als abgeschaltet gezeichnet ist, dient nur der Darstellung." >}}
 
-- **Die Verbindung trainiert sich selbst auf vier Lanes** und trägt Daten.
-- **Einstündiger Lauf auf der trainierten Verbindung:** 389.812.506.472
-  Testwörter gesendet und genauso viele korrekt empfangen, **null Fehler jeder
-  Art und null Link-Recoveries.** 2,3 × 10¹⁴ Bit auf der Leitung: Bitfehlerrate
-  unter 1,3 × 10⁻¹⁴ (95 % Konfidenz).
-- **Die beiden Selbstreparaturfälle**, auf der trainierten Verbindung
-  wiederholt, wurden beide **mit null Link-Recoveries** repariert.
-- **Eine Lane unter laufender Verbindung abgeschaltet:** Die Verbindung kam nach
-  25 ms auf zwei Lanes zurück, mit einer Recovery und **ohne das Link-Training
-  von vorne zu beginnen.** Verkehr auf zwei Lanes: null Fehler bei 27,7 Gbit/s.
+- **Eine Lane unter laufender Verbindung abgeschaltet:** nach 25 ms wieder auf
+  zwei Lanes, eine Recovery, kein Neustart des Link-Trainings. Verkehr auf zwei
+  Lanes: null Fehler bei 27,7 Gbit/s.
 - **Lane wieder eingeschaltet** und Verbindung neu gestartet: vier Lanes, null
   Fehler bei 55,4 Gbit/s.
 
-## Auch in der Simulation getestet
+## Von 2,5 bis 32 GT/s
 
-{{< stats >}}
-{{< stat "50 / 50" "automatisierte Simulationsläufe, alle bestanden, einschließlich des Testdesigns, das auf dem Board läuft" >}}
-{{< stat "1–16" "Lanes abgedeckt: 1, 2, 4, 8 und 16, bei 8, 16 und 32 GT/s" >}}
-{{< stat "±5000 ppm" "Frequenzversatz zwischen zwei unabhängigen Takten" >}}
-{{< stat "128 / 128" "mögliche Bit-Ausrichtungen einer Lane durchlaufen" >}}
-{{< /stats >}}
+Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
+2026.
 
-Die Simulationsläufe decken auch Versatz zwischen den Lanes und injizierte
-Bitfehler ab, und dieselben drei Fehlerinjektionen bestehen in der Simulation
-wie auf Silizium.
+{{< fig "pcie-speed.de.svg" "Geschwindigkeitsaushandlung zwischen zwei Ports mit unabhängigen Takten: Die Verbindung endet bei der höchsten Rate, die beide Seiten können. In der Simulation." >}}
 
-## Schnell ab dem ersten Redesign
-
-{{< fig "pcie-timing.de.svg" "Timing auf dem FPGA, 4 Lanes: von 138 MHz in der ersten Version auf 286 MHz nach einer Redesign-Runde, mit weniger Logik. In dieser Architektur braucht Gen5 etwa 246 MHz, Gen4 etwa 123 MHz." >}}
-
-Nach einer Redesign-Runde stieg der Core **von 138 MHz auf 286 MHz** auf
-Blockebene (284 MHz mit der Transceiver-Schnittstelle, bei einem Ziel von
-250 MHz), und die Logik **schrumpfte von 10,7k auf 8,3k LUTs.** In dieser
-Architektur braucht Gen5 etwa 246 MHz und Gen4 etwa 123 MHz; das Timing hat auf
-dem FPGA also bereits Raum für Gen5.
+- Zwei Ports, jeder mit eigenem Takt, **starten mit 2,5 GT/s, teilen sich mit,
+  welche Raten sie können, und wechseln mit einem einzigen
+  Geschwindigkeitswechsel auf die höchste gemeinsame**, ohne an den Anfang des
+  Link-Trainings zurückzufallen.
+- **Getestete Kombinationen:** beide bis 32 GT/s → 32; 16 gegen 32 → 16; 32
+  gegen 8 → 8; 5 gegen 32 → 5; nur 2,5 gegen 32 → bleibt bei 2,5.
+- **Ab 8 GT/s führen die Ports zuerst die Equalization durch:** Jede Seite
+  probiert zehn Sendereinstellungen der anderen aus, lässt ihren Empfänger
+  jede bewerten und legt sich Lane für Lane auf die beste fest. Im Test will
+  jede Lane eine andere Einstellung, und jeder Sender endet auf der
+  angeforderten.
+- **Nach dem Wechsel:** Daten in beide Richtungen, nichts fehlerhaft oder
+  verloren, ein Neutraining ohne zweiten Geschwindigkeitswechsel und
+  Verbindung aus und wieder an.
 
 ## Wo es steht
 
-{{< fig "pcie-status.de.svg" "Jede Schicht von PCIE_G5 und ihr Stand am 27. November 2026." >}}
+{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 29. November 2026, mit der Art des Belegs für jeden." >}}
 
-| Schicht | Stand am 27. Nov. 2026 |
-|---|---|
-| Physical Layer, logischer Teil (128b/130b-Codierung, 1–16 Lanes, 8 / 16 / 32 GT/s) | Geschrieben, besteht die Simulation |
-| Transceiver-Schnittstelle (Bit-Ausrichtung, Taktdomänenübergang, Lane-Deskew) | Geschrieben, besteht die Simulation |
-| Timing auf dem FPGA (AMD Versal xcve2302-1LP, 4 Lanes, out-of-context) | 286 MHz für den Teil auf Blockebene, 284 MHz mit der Transceiver-Schnittstelle; Ziel waren 250 MHz |
-| Test auf echten Transceivern (TE0950-Board, 4 Lanes × 16,0 Gbit/s, interne Schleife) | **Bestanden**: Selbsttest mit Fehlerinjektion und ein einstündiger Lauf mit null Fehlern |
-| Link-Training-Zustandsautomat (LTSSM), erster Teil: Verbindung baut sich selbst auf, Breitenaushandlung, Recovery | **Auf dem Board bestanden**: Selbsttest und ein einstündiger Lauf mit null Fehlern und null Recoveries |
-| LTSSM, restlicher Teil: Start mit 2,5 GT/s, Geschwindigkeitswechsel, Equalization | Nicht begonnen |
-| Data Link Layer (Replay, Flusssteuerung) | Nicht begonnen |
-| Transaction Layer, Konfigurationsraum, Rollen Root Complex / Endpoint | Nicht begonnen |
-| Test gegen ein kommerzielles PCIe-Gerät | Späterer Meilenstein, braucht ein anderes Board |
+| Teil | Stand am 29. Nov. 2026 | Beleg |
+|---|---|---|
+| Physical Layer für 8 / 16 / 32 GT/s (128b/130b), 1–16 Lanes | Geschrieben | **Auf Silizium** mit 4 × 16 Gbit/s; alle Raten und Breiten in der Simulation |
+| Transceiver-Schnittstelle (Bit-Ausrichtung, Taktdomänenübergang, Lane-Deskew) | Geschrieben | **Auf Silizium** |
+| Link-Training, erster Teil: Verbindung baut sich selbst auf, Breitenaushandlung, Recovery | Geschrieben | **Auf Silizium**: Selbsttest und eine Stunde, null Fehler, null Recoveries |
+| Physical Layer für 2,5 / 5 GT/s (8b/10b), 1–16 Lanes | Geschrieben | In der Simulation; FPGA-Timing bei 4 und 16 Lanes geschlossen |
+| Link-Training mit allen Raten: Start mit 2,5 GT/s, Geschwindigkeitsaushandlung und -wechsel | Geschrieben | In der Simulation: Endrate 2,5, 5, 8, 16 oder 32 GT/s, je nachdem, was beide Seiten können |
+| Equalization (die vier Phasen) | Geschrieben | In der Simulation: Jeder Sender endet auf der Einstellung, die der Empfänger gegenüber angefordert hat |
+| Gesamter Physical Layer in einem Block, 4 Lanes | Geschrieben | FPGA-Timing bei 250 MHz geschlossen (Gen5 braucht 246) |
+| Data Link Layer (Replay, Flusssteuerung) | Nicht begonnen | |
+| Transaction Layer, Konfigurationsraum, Rollen Root Complex / Endpoint | Nicht begonnen | |
+| Test gegen ein kommerzielles PCIe-Gerät | Späterer Meilenstein | Braucht ein anderes Board |
 
-Bisher etwa 2.700 Zeilen VHDL-2008, dazu Testbenches.
+**Umfang und Tempo:** begonnen am 27. November 2026; zwei Tage später etwa
+5.600 Zeilen VHDL-2008 in 28 Designdateien, dazu etwa 3.450 Zeilen
+Testbenches. **82 automatisierte Simulationsläufe, alle bestanden:** 1, 2, 4, 8
+und 16 Lanes, alle fünf Leitungsraten, zwei Enden mit unabhängigen Takten und
+bis zu ±5000 ppm Versatz, Versatz zwischen den Lanes, injizierte Bitfehler,
+beschädigte Ordered Sets, Verbindungen, die schmaler und wieder breiter
+werden, und das Testdesign, das auf dem Board läuft.
+
+## Timing
+
+{{< fig "pcie-timing.de.svg" "FPGA-Timing auf dem AMD Versal xcve2302-1LP, out-of-context. In dieser Architektur braucht Gen5 etwa 246 MHz, Gen4 etwa 123 MHz." >}}
+
+- **128b/130b-Schicht, 4 Lanes:** 286 MHz. Die erste Version erreichte
+  138 MHz; eine Redesign-Runde später 286 MHz, wobei die Logik von 10,7k auf
+  8,3k LUTs schrumpfte.
+- **8b/10b-Schicht:** 270 MHz bei 16 Lanes.
+- **Gesamter Physical Layer mit Link-Training und Equalization, 4 Lanes:**
+  schließt bei 250 MHz ohne fehlerhaften Pfad, etwa 26.000 LUTs. Der Lauf des
+  gesamten Blocks mit 16 Lanes ist in Arbeit.
 
 ## Ehrliche Grenzen
 
-- **Es gibt den Physical Layer und den ersten Teil des Link-Trainings.** Ein
-  vollständiger PCIe-Controller braucht außerdem den Rest des Link-Trainings
-  (Start mit 2,5 GT/s, Geschwindigkeitswechsel, Equalization), den Data Link
-  Layer und den Transaction Layer.
-- **Der Board-Test prüft den Core gegen sich selbst**, über die interne
-  Schleife der Transceiver: kein Steckverbinder, kein Kabel, kein Gerät eines
-  anderen Herstellers. Er beweist den Datenpfad und die
-  Selbstreparaturfunktionen auf echten Transceivern; die Kompatibilität mit
-  Geräten anderer Hersteller beweist er nicht.
-- **Der erste Lauf des Physical Layer nutzte einen kleinen Testsequenzer**,
-  um die Verbindung aufzubauen; der Link-Training-Zustandsautomat läuft jetzt
-  auf dem Board, aber nur sein erster Teil.
-- **Ausgelegt für PCI Express Gen4 / Gen5; Kompatibilitätstests mit
+- **Es gibt nur den Physical Layer.** Ein vollständiger PCIe-Controller braucht
+  den Data Link und den Transaction Layer.
+- **Auf Silizium bisher:** 4 Lanes mit 16 Gbit/s, der Core gegen sich selbst
+  über die interne Schleife der Transceiver. Kein Steckverbinder, kein Kabel,
+  kein Gerät eines anderen Herstellers.
+- **Start mit 2,5 GT/s, Geschwindigkeitswechsel und Equalization sind nur in
+  der Simulation bewiesen.** Das heute verfügbare Board kann seine
+  Leitungsrate im Betrieb nicht ändern und ist auf vier Lanes und
+  Gen4-Geschwindigkeit begrenzt.
+- **Im Equalization-Test stammt die Bewertung des Empfängers aus einem
+  Modell,** nicht von einem echten Transceiver.
+- **Die Simulationen lassen den Core gegen sich selbst antreten.** Sie beweisen,
+  dass er konsistent ist, nicht dass er mit Geräten anderer Hersteller
+  kompatibel ist.
+- **Ausgelegt für PCI Express Gen1 bis Gen5; Kompatibilitätstests mit
   kommerziellen Geräten sind ein späterer Meilenstein.**
-- **Das heute verfügbare Board** (Trenz TE0950) begrenzt den Silizium-Test auf
-  vier Lanes und Gen4-Geschwindigkeit. Gen5 und 16 Lanes bleiben in der
-  Simulation, bis ein größeres Board verfügbar ist; derselbe Quellcode dient
-  beidem.
 - **Retimer** im Pfad werden noch nicht unterstützt.
 
 ## Roadmap
 
-1. **Erledigt am 27. Nov. 2026, erstes Silizium:** 4 Lanes mit 16 Gbit/s auf dem
-   TE0950, Selbsttest und ein einstündiger Lauf mit null Fehlern. Als Nächstes
-   auf dem Board: derselbe Test über ein externes Kabel.
-2. **Link-Training-Zustandsautomat:** erster Teil erledigt am 27. Nov. 2026
-   (Verbindung baut sich selbst auf, Breitenaushandlung, Recovery, auf
-   Silizium); als Nächstes Start mit 2,5 GT/s, Geschwindigkeitswechsel und
-   Equalization.
-3. **Data Link Layer mit strahlungstolerantem Replay.**
-4. **Transaction Layer** auf dem 512-Bit-Netz des Chips
+1. **Erledigt, 27. Nov. 2026, erstes Silizium:** 4 Lanes mit 16 Gbit/s,
+   Verbindung vom Core trainiert, eine Stunde mit null Fehlern,
+   Selbstreparatur gemessen.
+2. **Erledigt in der Simulation, 28. Nov. 2026, vollständiger Physical Layer:**
+   alle fünf Raten, Geschwindigkeitsaushandlung, Equalization.
+3. **Als Nächstes:** Timing des gesamten Physical Layer bei 16 Lanes;
+   Equalization auf jeder Stufe des Aufstiegs; der Board-Test über ein externes
+   Kabel.
+4. **Data Link Layer mit strahlungstolerantem Replay.**
+5. **Transaction Layer** auf dem 512-Bit-Netz des Chips
    ([NOC_512](/de/projects/noc-512/)), Root Complex und Endpoint in einem Core.
-5. **Weitere Strahlungsfunktionen:** eine beschädigte Lane stilllegen, ohne die
+6. **Weitere Strahlungsfunktionen:** eine beschädigte Lane stilllegen, ohne die
    Verbindung zu verlieren, Zustandsüberwachung pro Lane, schnelles
    Wiederverbinden nach einer Störung.
-6. **PCI-SIG-Mitgliedschaft und Spezifikation;** Tests gegen kommerzielle Geräte
+7. **PCI-SIG-Mitgliedschaft und Spezifikation;** Tests gegen kommerzielle Geräte
    auf einem Board mit PCIe-Steckplatz und 100-MHz-Referenztakt.
-7. **Gen5 und 16 Lanes auf einem größeren FPGA-Board**, dann das Silizium des
+8. **Gen5 und 16 Lanes auf einem größeren FPGA-Board**, dann das Silizium des
    Exxo A1.
 
 ## Teil der Hercoss-IP-Familie

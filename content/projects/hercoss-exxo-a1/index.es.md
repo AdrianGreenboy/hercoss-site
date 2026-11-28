@@ -27,8 +27,8 @@ proceso lo permita.
 
 {{< stats >}}
 {{< stat "129 MB/s" "SHA-3 en hardware desde Linux, sin driver, en nuestro propio núcleo RISC-V de 128 bits" >}}
-{{< stat "≈0.6 µs" "para que la red en chip se repare sola alrededor de un switch muerto, 405,522 veces en una hora" >}}
-{{< stat "312 mil mill." "de tramas Ethernet en una hora por nuestra propia capa de enlace 1.6T, cero errores" >}}
+{{< stat "≈0.6 µs" "para que la red en chip se repare sola alrededor de un switch muerto, más de 810,000 veces en silicio" >}}
+{{< stat "120 M+" "palabras de código por nuestro propio receptor 1.6T completo en emulación, cero errores silenciosos" >}}
 {{< stat "1 chip" "de memoria puede morir y los datos siguen regresando correctos (DDRC_72, simulación)" >}}
 {{< /stats >}}
 
@@ -111,7 +111,7 @@ Todo cuelga de una sola red en chip de 512 bits, la
 el tejido FPGA, el arreglo de IA, la memoria y toda la E/S. En silicio FPGA ha
 llevado 3.19 billones de transferencias AXI4 en nueve corridas de una hora sin
 un solo error, y se repara sola alrededor de un switch dañado en unos 0.6 µs,
-medido en silicio en 405,522 fallas en una hora sin perder una palabra.
+medido en silicio, con dos compilaciones, en más de 810,000 fallas sin perder una palabra.
 
 {{< fig "a1-architecture.svg" "Arquitectura general del HERCOSS Exxo A1. Conceptual; no a escala." >}}
 
@@ -232,8 +232,8 @@ diseño y qué sigue pendiente.
 | Red en chip NOC_512 | Nueve corridas de una hora a plena carga: 3.19 billones de transferencias AXI4, 0 errores; 375 MHz sin protección, 265 MHz con todas las capas de protección | Validado en FPGA |
 | Tolerancia a fallos de NOC_512 | 10.5 M de errores corregidos en vivo; estado corrompido en cada ciclo durante 159 M de ciclos con un resultado idéntico a una corrida sin fallos; 199 M de palabras/s reconstruidas sin perder ninguna; 14 autorreparaciones en ~10 µs, 0 palabras perdidas | Validado en FPGA (inyección de fallos, sin pruebas con haz) |
 | NOC_512, plan del chip de 5 × 5 | 7.73 Tb/s en 19 circuitos protegidos; 6 fallas de un nodo a plena carga con 0 palabras perdidas | Simulación |
-| Autorreparación de NOC_512 | En silicio: un switch apagado 405,522 veces en una hora a plena carga, cada reparación en 148–156 ciclos (≈0.6 µs), 0 de más de 160 mil millones de palabras perdidas; chip completo en simulación: 65 de 66 carriles restablecidos; lógica de autorreparación verificada formalmente (9 / 9 reglas de seguridad) | Validado en FPGA (2 × 2); verificado formalmente; escala de chip en simulación |
-| Controlador de memoria DDRC_72 | Corrida del sistema completo con inversiones de bits inyectadas, un chip de memoria muerto y una fila que falla: 2,727 escrituras y 4,120 lecturas verificadas, 0 errores de datos, 0 violaciones de timing JEDEC | Simulación |
+| Autorreparación de NOC_512 | En silicio, dos compilaciones: más de 810,000 fallas de switch a plena carga, cada reparación en 148–156 ciclos (≈0.6 µs), 0 palabras perdidas; lógica de autorreparación con triple redundancia completa en simulación y síntesis (344 MHz) | Validado en FPGA (2 × 2) |
+| Controlador de memoria DDRC_72 | 240 / 240 corridas de simulación con inversiones de bits inyectadas, un chip de memoria muerto y una fila fallando: 0 errores de datos, 0 violaciones de timing JEDEC; DDR4 hoy, DDR5 después | Simulación |
 | Infraestructura del SoC A1 | Clúster, crossbar, coherencia, mailbox, controlador de interrupciones, IOPMP; dos dominios Linux aislados | Validado en FPGA |
 | Ajuste de caché y prefetch | I-cache de 64 KiB: −69 % de fallos en Linux; prefetcher: copia en frío −32 %, lectura en frío −39 % | Medido en FPGA (núcleo anterior de 64 bits) |
 | Tejido eFPGA propio | Funciona dentro de un AMD Versal; autoprueba de reconfiguración en ejecución superada | Validado en FPGA |
@@ -245,11 +245,11 @@ diseño y qué sigue pendiente.
 | IP de red | MAC/PCS Ethernet de 25G y 40G contra una NIC comercial, prueba de 1 hora con cero errores; enlace SerDes de 103 Gb/s | Validado en FPGA |
 | NPU | Inferencia CNN INT8: 0.333 ms por imagen, ~3,000 inferencias/s | Validado en FPGA |
 | Acelerador AOCS | Control de actitud predictivo por modelo en hardware, 70 × 70 float32, idéntico bit a bit a la simulación | Validado en FPGA |
-| Controlador PCIe, capa física (PCIE_G5) | 4 carriles a 16.0 Gb/s: una hora, 389,812,475,855 palabras, 0 errores; perturbaciones del receptor reparadas en ~4 y ~7 µs sin salir del modo de datos; el enlace se entrena solo, una hora en el enlace entrenado con 0 errores y 0 recuperaciones | Validado en FPGA (4 carriles, velocidad Gen4, lazo interno) |
+| Controlador PCIe, capa física (PCIE_G5) | Silicio: 4 carriles a 16.0 Gb/s, una hora, 0 errores; perturbaciones del receptor reparadas en ~4 y ~7 µs sin salir del modo de datos; el enlace se entrena solo. Simulación: capa física completa de 2.5 a 32 GT/s con negociación de velocidad y ecualización, 82 / 82 corridas | Capa física en FPGA (4 carriles, velocidad Gen4, lazo interno); Gen1–Gen5 en simulación |
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
-| Capa de enlace 1.6TbE (ETH_1T6) | MAC + PCS + FEC RS(544,514) + alineación de carriles: 312 mil millones de tramas en una hora, 0 errores; de 1 a 15 errores de símbolo por palabra de código corregidos; ráfagas de errores reparadas a velocidad completa; idéntica bit a bit a los vectores IEEE 802.3 200G/400G/800G y P802.3dj | Validado en FPGA (a escala: un flujo FEC, 8 carriles) |
+| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles, 312 mil millones de tramas en una hora, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 120 millones de palabras de código, ~10 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
 
 ## Lo que falta
 
@@ -264,24 +264,24 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
   en una FPGA más grande (ambas pasan en simulación), demostraciones no acotadas para la red (la red de 2 × 2 está verificada formalmente dentro de la profundidad comprobada), recuperación más rápida cuando fallan dos switches a
   la vez e integración con los núcleos RV128IMAC y periféricos reales.
 - **Cachés L2:** RTL aún por escribir.
-- **Controlador de memoria DDR4 ([DDRC_72](/es/projects/ddrc-72/)):** RTL v0.1
-  completo; verificado en simulación con 0 errores de datos y 0 violaciones de
-  timing JEDEC, incluidos un chip de memoria muerto y una fila que falla
-  reparada automáticamente. La síntesis en FPGA es lo siguiente.
+- **Controlador de memoria DDR4 / DDR5 ([DDRC_72](/es/projects/ddrc-72/)):**
+  240 / 240 corridas de simulación con 0 errores de datos y 0 violaciones de
+  timing JEDEC, incluidos un chip de memoria muerto y una fila fallando
+  reparados automáticamente; hay una compilación endurecida para el timing en
+  FPGA en curso. El soporte de DDR5 es el siguiente paso del mismo controlador.
 - **Bloques analógicos y de señal mixta:** los SerDes PAM4 de 224G y NRZ de 32G,
   las capas físicas de PCIe Gen5 y DDR, los PLL y los front-ends de los ADC
   sigma-delta, por diseñar en casa o licenciar.
-- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** la capa de enlace
-  completa (MAC, PCS, FEC RS(544,514), alineación de carriles) funciona en
-  silicio FPGA en una configuración a escala (un flujo FEC, 8 carriles):
-  129 Gb/s, 312 mil millones de tramas en una hora con cero errores, de 1 a 15
-  errores de símbolo por palabra de código corregidos, ráfagas de errores
-  reparadas a velocidad completa. La estructura completa (dos flujos FEC, 16
-  carriles) está verificada en simulación y necesita un dispositivo más grande;
-  la conexión a transceptores reales es lo siguiente.
+- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** en silicio, el
+  enlace a escala con corrección (312 mil millones de tramas en una hora, cero
+  errores) y la estructura completa de 16 carriles (326.4 Gb/s, 1.08 billones de
+  palabras, cero diferencias). El receptor 1.6T completo de dos flujos está
+  verificado de extremo a extremo en emulación (más de 120 millones de palabras
+  de código, cero errores silenciosos) y necesita un dispositivo más grande para
+  llegar a silicio; la conexión a transceptores reales es lo siguiente.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
   acelerador AOCS ya están validados como bloques base.
-- **Controlador PCIe Gen5 ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026; la parte lógica de la capa física y su interfaz con los transceptores pasan simulación (45 / 45 corridas, 286 MHz en la FPGA) y funcionan en silicio: 4 carriles a 16 Gb/s, una hora con cero errores. La primera parte del entrenamiento del enlace también funciona en silicio: el enlace se entrena solo y vuelve en dos carriles cuando se apaga uno. Faltan el resto del entrenamiento y las capas de enlace de datos y de transacciones.
+- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. La capa física corre en silicio (4 carriles a 16 Gb/s, una hora, cero errores), y la capa física completa para las cinco velocidades, de 2.5 a 32 GT/s, con negociación de velocidad y ecualización pasa la simulación (82 / 82 corridas). Faltan las capas de enlace de datos y de transacciones; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior.
 - **Periféricos restantes:** controlador MIPI en desarrollo.
 - **Escalar el tejido FPGA** del bloque del chip de prueba en 130 nm a 500,000
   LUT.

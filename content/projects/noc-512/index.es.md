@@ -2,24 +2,24 @@
 title: "NOC_512: la red en chip del Exxo A1 que se repara sola"
 layout: article
 weight: 3
-estado: "Autorreparación validada en silicio · red completa verificada formalmente (2 × 2) · Plan del chip de 5 × 5 en simulación"
+estado: "Autorreparación validada en silicio en dos compilaciones · red completa verificada formalmente (2 × 2, acotada) · lógica de autorreparación con triple redundancia completa en simulación y síntesis"
 hidecover: true
 seotitle: "NOC_512: red en chip de 512 bits para el espacio que se repara sola, validada en silicio — Hercoss"
-summary: "Una red en chip de 512 bits que lleva flujos garantizados de alto ancho de banda y se repara sola alrededor de un switch dañado en unos 0.6 µs, sin software y sin perder datos. Validada en silicio: 405,522 fallas de switch en una hora, más de 160 mil millones de palabras de datos, ninguna perdida ni dañada."
+summary: "Una red en chip de 512 bits que lleva flujos garantizados de alto ancho de banda y se repara sola alrededor de un switch dañado en unos 0.6 µs, sin software y sin perder datos. Validada en silicio en dos compilaciones: más de 810,000 fallas de switch, cero palabras de datos perdidas. La lógica de autorreparación ahora existe también con triple redundancia completa, sin costo en velocidad."
 datos:
   - "Se repara sola en ≈0.6 µs, en silicio"
-  - "405,522 fallas, 0 palabras perdidas"
-  - "Red completa verificada formalmente"
-  - "9 / 9 reglas de seguridad verificadas formalmente"
-  - "3.19 billones de transferencias, 0 errores"
+  - "> 810,000 fallas, 0 palabras perdidas"
+  - "Dos compilaciones, el mismo comportamiento"
+  - "Opción con triple redundancia completa: 344 MHz"
+  - "Red completa verificada formalmente (acotada)"
   - "Plan del chip de 7.7 Tb/s"
 ---
 
 {{< stats >}}
 {{< stat "≈0.6 µs" "para que la red se repare sola alrededor de un switch muerto, medido en silicio" >}}
-{{< stat "405,522" "fallas de switch en una hora a plena carga, todas atendidas" >}}
-{{< stat "0" "de más de 160 mil millones de palabras de datos perdidas o dañadas" >}}
-{{< stat "3.19 bill." "de transferencias AXI4 (billones) en silicio en nueve corridas de una hora, sin un solo error" >}}
+{{< stat "> 810,000" "fallas de switch en silicio en dos compilaciones, todas atendidas" >}}
+{{< stat "0" "palabras de datos perdidas o dañadas, en ninguna de las dos" >}}
+{{< stat "344 MHz" "para la lógica de autorreparación con triple redundancia completa, más rápida que una sola copia (síntesis)" >}}
 {{< /stats >}}
 
 {{< aviso "Análisis de patente en curso" >}}
@@ -45,6 +45,67 @@ carga**. Cada vez, la red restableció el carril de datos afectado **por sí sol
 en unos 0.6 microsegundos**, sin software, sin tablas de rutas y sin controlador
 central, y volvió a su configuración original cuando el switch regresó. **Ni una
 de más de 160 mil millones de palabras de datos se perdió ni se dañó.**
+
+## Nuevo, 29 de noviembre: una segunda compilación, y una autorreparación que se protege a sí misma
+
+**La lógica de autorreparación se reestructuró, se volvió a compilar y regresó
+a la placa. Se comporta exactamente como la primera compilación:** el mismo
+tiempo de reparación, las mismas estadísticas, cero pérdidas. Dos corridas
+independientes de una hora con dos compilaciones distintas suman ya **más de
+810,000 fallas de switch en silicio sin perder una sola palabra de datos.**
+
+{{< fig "noc-builds.es.svg" "Dos corridas de una hora en silicio a 255 MHz con dos compilaciones distintas de la lógica de autorreparación. En silicio." >}}
+
+Tiempos de reparación en la segunda compilación: 311,836 reparaciones en
+0–150 ciclos de reloj, 12,846 en 151–200, **ninguna por encima de 200.** Sin
+cola larga: el tiempo de reparación es prácticamente determinista.
+
+### Una lógica de autorreparación con triple redundancia propia
+
+Hasta ahora solo el estado guardado de la lógica de autorreparación se
+mantenía en tres copias votadas. **La nueva versión triplica todo:** lógica de
+decisión, registros internos, votadores y salidas. Un fallo en cualquier punto
+de una copia, transitorio o permanente, queda en minoría. Está verificada en
+simulación en el chip completo de 25 nodos, sintetizada y comprobada
+formalmente para comportarse exactamente igual que la versión de una sola copia
+(16 ciclos de reloj de profundidad, con fallos inyectados a voluntad en su
+estado guardado). En la simulación del chip completo, **con una copia
+corrompida en cada ciclo de reloj en los 25 switches, los resultados fueron
+idénticos palabra por palabra.**
+
+{{< fig "noc-tmrcost.es.svg" "Costo en FPGA y velocidad de un switch de 8 carriles para cada versión de la lógica de autorreparación. Síntesis. En el A1 esto es silicio dedicado." >}}
+
+| Versión de la lógica de autorreparación | LUT | Reloj máx. |
+|---|---|---|
+| Una sola copia | 16,400 | 301 MHz |
+| Estado guardado en tres copias votadas, control a media tasa | 28,000 | 314 MHz |
+| **Triple redundancia completa, control a media tasa** | **75,500** | **344 MHz** |
+
+- **Control a media tasa:** la lógica de autorreparación decide cada dos ciclos
+  de reloj mientras los datos siguen moviéndose a velocidad completa. Cuesta
+  unos pocos ciclos de tiempo de reparación y compra margen de timing.
+- **Unas 4.6 veces la lógica de una sola copia, y sin perder velocidad.** Está
+  pensada para la variante endurecida contra radiación del A1; la variante
+  comercial puede usar una sola copia. Un solo diseño, seleccionable por
+  variante.
+- **La ruta de datos no se toca en ninguna versión:** las palabras de datos
+  nunca pasan por la lógica de autorreparación.
+- Las versiones con triple redundancia no caben en nuestra pequeña FPGA de
+  evaluación junto con todo lo demás, así que **las corridas en silicio usan
+  una sola copia.**
+
+### Tres líneas de evidencia que coinciden
+
+1. **La simulación predijo 149 ciclos de reloj.**
+2. **El silicio midió 149 ciclos de reloj**, y después 148–156 en más de
+   810,000 reparaciones con dos compilaciones.
+3. **La verificación formal no encontró ninguna violación:** un switch (nueve
+   reglas de seguridad, 32 ciclos de profundidad con todos los tiempos de
+   espera alcanzables, 24 con los reales) y una red completa de 2 × 2 (ningún
+   lazo en 20 ciclos, 44 en la corrida larga; regreso completo a casa en 44
+   ciclos, tras 27 h 41 min de solver). La alcanzabilidad de cada
+   comportamiento se mostró por separado, así que las comprobaciones no están
+   vacías.
 
 ## Nuevo, 28 de noviembre: la red completa, verificada formalmente
 
@@ -125,7 +186,7 @@ cada palabra. Funciona, pero el flujo corre sin red de seguridad: un fallo más 
 se pierden datos. **Con autorreparación, la red de seguridad se restablece en
 menos de un microsegundo.**
 
-### Una hora, 405,522 fallas
+### Una hora, 405,522 fallas (primera compilación)
 
 Un solo éxito demuestra que la idea funciona. Para demostrar que es confiable,
 el switch se mató y se revivió una y otra vez durante una hora, con tiempos
@@ -320,8 +381,9 @@ En el plan del A1 de 25 nodos, en simulación RTL:
 | Reenrutamiento automático con regreso | Silicio a **265 MHz**: ninguna palabra perdida al pasar a la ruta de respaldo y volver |
 | Unidades de datos más anchas para el chip de 25 nodos | Silicio a **265 MHz**, prueba de una hora, cero errores |
 | Plan del A1 de 25 nodos | Plan de circuitos completo en simulación, 7.73 Tb/s garantizados |
-| **Autorreparación** | Simulación en el chip completo, después **silicio a 255 MHz: 405,522 fallas reparadas en ≈ 0.6 µs, sin perder datos** |
+| **Autorreparación** | Simulación en el chip completo, después **silicio a 255 MHz con dos compilaciones: más de 810,000 fallas reparadas en ≈ 0.6 µs, sin perder datos** |
 | **Verificación formal** | Lógica de autorreparación de un switch: nueve reglas de seguridad se cumplen para cada secuencia de entrada dentro de la profundidad comprobada; versión endurecida equivalente bajo inyección de fallos; **red completa de 2 × 2: sin lazos, sin entregas equivocadas, regreso completo a casa** |
+| **Lógica de autorreparación con triple redundancia completa** | Simulación en el chip completo de 25 nodos, síntesis a **344 MHz**, equivalencia formal con una sola copia |
 
 Cada paso siguió la misma regla: **simularlo, llevarlo a silicio, correrlo una
 hora y publicar el número.** Lo que todavía no cabe en nuestra placa se etiqueta
@@ -336,6 +398,7 @@ como simulación, no como resultado.
 | Lógica de autorreparación de un switch, básica y endurecida | **Verificada formalmente** dentro de la profundidad comprobada (32 / 24 ciclos; versión endurecida, 16 ciclos con inyección arbitraria de fallos) |
 | Red del A1 de 25 nodos, dos fallas simultáneas, lógica de autorreparación endurecida | Simulación y síntesis |
 | Red completa (2 × 2): sin lazos, sin datos al destino equivocado, regreso completo a casa tras las fallas | **Verificada formalmente** (verificaciones acotadas de 20 a 44 ciclos de reloj) |
+| Lógica de autorreparación con triple redundancia completa | Simulación en el chip completo, síntesis (344 MHz), **comprobada formalmente** como equivalente a una sola copia (16 ciclos) |
 | Pruebas de radiación | Aún no realizadas. La inyección de fallos muestra tolerancia a los fallos que inyectamos, nada más. **No se afirma ninguna calificación contra radiación** |
 | Implementación ASIC | Parte del programa del chip HERCOSS Exxo A1 |
 

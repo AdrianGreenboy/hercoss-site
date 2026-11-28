@@ -69,7 +69,7 @@
   cat: Speicher und Sensoren
   estado: pending
   detalle: je 1 differenzieller Kanal, bis zu 4 MS/s
-- nombre: DDR4-Controller DDRC_72
+- nombre: Speichercontroller DDRC_72 (DDR4, danach DDR5)
   n: 2
   cat: Arbeitsspeicher
   estado: design

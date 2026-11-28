@@ -18,11 +18,11 @@
     - ["Network-on-chip", "NOC_512: 5 × 5 mesh (scales to 8 × 8), 512-bit, two planes; ~1.5 GHz target in the chip; 7.7 Tb/s on 19 protected circuits in the A1 plan", "proven", "On FPGA silicon: 2 × 2 mesh, nine one-hour runs, 3.19 trillion AXI4 transfers, zero errors; 5 × 5 plan in simulation"]
     - ["Packet plane", "AXI4 traffic (registers, DMA, processor traffic); standard AXI4 interface at every block", "proven", ""]
     - ["Stream plane", "Fixed-latency 512-bit circuits for bulk data (1.6TbE, PCIe Gen5, converters, AI); rearranged while traffic runs", "proven", "Validated on FPGA"]
-    - ["NoC fault tolerance", "Error correction, fault-tolerant control, protected stream circuits and buffers, self-repairing routing, self-healing stream plane", "proven", "On FPGA silicon: self-healing around a dead switch in ≈0.6 µs, 405,522 failures in one hour, 0 words lost; self-healing logic formally verified; chip scale in simulation; not yet beam-tested"]
+    - ["NoC fault tolerance", "Error correction, fault-tolerant control, protected stream circuits and buffers, self-repairing routing, self-healing stream plane", "proven", "On FPGA silicon: self-healing around a dead switch in ≈0.6 µs, more than 810,000 failures over two builds, 0 words lost; self-healing logic formally verified; chip scale in simulation; not yet beam-tested"]
     - ["Processor ↔ fabric", "16 × 512-bit AXI4 ports (4 per quadrant, one ACE-Lite coherent)", "pending", ""]
     - ["Bus standard", "Full AXI4 everywhere, no AXI4-Lite", "design", ""]
     - ["On-chip memory", "2 MiB OCM, 64 KiB boot ROM", "design", ""]
-    - ["External memory", "2 × DDRC_72 self-healing DDR4 controllers, 64-bit + 8-bit ECC each, up to 128 GiB each; survives a dead memory chip", "design", "RTL v0.1 verified in simulation: 0 data errors, 0 JEDEC timing violations"]
+    - ["External memory", "2 × DDRC_72 self-healing memory controllers (DDR4 now, DDR5 on the roadmap), 64-bit + 8-bit ECC each, up to 128 GiB each; survives a dead memory chip", "design", "240 / 240 simulation runs: 0 data errors, 0 JEDEC timing violations"]
 - grupo: "FPGA fabric"
   filas:
     - ["Logic", "500,000 LUT6 in 4 quadrants, Hercoss's own architecture", "design", "Small version runs on FPGA; 130 nm test chip GDS ready"]
@@ -36,9 +36,9 @@
 - grupo: "Transceivers and high-speed I/O"
   filas:
     - ["SerDes pool", "72 lanes: 8 × 224 Gb/s PAM4 (2 quads) + 64 × 32 Gb/s NRZ (16 quads); ~3.8 Tb/s raw per direction", "pending", "Analog PHYs to be designed or licensed"]
-    - ["Ethernet (TSN)", "Up to ~2 Tbps at once: 1 × 1.6TbE (or 2 × 800G, 4 × 400G, 8 × 200G) + 400G on NRZ (1 × 400G, 4 × 100G, 8 × 50G, 16 × 25G / 10G) + 1 × 1G management", "design", "25G and 40G MAC/PCS validated against a commercial NIC; 1.6T link layer (MAC, PCS, FEC, lane alignment) on FPGA silicon: 312 billion frames in one hour, zero errors; full width in simulation"]
+    - ["Ethernet (TSN)", "Up to ~2 Tbps at once: 1 × 1.6TbE (or 2 × 800G, 4 × 400G, 8 × 200G) + 400G on NRZ (1 × 400G, 4 × 100G, 8 × 50G, 16 × 25G / 10G) + 1 × 1G management", "design", "25G and 40G MAC/PCS validated against a commercial NIC; 1.6T link layer (MAC, PCS, FEC, lane alignment) on FPGA silicon: 312 billion frames in one hour, zero errors; 16-lane structure on silicon at 326.4 Gb/s, 1.08 trillion words, 0 differences; complete 1.6T receiver in emulation: 120 million+ codewords, 0 silent errors"]
     - ["Time base", "Common PTP / IEEE 802.1AS for every Ethernet port", "proven", ""]
-    - ["PCIe", "3 × Gen5 x16 (48 lanes)", "design", "Own controller PCIE_G5 in development: physical layer on silicon at 4 × 16 Gb/s, one hour, 0 errors"]
+    - ["PCIe", "3 × Gen5 x16 (48 lanes)", "design", "Own controller PCIE_G5 in development: physical layer on silicon at 4 × 16 Gb/s, one hour, 0 errors; Gen1 to Gen5 negotiation and equalization in simulation"]
     - ["Fabric access", "The FPGA fabric can drive every transceiver lane", "pending", ""]
     - ["RF digital front-end", "Software-defined radio DDC / DUC as IP; basis of the A1-RF variant", "proven", "Validated on FPGA silicon"]
 - grupo: "AI, DSP and security"

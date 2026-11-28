@@ -1,24 +1,24 @@
 ---
-title: "Ethernet de 1.6 Tb/s: corrección de errores funcionando en silicio"
+title: "Ethernet 1.6T: 120 millones de palabras de código, cero errores silenciosos"
 layout: article
 weight: 6
-estado: "Validado en silicio · MAC, PCS, corrección de errores RS(544,514), alineación de carriles"
+estado: "Estructura de 16 carriles en silicio · receptor 1.6T completo verificado de extremo a extremo en emulación · patente en proceso"
 hidecover: true
 seotitle: "Núcleo IP Ethernet MAC, PCS y FEC de 1.6 Tb/s, europeo y propio — Hercoss"
-summary: "La implementación propia de Hercoss de la velocidad Ethernet más rápida que se estandariza hoy: una capa de enlace completa de 1.6 Tb/s (MAC, PCS, corrección de errores Reed-Solomon y alineación de carriles) diseñada desde cero para el HERCOSS Exxo A1. Funcionando en silicio FPGA: 312 mil millones de tramas en una hora, cero errores."
+summary: "La capa de enlace Ethernet de 1.6 Tb/s propia de Hercoss para el HERCOSS Exxo A1. El receptor 1.6T completo de dos flujos, con corrección de errores, ya está verificado de extremo a extremo: en más de 120 millones de palabras de código y 10 mil millones de bloques de datos nunca entregó datos corruptos como buenos. Una nueva arquitectura de receptor redujo 1,660 veces en tres días las palabras de código que no pudo atender a tiempo, con el mismo número de decodificadores. La estructura de 16 carriles corrió en silicio a 326.4 Gb/s durante más de un billón de palabras con cero diferencias."
 datos:
-  - "Objetivo de 1.6 Tb/s"
-  - "312 mil millones de tramas, 0 errores"
-  - "1–15 errores de símbolo: todos corregidos"
-  - "Ráfagas de errores reparadas a velocidad completa"
+  - "120 M+ palabras de código, 0 errores silenciosos"
+  - "×1,660 en tres días, mismos decodificadores"
+  - "16 carriles en silicio: 326.4 Gb/s"
+  - "312 mil mill. de tramas, 0 errores (silicio)"
   - "Idéntico bit a bit a los vectores IEEE 802.3"
 ---
 
 {{< stats >}}
-{{< stat "312 mil mill." "de tramas en una corrida de una hora en silicio, cero errores" >}}
-{{< stat "108 mil mill." "de palabras de código de corrección de errores revisadas en esa hora, cero malas" >}}
-{{< stat "20 / 20" "palabras de código reparadas cuando se dañan de dos en dos, diez veces seguidas" >}}
-{{< stat "0" "veces que se entregaron datos corruptos como válidos" >}}
+{{< stat "120 M+" "palabras de código por el enlace 1.6T completo en emulación; nunca un bloque corrupto entregado como bueno" >}}
+{{< stat "×1,660" "menos palabras de código sin atender a tiempo, en tres días, con el mismo número de decodificadores (emulación)" >}}
+{{< stat "326.4 Gb/s" "revisados en la estructura completa de 16 carriles en silicio, 1.08 billones de palabras, 0 diferencias" >}}
+{{< stat "312 mil mill." "de tramas con corrección activa en silicio, cero errores" >}}
 {{< /stats >}}
 
 {{< aviso "En proceso de patente" >}}
@@ -26,6 +26,85 @@ La arquitectura del receptor de corrección de errores es nueva, y su patente
 está en proceso. Esta página muestra lo que logra el núcleo; los detalles de la
 tecnología se reservan hasta que ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 29 de noviembre: 120 millones de palabras de código, cero errores silenciosos
+
+{{< fig "eth-evidence.es.svg" "Dos tipos de evidencia, por separado: lo que corrió en silicio y lo que se estableció en simulación y en emulación compilada del diseño real." >}}
+
+### La estructura completa de 16 carriles, en silicio
+
+Los resultados anteriores de esta página venían de una configuración a escala
+de 8 carriles. Desde entonces, la **estructura de transmisión de 16 carriles con
+alineación de carriles** corrió en la misma FPGA AMD Versal a 300 MHz.
+**Medido en silicio:**
+
+| Resultado | Medido en silicio |
+|---|---|
+| Datos revisados a través de la estructura de 16 carriles | **326.4 Gb/s** |
+| Corrida de resistencia | **1.08 billones de palabras comparadas, cero diferencias** |
+| Manejo de carriles | Los 16 carriles enganchados, alineados y reordenados automáticamente |
+
+### El receptor 1.6T completo, verificado de extremo a extremo
+
+Es la estructura de recepción 1.6T completa: dos flujos de corrección de
+errores, 16 carriles, cuatro palabras de código a la vez, con corrección.
+**Todo esto es simulación o emulación, no silicio:**
+
+| Resultado | Cómo se estableció |
+|---|---|
+| Cada ruta de corrección coincide con un decodificador de referencia independiente | 55,000 palabras de código aleatorias, escrito aparte del diseño, cada conteo idéntico |
+| Pasan 30 configuraciones de estrés | Errores aleatorios, ráfagas, palabras destruidas, cables desconectados y reenganche, tres anchos de ruta de datos, uno y dos flujos |
+| **Más de 120 millones de palabras de código por el enlace completo** | Emulación compilada del diseño real, de transmisión a recepción |
+| **Unos 10 mil millones de bloques de datos entregados; ninguno equivocado sin marca** | Cada bloque es el que se envió o está marcado como error. Cero excepciones |
+
+La última fila es la propiedad que más importa en un enlace: **el receptor
+puede renunciar a datos que no tienen reparación, pero nunca entrega datos
+corruptos como buenos.** Se cumplió en cada corrida, incluidas corridas
+sobrecargadas a propósito muy por encima del punto de diseño.
+
+### Una nueva arquitectura de receptor, medida y no estimada
+
+A 1.6T un receptor debe reparar un flujo continuo de palabras de código
+dañadas. La respuesta convencional es añadir más decodificadores completos, lo
+que cuesta área y energía. **Nuestro receptor toma otro camino (patente en
+proceso), y medimos lo que se gana.**
+
+{{< fig "eth-rx.es.svg" "Palabras de código que el receptor no pudo atender a tiempo, con la tasa de error de peor caso para la que está diseñado el enlace. Emulación." >}}
+
+| Medido por emulación | Palabras de código que el receptor no pudo atender a tiempo |
+|---|---|
+| Punto de partida, tres días antes | 1 de cada 4,800 |
+| Tras el trabajo de arquitectura, **mismo número de decodificadores** | **1 de cada 8,000,000** |
+| Configuración recomendada | **Ninguna en 48 millones**, con y sin ráfagas de errores |
+
+- **Una mejora de 1,660 veces en tres días, sin añadir un solo
+  decodificador.**
+- La condición de prueba es **el peor caso para el que está diseñado el
+  enlace:** errores aleatorios en la línea con una tasa de error de bit de
+  2.4 × 10⁻⁴ antes de corregir.
+- **Nuestro propio modelo predijo la mejora antes de cada medición, y las
+  mediciones cayeron sobre las predicciones, tres veces seguidas.** El diseño se
+  guía por números, no por prueba y error.
+- Con ráfagas largas de errores añadidas sobre la tasa de peor caso, la
+  configuración recomendada siguió sin perder nada.
+- Según nuestro propio análisis, un receptor convencional necesitaría varias
+  veces más decodificadores completos para llegar al mismo resultado.
+- **Pequeño y rápido:** el motor de corrección completo, colocado y enrutado en
+  la FPGA de evaluación, **cumple 300 MHz en aproximadamente la mitad de un
+  dispositivo de gama media.**
+
+### Un método de verificación hecho para este problema
+
+Los eventos raros no se pueden estudiar con simulación normal: a unos pocos
+ciclos de enlace por segundo, un evento de uno en un millón tardaría meses en
+verse una vez. Por eso construimos una **emulación compilada del diseño real**,
+el mismo código que va a silicio y no un modelo de él, que corre **unas 2,400
+veces más rápido** que la simulación: 8,400 ciclos de enlace por segundo por
+núcleo de procesador. Muchos enlaces independientes corren en paralelo en una
+estación de trabajo normal: **32 millones de palabras de código en una hora,
+aproximadamente.** Eso es lo que convirtió "estimamos" en "medimos".
+
+## Antes: el enlace a escala en silicio (26 de noviembre)
 
 ## Qué es
 
@@ -129,6 +208,9 @@ ejemplo publicados del borrador del estándar 1.6T (P802.3dj).
 | MAC + PCS en silicio | A un cuarto del ancho final: 258.3 Gb/s de carga útil, exactamente la cifra teórica; 625 mil millones de tramas en una hora, cero errores |
 | Capa de enlace completa en silicio | Corrección de errores y alineación de carriles añadidas: 129 Gb/s a través de la cadena completa, 312 mil millones de tramas en una hora, cero errores |
 | Ráfagas de errores en silicio | Dos palabras de código dañadas a la vez, diez veces seguidas: todas reparadas a velocidad completa, ninguna trama perdida |
+| Estructura de 16 carriles en silicio | 326.4 Gb/s por la estructura de transmisión completa de 16 carriles con alineación; 1.08 billones de palabras comparadas, cero diferencias |
+| Receptor 1.6T completo (emulación) | Más de 120 millones de palabras de código, unos 10 mil millones de bloques de datos, ninguno equivocado sin marca |
+| Nueva arquitectura de receptor (emulación) | Palabras sin atender a tiempo: de 1 en 4,800 a 1 en 8,000,000 con los mismos decodificadores, ninguna en 48 millones en la configuración recomendada |
 
 {{< detalle "¿Por qué el rendimiento más reciente es menor que el anterior?" >}}
 La corrida anterior de 258.3 Gb/s llevaba el controlador de tramas y las
@@ -143,12 +225,19 @@ establecerá en el propio chip A1.
 
 Creemos en decir lo que todavía no está hecho.
 
-- Los resultados en silicio vienen de una **configuración a escala** (un flujo
-  FEC, 8 carriles). La estructura 1.6T completa, dos flujos FEC y 16 carriles,
-  está verificada en simulación y es más grande que nuestra FPGA de evaluación.
-  Se validará en silicio en un dispositivo más grande o en el propio chip A1,
-  que es también donde se establecerá su velocidad completa.
-- El enlace de prueba es un **canal interno** dentro del dispositivo. La conexión
+- **Los resultados del nuevo receptor son emulación y simulación, no silicio.**
+  El receptor 1.6T completo con corrección es más grande que nuestra FPGA de
+  evaluación. Se demostrará en silicio en un dispositivo más grande o en el
+  chip A1, que es también donde se establecerá su velocidad completa.
+- **En silicio hoy:** el enlace a escala con corrección (un flujo de corrección,
+  8 carriles) y la estructura completa de 16 carriles.
+- **"Ninguna en 48 millones" es una cota, no cero:** muestra que la pérdida está
+  por debajo de aproximadamente 1 en 10 millones. Hay en curso una corrida de
+  varios cientos de millones de palabras de código para ajustarla.
+- **Las ráfagas de errores usadas son nuestro propio perfil de estrés.** La
+  medición se repetirá con el perfil de errores del transceptor real cuando
+  esté disponible.
+- **El canal de prueba es interno** al dispositivo o a la emulación. La conexión
   a transceptores ópticos o eléctricos es el siguiente paso de integración.
 
 ## El método
@@ -156,7 +245,7 @@ Creemos en decir lo que todavía no está hecho.
 Cada resultado de esta página sigue la misma regla: **simularlo, sintetizarlo y
 luego probarlo en la placa.** Nada se reporta como funcionando hasta que haya
 corrido en silicio con contadores independientes en ambos extremos del enlace, y
-cada cambio corre al menos una hora de tráfico continuo antes de contar.
+cada cambio corre al menos una hora de tráfico continuo antes de contar. Donde el silicio no puede mostrar un evento raro, lo muestra la emulación compilada del mismo código, y la página dice cuál es cuál.
 
 ## Construido sobre Ethernet probado
 
