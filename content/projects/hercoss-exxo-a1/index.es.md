@@ -245,7 +245,7 @@ diseño y qué sigue pendiente.
 | IP de red | MAC/PCS Ethernet de 25G y 40G contra una NIC comercial, prueba de 1 hora con cero errores; enlace SerDes de 103 Gb/s | Validado en FPGA |
 | NPU | Inferencia CNN INT8: 0.333 ms por imagen, ~3,000 inferencias/s | Validado en FPGA |
 | Acelerador AOCS | Control de actitud predictivo por modelo en hardware, 70 × 70 float32, idéntico bit a bit a la simulación | Validado en FPGA |
-| Controlador PCIe, capa física (PCIE_G5) | Silicio: 4 carriles a 16.0 Gb/s, una hora, 0 errores; perturbaciones del receptor reparadas en ~4 y ~7 µs sin salir del modo de datos; el enlace se entrena solo. Simulación: capa física completa de 2.5 a 32 GT/s con negociación de velocidad y ecualización, 82 / 82 corridas | Capa física en FPGA (4 carriles, velocidad Gen4, lazo interno); Gen1–Gen5 en simulación |
+| Controlador PCIe, capa física (PCIE_G5) | Silicio: 4 carriles a 16.0 Gb/s, una hora, 0 errores; perturbaciones del receptor reparadas en ~4 y ~7 µs sin salir del modo de datos; el enlace se entrena solo. Simulación: capa física completa de 2.5 a 32 GT/s con negociación de velocidad y ecualización, 82 / 82 corridas; timing cerrado con 16 carriles a 250 MHz | Capa física en FPGA (4 carriles, velocidad Gen4, lazo interno); Gen1–Gen5 en simulación |
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |

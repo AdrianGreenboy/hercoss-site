@@ -237,7 +237,7 @@ is in design, and what is still pending.
 | Network IP | 25G and 40G Ethernet MAC/PCS against a commercial NIC, 1-hour soak with zero errors; 103 Gb/s SerDes link | Validated on FPGA |
 | NPU | INT8 CNN inference: 0.333 ms per image, ~3,000 inferences/s | Validated on FPGA |
 | AOCS accelerator | Model-predictive attitude control in hardware, 70 × 70 float32, bit-identical to simulation | Validated on FPGA |
-| PCIe controller, physical layer (PCIE_G5) | Silicon: 4 lanes at 16.0 Gb/s, one hour, 0 errors; receiver upsets repaired in ~4 and ~7 µs without leaving data mode; link trains itself. Simulation: complete physical layer from 2.5 to 32 GT/s with speed negotiation and equalization, 82 / 82 runs | Physical layer on FPGA (4 lanes, Gen4 speed, internal loopback); Gen1–Gen5 in simulation |
+| PCIe controller, physical layer (PCIE_G5) | Silicon: 4 lanes at 16.0 Gb/s, one hour, 0 errors; receiver upsets repaired in ~4 and ~7 µs without leaving data mode; link trains itself. Simulation: complete physical layer from 2.5 to 32 GT/s with speed negotiation and equalization, 82 / 82 runs; timing closed at 16 lanes, 250 MHz | Physical layer on FPGA (4 lanes, Gen4 speed, internal loopback); Gen1–Gen5 in simulation |
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |

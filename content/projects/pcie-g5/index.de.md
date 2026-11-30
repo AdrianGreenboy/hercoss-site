@@ -2,7 +2,7 @@
 title: "PCIE_G5: PCIe Gen5 für die Raumfahrt, eine Verbindung, die sich selbst repariert"
 layout: article
 weight: 8
-estado: "In Entwicklung · Physical Layer vollständig · 4 × 16 Gbit/s auf Silizium, eine Stunde fehlerfrei · Aushandlung Gen1 bis Gen5 in der Simulation (29. Nov. 2026)"
+estado: "In Entwicklung · Physical Layer vollständig · 4 × 16 Gbit/s auf Silizium, eine Stunde fehlerfrei, mit dem aktuellen Code wiederholt · 16 Lanes schließen das Timing bei 250 MHz · Aushandlung Gen1 bis Gen5 in der Simulation (30. Nov. 2026)"
 hidecover: true
 seotitle: "PCIE_G5: europäische PCI-Express-Gen1–Gen5-Controller-IP für die Raumfahrt — Hercoss"
 summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben. Ein Core deckt alle fünf Raten ab, von 2,5 GT/s bis 32 GT/s, auf 1 bis 16 Lanes, in einer kommerziellen und einer strahlungsgehärteten Version aus einer Quelle. Zwei Tage von der ersten Codezeile bis zu einer selbst trainierten Verbindung, die fehlerfrei auf echten Transceivern läuft, mit Strahlungs-Selbstreparatur in Mikrosekunden gemessen."
@@ -12,13 +12,14 @@ datos:
   - "Silizium: 4 × 16 Gbit/s, 1 Stunde, 0 Fehler"
   - "Selbstreparatur in µs, auf Silizium"
   - "82 / 82 Simulationsläufe bestanden"
+  - "16 Lanes: Timing bei 250 MHz geschlossen"
 ---
 
 {{< stats >}}
 {{< stat "2 Tage" "von der ersten Codezeile bis zu einer selbst trainierten Verbindung, die fehlerfrei auf echten Transceivern läuft" >}}
-{{< stat "0" "Fehler in einer Stunde auf Silizium: 389.812.506.472 Wörter bei 4 × 16,0 Gbit/s, auf der vom Core selbst trainierten Verbindung" >}}
+{{< stat "0" "Fehler in zwei einstündigen Läufen auf Silizium, drei Tage auseinander: je etwa 390 Milliarden Wörter bei 4 × 16,0 Gbit/s" >}}
 {{< stat "~4 µs" "um eine Störung in einem Empfänger auf Silizium zu reparieren, ohne den Datenmodus zu verlassen; ein Standard-Neutraining dauert Millisekunden" >}}
-{{< stat "2,5 → 32" "GT/s: Die Verbindung steigt auf die höchste Rate, die beide Seiten können, in der Simulation" >}}
+{{< stat "250 MHz" "der gesamte Physical Layer mit 16 Lanes schließt das FPGA-Timing, null fehlerhafte Pfade; Gen5 braucht etwa 246" >}}
 {{< /stats >}}
 
 {{< aviso "Patentprüfung läuft" >}}
@@ -26,6 +27,43 @@ Die unten aufgeführten neuen Funktionen von PCIE_G5 befinden sich in der
 Patentprüfung. Diese Seite sagt, was sie tun und was gemessen wurde, nie wie
 sie funktionieren.
 {{< /aviso >}}
+
+## Neu am 30. November: Es hält, und es skaliert auf 16 Lanes
+
+**Tag vier von PCIE_G5 brachte zwei Ergebnisse, die mehr zählen als eine neue
+Funktion: Die Siliziumwerte gelten für den heutigen Code, und der vollständige
+Physical Layer schließt das FPGA-Timing in der vollen Breite von 16 Lanes.**
+
+### Gleiches Board, gleiche Tests, drei Tage später: wieder null Fehler
+
+Die Siliziumtests des ersten Tages wurden am 30. November mit dem Code nach
+drei Tagen wiederholt, einschließlich zweier Blöcke des Empfangspfads, die für
+16 Lanes überarbeitet wurden. **All das ist auf Silizium:**
+
+{{< fig "pcie-repeat.de.svg" "Die Siliziumtests des ersten Tages, mit dem aktuellen Code auf demselben Board wiederholt. Auf Silizium, 4 × 16,0 Gbit/s." >}}
+
+- **Zweiter einstündiger Lauf: 389.812.477.510 Testwörter gesendet und genauso
+  viele korrekt empfangen. Null Fehler jeder Art, null Link-Recoveries.**
+  Wieder eine Bitfehlerrate unter 1,3 × 10⁻¹⁴ (95 % Konfidenz).
+- **Beide Selbstreparaturfälle bestanden erneut ohne Link-Recovery** (diesmal
+  374 und 516 betroffene Wörter; der Wert hängt davon ab, wo die Störung
+  trifft).
+- **Tote Lane:** nach 25 ms mit einer Recovery wieder auf zwei Lanes, nach dem
+  Neustart wieder vier Lanes.
+
+Damit gilt jeder Siliziumwert auf dieser Seite für den aktuellen Code, nicht
+nur für die Version des ersten Tages.
+
+### 16 Lanes: von 13.456 fehlerhaften Pfaden auf null
+
+{{< fig "pcie-t16.de.svg" "Der gesamte Physical Layer mit Link-Training und Equalization bei 16 Lanes auf dem AMD Versal xcve2302-1LP, out-of-context." >}}
+
+Der vollständige Physical Layer mit Link-Training und Equalization **schließt
+das FPGA-Timing jetzt bei 16 Lanes mit 250 MHz ohne fehlerhaften Pfad**, mit
+etwa 100.000 LUTs, zwei Dritteln dieses FPGA. Gen5 braucht in dieser
+Architektur etwa 246 MHz. Der erste 16-Lane-Lauf erreichte 181 MHz mit 13.456
+fehlerhaften Pfaden; **drei Arbeitsrunden am 29. und 30. November brachten sie
+auf null.**
 
 ## Was es ist
 
@@ -112,6 +150,9 @@ in diesem Abschnitt sind **auf Silizium** gemessen.
   389.812.475.855 Wörter, dasselbe Ergebnis.
 - Der FPGA-Build des Board-Tests erfüllte das Timing mit 1,4 ns Reserve bei
   125 MHz.
+- **Am 30. November mit dem aktuellen Code wiederholt:** ein zweiter
+  einstündiger Lauf, 389.812.477.510 Wörter, null Fehler, null
+  Link-Recoveries.
 
 ### Dann haben wir absichtlich zugeschlagen
 
@@ -156,17 +197,17 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 29. November 2026, mit der Art des Belegs für jeden." >}}
+{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 30. November 2026, mit der Art des Belegs für jeden." >}}
 
-| Teil | Stand am 29. Nov. 2026 | Beleg |
+| Teil | Stand am 30. Nov. 2026 | Beleg |
 |---|---|---|
 | Physical Layer für 8 / 16 / 32 GT/s (128b/130b), 1–16 Lanes | Geschrieben | **Auf Silizium** mit 4 × 16 Gbit/s; alle Raten und Breiten in der Simulation |
 | Transceiver-Schnittstelle (Bit-Ausrichtung, Taktdomänenübergang, Lane-Deskew) | Geschrieben | **Auf Silizium** |
-| Link-Training, erster Teil: Verbindung baut sich selbst auf, Breitenaushandlung, Recovery | Geschrieben | **Auf Silizium**: Selbsttest und eine Stunde, null Fehler, null Recoveries |
+| Link-Training, erster Teil: Verbindung baut sich selbst auf, Breitenaushandlung, Recovery | Geschrieben | **Auf Silizium**: Selbsttest und eine Stunde, null Fehler, null Recoveries; am 30. Nov. mit dem aktuellen Code wiederholt |
 | Physical Layer für 2,5 / 5 GT/s (8b/10b), 1–16 Lanes | Geschrieben | In der Simulation; FPGA-Timing bei 4 und 16 Lanes geschlossen |
 | Link-Training mit allen Raten: Start mit 2,5 GT/s, Geschwindigkeitsaushandlung und -wechsel | Geschrieben | In der Simulation: Endrate 2,5, 5, 8, 16 oder 32 GT/s, je nachdem, was beide Seiten können |
 | Equalization (die vier Phasen) | Geschrieben | In der Simulation: Jeder Sender endet auf der Einstellung, die der Empfänger gegenüber angefordert hat |
-| Gesamter Physical Layer in einem Block, 4 Lanes | Geschrieben | FPGA-Timing bei 250 MHz geschlossen (Gen5 braucht 246) |
+| Gesamter Physical Layer in einem Block, 4 und 16 Lanes | Geschrieben | FPGA-Timing bei 250 MHz in beiden Breiten geschlossen (Gen5 braucht 246) |
 | Data Link Layer (Replay, Flusssteuerung) | Nicht begonnen | |
 | Transaction Layer, Konfigurationsraum, Rollen Root Complex / Endpoint | Nicht begonnen | |
 | Test gegen ein kommerzielles PCIe-Gerät | Späterer Meilenstein | Braucht ein anderes Board |
@@ -186,10 +227,11 @@ werden, und das Testdesign, das auf dem Board läuft.
 - **128b/130b-Schicht, 4 Lanes:** 286 MHz. Die erste Version erreichte
   138 MHz; eine Redesign-Runde später 286 MHz, wobei die Logik von 10,7k auf
   8,3k LUTs schrumpfte.
-- **8b/10b-Schicht:** 270 MHz bei 16 Lanes.
-- **Gesamter Physical Layer mit Link-Training und Equalization, 4 Lanes:**
-  schließt bei 250 MHz ohne fehlerhaften Pfad, etwa 26.000 LUTs. Der Lauf des
-  gesamten Blocks mit 16 Lanes ist in Arbeit.
+- **8b/10b-Schicht:** 270 MHz bei 16 Lanes. Drei Runden brachten die
+  16-Lane-Reserve von 0,007 ns auf 0,298 ns.
+- **Gesamter Physical Layer mit Link-Training und Equalization:** 4 Lanes
+  schließen bei 265 MHz, etwa 26.000 LUTs; **16 Lanes schließen bei 250 MHz
+  ohne fehlerhaften Pfad**, etwa 100.000 LUTs, zwei Drittel dieses FPGA.
 
 ## Ehrliche Grenzen
 
@@ -218,9 +260,9 @@ werden, und das Testdesign, das auf dem Board läuft.
    Selbstreparatur gemessen.
 2. **Erledigt in der Simulation, 28. Nov. 2026, vollständiger Physical Layer:**
    alle fünf Raten, Geschwindigkeitsaushandlung, Equalization.
-3. **Als Nächstes:** Timing des gesamten Physical Layer bei 16 Lanes;
-   Equalization auf jeder Stufe des Aufstiegs; der Board-Test über ein externes
-   Kabel.
+3. **Erledigt, 30. Nov. 2026, Timing des gesamten Physical Layer bei 16 Lanes
+   geschlossen.** Als Nächstes: Equalization auf jeder Stufe des Aufstiegs;
+   der Board-Test über ein externes Kabel.
 4. **Data Link Layer mit strahlungstolerantem Replay.**
 5. **Transaction Layer** auf dem 512-Bit-Netz des Chips
    ([NOC_512](/de/projects/noc-512/)), Root Complex und Endpoint in einem Core.

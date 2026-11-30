@@ -247,7 +247,7 @@ ist, was im Design ist und was noch aussteht.
 | Netzwerk-IP | 25G- und 40G-Ethernet-MAC/PCS gegen eine kommerzielle NIC, einstündiger Dauertest mit null Fehlern; 103-Gbit/s-SerDes-Verbindung | Auf FPGA validiert |
 | NPU | INT8-CNN-Inferenz: 0,333 ms pro Bild, ~3.000 Inferenzen/s | Auf FPGA validiert |
 | AOCS-Beschleuniger | Modellprädiktive Lageregelung in Hardware, 70 × 70 float32, bitgenau zur Simulation | Auf FPGA validiert |
-| PCIe-Controller, Physical Layer (PCIE_G5) | Silizium: 4 Lanes mit 16,0 Gbit/s, eine Stunde, 0 Fehler; Empfängerstörungen in ~4 und ~7 µs repariert, ohne den Datenmodus zu verlassen; die Verbindung trainiert sich selbst. Simulation: vollständiger Physical Layer von 2,5 bis 32 GT/s mit Geschwindigkeitsaushandlung und Equalization, 82 / 82 Läufe | Physical Layer auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interne Schleife); Gen1–Gen5 in der Simulation |
+| PCIe-Controller, Physical Layer (PCIE_G5) | Silizium: 4 Lanes mit 16,0 Gbit/s, eine Stunde, 0 Fehler; Empfängerstörungen in ~4 und ~7 µs repariert, ohne den Datenmodus zu verlassen; die Verbindung trainiert sich selbst. Simulation: vollständiger Physical Layer von 2,5 bis 32 GT/s mit Geschwindigkeitsaushandlung und Equalization, 82 / 82 Läufe; Timing bei 16 Lanes mit 250 MHz geschlossen | Physical Layer auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interne Schleife); Gen1–Gen5 in der Simulation |
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |

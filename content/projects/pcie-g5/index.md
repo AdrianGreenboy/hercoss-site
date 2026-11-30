@@ -2,7 +2,7 @@
 title: "PCIE_G5: PCIe Gen5 for space, a link that repairs itself"
 layout: article
 weight: 8
-estado: "In development · physical layer complete · 4 × 16 Gb/s on silicon, one hour error-free · Gen1 to Gen5 speed negotiation in simulation (29 Nov 2026)"
+estado: "In development · physical layer complete · 4 × 16 Gb/s on silicon, one hour error-free, repeated with the current code · 16 lanes close timing at 250 MHz · Gen1 to Gen5 speed negotiation in simulation (30 Nov 2026)"
 hidecover: true
 seotitle: "PCIE_G5: European PCI Express Gen1–Gen5 controller IP for space — Hercoss"
 summary: "Hercoss's own PCI Express controller for the HERCOSS Exxo A1, written from scratch in VHDL-2008. One core covers all five rates, from 2.5 GT/s to 32 GT/s, on 1 to 16 lanes, in a commercial and a radiation-hardened version from one source. Two days from the first line of code to a self-training link running error-free on real transceivers, with radiation self-repair measured in microseconds."
@@ -12,19 +12,55 @@ datos:
   - "Silicon: 4 × 16 Gb/s, 1 hour, 0 errors"
   - "Self-repair in µs, on silicon"
   - "82 / 82 simulation runs pass"
+  - "16 lanes: timing closed at 250 MHz"
 ---
 
 {{< stats >}}
 {{< stat "2 days" "from the first line of code to a self-training link running error-free on real transceivers" >}}
-{{< stat "0" "errors in one hour on silicon: 389,812,506,472 words at 4 × 16.0 Gb/s, on the link the core trained itself" >}}
+{{< stat "0" "errors in two one-hour runs on silicon, three days apart: about 390 billion words each at 4 × 16.0 Gb/s" >}}
 {{< stat "~4 µs" "to repair an upset in a receiver on silicon, without leaving data mode; a standard retrain takes milliseconds" >}}
-{{< stat "2.5 → 32" "GT/s: the link climbs to the highest rate both sides support, in simulation" >}}
+{{< stat "250 MHz" "whole physical layer at 16 lanes closes FPGA timing, zero failing paths; Gen5 needs about 246" >}}
 {{< /stats >}}
 
 {{< aviso "Patent analysis in progress" >}}
 The new functions of PCIE_G5 listed below are under patent analysis. This page
 says what they do and what was measured, never how they work.
 {{< /aviso >}}
+
+## New on 30 November: it holds, and it scales to 16 lanes
+
+**Day four of PCIE_G5 brought two results that matter more than a new
+feature: the silicon figures hold for today's code, and the complete physical
+layer closes FPGA timing at the full 16-lane width.**
+
+### Same board, same tests, three days later: still zero errors
+
+The silicon tests of the first day were run again on 30 November with the code
+as it stands after three days, including two blocks of the receive path
+reworked for 16 lanes. **All of this is on silicon:**
+
+{{< fig "pcie-repeat.svg" "The first day's silicon tests repeated with the current code on the same board. On silicon, 4 × 16.0 Gb/s." >}}
+
+- **Second one-hour run: 389,812,477,510 test words sent and the same number
+  received correct. Zero errors of any kind, zero link recoveries.** Again a
+  bit error rate below 1.3 × 10⁻¹⁴ (95 % confidence).
+- **Both self-repair cases passed again without a link recovery** (374 and 516
+  words affected this time; the figure depends on where the upset falls).
+- **Dead lane:** back on two lanes after 25 ms with one recovery, four lanes
+  again after restart.
+
+So every silicon figure on this page holds for the current code, not only for
+the first day's version.
+
+### 16 lanes: from 13,456 failing paths to zero
+
+{{< fig "pcie-t16.svg" "The whole physical layer with link training and equalization at 16 lanes on the AMD Versal xcve2302-1LP, out of context." >}}
+
+The complete physical layer, with link training and equalization, now **closes
+FPGA timing at 16 lanes at 250 MHz with no failing path**, using about 100,000
+LUTs, two thirds of this FPGA. Gen5 needs about 246 MHz in this architecture.
+The first 16-lane run reached 181 MHz with 13,456 failing paths; **three rounds
+of work on 29 and 30 November brought it to zero.**
 
 ## What it is
 
@@ -106,6 +142,8 @@ section are **on silicon.**
 - An earlier one-hour run of the bare datapath the same day: 389,812,475,855
   words, same result.
 - The FPGA build of the board test met timing with 1.4 ns of margin at 125 MHz.
+- **Repeated on 30 November with the current code:** a second one-hour run,
+  389,812,477,510 words, zero errors, zero link recoveries.
 
 ### Then we hit it on purpose
 
@@ -146,17 +184,17 @@ All results in this section are **in simulation**, 28 November 2026.
 
 ## Where it stands
 
-{{< fig "pcie-status.svg" "Every part of PCIE_G5 and its state on 29 November 2026, with the kind of evidence for each." >}}
+{{< fig "pcie-status.svg" "Every part of PCIE_G5 and its state on 30 November 2026, with the kind of evidence for each." >}}
 
-| Part | State on 29 Nov 2026 | Evidence |
+| Part | State on 30 Nov 2026 | Evidence |
 |---|---|---|
 | Physical layer for 8 / 16 / 32 GT/s (128b/130b), 1–16 lanes | Written | **On silicon** at 4 × 16 Gb/s; all rates and widths in simulation |
 | Transceiver interface (bit alignment, clock crossing, lane deskew) | Written | **On silicon** |
-| Link training, first part: link comes up by itself, width negotiation, recovery | Written | **On silicon**: self-test and one hour, zero errors, zero recoveries |
+| Link training, first part: link comes up by itself, width negotiation, recovery | Written | **On silicon**: self-test and one hour, zero errors, zero recoveries; repeated on 30 Nov with the current code |
 | Physical layer for 2.5 / 5 GT/s (8b/10b), 1–16 lanes | Written | In simulation; FPGA timing closed at 4 and 16 lanes |
 | Link training with all rates: start at 2.5 GT/s, speed negotiation, speed change | Written | In simulation: final rate 2.5, 5, 8, 16 or 32 GT/s depending on what both sides support |
 | Equalization (the four phases) | Written | In simulation: every transmitter ends on the setting the receiver across asked for |
-| Whole physical layer in one block, 4 lanes | Written | FPGA timing closed at 250 MHz (Gen5 needs 246) |
+| Whole physical layer in one block, 4 and 16 lanes | Written | FPGA timing closed at 250 MHz at both widths (Gen5 needs 246) |
 | Data link layer (replay, flow control) | Not started | |
 | Transaction layer, configuration space, Root Complex / Endpoint roles | Not started | |
 | Test against a commercial PCIe device | Later milestone | Needs a different board |
@@ -175,10 +213,11 @@ and widen again, and the test design that runs on the board.
 - **128b/130b layer, 4 lanes:** 286 MHz. The first version reached 138 MHz; one
   redesign round later 286 MHz, with the logic shrinking from 10.7k to 8.3k
   LUTs.
-- **8b/10b layer:** 270 MHz at 16 lanes.
-- **Whole physical layer with link training and equalization, 4 lanes:** closes
-  at 250 MHz with no failing path, about 26,000 LUTs. The 16-lane run of the
-  whole block is in progress.
+- **8b/10b layer:** 270 MHz at 16 lanes. Three rounds took the 16-lane margin
+  from 0.007 ns to 0.298 ns.
+- **Whole physical layer with link training and equalization:** 4 lanes close
+  at 265 MHz, about 26,000 LUTs; **16 lanes close at 250 MHz with no failing
+  path**, about 100,000 LUTs, two thirds of this FPGA.
 
 ## Honest limits
 
@@ -204,8 +243,9 @@ and widen again, and the test design that runs on the board.
    core, one hour with zero errors, self-repair measured.
 2. **Done in simulation, 28 Nov 2026, complete physical layer:** all five rates,
    speed negotiation, equalization.
-3. **Next:** timing of the whole physical layer at 16 lanes; equalization at
-   every step of the way up; the board test through an external cable.
+3. **Done, 30 Nov 2026, timing of the whole physical layer closed at 16
+   lanes.** Next: equalization at every step of the way up; the board test
+   through an external cable.
 4. **Data link layer with radiation-tolerant replay.**
 5. **Transaction layer** on the chip's 512-bit network
    ([NOC_512](/projects/noc-512/)), Root Complex and Endpoint in one core.

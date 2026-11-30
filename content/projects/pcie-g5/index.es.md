@@ -2,7 +2,7 @@
 title: "PCIE_G5: PCIe Gen5 para el espacio, un enlace que se repara solo"
 layout: article
 weight: 8
-estado: "En desarrollo · capa física completa · 4 × 16 Gb/s en silicio, una hora sin errores · negociación de Gen1 a Gen5 en simulación (29 nov 2026)"
+estado: "En desarrollo · capa física completa · 4 × 16 Gb/s en silicio, una hora sin errores, repetido con el código actual · 16 carriles cierran timing a 250 MHz · negociación de Gen1 a Gen5 en simulación (30 nov 2026)"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen1–Gen5 europeo para el espacio — Hercoss"
 summary: "El controlador PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde cero en VHDL-2008. Un solo núcleo cubre las cinco velocidades, de 2.5 GT/s a 32 GT/s, de 1 a 16 carriles, en una versión comercial y otra endurecida contra radiación a partir del mismo código. Dos días desde la primera línea de código hasta un enlace que se entrena solo y funciona sin errores en transceptores reales, con autorreparación ante radiación medida en microsegundos."
@@ -12,19 +12,58 @@ datos:
   - "Silicio: 4 × 16 Gb/s, 1 hora, 0 errores"
   - "Autorreparación en µs, en silicio"
   - "82 / 82 corridas de simulación pasan"
+  - "16 carriles: timing cerrado a 250 MHz"
 ---
 
 {{< stats >}}
 {{< stat "2 días" "desde la primera línea de código hasta un enlace que se entrena solo y funciona sin errores en transceptores reales" >}}
-{{< stat "0" "errores en una hora en silicio: 389,812,506,472 palabras a 4 × 16.0 Gb/s, en el enlace que el núcleo entrenó solo" >}}
+{{< stat "0" "errores en dos corridas de una hora en silicio, con tres días de diferencia: unos 390 mil millones de palabras cada una a 4 × 16.0 Gb/s" >}}
 {{< stat "~4 µs" "para reparar una perturbación en un receptor en silicio, sin salir del modo de datos; un reentrenamiento estándar toma milisegundos" >}}
-{{< stat "2.5 → 32" "GT/s: el enlace sube a la velocidad más alta que soportan ambos lados, en simulación" >}}
+{{< stat "250 MHz" "la capa física completa con 16 carriles cierra timing en FPGA, cero rutas fallidas; Gen5 necesita unos 246" >}}
 {{< /stats >}}
 
 {{< aviso "Análisis de patente en curso" >}}
 Las funciones nuevas de PCIE_G5 que se listan abajo están en análisis de
 patente. Esta página dice qué hacen y qué se midió, nunca cómo funcionan.
 {{< /aviso >}}
+
+## Nuevo, 30 de noviembre: se sostiene, y escala a 16 carriles
+
+**El cuarto día de PCIE_G5 trajo dos resultados que valen más que una función
+nueva: las cifras en silicio se sostienen con el código de hoy, y la capa
+física completa cierra timing en FPGA con el ancho completo de 16 carriles.**
+
+### Misma placa, mismas pruebas, tres días después: otra vez cero errores
+
+Las pruebas en silicio del primer día se repitieron el 30 de noviembre con el
+código tal como está tras tres días, incluidos dos bloques de la ruta de
+recepción rehechos para 16 carriles. **Todo esto es en silicio:**
+
+{{< fig "pcie-repeat.es.svg" "Las pruebas en silicio del primer día, repetidas con el código actual en la misma placa. En silicio, 4 × 16.0 Gb/s." >}}
+
+- **Segunda corrida de una hora: 389,812,477,510 palabras de prueba enviadas y
+  el mismo número recibidas correctas. Cero errores de cualquier tipo, cero
+  recuperaciones del enlace.** Otra vez una tasa de error de bit menor a
+  1.3 × 10⁻¹⁴ (95 % de confianza).
+- **Los dos casos de autorreparación pasaron de nuevo sin recuperar el
+  enlace** (374 y 516 palabras afectadas esta vez; la cifra depende de dónde
+  cae la perturbación).
+- **Carril muerto:** de vuelta en dos carriles a los 25 ms con una
+  recuperación, y cuatro carriles otra vez tras reiniciar.
+
+Así, cada cifra en silicio de esta página vale para el código actual, no solo
+para la versión del primer día.
+
+### 16 carriles: de 13,456 rutas fallidas a cero
+
+{{< fig "pcie-t16.es.svg" "La capa física completa con entrenamiento y ecualización a 16 carriles en la AMD Versal xcve2302-1LP, fuera de contexto." >}}
+
+La capa física completa, con entrenamiento del enlace y ecualización, ahora
+**cierra timing en FPGA con 16 carriles a 250 MHz sin ninguna ruta fallida**,
+con unos 100,000 LUT, dos tercios de esta FPGA. En esta arquitectura Gen5
+necesita unos 246 MHz. La primera corrida de 16 carriles llegó a 181 MHz con
+13,456 rutas fallidas; **tres rondas de trabajo el 29 y 30 de noviembre la
+llevaron a cero.**
 
 ## Qué es
 
@@ -112,6 +151,8 @@ interno. Todas las cifras de esta sección son **en silicio.**
   389,812,475,855 palabras, el mismo resultado.
 - La compilación en FPGA de la prueba en placa cumplió timing con 1.4 ns de
   margen a 125 MHz.
+- **Repetido el 30 de noviembre con el código actual:** una segunda corrida de
+  una hora, 389,812,477,510 palabras, cero errores, cero recuperaciones.
 
 ### Después lo golpeamos a propósito
 
@@ -154,17 +195,17 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-{{< fig "pcie-status.es.svg" "Cada parte de PCIE_G5 y su estado al 29 de noviembre de 2026, con el tipo de evidencia de cada una." >}}
+{{< fig "pcie-status.es.svg" "Cada parte de PCIE_G5 y su estado al 30 de noviembre de 2026, con el tipo de evidencia de cada una." >}}
 
-| Parte | Estado al 29 nov 2026 | Evidencia |
+| Parte | Estado al 30 nov 2026 | Evidencia |
 |---|---|---|
 | Capa física para 8 / 16 / 32 GT/s (128b/130b), 1–16 carriles | Escrita | **En silicio** a 4 × 16 Gb/s; todas las velocidades y anchos en simulación |
 | Interfaz con los transceptores (alineación de bits, cruce de reloj, alineación de carriles) | Escrita | **En silicio** |
-| Entrenamiento del enlace, primera parte: sube solo, negociación de ancho, recuperación | Escrita | **En silicio**: autoprueba y una hora, cero errores, cero recuperaciones |
+| Entrenamiento del enlace, primera parte: sube solo, negociación de ancho, recuperación | Escrita | **En silicio**: autoprueba y una hora, cero errores, cero recuperaciones; repetido el 30 nov con el código actual |
 | Capa física para 2.5 / 5 GT/s (8b/10b), 1–16 carriles | Escrita | En simulación; timing cerrado en FPGA con 4 y 16 carriles |
 | Entrenamiento con todas las velocidades: arranque a 2.5 GT/s, negociación y cambio de velocidad | Escrita | En simulación: velocidad final de 2.5, 5, 8, 16 o 32 GT/s según lo que soporten ambos lados |
 | Ecualización (las cuatro fases) | Escrita | En simulación: cada transmisor termina en el ajuste que pidió el receptor del otro lado |
-| Capa física completa en un bloque, 4 carriles | Escrita | Timing cerrado en FPGA a 250 MHz (Gen5 necesita 246) |
+| Capa física completa en un bloque, 4 y 16 carriles | Escrita | Timing cerrado en FPGA a 250 MHz en ambos anchos (Gen5 necesita 246) |
 | Capa de enlace de datos (reenvío, control de flujo) | Sin empezar | |
 | Capa de transacciones, espacio de configuración, roles Root Complex / Endpoint | Sin empezar | |
 | Prueba contra un dispositivo PCIe comercial | Hito posterior | Necesita otra placa |
@@ -185,10 +226,11 @@ placa.
 - **Capa 128b/130b, 4 carriles:** 286 MHz. La primera versión llegó a 138 MHz;
   una ronda de rediseño después, 286 MHz, con la lógica reducida de 10.7k a
   8.3k LUT.
-- **Capa 8b/10b:** 270 MHz con 16 carriles.
-- **Capa física completa con entrenamiento y ecualización, 4 carriles:** cierra
-  a 250 MHz sin ninguna ruta fallida, unos 26,000 LUT. La corrida de 16
-  carriles del bloque completo está en curso.
+- **Capa 8b/10b:** 270 MHz con 16 carriles. Tres rondas llevaron el margen de
+  16 carriles de 0.007 ns a 0.298 ns.
+- **Capa física completa con entrenamiento y ecualización:** 4 carriles cierran
+  a 265 MHz, unos 26,000 LUT; **16 carriles cierran a 250 MHz sin ninguna ruta
+  fallida**, unos 100,000 LUT, dos tercios de esta FPGA.
 
 ## Límites, con honestidad
 
@@ -215,9 +257,9 @@ placa.
    entrenado por el núcleo, una hora con cero errores, autorreparación medida.
 2. **Hecho en simulación, 28 nov 2026, capa física completa:** las cinco
    velocidades, negociación de velocidad, ecualización.
-3. **Siguiente:** timing de la capa física completa con 16 carriles;
-   ecualización en cada escalón de la subida; la prueba en placa por un cable
-   externo.
+3. **Hecho, 30 nov 2026, timing de la capa física completa cerrado con 16
+   carriles.** Siguiente: ecualización en cada escalón de la subida; la prueba
+   en placa por un cable externo.
 4. **Capa de enlace de datos con reenvío tolerante a la radiación.**
 5. **Capa de transacciones** sobre la red de 512 bits del chip
    ([NOC_512](/es/projects/noc-512/)), Root Complex y Endpoint en un solo núcleo.
