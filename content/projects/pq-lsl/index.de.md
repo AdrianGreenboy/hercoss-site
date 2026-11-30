@@ -2,24 +2,24 @@
 title: "PQ_LSL: Post-Quanten-Sicherheit für den HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "In Entwicklung · RTL in der Simulation verifiziert (30. Nov. 2026) · Implementierungstechniken in Patentprüfung"
+estado: "Läuft auf einem AMD-Versal-FPGA mit 250 MHz · einstündiger Dauertest auf beiden Cores bestanden (30. Nov. 2026) · Implementierungstechniken in Patentprüfung"
 hidecover: true
 seotitle: "PQ_LSL: Post-Quanten-Sicherheitsknoten für Raumfahrthardware, ML-KEM und ML-DSA — Hercoss"
-summary: "Ein Chip, der zehn Jahre fliegt, muss seine Schlüssel geheim halten, wenn Quantencomputer kommen, während Strahlung seine Bits kippt und am Boden jemand seine Stromversorgung misst. Der Sicherheitsknoten des HERCOSS Exxo A1 geht alle drei Probleme gemeinsam an: NIST-Post-Quanten-Standards auf höchster Sicherheitsstufe, in einer Hardwarearchitektur, in der eine einzige Redundanz gegen Strahlung und gegen Seitenkanalanalyse schützt. Vier Lanes leisten die Arbeit von sechs."
+summary: "Der Post-Quanten-Rechenkern des Sicherheitsknotens des HERCOSS Exxo A1, aufgebaut auf den NIST-Standards ML-KEM und ML-DSA. Jeder geheime Wert liegt in vier getrennten Lanes mit einem fehlerkorrigierenden Code, sodass eine Struktur zwei Zwecken dient: Geheimnisse schützen und Strahlungsstörungen tolerieren. Er läuft jetzt auf einem AMD-Versal-FPGA mit 250 MHz: In einem einstündigen Dauertest pro Core wurden über 1,7 Millionen beschädigte Lanes gefunden und wiederhergestellt, und kein einziger falscher Wert wurde zurückgelesen."
 datos:
   - "ML-KEM-1024 · ML-DSA-87 · SLH-DSA"
-  - "AES-256-GCM · SHA-3"
+  - "Läuft auf AMD-Versal-FPGA, 250 MHz"
+  - "5,3 Mio. Befehle, 0 falsche Daten"
+  - "Konstante Zeit: Scrub 567 Takte"
   - "4 Lanes statt 6 Datenpfade"
-  - "77.098 Testwörter, jeder Ein-Lane-Fehler repariert"
-  - "Bisher nur Simulation"
   - "In Patentprüfung"
 ---
 
 {{< stats >}}
-{{< stat "3 Bedrohungen" "Quantencomputer, Strahlung im Orbit, Leistungs- und EM-Analyse am Boden: eine Antwort für alle drei" >}}
-{{< stat "4 statt 6" "Datenpfade für Seitenkanal-Maskierung plus Strahlungskorrektur: Vier Lanes leisten die Arbeit von sechs" >}}
-{{< stat "77.098" "Testwörter einzeln gegen ein Referenzmodell verglichen, in der Simulation" >}}
-{{< stat "34.679" "Ein-Lane-Fehler, jeder gefunden und repariert, auch Werte, die aus dem Wertebereich gedrückt wurden" >}}
+{{< stat "250 MHz" "zwei Cores in einem Bitstream auf einem AMD-Versal-FPGA, einer für ML-KEM, einer für ML-DSA" >}}
+{{< stat "0" "falsch zurückgelesene Daten in 5,3 Millionen Befehlen, eine Stunde auf jedem Core" >}}
+{{< stat "1,79 Mio." "beschädigte Lanes in den zwei Dauertests gefunden und wiederhergestellt, Fehler vom Testprogramm injiziert" >}}
+{{< stat "567" "Takte pro Scrub, immer: sauber, repariert oder verweigert, auf dem Board wie in der Simulation" >}}
 {{< /stats >}}
 
 {{< aviso "In Patentprüfung" >}}
@@ -28,6 +28,66 @@ der Patentprüfung und werden auf dieser Seite nicht beschrieben. Die Diagramme
 zeigen die Idee, nie den Mechanismus. Details folgen, sobald diese Prüfung
 abgeschlossen ist.
 {{< /aviso >}}
+
+## Neu am 30. November: Er läuft auf dem FPGA
+
+**PQ_LSL läuft jetzt auf Hardware.** Ein Bitstream auf einem AMD Versal VE2302
+(Trenz-TE0950-Board) enthält zwei Cores, einen für das ML-KEM-Modul
+(q = 3329) und einen für das ML-DSA-Modul (q = 8380417), **beide mit 250 MHz.**
+Ein Testprogramm auf dem Prozessor des Boards lädt ein geheimes Polynom, führt
+Befehle aus, beschädigt gespeicherte Werte absichtlich und liest nach jedem
+Befehl alle vier Lanes zurück, um sie mit der in Software berechneten
+FIPS-203-/FIPS-204-Referenz zu vergleichen.
+
+{{< fig "pq-board.de.svg" "So funktioniert der Board-Test: Das Testprogramm steuert beide Cores und prüft jedes Ergebnis gegen die FIPS-Referenz. Auf dem FPGA." >}}
+
+Der Core kennt drei Befehle: **Scrub** (das ganze Polynom prüfen und eine
+beschädigte Lane reparieren), **zahlentheoretische Transformation (NTT)
+vorwärts** und **NTT invers.**
+
+### Eine Stunde pro Core, jeder Befehl geprüft
+
+{{< fig "pq-soak.de.svg" "Einstündiger Dauertest pro Core auf dem AMD-Versal-FPGA mit 250 MHz. Jeder Befehl zurückgelesen und geprüft. Fehler vom Testprogramm injiziert." >}}
+
+| Einstündiger Dauertest, auf dem FPGA | ML-KEM-Core | ML-DSA-Core |
+|---|---|---|
+| Befehle | 2.658.170 | 2.658.031 |
+| Scrubs | 1.786.995 | 1.787.519 |
+| Beschädigte Lanes gefunden und wiederhergestellt | 894.561 | 893.531 |
+| Transformationen gegen FIPS 203 / 204 geprüft | 871.141 | 870.478 |
+| Zurückgefallene Lanes, gemeldet | 141.831 | 141.440 |
+| Fehler im Steuerzustand, bemerkt | 282.232 | 282.367 |
+| **Falsch zurückgelesene Daten** | **0** | **0** |
+
+**Ergebnis: bestanden.** Die geprüften Fehlerarten:
+
+- **Eine Lane beschädigt:** Der Core benennt die Lane und stellt sie wieder her.
+- **Zwei Lanes beschädigt:** Der Core meldet es und schreibt nichts.
+- **Eine Lane vor einer Transformation beschädigt,** sodass sich der Schaden
+  über die ganze Lane verteilt: vom nächsten Scrub repariert.
+- **Eine Kopie des Steuerzustands verfälscht:** keine Wirkung auf das
+  Ergebnis, gezählt. Der Steuerzustand liegt in drei gevoteten Kopien.
+- **Eine Lane während einer Transformation verzögert:** gemeldet, vom nächsten
+  Scrub repariert.
+
+### Konstante Zeit, auf dem Board wie in der Simulation
+
+{{< fig "pq-consttime.de.svg" "Takte pro Befehl. Die Werte sind in der Simulation und auf dem Board identisch." >}}
+
+Ein Scrub dauert **567 Takte, gleich ob die Daten sauber sind, eine Lane
+repariert oder die Reparatur verweigert wird.** Auch die Transformationen
+laufen in einer festen Zahl von Takten: ML-KEM-NTT vorwärts 11.660 und invers
+14.220; ML-DSA-NTT vorwärts 13.324 und invers 15.884. **Die Werte sind in der
+Simulation und auf dem Board identisch.**
+
+### Build
+
+- **Timing bei 250 MHz erfüllt:** +0,119 ns Setup-Reserve, +0,018 ns
+  Hold-Reserve.
+- **Größe:** 7.900 LUTs für den ML-KEM-Core, 16.882 LUTs für den ML-DSA-Core.
+- **11 von 11 Simulationstests** vor dem Build bestanden. Zuvor wurden in der
+  Simulation mehr als 77.000 Testwörter einzeln mit einem Referenzmodell
+  verglichen, jeder Ein-Lane-Fehler gefunden und repariert.
 
 ## Warum der A1 Post-Quanten-Sicherheit braucht
 
@@ -73,7 +133,7 @@ elektromagnetischer Analyse zu verbergen, teilen sie jeden geheimen Wert in
 zufällige Anteile. Um Strahlung zu überstehen, verdreifachen sie die Logik.
 Beides zusammen vervielfacht die Hardware um sechs.
 
-{{< fig "pq-cost.de.svg" "Benötigte Datenpfade für Seitenkanal-Maskierung plus Strahlungskorrektur. Entwurfszählung; Fläche und Frequenz sind noch unbekannt." >}}
+{{< fig "pq-cost.de.svg" "Benötigte Datenpfade für Seitenkanal-Maskierung plus Strahlungskorrektur. Entwurfszählung; die FPGA-Größen beider Cores stehen in der Fußnote." >}}
 
 **Der A1-Sicherheitsknoten hält jeden geheimen Gitterwert als vier verwandte
 Zufallswerte, jeden in seiner eigenen, physisch getrennten Lane.** Jede Lane
@@ -94,51 +154,36 @@ Steuerungsebene.
 
 ## Wo es steht
 
-Der Core heißt **PQ_LSL**. Am 30. November 2026 existiert er als RTL und ist
-**nur in der Simulation verifiziert.**
-
 {{< fig "pq-status.de.svg" "Jeder Teil von PQ_LSL und sein Stand am 30. November 2026." >}}
 
-- **Der Lane-Code ist für beide Standardmoduli implementiert,** 3329 (ML-KEM)
-  und 8380417 (ML-DSA).
-- **Mehr als 77.000 Testwörter wurden einzeln mit einem Referenzmodell
-  verglichen** (insgesamt 77.098). Jeder Ein-Lane-Fehler wurde gefunden und
-  repariert, auch Bitkipper, die einen gespeicherten Wert aus dem Wertebereich
-  drücken.
-- **Ein vollständiges Polynom mit 256 Koeffizienten wird als Ganzes geprüft
-  und repariert,** das Geheimnis bleibt danach intakt.
-- **Fehler in zwei Lanes gleichzeitig werden erkannt und gemeldet,** statt
-  falsch repariert zu werden.
-- **Eine Störung in der Steuerlogik des Prüfers wird überstimmt und
-  gemeldet.**
-- Die Regression besteht 6 von 6 Tests; der größte Fall, q = 8380417, läuft in
-  33 Sekunden durch die Simulation.
-
-## Was noch nicht fertig ist
+## Was noch nicht gezeigt ist
 
 HERCOSS berichtet, was gemessen ist.
 
-- **Resistenz gegen Seitenkanalanalyse ist ein Entwurfsziel** von PQ_LSL; sie
-  ist weder bewiesen noch gemessen.
-- **Der Core ist noch nicht synthetisiert,** Fläche und Taktfrequenz sind
-  deshalb unbekannt.
-- **Er lief noch nicht auf dem TE0950-Board.** Die Korrektur von
-  Ein-Lane-Störungen ist in der Simulation gezeigt, nicht auf Silizium oder in
-  einem Strahltest.
-- **Die vollständigen ML-KEM- und ML-DSA-Operationen sind noch nicht
-  implementiert;** der jetzige Core deckt Speicherung, Prüfung und Reparatur
-  geheimer Werte ab.
+- **Die Fehler wurden vom Testprogramm injiziert.** Das ist kein
+  Strahlungstest; ein Strahltest wurde nicht gemacht.
+- **Resistenz gegen Seitenkanalanalyse (Leistung, elektromagnetisch) ist ein
+  Entwurfsziel.** Sie ist weder gemessen noch bewiesen.
+- **Die Zufallszahlen in diesem Test-Bitstream stammen aus einem einfachen
+  Testgenerator,** nicht aus einer sicheren Quelle.
+- **Der Core deckt Speicherung, Prüfung, Reparatur und Transformation
+  geheimer Polynome ab.** Vollständige ML-KEM- und ML-DSA-Operationen
+  (Schlüsselerzeugung, Kapselung, Signatur) sind noch nicht implementiert.
+- **Das ist ein FPGA-Prototyp.** Den A1-Chip selbst gibt es noch nicht in
+  Silizium.
+- **Ein erster Dauerlauf wurde vom Testprogramm nach 47 Minuten gestoppt,**
+  wegen eines Ereignisses, das sich danach nicht identifizieren ließ. Die
+  wahrscheinliche Ursache war eine falsche Erwartung im Testprogramm, später
+  absichtlich auf dem Board reproduziert; der volle einstündige Lauf bestand
+  danach.
 
 ## Wie es weitergeht
 
-1. **Synthese für den AMD Versal VE2302,** um Fläche und Frequenz zu erhalten.
-2. **Die zahlentheoretische Transformation in jeder Lane,** und daraus die
-   erste vollständige ML-KEM-Operation.
-3. **Ein Selbsttest auf TE0950-Silizium:** Fehler injizieren, ihre Heilung
-   beobachten, stundenlang laufen lassen.
-4. **Formale Verifikation der Schutzaussagen** auf der synthetisierten Netzliste.
-5. **Integration in das Network-on-Chip des A1** ([NOC_512](/de/projects/noc-512/))
-   als dessen Sicherheitsknoten, mit den RV128IMAC-Cores als Steuerungsebene.
+1. **Eine stärkere Prüfung für das ML-KEM-Modul** und mehr Timing-Reserve.
+2. **Polynommultiplikation auf geteilten Werten,** nötig für die
+   ML-KEM-Entkapselung.
+3. **Geschütztes Hashing (Keccak) und eine geschützte Zufallsquelle.**
+4. **Seitenkanalmessungen auf dem Board.**
 
 ## Geistiges Eigentum
 

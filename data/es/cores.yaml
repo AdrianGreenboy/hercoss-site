@@ -166,6 +166,6 @@
   a1: Motor post-cuántico; bitstreams de FPGA firmados
 - nombre: PQ_LSL
   cat: Seguridad
-  estado: desarrollo
-  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. RTL verificado en simulación: 77,098 palabras de prueba, cada error de un carril reparado. En análisis de patente."
+  estado: validado
+  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. Corre en una FPGA AMD Versal a 250 MHz, núcleos ML-KEM y ML-DSA: una hora de prueba cada uno, más de 1.7 millones de fallos de carril inyectados reconstruidos, 0 datos equivocados; barrido y NTT de tiempo constante. En análisis de patente."
   a1: Nodo de seguridad

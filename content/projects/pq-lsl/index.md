@@ -2,24 +2,24 @@
 title: "PQ_LSL: post-quantum security for the HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "In development · RTL verified in simulation (30 Nov 2026) · implementation techniques under patent analysis"
+estado: "Runs on an AMD Versal FPGA at 250 MHz · one-hour soak passed on both cores (30 Nov 2026) · implementation techniques under patent analysis"
 hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM and ML-DSA — Hercoss"
-summary: "A chip that flies for ten years must keep its keys secret when quantum computers arrive, while radiation flips its bits and, on the ground, while someone measures its power supply. The HERCOSS Exxo A1 security node addresses the three problems together: NIST post-quantum standards at their highest security level, in a hardware architecture where one redundancy protects against both radiation and side-channel analysis. Four lanes do the work of six."
+summary: "The post-quantum arithmetic core of the HERCOSS Exxo A1 security node, built on the NIST standards ML-KEM and ML-DSA. Each secret value is held in four separate lanes with an error-correcting code, so one structure serves two purposes: protecting secrets and tolerating radiation upsets. It now runs on an AMD Versal FPGA at 250 MHz: in a one-hour soak per core, more than 1.7 million damaged lanes were found and rebuilt and not a single wrong value was read back."
 datos:
   - "ML-KEM-1024 · ML-DSA-87 · SLH-DSA"
-  - "AES-256-GCM · SHA-3"
+  - "Runs on AMD Versal FPGA, 250 MHz"
+  - "5.3 M commands, 0 wrong data"
+  - "Constant time: scrub 567 cycles"
   - "4 lanes instead of 6 datapaths"
-  - "77,098 test words, every single-lane error repaired"
-  - "Simulation only so far"
   - "Under patent analysis"
 ---
 
 {{< stats >}}
-{{< stat "3 threats" "quantum computers, radiation in orbit, power and EM analysis on the ground: one answer for all three" >}}
-{{< stat "4 vs 6" "datapaths for side-channel masking plus radiation correction: four lanes do the work of six" >}}
-{{< stat "77,098" "test words compared one by one against a reference model, in simulation" >}}
-{{< stat "34,679" "single-lane errors, every one located and repaired, including values pushed out of range" >}}
+{{< stat "250 MHz" "two cores in one bitstream on an AMD Versal FPGA, one for ML-KEM and one for ML-DSA" >}}
+{{< stat "0" "wrong data read back in 5.3 million commands, one hour on each core" >}}
+{{< stat "1.79 M" "damaged lanes found and rebuilt in the two soak runs, faults injected by the test program" >}}
+{{< stat "567" "clock cycles for a scrub, always: clean, repaired or refused, on the board as in simulation" >}}
 {{< /stats >}}
 
 {{< aviso "Under patent analysis" >}}
@@ -27,6 +27,62 @@ Several implementation techniques of the A1 security node are under patent
 analysis and are not described on this page. The diagrams show the idea, never
 the mechanism. Details will follow once that analysis is complete.
 {{< /aviso >}}
+
+## New on 30 November: running on the FPGA
+
+**PQ_LSL now runs on hardware.** One bitstream on an AMD Versal VE2302 (Trenz
+TE0950 board) holds two cores, one for the ML-KEM modulus (q = 3329) and one
+for the ML-DSA modulus (q = 8380417), **both at 250 MHz.** A test program on the
+board's processor loads a secret polynomial, runs commands, damages stored
+values on purpose, and after every command reads all four lanes back and checks
+them against the FIPS 203 / FIPS 204 reference computed in software.
+
+{{< fig "pq-board.svg" "How the board test works: the test program drives both cores and checks every result against the FIPS reference. On the FPGA." >}}
+
+The core has three commands: **scrub** (check the whole polynomial and repair a
+damaged lane), **forward number-theoretic transform (NTT)** and **inverse NTT.**
+
+### One hour per core, every command checked
+
+{{< fig "pq-soak.svg" "One-hour soak per core on the AMD Versal FPGA at 250 MHz. Every command read back and checked. Faults injected by the test program." >}}
+
+| One-hour soak, on the FPGA | ML-KEM core | ML-DSA core |
+|---|---|---|
+| Commands | 2,658,170 | 2,658,031 |
+| Scrubs | 1,786,995 | 1,787,519 |
+| Damaged lanes found and rebuilt | 894,561 | 893,531 |
+| Transforms checked against FIPS 203 / 204 | 871,141 | 870,478 |
+| Lanes that fell behind, reported | 141,831 | 141,440 |
+| Faults in the control state, noticed | 282,232 | 282,367 |
+| **Wrong data read back** | **0** | **0** |
+
+**Result: pass.** The faults exercised:
+
+- **One lane damaged:** the core names the lane and rebuilds it.
+- **Two lanes damaged:** the core reports it and writes nothing.
+- **A lane damaged before a transform,** so the damage spreads over the whole
+  lane: repaired by the next scrub.
+- **One copy of the control state made wrong:** no effect on the result,
+  counted. The control state is kept in three voted copies.
+- **One lane delayed during a transform:** reported, repaired by the next scrub.
+
+### Constant time, on the board as in simulation
+
+{{< fig "pq-consttime.svg" "Clock cycles per command. The figures are identical in simulation and on the board." >}}
+
+A scrub takes **567 clock cycles, the same whether the data is clean, a lane
+is repaired, or the repair is refused.** The transforms also run in a fixed
+number of cycles: ML-KEM forward NTT 11,660 and inverse 14,220; ML-DSA forward
+NTT 13,324 and inverse 15,884. **The figures are identical in simulation and on
+the board.**
+
+### Build
+
+- **Timing met at 250 MHz:** +0.119 ns setup margin, +0.018 ns hold margin.
+- **Size:** 7,900 LUTs for the ML-KEM core, 16,882 LUTs for the ML-DSA core.
+- **11 of 11 simulation tests** passed before the build. Earlier, more than
+  77,000 test words were compared one by one against a reference model in
+  simulation, with every single-lane error located and repaired.
 
 ## Why the A1 needs post-quantum security
 
@@ -70,7 +126,7 @@ analysis, they split every secret value into random shares. To survive
 radiation, they triplicate the logic. Doing both multiplies the hardware by
 six.
 
-{{< fig "pq-cost.svg" "Datapaths needed for side-channel masking plus radiation correction. Design count; area and frequency are not known yet." >}}
+{{< fig "pq-cost.svg" "Datapaths needed for side-channel masking plus radiation correction. Design count; the FPGA sizes of both cores are given in the footnote." >}}
 
 **The A1 security node keeps each secret lattice value as four related random
 values, each in its own physically separate lane.** Any single lane on its own
@@ -88,47 +144,34 @@ its own [IP core family](/projects/ip-core-family/). The
 
 ## Where it stands
 
-The core is called **PQ_LSL**. As of 30 November 2026 it exists as RTL and has
-been **verified in simulation only.**
-
 {{< fig "pq-status.svg" "Every part of PQ_LSL and its state on 30 November 2026." >}}
 
-- **The lane code is implemented for both standard moduli,** 3329 (ML-KEM) and
-  8380417 (ML-DSA).
-- **More than 77,000 test words were compared one by one against a reference
-  model** (77,098 in total). Every single-lane error was located and repaired,
-  including bit flips that push a stored value out of range.
-- **A complete polynomial of 256 coefficients is checked and repaired as a
-  whole,** with the secret intact afterwards.
-- **Errors in two lanes at once are detected and reported** instead of being
-  repaired wrongly.
-- **An upset in the control logic of the checker is outvoted and reported.**
-- The regression passes 6 of 6 tests; the largest case, q = 8380417, simulates
-  in 33 seconds.
-
-## What is not done yet
+## What is not shown yet
 
 HERCOSS reports what is measured.
 
-- **Resistance to side-channel analysis is a design goal** of PQ_LSL; it has
-  not been proven or measured.
-- **The core has not been synthesized,** so its area and clock frequency are
-  unknown.
-- **It has not run on the TE0950 board.** Correction of single-lane upsets is
-  shown in simulation, not in silicon or a beam test.
-- **The complete ML-KEM and ML-DSA operations are not implemented yet;** the
-  present core covers storage, checking and repair of secret values.
+- **The faults were injected by the test program.** This is not a radiation
+  test; no beam test has been done.
+- **Resistance to side-channel analysis (power, electromagnetic) is a design
+  goal.** It has not been measured or proven.
+- **The random numbers in this test bitstream come from a simple test
+  generator,** not from a secure source.
+- **The core covers storage, checking, repair and the transform of secret
+  polynomials.** Complete ML-KEM and ML-DSA operations (key generation,
+  encapsulation, signing) are not implemented yet.
+- **This is an FPGA prototype.** The A1 chip itself does not exist in silicon.
+- **A first soak run was stopped by the test program after 47 minutes** on an
+  event that could not be identified afterwards. Its likely cause was a wrong
+  expectation in the test program, later reproduced on purpose on the board;
+  the full one-hour run then passed.
 
 ## What comes next
 
-1. **Synthesis for the AMD Versal VE2302,** to obtain area and frequency.
-2. **The number-theoretic transform inside each lane,** and from it the first
-   complete ML-KEM operation.
-3. **A self-test on TE0950 silicon:** inject faults, watch them heal, run for
-   hours.
-4. **Formal verification of the protection claims** on the synthesized netlist.
-5. **Integration into the A1 network on chip** ([NOC_512](/projects/noc-512/))
-   as its security node, with the RV128IMAC cores as its control plane.
+1. **A stronger check for the ML-KEM modulus** and more timing margin.
+2. **Polynomial multiplication on shared values,** needed for ML-KEM
+   decapsulation.
+3. **Protected hashing (Keccak) and a protected random source.**
+4. **Side-channel measurements on the board.**
 
 ## Intellectual property
 
