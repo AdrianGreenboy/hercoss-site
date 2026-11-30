@@ -164,3 +164,8 @@
   estado: validado
   que: Aceleradores post-cuánticos de intercambio de claves y firma, con borrado de claves para vuelo.
   a1: Motor post-cuántico; bitstreams de FPGA firmados
+- nombre: PQ_LSL
+  cat: Seguridad
+  estado: desarrollo
+  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. RTL verificado en simulación: 77,098 palabras de prueba, cada error de un carril reparado. En análisis de patente."
+  a1: Nodo de seguridad

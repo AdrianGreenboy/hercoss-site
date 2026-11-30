@@ -1,6 +1,6 @@
 ---
 title: "eFPGA-Fabric"
-weight: 9
+weight: 10
 estado: "Läuft auf FPGA · GDS bereit"
 summary: "Hercoss' eigene programmierbare Logik-Fabric: der rekonfigurierbare Teil des Exxo A1, läuft bereits und ist bis zum physischen Layout gebracht."
 datos:

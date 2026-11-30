@@ -166,3 +166,8 @@
   estado: validado
   que: "Post-quantum key exchange and signature accelerators, with key zeroisation for flight."
   a1: "Post-quantum engine; signed FPGA bitstreams"
+- nombre: "PQ_LSL"
+  cat: "Security"
+  estado: desarrollo
+  que: "Post-quantum security node: NIST standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in a hardware architecture where four lanes do the work of six, against radiation and side-channel analysis together. RTL verified in simulation: 77,098 test words, every single-lane error repaired. Under patent analysis."
+  a1: "Security node"

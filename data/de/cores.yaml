@@ -164,3 +164,8 @@
   estado: validado
   que: Post-Quanten-Beschleuniger für Schlüsselaustausch und Signaturen, mit Schlüssellöschung für den Flug.
   a1: Post-Quanten-Engine; signierte FPGA-Bitstreams
+- nombre: PQ_LSL
+  cat: Sicherheit
+  estado: desarrollo
+  que: "Post-Quanten-Sicherheitsknoten: NIST-Standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in einer Hardwarearchitektur, in der vier Lanes die Arbeit von sechs leisten, gegen Strahlung und Seitenkanalanalyse zugleich. RTL in der Simulation verifiziert: 77.098 Testwörter, jeder Ein-Lane-Fehler repariert. In Patentprüfung."
+  a1: Sicherheitsknoten

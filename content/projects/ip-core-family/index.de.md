@@ -1,7 +1,7 @@
 ---
 title: "IP-Core-Familie"
 layout: article
-weight: 12
+weight: 13
 estado: "Die meisten Cores auf FPGA-Silizium validiert · Werden zum Exxo A1"
 summary: "Hercoss' eigene Bibliothek von Hardwarebausteinen, geschrieben in VHDL-2008: ein 128-Bit-RISC-V-Prozessor, ein selbstheilendes Network-on-Chip, ein 1,6-Tbit/s-Ethernet-Core, ein selbstheilender DDR4-/DDR5-Speichercontroller, ein PCI-Express-Controller, KI, HF, Raumfahrtbusse und Post-Quanten-Kryptografie. Die meisten sind bereits auf FPGA-Silizium validiert; zusammen werden sie zum HERCOSS Exxo A1."
 datos:
@@ -29,6 +29,7 @@ seotitle: "Raumfahrt-IP-Cores: SpaceWire, MIL-STD-1553, CAN, Ethernet, PQC — H
 | **ETH_1T6** | 1,6-Tbit/s-Ethernet: MAC, PCS, FEC, Lane-Ausrichtung | Silizium: 312 Mrd. Frames in einer Stunde, 0 Fehler; 16 Lanes mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 120 Millionen Codewörter, 0 stille Fehler | Auf FPGA validiert (skaliert + 16-Lane-Struktur) | [Ansehen](/de/projects/eth-1t6/) |
 | **DDRC_72** | Selbstheilender Speichercontroller, DDR4 heute und DDR5 als Nächstes, bis 128 GiB | 240 / 240 Simulationsläufe, 0 Datenfehler, 0 JEDEC-Timing-Verletzungen, mit einem ausgefallenen Speicherchip und einer fehlerhaften Zeile | Simulation | [Ansehen](/de/projects/ddrc-72/) |
 | **PCIE_G5** | PCI Express, ausgelegt für Gen1 bis Gen5 (2,5–32 GT/s), 1–16 Lanes, COTS und Rad-hard; ausgelegt, häufige Störungen durch Teilchen an Ort und Stelle zu reparieren | Silizium: 4 × 16 Gbit/s, eine Stunde, 389,8 Mrd. Wörter, 0 Fehler; Empfängerstörungen in Mikrosekunden repariert. Simulation: vollständiger Physical Layer, Geschwindigkeitsaushandlung und Equalization, 82 / 82 Läufe; gesamter Physical Layer schließt das FPGA-Timing bei 16 Lanes mit 250 MHz. Siliziumwerte am 30. Nov. mit dem aktuellen Code wiederholt | Physical Layer auf FPGA (4 Lanes) + Simulation | [Ansehen](/de/projects/pcie-g5/) |
+| **PQ_LSL** | Post-Quanten-Sicherheitsknoten: ML-KEM-1024, ML-DSA-87, SLH-DSA in einer Hardwarearchitektur, in der vier Lanes die Arbeit von sechs leisten, gegen Strahlung und Seitenkanäle zugleich | Simulation: 77.098 Testwörter gegen ein Referenzmodell, jeder Ein-Lane-Fehler repariert; Zwei-Lane-Fehler erkannt und gemeldet. In Patentprüfung | Simulation | [Ansehen](/de/projects/pq-lsl/) |
 | **NPU + AOCS-Beschleuniger** | KI an Bord und Lageregelung | 0,333 ms pro Bild; MPC 70 × 70 bitgenau von der Simulation bis zum Silizium | Auf FPGA validiert | [Ansehen](/de/projects/onboard-ai/) |
 | **HF-Frontend + ADC-Kette** | Software-Defined Radio und hochauflösender ADC | DDC/DUC bitgenau in sechs Domänen; ~16,4–18,9 effektive Bits | Auf FPGA validiert | [Ansehen](/de/projects/rf/) |
 | **SerDes, 25G/40G-Ethernet, PTP** | Hochgeschwindigkeitsverbindungen | 103-Gbit/s-Verbindung, 0 Fehler in 1 h; 40GbE gegen eine kommerzielle NIC | Auf FPGA validiert | [Ansehen](/de/projects/high-speed-links/) |
