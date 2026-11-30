@@ -23,7 +23,7 @@ seotitle: "Space IP cores: SpaceWire, MIL-STD-1553, CAN, Ethernet, PQC — Herco
 
 | Core | What it does | Latest result | Status | Page |
 |---|---|---|---|---|
-| **RV128IMAC** | 128-bit RISC-V processor, the A1's 16 cores | Linux 6.6 SMP; calls between CPUs in 1.35 µs; SHA-3 at 129 MB/s with no driver; 214/214 board tests; ring capacity that follows the traffic, −20 % job time under load (simulation) | Validated on FPGA | [View](/projects/rv128imac/) |
+| **RV128IMAC** | 128-bit RISC-V processor, the A1's 16 cores | Linux 6.6 SMP; calls between CPUs in 1.35 µs; SHA-3 at 129 MB/s with no driver; 214/214 board tests; ring capacity that follows the traffic, −20 % job time under full load on silicon (simulation predicted 19 %) | Validated on FPGA | [View](/projects/rv128imac/) |
 | **Core fabric (ring)** | Cores and accelerators call each other directly | 17-station ring on silicon at full load: ~9 M messages per run, 0 errors; software sets service priority at run time, critical job 36 % sooner | Validated on FPGA (17 stations) | [View](/projects/rv128imac/#priority) |
 | **NOC_512** | Self-healing 512-bit network on chip | Heals itself in ≈0.6 µs: more than 810,000 failures over two builds, 0 words lost; fully triple-redundant option at 344 MHz; formally verified within the checked depth | Validated on FPGA (2 × 2) | [View](/projects/noc-512/) |
 | **ETH_1T6** | 1.6 Tb/s Ethernet: MAC, PCS, FEC, lane alignment | Silicon: 312 bn frames in one hour, 0 errors; 16 lanes at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 120 million+ codewords, 0 silent errors | Validated on FPGA (scaled + 16-lane structure) | [View](/projects/eth-1t6/) |

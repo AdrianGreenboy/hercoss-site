@@ -13,7 +13,7 @@ datos:
   - "214 / 214 en silicio"
   - "Anillo de 17 estaciones en silicio"
   - "Prioridad fijada por software"
-  - "Capacidad adaptativa: −20 % con carga (simulación)"
+  - "Capacidad adaptativa en silicio: −20 % a plena carga"
 ---
 
 {{< stats >}}
@@ -29,19 +29,17 @@ patente. Esta página muestra lo que logran y por qué importan; cómo funcionan
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
 
-## Nuevo, 29 de noviembre: capacidad que sigue al tráfico {#adaptive}
+## Nuevo, 30 de noviembre: predicho 19 %, medido 20 %, en silicio {#adaptive}
 
-**En un anillo de 16 estaciones saturado, el trabajo de hash del procesador
-termina 20 % antes bajo carga, su bucle más lento corre 2.3 veces más rápido y
-nadie más lo paga.** Estos resultados son de **simulación exacta al ciclo**,
-revisada instrucción por instrucción contra un modelo de referencia. La
-compilación en silicio está corriendo ahora.
+**Medido en silicio: la fábrica HERCOSS da capacidad a quien está
+transmitiendo, y un procesador que alimenta a un acelerador termina su trabajo
+20 % antes en un anillo saturado. La simulación había predicho 19 %.**
 
 {{< stats >}}
-{{< stat "−20 %" "de tiempo del trabajo a plena carga, en simulación" >}}
-{{< stat "2.3×" "más rápido el bucle más lento" >}}
-{{< stat "−1 %" "de tráfico de fondo: el resto del anillo sigue moviéndose" >}}
-{{< stat "14 / 14" "fallos inyectados a propósito, detectados" >}}
+{{< stat "−20 %" "de tiempo del trabajo a plena carga, medido en silicio; la simulación predijo 19 %" >}}
+{{< stat "2.3×" "más rápido el bucle más lento a plena carga: 26.1 → 11.4 ciclos por 8 bytes" >}}
+{{< stat "−34 %" "junto con la prioridad de servicio de la semana pasada: 10.16 → 6.67 millones de ciclos" >}}
+{{< stat "0" "errores en 6 a 8 millones de mensajes de fondo por corrida, cada uno revisado" >}}
 {{< /stats >}}
 
 En cualquier interconexión compartida, cada emisor tiene permitida una
@@ -51,45 +49,71 @@ se convierte en espera. Si es alta, cada estación carga memoria que está vací
 casi todo el tiempo.
 
 **La fábrica HERCOSS ya no toma esa decisión en tiempo de diseño. La capacidad
-sigue al tráfico, automáticamente:** un par de estaciones que está transmitiendo
-recibe más espacio mientras dura el flujo, y lo devuelve solo cuando el flujo
-termina. El software no hace nada: ni llamada de configuración, ni cierre, ni
-ajuste. Es un enfoque que no hemos visto en otra parte.
+sigue al tráfico, automáticamente.** El software no hace nada: ni
+configuración, ni ajuste, ni cambio de código. Es un enfoque que no hemos visto
+en otra parte.
 
-{{< fig "rv-adaptive.es.svg" "Un núcleo de procesador calcula el hash de 1 MiB con el acelerador SHA-3 mientras 14 estaciones de tráfico saturan el anillo. Simulación exacta al ciclo." >}}
+### Una sola imagen del chip, con la función apagada y encendida
 
-| En simulación exacta al ciclo | Antes | Con capacidad adaptativa |
-|---|---|---|
-| Trabajo completo | 723,586 ciclos | **577,139 (−20 %)** |
-| Bucle de hash más lento | 30.1 ciclos por 8 bytes | **13.3 (2.3× más rápido)** |
-| Bucle de hash más rápido | 7.36 | 7.11 |
-| Tráfico de fondo por ciclo | 0.641 mensajes | 0.633 (−1 %) |
+Una prueba A/B en un chip normalmente significa dos compilaciones, dos
+colocaciones y una discusión sobre qué diferencia se está midiendo de verdad.
+**Pusimos el interruptor en el hardware: una imagen FPGA, una colocación, un
+bit de registro.** El mismo trabajo de SHA-3 de 1 MiB pasa por el acelerador
+con la función apagada y encendida, con la misma carga. Nada más cambia.
 
-**Cómo se verificó, en simulación:**
+{{< fig "rv-silicon-ab.es.svg" "El mismo trabajo en la misma imagen del chip con la capacidad adaptativa apagada y encendida, con tres cargas del anillo. Silicio, prototipo FPGA a 60 MHz." >}}
 
-- **14 fallos deliberados** inyectados en la nueva lógica, uno a la vez. Los
-  testbenches detectan los 14.
-- **Las cuentas cuadran exactamente después de cada corrida:** nada de
-  capacidad perdida, duplicada ni retenida.
-- **Sigue funcionando con la reserva adaptativa al mínimo:** más lento, nunca
-  atascado.
-- **La regresión completa pasa con la función activada y desactivada:**
-  núcleos, cachés, tres sistemas operativos, ambos tamaños de palabra, el
-  anillo.
+| En silicio, anillo de 15 estaciones, 60 MHz | Capacidad adaptativa | Trabajo completo | Bucle más lento (ciclos por 8 bytes) |
+|---|---|---|---|
+| Saturado | apagada | 10.16 M ciclos | 26.1 |
+| Saturado | **encendida** | **8.13 M (−20 %)** | **11.4 (−57 %)** |
+| Saturado, núcleo marcado crítico | apagada | 8.07 M | 18.5 |
+| Saturado, núcleo marcado crítico | **encendida** | **6.67 M (−17 %)** | **7.95 (−57 %)** |
+| En reposo | apagada | 5.95 M | 10.5 |
+| En reposo | **encendida** | **5.36 M (−10 %)** | **6.9** |
 
-{{< detalle "Para los amantes de los chips: la primera versión empeoró dos números" >}}
-La primera versión de esta función aceleró el bucle principal y empeoró otros
-dos números en 14 %. La regresión lo mostró el mismo día. Nuestra primera
-explicación era incorrecta, y una medición lo dijo; la segunda medición
-encontró la causa real, y la corrección lo recuperó todo y más. La tabla de
-arriba es la versión posterior. No publicamos un número hasta que el mismo
-banco de pruebas que encontró el problema dice que ya no está.
+- **20 % a plena carga, 10 % con el anillo en reposo.** La ganancia es para un
+  núcleo que envía datos a un acelerador; los demás bucles se quedan igual o
+  mejoran un poco.
+- **Nadie más lo paga.** De 6 a 8 millones de mensajes de fondo por corrida,
+  cada uno revisado: enviados = recibidos, cero errores, en cada corrida.
+- **Con el anillo en reposo, el bucle más lento ya no espera a la fábrica:** su
+  tiempo de espera bajó de 479,000 ciclos a 148.
+
+### La simulación tenía el número correcto antes de que existiera el chip
+
+{{< fig "rv-predict.es.svg" "Predicción contra medición en el anillo saturado, y el tiempo de espera con el anillo en reposo. Simulación y silicio." >}}
+
+La función se diseñó, se simuló ciclo a ciclo contra un modelo de referencia y
+se atacó con 14 fallos inyectados antes de acercarse al chip. **La simulación
+predijo que el bucle más lento mejoraría 57 % y el trabajo 19 %; el silicio da
+57 % y 20 %.** Dos repeticiones de la misma corrida en silicio difieren en
+0.07 %. Así es como se reduce el riesgo de cada paso hacia el Exxo A1: predecir
+un número y después medir el mismo número en silicio.
+
+### Se suma al resultado de la semana pasada
+
+{{< fig "rv-stack.es.svg" "Capacidad adaptativa y prioridad de servicio definida por software juntas, anillo saturado. Silicio." >}}
+
+Junto con la [prioridad de servicio definida por software](#priority), el mismo
+trabajo pasa de **10.16 a 6.67 millones de ciclos (34 % menos)**, y el bucle
+más lento de **26.1 a 7.95 ciclos por 8 bytes (3.3 veces más rápido).**
+
+{{< detalle "Para los amantes de los chips: el camino a estos números no fue fácil" >}}
+La primera versión de la función aceleró el bucle principal y frenó otros dos;
+se corrigió tras medir, antes de publicar nada. Del lado del chip, dos
+compilaciones quedaron demasiado llenas para cerrar: una no cumplió timing y
+otra no se pudo enrutar. Recortamos el anillo del prototipo de 17 a 15
+estaciones para recuperar margen, y la compilación que lleva estos resultados
+tiene el mejor margen de timing de la serie. Los resultados de 17 estaciones
+del 27 de noviembre siguen siendo válidos para esa compilación. Dos
+repeticiones en silicio difieren en 0.07 %, así que el 20 % no es ruido.
 {{< /detalle >}}
 
-**Alcance, con honestidad:** la ganancia se mide para un núcleo que envía datos
-a un acelerador en un anillo cargado; en un anillo vacío o corto es de unos
-pocos por ciento. El prototipo tiene un núcleo de procesador real y estaciones
-de tráfico, no 16 núcleos reales.
+**Alcance, con honestidad:** prototipo FPGA con un núcleo de procesador real,
+el acelerador SHA-3 y 13 estaciones de tráfico que se revisan solas; no son 16
+núcleos reales ni un ASIC. La ganancia se mide para un núcleo que envía datos a
+un acelerador. No se afirma ningún ahorro de memoria.
 
 ## Nuevo, 27 de noviembre: el software decide quién va primero {#priority}
 

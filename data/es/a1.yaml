@@ -198,7 +198,7 @@ fases:
         texto: "Un switch apagado más de 810,000 veces en silicio, cada reparación en ≈0.6 µs, sin perder datos; nueve reglas de seguridad verificadas formalmente dentro de la profundidad comprobada."
       - estado: curso
         titulo: "Anillo para 16 núcleos y controlador de memoria DDRC_72"
-        texto: "Anillo de 17 estaciones a plena carga en silicio, 0 errores, prioridad de servicio fijada por software; capacidad que sigue al tráfico (−20 % de tiempo con carga, simulación); DDRC_72 que se repara solo, para DDR4 y después DDR5: 240 / 240 corridas de simulación, 0 errores de datos, 0 violaciones de timing JEDEC."
+        texto: "Anillo de 17 estaciones a plena carga en silicio, 0 errores, prioridad de servicio fijada por software. En una compilación de 15 estaciones, capacidad que sigue al tráfico: −20 % de tiempo a plena carga en silicio, como predijo la simulación (19 %). DDRC_72 que se repara solo, para DDR4 y después DDR5: 240 / 240 corridas de simulación, 0 errores de datos, 0 violaciones de timing JEDEC."
       - estado: curso
         titulo: "Arquitectura y RTL del A1"
         texto: "RTL del SoC con el clúster RV128IMAC; regresión en simulación; revisión de cada núcleo IP para el chip."

@@ -13,7 +13,7 @@ datos:
   - "214 / 214 on silicon"
   - "17-station ring on silicon"
   - "Priority set by software"
-  - "Adaptive capacity: −20 % under load (simulation)"
+  - "Adaptive capacity on silicon: −20 % under full load"
 ---
 
 {{< stats >}}
@@ -29,19 +29,17 @@ This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
 
-## New on 29 November: capacity that follows the traffic {#adaptive}
+## New on 30 November: predicted 19 %, measured 20 %, on silicon {#adaptive}
 
-**On a saturated 16-station ring, the processor's hashing job finishes 20 %
-sooner under load, its slowest loop runs 2.3 times faster, and nobody else pays
-for it.** These results are from **cycle-accurate simulation**, checked
-instruction by instruction against a reference model. The silicon build is
-running now.
+**Measured on silicon: the HERCOSS fabric gives capacity to whoever is
+streaming, and a processor feeding an accelerator finishes its job 20 % sooner
+on a saturated ring. The simulation had predicted 19 %.**
 
 {{< stats >}}
-{{< stat "−20 %" "job time under full load, in simulation" >}}
-{{< stat "2.3×" "faster slowest loop" >}}
-{{< stat "−1 %" "background traffic: the rest of the ring keeps moving" >}}
-{{< stat "14 / 14" "deliberately injected faults caught" >}}
+{{< stat "−20 %" "job time under full load, measured on silicon; simulation predicted 19 %" >}}
+{{< stat "2.3×" "faster slowest loop under full load: 26.1 → 11.4 cycles per 8 bytes" >}}
+{{< stat "−34 %" "combined with last week's service priority: 10.16 → 6.67 million cycles" >}}
+{{< stat "0" "errors in 6 to 8 million background messages per run, every one checked" >}}
 {{< /stats >}}
 
 On any shared interconnect, each sender is allowed a fixed amount of traffic in
@@ -50,43 +48,69 @@ accelerator crawls, because distance on the ring turns into waiting. Set it
 high and every station carries memory that sits empty almost all the time.
 
 **The HERCOSS fabric no longer makes that choice at design time. Capacity
-follows the traffic, automatically:** a pair of stations that is streaming gets
-more room while the stream lasts, and gives it back by itself when the stream
-ends. Software does nothing: no setup call, no teardown, no tuning. It is an
-approach we have not seen elsewhere.
+follows the traffic, automatically.** Software does nothing: no setup, no
+tuning, no code change. It is an approach we have not seen elsewhere.
 
-{{< fig "rv-adaptive.svg" "One processor core hashing 1 MiB through the SHA-3 accelerator while 14 traffic stations saturate the ring. Cycle-accurate simulation." >}}
+### One chip image, the feature switched off and on
 
-| In cycle-accurate simulation | Before | With adaptive capacity |
-|---|---|---|
-| Whole job | 723,586 cycles | **577,139 (−20 %)** |
-| Slowest hashing loop | 30.1 cycles per 8 bytes | **13.3 (2.3× faster)** |
-| Best hashing loop | 7.36 | 7.11 |
-| Background traffic per cycle | 0.641 messages | 0.633 (−1 %) |
+An A/B test on a chip usually means two builds, two placements, and an argument
+about which difference you are really measuring. **We put the switch in the
+hardware: one FPGA image, one placement, a register bit.** The same 1 MiB SHA-3
+job runs through the accelerator with the feature off and on, under the same
+load. Nothing else changes.
 
-**How it was verified, in simulation:**
+{{< fig "rv-silicon-ab.svg" "The same job on the same chip image with adaptive capacity off and on, under three ring loads. Silicon, FPGA prototype at 60 MHz." >}}
 
-- **14 deliberate faults** injected into the new logic, one at a time. All 14
-  are caught by the testbenches.
-- **The books balance exactly after every run:** no capacity lost, none
-  duplicated, none kept.
-- **It still works with the adaptive reserve cut to its minimum:** slower,
-  never stuck.
-- **The full regression passes with the feature on and off:** cores, caches,
-  three operating systems, both word sizes, the ring.
+| On silicon, 15-station ring, 60 MHz | Adaptive capacity | Whole job | Slowest loop (cycles per 8 bytes) |
+|---|---|---|---|
+| Saturated | off | 10.16 M cycles | 26.1 |
+| Saturated | **on** | **8.13 M (−20 %)** | **11.4 (−57 %)** |
+| Saturated, core marked critical | off | 8.07 M | 18.5 |
+| Saturated, core marked critical | **on** | **6.67 M (−17 %)** | **7.95 (−57 %)** |
+| Idle | off | 5.95 M | 10.5 |
+| Idle | **on** | **5.36 M (−10 %)** | **6.9** |
 
-{{< detalle "For chip enthusiasts: the first version made two numbers worse" >}}
-The first version of this feature sped up the main loop and made two other
-numbers 14 % worse. The regression showed it the same day. Our first
-explanation was wrong, and a measurement said so; the second measurement found
-the real cause, and the fix recovered everything and more. The table above is
-the version after that. We do not publish a number until the same test bench
-that found the problem says it is gone.
+- **20 % under full load, 10 % on an idle ring.** The gain is for a core
+  streaming to an accelerator; the other loops stay the same or improve
+  slightly.
+- **Nobody else pays for it.** 6 to 8 million background messages per run,
+  every one checked: sent = received, zero errors, in every run.
+- **On the idle ring the slowest loop no longer waits for the fabric at all:**
+  its waiting time fell from 479,000 cycles to 148.
+
+### The simulation had the number right before the chip existed
+
+{{< fig "rv-predict.svg" "Prediction against measurement on the saturated ring, and the idle-ring waiting time. Simulation and silicon." >}}
+
+The feature was designed, simulated cycle by cycle against a reference model,
+and attacked with 14 injected faults before it went near the chip. **The
+simulation predicted the slowest loop would improve by 57 % and the job by
+19 %; silicon gives 57 % and 20 %.** Two repeats of the same silicon run differ
+by 0.07 %. This is how every step toward the Exxo A1 is being de-risked:
+predict a number, then measure the same number on silicon.
+
+### It stacks with last week's result
+
+{{< fig "rv-stack.svg" "Adaptive capacity and software-defined service priority together, saturated ring. Silicon." >}}
+
+Together with [software-defined service priority](#priority), the same job goes
+from **10.16 to 6.67 million cycles (34 % less)**, and the slowest loop from
+**26.1 to 7.95 cycles per 8 bytes (3.3 times faster).**
+
+{{< detalle "For chip enthusiasts: the road to these numbers was not smooth" >}}
+The first version of the feature sped up the main loop and slowed two other
+loops; it was fixed after measurement, before anything was published. On the
+chip side, two builds were too full to close: one missed timing, one would not
+route. We cut the prototype ring from 17 to 15 stations to restore margin, and
+the build that carries these results has the best timing margin of the series.
+The 17-station results of 27 November remain true for that build. Two repeats
+on silicon differ by 0.07 %, so the 20 % is not noise.
 {{< /detalle >}}
 
-**Scope, honestly:** the gain is measured for a core streaming to an
-accelerator on a loaded ring; on an idle or short ring it is a few percent. The
-prototype has one real processor core and traffic stations, not 16 real cores.
+**Scope, honestly:** FPGA prototype with one real processor core, the SHA-3
+accelerator and 13 self-checking traffic stations, not 16 real cores and not an
+ASIC. The gain is measured for a core streaming to an accelerator. No memory
+saving is claimed.
 
 ## New on 27 November: software decides who goes first {#priority}
 

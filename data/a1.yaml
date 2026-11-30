@@ -199,7 +199,7 @@ fases:
         texto: "A switch killed more than 810,000 times in silicon, every repair in ≈0.6 µs, no data lost; nine safety rules formally verified within the checked depth."
       - estado: curso
         titulo: "Core fabric for 16 cores and DDRC_72 memory controller"
-        texto: "17-station ring at full load on silicon, 0 errors, service priority set by software; capacity that follows the traffic (−20 % job time under load, simulation); self-healing DDRC_72 for DDR4, DDR5 next: 240 / 240 simulation runs, 0 data errors, 0 JEDEC timing violations."
+        texto: "17-station ring at full load on silicon, 0 errors, service priority set by software. On a 15-station build, capacity that follows the traffic: −20 % job time under full load on silicon, as simulation predicted (19 %). Self-healing DDRC_72 for DDR4, DDR5 next: 240 / 240 simulation runs, 0 data errors, 0 JEDEC timing violations."
       - estado: curso
         titulo: "A1 architecture and RTL"
         texto: "SoC RTL with the RV128IMAC cluster; regression in simulation; review of every IP core for the chip."

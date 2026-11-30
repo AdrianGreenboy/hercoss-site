@@ -13,7 +13,7 @@ datos:
   - "214 / 214 auf Silizium"
   - "Ring mit 17 Stationen auf Silizium"
   - "Priorität per Software"
-  - "Adaptive Kapazität: −20 % unter Last (Simulation)"
+  - "Adaptive Kapazität auf Silizium: −20 % unter Volllast"
 ---
 
 {{< stats >}}
@@ -29,19 +29,17 @@ Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
 
-## Neu am 29. November: Kapazität, die dem Verkehr folgt {#adaptive}
+## Neu am 30. November: 19 % vorhergesagt, 20 % gemessen, auf Silizium {#adaptive}
 
-**Auf einem gesättigten 16-Stationen-Ring ist der Hash-Job des Prozessors unter
-Last 20 % früher fertig, seine langsamste Schleife läuft 2,3-mal schneller, und
-niemand sonst zahlt dafür.** Diese Ergebnisse stammen aus **taktgenauer
-Simulation**, Befehl für Befehl gegen ein Referenzmodell geprüft. Der
-Silizium-Build läuft gerade.
+**Auf Silizium gemessen: Die HERCOSS-Fabric gibt dem Kapazität, der gerade
+streamt, und ein Prozessor, der einen Beschleuniger speist, ist auf einem
+gesättigten Ring 20 % früher fertig. Die Simulation hatte 19 % vorhergesagt.**
 
 {{< stats >}}
-{{< stat "−20 %" "Job-Zeit unter Volllast, in der Simulation" >}}
-{{< stat "2,3×" "schnellere langsamste Schleife" >}}
-{{< stat "−1 %" "Hintergrundverkehr: Der Rest des Rings läuft weiter" >}}
-{{< stat "14 / 14" "absichtlich injizierte Fehler erkannt" >}}
+{{< stat "−20 %" "Job-Zeit unter Volllast, auf Silizium gemessen; die Simulation sagte 19 % voraus" >}}
+{{< stat "2,3×" "schnellere langsamste Schleife unter Volllast: 26,1 → 11,4 Takte pro 8 Byte" >}}
+{{< stat "−34 %" "zusammen mit der Dienstpriorität der Vorwoche: 10,16 → 6,67 Millionen Takte" >}}
+{{< stat "0" "Fehler in 6 bis 8 Millionen Hintergrundnachrichten pro Lauf, jede geprüft" >}}
 {{< /stats >}}
 
 Auf jeder gemeinsam genutzten Verbindung darf jeder Sender eine feste Menge
@@ -51,44 +49,73 @@ zu Warten wird. Ist sie groß, trägt jede Station Speicher, der fast immer leer
 ist.
 
 **Die HERCOSS-Fabric trifft diese Wahl nicht mehr beim Entwurf. Die Kapazität
-folgt dem Verkehr, automatisch:** Ein Stationspaar, das streamt, bekommt mehr
-Raum, solange der Strom dauert, und gibt ihn von selbst zurück, wenn er endet.
-Die Software tut nichts: kein Einrichtungsaufruf, kein Abbau, kein Tuning. Ein
-Ansatz, den wir sonst nirgends gesehen haben.
+folgt dem Verkehr, automatisch.** Die Software tut nichts: kein Setup, kein
+Tuning, keine Codeänderung. Ein Ansatz, den wir sonst nirgends gesehen haben.
 
-{{< fig "rv-adaptive.de.svg" "Ein Prozessor-Core hasht 1 MiB über den SHA-3-Beschleuniger, während 14 Verkehrsstationen den Ring sättigen. Taktgenaue Simulation." >}}
+### Ein Chip-Image, die Funktion aus- und eingeschaltet
 
-| In taktgenauer Simulation | Vorher | Mit adaptiver Kapazität |
-|---|---|---|
-| Gesamter Job | 723.586 Takte | **577.139 (−20 %)** |
-| Langsamste Hash-Schleife | 30,1 Takte pro 8 Byte | **13,3 (2,3× schneller)** |
-| Schnellste Hash-Schleife | 7,36 | 7,11 |
-| Hintergrundverkehr pro Takt | 0,641 Nachrichten | 0,633 (−1 %) |
+Ein A/B-Test auf einem Chip bedeutet normalerweise zwei Builds, zwei
+Platzierungen und einen Streit darüber, welchen Unterschied man eigentlich
+misst. **Wir haben den Schalter in die Hardware gelegt: ein FPGA-Image, eine
+Platzierung, ein Registerbit.** Derselbe 1-MiB-SHA-3-Job läuft unter derselben
+Last mit aus- und eingeschalteter Funktion durch den Beschleuniger. Sonst
+ändert sich nichts.
 
-**So wurde verifiziert, in der Simulation:**
+{{< fig "rv-silicon-ab.de.svg" "Derselbe Job auf demselben Chip-Image mit aus- und eingeschalteter adaptiver Kapazität, bei drei Ringlasten. Silizium, FPGA-Prototyp mit 60 MHz." >}}
 
-- **14 absichtliche Fehler** in die neue Logik injiziert, einer nach dem
-  anderen. Alle 14 werden von den Testbenches erkannt.
-- **Die Bilanz geht nach jedem Lauf exakt auf:** keine Kapazität verloren,
-  keine doppelt, keine zurückbehalten.
-- **Es funktioniert auch mit auf das Minimum gekürzter adaptiver Reserve:**
-  langsamer, nie blockiert.
-- **Die vollständige Regression besteht mit und ohne die Funktion:** Cores,
-  Caches, drei Betriebssysteme, beide Wortbreiten, der Ring.
+| Auf Silizium, Ring mit 15 Stationen, 60 MHz | Adaptive Kapazität | Gesamter Job | Langsamste Schleife (Takte pro 8 Byte) |
+|---|---|---|---|
+| Gesättigt | aus | 10,16 Mio. Takte | 26,1 |
+| Gesättigt | **an** | **8,13 Mio. (−20 %)** | **11,4 (−57 %)** |
+| Gesättigt, Core als kritisch markiert | aus | 8,07 Mio. | 18,5 |
+| Gesättigt, Core als kritisch markiert | **an** | **6,67 Mio. (−17 %)** | **7,95 (−57 %)** |
+| Leer | aus | 5,95 Mio. | 10,5 |
+| Leer | **an** | **5,36 Mio. (−10 %)** | **6,9** |
 
-{{< detalle "Für Chip-Enthusiasten: Die erste Version machte zwei Zahlen schlechter" >}}
-Die erste Version dieser Funktion beschleunigte die Hauptschleife und machte
-zwei andere Zahlen um 14 % schlechter. Die Regression zeigte es am selben Tag.
-Unsere erste Erklärung war falsch, und eine Messung sagte das; die zweite
-Messung fand die echte Ursache, und die Korrektur holte alles zurück und mehr.
-Die Tabelle oben ist die Version danach. Wir veröffentlichen keine Zahl, bevor
-derselbe Prüfstand, der das Problem gefunden hat, sagt, dass es weg ist.
+- **20 % unter Volllast, 10 % auf einem leeren Ring.** Der Gewinn gilt für
+  einen Core, der an einen Beschleuniger streamt; die anderen Schleifen bleiben
+  gleich oder werden etwas besser.
+- **Niemand sonst zahlt dafür.** 6 bis 8 Millionen Hintergrundnachrichten pro
+  Lauf, jede geprüft: gesendet = empfangen, null Fehler, in jedem Lauf.
+- **Auf dem leeren Ring wartet die langsamste Schleife gar nicht mehr auf die
+  Fabric:** Ihre Wartezeit fiel von 479.000 Takten auf 148.
+
+### Die Simulation hatte die Zahl, bevor es den Chip gab
+
+{{< fig "rv-predict.de.svg" "Vorhersage gegen Messung auf dem gesättigten Ring und die Wartezeit auf dem leeren Ring. Simulation und Silizium." >}}
+
+Die Funktion wurde entworfen, Takt für Takt gegen ein Referenzmodell simuliert
+und mit 14 injizierten Fehlern angegriffen, bevor sie in die Nähe des Chips
+kam. **Die Simulation sagte voraus, dass sich die langsamste Schleife um 57 %
+und der Job um 19 % verbessern; das Silizium liefert 57 % und 20 %.** Zwei
+Wiederholungen desselben Laufs auf Silizium unterscheiden sich um 0,07 %. So
+wird jeder Schritt zum Exxo A1 abgesichert: eine Zahl vorhersagen und dann
+dieselbe Zahl auf Silizium messen.
+
+### Es addiert sich zum Ergebnis der Vorwoche
+
+{{< fig "rv-stack.de.svg" "Adaptive Kapazität und softwaredefinierte Dienstpriorität zusammen, gesättigter Ring. Silizium." >}}
+
+Zusammen mit der [softwaredefinierten Dienstpriorität](#priority) sinkt derselbe
+Job von **10,16 auf 6,67 Millionen Takte (34 % weniger)**, und die langsamste
+Schleife von **26,1 auf 7,95 Takte pro 8 Byte (3,3-mal schneller).**
+
+{{< detalle "Für Chip-Enthusiasten: Der Weg zu diesen Zahlen war nicht glatt" >}}
+Die erste Version der Funktion beschleunigte die Hauptschleife und bremste zwei
+andere Schleifen; das wurde nach der Messung behoben, bevor etwas
+veröffentlicht wurde. Auf der Chipseite waren zwei Builds zu voll, um zu
+schließen: Einer verfehlte das Timing, einer ließ sich nicht routen. Wir haben
+den Prototyp-Ring von 17 auf 15 Stationen gekürzt, um Reserve
+zurückzugewinnen, und der Build mit diesen Ergebnissen hat die beste
+Timing-Reserve der Serie. Die Ergebnisse mit 17 Stationen vom 27. November
+gelten für jenen Build weiterhin. Zwei Wiederholungen auf Silizium
+unterscheiden sich um 0,07 %, die 20 % sind also kein Rauschen.
 {{< /detalle >}}
 
-**Reichweite, ehrlich:** Der Gewinn ist für einen Core gemessen, der auf einem
-belasteten Ring an einen Beschleuniger streamt; auf einem leeren oder kurzen
-Ring sind es einige Prozent. Der Prototyp hat einen echten Prozessor-Core und
-Verkehrsstationen, nicht 16 echte Cores.
+**Reichweite, ehrlich:** FPGA-Prototyp mit einem echten Prozessor-Core, dem
+SHA-3-Beschleuniger und 13 selbstprüfenden Verkehrsstationen, keine 16 echten
+Cores und kein ASIC. Der Gewinn ist für einen Core gemessen, der an einen
+Beschleuniger streamt. Eine Speicherersparnis wird nicht behauptet.
 
 ## Neu am 27. November: Software entscheidet, wer zuerst drankommt {#priority}
 

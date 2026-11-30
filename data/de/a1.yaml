@@ -197,7 +197,7 @@ fases:
         texto: "Ein Switch mehr als 810.000-mal auf Silizium abgeschaltet, jede Reparatur in ≈0,6 µs, keine Daten verloren; neun Sicherheitsregeln innerhalb der geprüften Tiefe formal verifiziert."
       - estado: curso
         titulo: "Ring für 16 Kerne und Speichercontroller DDRC_72"
-        texto: "Ring mit 17 Stationen unter Volllast auf Silizium, 0 Fehler, Dienstpriorität per Software; Kapazität, die dem Verkehr folgt (−20 % Job-Zeit unter Last, Simulation); selbstheilender DDRC_72 für DDR4, danach DDR5: 240 / 240 Simulationsläufe, 0 Datenfehler, 0 JEDEC-Timing-Verletzungen."
+        texto: "Ring mit 17 Stationen unter Volllast auf Silizium, 0 Fehler, Dienstpriorität per Software. In einem Build mit 15 Stationen Kapazität, die dem Verkehr folgt: −20 % Job-Zeit unter Volllast auf Silizium, wie von der Simulation vorhergesagt (19 %). Selbstheilender DDRC_72 für DDR4, danach DDR5: 240 / 240 Simulationsläufe, 0 Datenfehler, 0 JEDEC-Timing-Verletzungen."
       - estado: curso
         titulo: "A1-Architektur und RTL"
         texto: "SoC-RTL mit dem RV128IMAC-Cluster; Regression in der Simulation; Prüfung jedes IP-Cores für den Chip."
