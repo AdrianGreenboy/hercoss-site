@@ -1,0 +1,23 @@
+{{- /* Triple modular redundancy: three copies, a voter, scrubbing, and a plain register for comparison. */ -}}
+<div class="anim" data-anim="particle-hit">
+  <svg viewBox="0 0 760 360" class="anim-svg" role="img" aria-label="{{ i18n "uni_ph_aria" }}">
+    {{- range $r, $row := slice (dict "k" "a" "y" 30 "l" (i18n "uni_ph_copy_a")) (dict "k" "b" "y" 80 "l" (i18n "uni_ph_copy_b")) (dict "k" "c" "y" 130 "l" (i18n "uni_ph_copy_c")) (dict "k" "v" "y" 200 "l" (i18n "uni_ph_voted")) (dict "k" "p" "y" 290 "l" (i18n "uni_ph_plain")) }}
+    <text x="20" y="{{ add $row.y 27 }}" class="sb-sl">{{ $row.l }}</text>
+    {{- range $i := seq 0 7 }}
+    {{- $b := sub 7 $i }}
+    <rect x="{{ add 200 (mul $i 46) }}" y="{{ $row.y }}" width="40" height="40" rx="5" class="ph-bit ph-{{ $row.k }}" data-cell="{{ $row.k }}{{ $b }}"/>
+    <text x="{{ add 220 (mul $i 46) }}" y="{{ add $row.y 27 }}" text-anchor="middle" class="ph-t" data-ct="{{ $row.k }}{{ $b }}">0</text>
+    {{- end }}
+    <text x="580" y="{{ add $row.y 28 }}" class="ss-dec ph-dec" data-dec="{{ $row.k }}">0</text>
+    {{- end }}
+    <text x="200" y="190" class="pl-lbl">{{ i18n "uni_ph_vote_rule" }}</text>
+    <rect x="660" y="200" width="86" height="40" rx="6" class="ph-flag" data-mm/><text x="703" y="225" text-anchor="middle" class="ph-flagt">mismatch</text>
+    <text x="200" y="350" class="pl-lbl" data-truth></text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-hit data-truthlbl="{{ i18n "uni_ph_truth" }}">☄️ {{ i18n "uni_ph_hit" }}</button>
+    <button type="button" class="button secundario" data-tick>⏱ {{ i18n "uni_ph_tick" }}</button>
+    <label class="tb-toggle"><input type="checkbox" data-scrub checked> {{ i18n "uni_ph_scrub" }}</label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_ph_hint" }}</p>
+</div>

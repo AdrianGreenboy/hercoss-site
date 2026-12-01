@@ -498,6 +498,45 @@
       root.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { n = +b.dataset.go; paint(); }); });
       slider.addEventListener("input", paint);
       paint();
+    },
+    "particle-hit": function (root) {
+      var r = { a: 0, b: 0, c: 0, p: 0 }, truth = 0, last = null, flash = null;
+      var scrub = root.querySelector("[data-scrub]");
+      function voted() { return (r.a & r.b) | (r.a & r.c) | (r.b & r.c); }
+      function paint() {
+        var v = voted(), vals = { a: r.a, b: r.b, c: r.c, v: v, p: r.p };
+        Object.keys(vals).forEach(function (k) {
+          for (var i = 0; i < 8; i++) {
+            var bit = (vals[k] >> i) & 1, cell = root.querySelector('[data-cell="' + k + i + '"]');
+            cell.classList.toggle("on", bit === 1);
+            cell.classList.toggle("bad", ((truth >> i) & 1) !== bit);
+            cell.classList.toggle("hit", last === k + i || (k === "p" && last && last.slice(1) === "" + i && flash));
+            root.querySelector('[data-ct="' + k + i + '"]').textContent = bit;
+          }
+          var d = root.querySelector('[data-dec="' + k + '"]');
+          d.textContent = vals[k]; d.classList.toggle("bad", vals[k] !== truth);
+        });
+        root.querySelector("[data-mm]").classList.toggle("on", r.a !== r.b || r.b !== r.c);
+        root.querySelector("[data-truth]").textContent = root.dataset.truthlbl + " " + truth;
+      }
+      root.dataset.truthlbl = root.querySelector("[data-hit]").dataset.truthlbl;
+      function flip(copy, bit) { r[copy] ^= 1 << bit; r.p ^= 1 << bit; last = copy + bit; flash = true; paint(); }
+      root.querySelector("[data-hit]").addEventListener("click", function () {
+        flip("abc"[Math.floor(Math.random() * 3)], Math.floor(Math.random() * 8));
+      });
+      ["a", "b", "c"].forEach(function (k) {
+        for (var i = 0; i < 8; i++) (function (i) {
+          root.querySelector('[data-cell="' + k + i + '"]').addEventListener("click", function () { flip(k, i); });
+        })(i);
+      });
+      root.querySelector("[data-tick]").addEventListener("click", function () {
+        truth = (truth + 1) & 255;
+        if (scrub.checked) { var n = (voted() + 1) & 255; r.a = r.b = r.c = n; }
+        else { r.a = (r.a + 1) & 255; r.b = (r.b + 1) & 255; r.c = (r.c + 1) & 255; }
+        r.p = (r.p + 1) & 255;
+        last = null; flash = false; paint();
+      });
+      paint();
     }
   };
 

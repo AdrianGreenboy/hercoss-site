@@ -807,3 +807,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .gp-verdict.ok { fill: #17261e; stroke: #6fcf97; }
 .anim .gp-verdict.bad { fill: #3a1418; stroke: #e06c75; }
 .anim .gp-vt { font: 700 11px var(--mono); fill: var(--text); }
+/* Lesson 12 animation: particle hits and TMR */
+.anim .ph-bit { fill: #151a21; stroke: #3a4350; stroke-width: 2; cursor: pointer; transition: fill .15s; }
+.anim .ph-bit.on { fill: #12202b; stroke: #5b9bd5; }
+.anim .ph-v.on { fill: #17261e; stroke: #6fcf97; }
+.anim .ph-bit.bad { fill: #3a1418; stroke: #e06c75; }
+.anim .ph-bit.hit { filter: drop-shadow(0 0 8px rgba(255,194,51,.95)); stroke: #ffc233; }
+.anim .ph-v { cursor: default; } .anim .ph-p { cursor: default; }
+.anim .ph-t { font: 700 16px var(--mono); fill: var(--text); pointer-events: none; }
+.anim .ph-dec.bad { fill: #ff8a94; }
+.anim .ph-flag { fill: #151a21; stroke: #3a4350; }
+.anim .ph-flag.on { fill: #3a2a10; stroke: #ffc233; }
+.anim .ph-flagt { font: 700 11px var(--mono); fill: #c8d0da; pointer-events: none; }
