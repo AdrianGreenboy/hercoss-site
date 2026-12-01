@@ -749,3 +749,22 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .pc-fullt { font: 700 20px var(--mono); fill: #5c6673; letter-spacing: 3px; }
 .anim .pc-full.on + .pc-fullt { fill: #ff8a94; }
 .anim .bv-sw { font: 12px var(--mono); fill: #b48ead; }
+/* Lesson 7 animation: pedestrian crossing state machine */
+.anim .cr-edge { fill: none; stroke: #5c6673; stroke-width: 2; }
+.anim .cr-arrh { fill: #5c6673; }
+.anim .cr-cond { font: 11px var(--mono); fill: #9aa4b2; }
+.anim .cr-st rect { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: all .25s; }
+.anim .cr-st text { font: 700 14px var(--mono); fill: #8a94a3; }
+.anim .cr-st.now rect { fill: #2a1f10; stroke: #f2a03d; stroke-width: 3; filter: drop-shadow(0 0 8px rgba(242,160,61,.6)); }
+.anim .cr-st.now text { fill: #f2a03d; }
+.anim .cr-pole { fill: #0b0e12; stroke: #3a4350; stroke-width: 2; }
+.anim .cr-l { fill: #1c2129; transition: all .2s; }
+.anim .cr-r.on { fill: #ff4d4d; filter: drop-shadow(0 0 10px rgba(255,77,77,.9)); }
+.anim .cr-y.on { fill: #ffc233; filter: drop-shadow(0 0 10px rgba(255,194,51,.9)); }
+.anim .cr-g.on { fill: #3ddc84; filter: drop-shadow(0 0 10px rgba(61,220,132,.9)); }
+.anim .cr-ped { font-size: 36px; opacity: .15; transition: opacity .2s; }
+.anim .cr-ped.on { opacity: 1; }
+.anim .cr-wait { fill: #151a21; stroke: #3a4350; transition: all .2s; }
+.anim .cr-wait.on { fill: #3a2a10; stroke: #ffc233; }
+.anim .cr-waitt { font: 700 13px var(--mono); fill: #5c6673; letter-spacing: 2px; }
+.anim .cr-wait.on + .cr-waitt { fill: #ffc233; }

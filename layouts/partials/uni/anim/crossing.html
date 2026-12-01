@@ -1,0 +1,44 @@
+{{- /* Pedestrian crossing state machine: state diagram, traffic lights, button, clock. */ -}}
+<div class="anim" data-anim="crossing">
+  <svg viewBox="0 0 760 340" class="anim-svg" role="img" aria-label="{{ i18n "uni_cr_aria" }}">
+    <defs><marker id="cr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="cr-arrh"/></marker></defs>
+    <!-- state diagram -->
+    <path class="cr-edge" d="M170,82 H330" marker-end="url(#cr-arr)"/>
+    <text x="250" y="70" text-anchor="middle" class="cr-cond">{{ i18n "uni_cr_c1" }}</text>
+    <path class="cr-edge" d="M405,115 V205" marker-end="url(#cr-arr)"/>
+    <text x="415" y="165" class="cr-cond">{{ i18n "uni_cr_c2" }}</text>
+    <path class="cr-edge" d="M330,240 H170" marker-end="url(#cr-arr)"/>
+    <text x="250" y="262" text-anchor="middle" class="cr-cond">{{ i18n "uni_cr_c3" }}</text>
+    <path class="cr-edge" d="M95,205 V115" marker-end="url(#cr-arr)"/>
+    <text x="20" y="165" class="cr-cond">{{ i18n "uni_cr_c4" }}</text>
+    <path class="cr-edge" d="M60,60 C20,30 40,10 70,35" marker-end="url(#cr-arr)"/>
+    <text x="20" y="22" class="cr-cond">{{ i18n "uni_cr_c0" }}</text>
+    {{- range slice (dict "k" "0" "x" 20 "y" 50 "n" "GREEN") (dict "k" "1" "x" 330 "y" 50 "n" "YELLOW") (dict "k" "2" "x" 330 "y" 208 "n" "RED_WALK") (dict "k" "3" "x" 20 "y" 208 "n" "RED_CLEAR") }}
+    <g class="cr-st" data-st="{{ .k }}">
+      <rect x="{{ .x }}" y="{{ .y }}" width="150" height="64" rx="32"/>
+      <text x="{{ add .x 75 }}" y="{{ add .y 38 }}" text-anchor="middle">{{ .n }}</text>
+    </g>
+    {{- end }}
+    <text x="20" y="310" class="pl-lbl" data-timer>timer = 0</text>
+    <text x="180" y="310" class="pl-lbl" data-req>request = 0</text>
+    <!-- car light -->
+    <rect x="560" y="20" width="70" height="190" rx="12" class="cr-pole"/>
+    <circle cx="595" cy="58" r="22" class="cr-l cr-r" data-l="red"/>
+    <circle cx="595" cy="115" r="22" class="cr-l cr-y" data-l="yellow"/>
+    <circle cx="595" cy="172" r="22" class="cr-l cr-g" data-l="green"/>
+    <text x="595" y="230" text-anchor="middle" class="sb-dl">{{ i18n "uni_cr_cars" }}</text>
+    <!-- pedestrian light -->
+    <rect x="660" y="60" width="80" height="120" rx="10" class="cr-pole"/>
+    <text x="700" y="110" text-anchor="middle" class="cr-ped cr-stop" data-l="stop">🧍</text>
+    <text x="700" y="160" text-anchor="middle" class="cr-ped cr-walk" data-l="walk">🚶</text>
+    <text x="700" y="198" text-anchor="middle" class="sb-dl">{{ i18n "uni_cr_people" }}</text>
+    <rect x="655" y="250" width="90" height="34" rx="6" class="cr-wait" data-l="wait"/>
+    <text x="700" y="272" text-anchor="middle" class="cr-waitt">{{ i18n "uni_cr_wait" }}</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-press>🔘 {{ i18n "uni_cr_press" }}</button>
+    <button type="button" class="button" data-tick>⏱ {{ i18n "uni_pl_tick" }}</button>
+    <button type="button" class="button secundario" data-auto data-play="▶ {{ i18n "uni_pl_auto" }}" data-stop="■ {{ i18n "uni_stop" }}">▶ {{ i18n "uni_pl_auto" }}</button>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_cr_hint" }}</p>
+</div>

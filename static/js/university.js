@@ -351,6 +351,34 @@
       });
       root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { v = +b.dataset.set; paint(); }); });
       paint();
+    },
+    "crossing": function (root) {
+      var st = 0, timer = 0, req = 0, btn = 0, clock = null;
+      var auto = root.querySelector("[data-auto]");
+      var T = [5, 2, 4, 2];   // GREEN_MIN, YELLOW_T, WALK_T, CLEAR_T
+      function paint() {
+        root.querySelectorAll("[data-st]").forEach(function (g) { g.classList.toggle("now", +g.dataset.st === st); });
+        var on = { red: st >= 2, yellow: st === 1, green: st === 0, walk: st === 2, stop: st !== 2, wait: !!(req || btn) };
+        root.querySelectorAll("[data-l]").forEach(function (e) { e.classList.toggle("on", !!on[e.dataset.l]); });
+        root.querySelector("[data-timer]").textContent = "timer = " + timer;
+        root.querySelector("[data-req]").textContent = "request = " + (req || btn ? 1 : 0);
+      }
+      function tick() {
+        var next = st, t = Math.min(timer + 1, 15), r = req | btn;
+        if (st === 0 && r && timer >= T[0] - 1) { next = 1; t = 0; }
+        else if (st === 1 && timer === T[1] - 1) { next = 2; t = 0; r = 0; }
+        else if (st === 2 && timer === T[2] - 1) { next = 3; t = 0; }
+        else if (st === 3 && timer === T[3] - 1) { next = 0; t = 0; }
+        st = next; timer = t; req = r; btn = 0;
+        paint();
+      }
+      root.querySelector("[data-press]").addEventListener("click", function () { btn = 1; paint(); });
+      root.querySelector("[data-tick]").addEventListener("click", tick);
+      auto.addEventListener("click", function () {
+        if (clock) { clearInterval(clock); clock = null; auto.textContent = auto.dataset.play; return; }
+        clock = setInterval(tick, 800); auto.textContent = auto.dataset.stop;
+      });
+      paint();
     }
   };
 
