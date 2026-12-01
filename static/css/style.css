@@ -768,3 +768,13 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .cr-wait.on { fill: #3a2a10; stroke: #ffc233; }
 .anim .cr-waitt { font: 700 13px var(--mono); fill: #5c6673; letter-spacing: 2px; }
 .anim .cr-wait.on + .cr-waitt { fill: #ffc233; }
+/* Lesson 8 animation: parameterized bar graph */
+.anim .bg-n { fill: #f2a03d; font-weight: 700; }
+.anim .bg-led { fill: #151a21; stroke: #2a313b; transition: fill .15s; }
+.anim .bg-led.on { fill: #3ddc84; stroke: #3ddc84; }
+.anim .bg-led.on.hi { fill: #ffc233; stroke: #ffc233; }
+.anim .bg-clip { fill: #151a21; stroke: #3a4350; }
+.anim .bg-clip.on { fill: #ff4d4d; stroke: #ff4d4d; filter: drop-shadow(0 0 8px rgba(255,77,77,.9)); }
+.anim .bg-clipt { font: 700 11px var(--mono); fill: #c8d0da; pointer-events: none; }
+.bg-ctl { margin-right: 24px; font: 13px var(--mono); color: var(--muted); }
+.bg-ctl input { vertical-align: middle; width: 160px; }

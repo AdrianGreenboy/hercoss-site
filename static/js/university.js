@@ -379,6 +379,25 @@
         clock = setInterval(tick, 800); auto.textContent = auto.dataset.stop;
       });
       paint();
+    },
+    "bar-graph": function (root) {
+      var nin = root.querySelector("[data-nin]"), lin = root.querySelector("[data-lin]"), bar = root.querySelector("[data-bar]");
+      function paint() {
+        var n = +nin.value, lv = +lin.value, h = Math.min(20, 220 / n - 4), html = "";
+        for (var i = 0; i < n; i++) {
+          var y = 270 - (i + 1) * (h + 4), cls = lv > i ? (i >= n - 2 ? "bg-led on hi" : "bg-led on") : "bg-led";
+          html += '<rect class="' + cls + '" x="410" y="' + y + '" width="180" height="' + h + '" rx="3"></rect>' +
+                  '<text class="pl-lbl" x="600" y="' + (y + h / 2 + 4) + '">leds(' + i + ')</text>';
+        }
+        bar.innerHTML = html;
+        root.querySelector("[data-n]").textContent = n;
+        root.querySelector("[data-lv]").textContent = lv;
+        var cp = root.querySelector("[data-copies]"); cp.textContent = cp.dataset.fmt.replace("%d", n);
+        root.querySelector("[data-clipt]").textContent = "clip = " + (lv >= n ? 1 : 0);
+        root.querySelector("[data-clip]").classList.toggle("on", lv >= n);
+      }
+      nin.addEventListener("input", paint); lin.addEventListener("input", paint);
+      paint();
     }
   };
 

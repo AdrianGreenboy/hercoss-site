@@ -1,0 +1,23 @@
+{{- /* A parameterized bar graph: change N_LEDS and watch generate build that many copies. */ -}}
+<div class="anim" data-anim="bar-graph">
+  <svg viewBox="0 0 760 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_bg_aria" }}">
+    <text x="20" y="34" class="sb-sl">generic map (N_LEDS =&gt; <tspan class="bg-n" data-n>8</tspan>)</text>
+    <text x="20" y="58" class="sb-sl">level = <tspan class="bg-n" data-lv>5</tspan></text>
+    <rect x="20" y="80" width="330" height="200" rx="8" class="sb-box"/>
+    <text x="34" y="104" class="sb-name">bar_graph</text>
+    <text x="34" y="128" class="pl-lbl">for i in 0 to N_LEDS-1 generate</text>
+    <text x="50" y="150" class="pl-lbl">leds(i) &lt;= '1' when level &gt; i</text>
+    <text x="34" y="172" class="pl-lbl">end generate;</text>
+    <text x="34" y="214" class="pl-lbl" data-copies data-fmt="{{ i18n "uni_bg_copies" }}"></text>
+    <text x="34" y="240" class="pl-lbl" data-clipt>clip = 0</text>
+    <path class="w on" d="M350,180 H400"/>
+    <g data-bar></g>
+    <rect x="610" y="20" width="44" height="30" rx="6" class="bg-clip" data-clip/>
+    <text x="632" y="40" text-anchor="middle" class="bg-clipt">CLIP</text>
+  </svg>
+  <p class="anim-bar">
+    <label class="bg-ctl">N_LEDS <input type="range" min="2" max="12" value="8" data-nin></label>
+    <label class="bg-ctl">level <input type="range" min="0" max="15" value="5" data-lin></label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_bg_hint" }}</p>
+</div>
