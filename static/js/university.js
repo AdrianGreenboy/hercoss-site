@@ -184,6 +184,50 @@
         btn.textContent = open ? btn.dataset.hide : btn.dataset.show;
       });
       paint();
+    },
+    "tv-selector": function (root) {
+      var st = { s0: 0, s1: 0, s2: 0, s3: 0 }, sel = 0;
+      var icons = Array.prototype.map.call(root.querySelectorAll("[data-pick]"), function (b) { return b.textContent.trim().split(" ")[0]; });
+      function paint() {
+        var y = st["s" + sel];
+        light(root, { s0: st.s0, s1: st.s1, s2: st.s2, s3: st.s3, y: y, selw: 1 });
+        root.querySelectorAll("[data-val]").forEach(function (e) { e.textContent = e.dataset.val === "y" ? y : st[e.dataset.val]; });
+        root.querySelectorAll("[data-path]").forEach(function (e) {
+          e.classList.toggle("sel", +e.dataset.path === sel); e.classList.toggle("on", +e.dataset.path === sel && y === 1);
+        });
+        root.querySelectorAll("[data-pick]").forEach(function (b) { b.classList.toggle("now", +b.dataset.pick === sel); });
+        root.querySelector("[data-screen]").textContent = icons[sel];
+        root.querySelector("[data-sel-bits]").textContent = (sel >> 1) + "" + (sel & 1);
+      }
+      switches(root, st, paint);
+      root.querySelectorAll("[data-pick]").forEach(function (b) {
+        b.addEventListener("click", function () { sel = +b.dataset.pick; paint(); });
+      });
+      paint();
+    },
+    "seven-seg": function (root) {
+      var SEG = ["0111111", "0000110", "1011011", "1001111", "1100110", "1101101", "1111101", "0000111", "1111111", "1101111"];
+      var n = 0;
+      function paint() {
+        var code = SEG[n] || "0000000", v = {};
+        for (var b = 0; b < 4; b++) v["b" + b] = (n >> b) & 1;
+        light(root, v);
+        root.querySelectorAll("[data-bv]").forEach(function (e) { e.textContent = (n >> +e.dataset.bv) & 1; });
+        root.querySelector("[data-dec]").textContent = n + (n > 9 ? "  →  " + root.dataset.dark : "");
+        root.querySelector("[data-code]").textContent = code;
+        root.querySelectorAll("[data-seg]").forEach(function (e) {
+          e.classList.toggle("on", code["gfedcba".indexOf(e.dataset.seg)] === "1");
+        });
+      }
+      root.querySelectorAll("[data-bit]").forEach(function (g) {
+        function flip() { n ^= 1 << +g.dataset.bit; paint(); }
+        g.addEventListener("click", flip);
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      });
+      root.querySelectorAll("[data-step]").forEach(function (b) {
+        b.addEventListener("click", function () { n = (n + +b.dataset.step + 16) % 16; paint(); });
+      });
+      paint();
     }
   };
 

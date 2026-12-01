@@ -1,0 +1,36 @@
+{{- /* TV input selector (a 4-to-1 multiplexer): four sources, a remote with four buttons, one screen. */ -}}
+{{- $src := slice (dict "k" "s0" "icon" "🎮" "l" (i18n "uni_tv_console") "y" 40)
+                  (dict "k" "s1" "icon" "💿" "l" (i18n "uni_tv_bluray") "y" 115)
+                  (dict "k" "s2" "icon" "💻" "l" (i18n "uni_tv_laptop") "y" 190)
+                  (dict "k" "s3" "icon" "📡" "l" (i18n "uni_tv_antenna") "y" 265) -}}
+<div class="anim" data-anim="tv-selector">
+  <svg viewBox="0 0 760 340" class="anim-svg" role="img" aria-label="{{ i18n "uni_tv_aria" }}">
+    {{- range $i, $s := $src }}
+    <g class="sw" data-in="{{ $s.k }}" tabindex="0" role="button" aria-label="{{ $s.l }}">
+      <rect x="14" y="{{ $s.y }}" width="170" height="54" rx="6" data-sig="{{ $s.k }}"/>
+      <text x="26" y="{{ add $s.y 35 }}" class="tv-icon">{{ $s.icon }}</text>
+      <text x="62" y="{{ add $s.y 22 }}" class="sb-sl">{{ $s.l }}</text>
+      <text x="62" y="{{ add $s.y 42 }}" class="sb-sv" data-val="{{ $s.k }}">0</text>
+    </g>
+    <path class="w" data-sig="{{ $s.k }}" d="M184,{{ add $s.y 27 }} H330"/>
+    <path class="tv-path" data-path="{{ $i }}" d="M330,{{ add $s.y 27 }} L410,170"/>
+    <text class="tv-n" x="316" y="{{ add $s.y 22 }}" text-anchor="end">{{ $i }}</text>
+    {{- end }}
+    <path class="g" d="M330,45 L410,95 L410,245 L330,295 Z"/>
+    <text class="gl" x="350" y="176">MUX</text>
+    <path class="w" data-sig="y" d="M410,170 H560"/>
+    <path class="w" data-sig="selw" d="M370,320 V270"/>
+    <text class="tv-sel" x="378" y="316">sel = <tspan data-sel-bits>00</tspan></text>
+    <rect x="560" y="80" width="180" height="125" rx="8" class="tv-screen" data-sig="y"/>
+    <text x="650" y="150" text-anchor="middle" class="tv-big" data-screen>🎮</text>
+    <text x="650" y="186" text-anchor="middle" class="sb-sv" data-val="y">0</text>
+    <rect x="630" y="205" width="40" height="14" class="tv-stand"/>
+  </svg>
+  <p class="anim-bar tv-remote">
+    <span class="anim-hint">{{ i18n "uni_tv_remote" }}</span>
+    {{- range $i, $s := $src }}
+    <button type="button" class="button secundario" data-pick="{{ $i }}">{{ $s.icon }} {{ $i }}</button>
+    {{- end }}
+  </p>
+  <p class="anim-hint">{{ i18n "uni_tv_hint" }}</p>
+</div>

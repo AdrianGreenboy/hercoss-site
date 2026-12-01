@@ -687,3 +687,22 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .sb-wave { fill: none; stroke: #f2a03d; stroke-width: 3; opacity: 0; }
 .anim .sb-wave.on { animation: sb-beep .6s infinite; }
 @keyframes sb-beep { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* Lesson 3 animations: TV input selector, seven-segment display */
+.anim .tv-icon { font-size: 24px; }
+.anim .tv-n { font: 12px var(--mono); fill: var(--muted); }
+.anim .tv-path { fill: none; stroke: #2a313b; stroke-width: 3; stroke-dasharray: 5 5; }
+.anim .tv-path.sel { stroke: #8a94a3; stroke-dasharray: none; }
+.anim .tv-path.on { stroke: #f2a03d; filter: drop-shadow(0 0 4px rgba(242,160,61,.7)); }
+.anim .tv-sel { font: 13px var(--mono); fill: #c8d0da; }
+.anim .tv-screen { fill: #0b0e12; stroke: #3a4350; stroke-width: 3; transition: all .25s; }
+.anim .tv-screen.on { stroke: #f2a03d; fill: #1d1710; }
+.anim .tv-big { font-size: 54px; }
+.anim .tv-stand { fill: #3a4350; }
+.tv-remote .button { margin: 0 4px; padding: 6px 12px; }
+.tv-remote .button.now { border-color: #f2a03d; color: #f2a03d; }
+.anim .ss-bit { font: 700 24px var(--mono); fill: #f2a03d; pointer-events: none; }
+.anim .ss-dec { font: 700 26px var(--sans); fill: var(--text); }
+.anim .ss-code { font: 700 18px var(--mono); fill: #f2a03d; letter-spacing: 2px; }
+.anim .ss-seg { fill: #1c2129; stroke: #2a313b; transition: fill .2s; }
+.anim .ss-seg.on { fill: #ff4d4d; stroke: #ff7a7a; filter: drop-shadow(0 0 6px rgba(255,77,77,.8)); }
+.anim .ss-lbl { font: 12px var(--mono); fill: #5c6673; }

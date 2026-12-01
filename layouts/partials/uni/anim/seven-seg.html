@@ -1,0 +1,41 @@
+{{- /* Seven-segment decoder: a 4-bit number in, seven segments out. */ -}}
+<div class="anim" data-anim="seven-seg" data-dark="{{ i18n "uni_ss_dark" }}">
+  <svg viewBox="0 0 760 320" class="anim-svg" role="img" aria-label="{{ i18n "uni_ss_aria" }}">
+    <text x="20" y="40" class="sb-sl">{{ i18n "uni_ss_bits" }}</text>
+    {{- range $i, $w := slice 8 4 2 1 }}
+    {{- $b := sub 3 $i }}
+    <g class="sw" data-bit="{{ $b }}" tabindex="0" role="button" aria-label="bit {{ $b }}">
+      <rect x="{{ add 20 (mul $i 58) }}" y="56" width="48" height="56" rx="6" data-sig="b{{ $b }}"/>
+      <text x="{{ add 44 (mul $i 58) }}" y="92" text-anchor="middle" class="ss-bit" data-bv="{{ $b }}">0</text>
+      <text x="{{ add 44 (mul $i 58) }}" y="130" text-anchor="middle" class="sb-sl">{{ $w }}</text>
+    </g>
+    {{- end }}
+    <text x="20" y="176" class="sb-sl">digit = </text>
+    <text x="92" y="178" class="ss-dec" data-dec>0</text>
+    <path class="w on" d="M255,84 H330"/>
+    <rect x="330" y="40" width="150" height="240" rx="6" class="sb-box"/>
+    <text x="405" y="150" text-anchor="middle" class="sb-name">seven_seg</text>
+    <text x="405" y="172" text-anchor="middle" class="sb-sub">with … select · case</text>
+    <text x="405" y="230" text-anchor="middle" class="ss-code" data-code>0111111</text>
+    <text x="405" y="250" text-anchor="middle" class="sb-sub">g f e d c b a</text>
+    <path class="w on" d="M480,160 H540"/>
+    <rect x="540" y="22" width="200" height="280" rx="12" class="sb-dash"/>
+    {{- $segs := dict "a" "M600,50 L680,50 L670,62 L610,62 Z" "b" "M684,54 L684,154 L672,146 L672,66 Z"
+                      "c" "M684,166 L684,266 L672,254 L672,174 Z" "d" "M600,270 L680,270 L670,258 L610,258 Z"
+                      "e" "M596,166 L596,266 L608,254 L608,174 Z" "f" "M596,54 L596,154 L608,146 L608,66 Z"
+                      "g" "M600,160 L610,153 L670,153 L680,160 L670,167 L610,167 Z" }}
+    {{- range $k, $d := $segs }}
+    <path class="ss-seg" data-seg="{{ $k }}" d="{{ $d }}"/>
+    {{- end }}
+    <text x="640" y="40" text-anchor="middle" class="ss-lbl">a</text>
+    <text x="700" y="108" class="ss-lbl">b</text><text x="700" y="222" class="ss-lbl">c</text>
+    <text x="640" y="294" text-anchor="middle" class="ss-lbl">d</text>
+    <text x="572" y="222" class="ss-lbl">e</text><text x="572" y="108" class="ss-lbl">f</text>
+    <text x="640" y="144" text-anchor="middle" class="ss-lbl">g</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-step="-1">−1</button>
+    <button type="button" class="button secundario" data-step="1">+1</button>
+    <span class="anim-hint">{{ i18n "uni_ss_hint" }}</span>
+  </p>
+</div>
