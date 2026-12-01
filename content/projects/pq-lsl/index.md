@@ -2,7 +2,7 @@
 title: "PQ_LSL: post-quantum security for the HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Runs on an AMD Versal FPGA at 250 MHz · one-hour soak passed on both cores (30 Nov 2026) · implementation techniques under patent analysis"
+estado: "Version 0.7 runs on an AMD Versal FPGA at 250 MHz · protected secret × public polynomial on the board · one-hour soaks passed (1 Dec 2026) · implementation techniques under patent analysis"
 hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM and ML-DSA — Hercoss"
 summary: "The post-quantum arithmetic core of the HERCOSS Exxo A1 security node, built on the NIST standards ML-KEM and ML-DSA. Each secret value is held in four separate lanes with an error-correcting code, so one structure serves two purposes: protecting secrets and tolerating radiation upsets. It now runs on an AMD Versal FPGA at 250 MHz: in a one-hour soak per core, more than 1.7 million damaged lanes were found and rebuilt and not a single wrong value was read back."
@@ -11,6 +11,7 @@ datos:
   - "Runs on AMD Versal FPGA, 250 MHz"
   - "5.3 M commands, 0 wrong data"
   - "Constant time: scrub 567 cycles"
+  - "Secret × public polynomial on the board"
   - "4 lanes instead of 6 datapaths"
   - "Under patent analysis"
 ---
@@ -18,7 +19,7 @@ datos:
 {{< stats >}}
 {{< stat "250 MHz" "two cores in one bitstream on an AMD Versal FPGA, one for ML-KEM and one for ML-DSA" >}}
 {{< stat "0" "wrong data read back in 5.3 million commands, one hour on each core" >}}
-{{< stat "1.79 M" "damaged lanes found and rebuilt in the two soak runs, faults injected by the test program" >}}
+{{< stat "47,000" "products of a protected secret and a public polynomial per core in one hour (version 0.7), no wrong data read back" >}}
 {{< stat "567" "clock cycles for a scrub, always: clean, repaired or refused, on the board as in simulation" >}}
 {{< /stats >}}
 
@@ -27,6 +28,27 @@ Several implementation techniques of the A1 security node are under patent
 analysis and are not described on this page. The diagrams show the idea, never
 the mechanism. Details will follow once that analysis is complete.
 {{< /aviso >}}
+
+## New on 1 December: version 0.7 multiplies a protected secret
+
+**Version 0.7 adds the multiplication of a protected secret polynomial by a
+public polynomial,** the operation that ML-KEM decapsulation and ML-DSA signing
+need. **On the board, the core computed the product s·u of a protected secret s
+and a public u, and it matched a long-hand reference.**
+
+{{< fig "pq-product.svg" "Version 0.7 on the AMD Versal FPGA at 250 MHz: cycles per product, build size and timing margin against version 0.6." >}}
+
+- **A product takes 5,260 clock cycles (ML-KEM) and 3,084 (ML-DSA), constant.**
+- **Timing met at 250 MHz with +0.209 ns setup margin,** more than version 0.6
+  (+0.119 ns).
+- **Size:** 10,453 LUTs for the ML-KEM core, 18,253 for the ML-DSA core.
+
+{{< fig "pq-v07soak.svg" "One-hour soak of version 0.7 per core on the FPGA. Faults injected by the test program." >}}
+
+**One-hour soak passed on both cores:** 2.70 million commands per core, 933,000
+damaged lanes found and rebuilt per core, 47,000 products per core, **no wrong
+data read back.** Complete ML-KEM and ML-DSA operations are still not
+implemented.
 
 ## New on 30 November: running on the FPGA
 
@@ -79,7 +101,7 @@ the board.**
 ### Build
 
 - **Timing met at 250 MHz:** +0.119 ns setup margin, +0.018 ns hold margin.
-- **Size:** 7,900 LUTs for the ML-KEM core, 16,882 LUTs for the ML-DSA core.
+- **Size (version 0.6):** 7,900 LUTs for the ML-KEM core, 16,882 LUTs for the ML-DSA core.
 - **11 of 11 simulation tests** passed before the build. Earlier, more than
   77,000 test words were compared one by one against a reference model in
   simulation, with every single-lane error located and repaired.
@@ -144,7 +166,7 @@ its own [IP core family](/projects/ip-core-family/). The
 
 ## Where it stands
 
-{{< fig "pq-status.svg" "Every part of PQ_LSL and its state on 30 November 2026." >}}
+{{< fig "pq-status.svg" "Every part of PQ_LSL and its state on 1 December 2026." >}}
 
 ## What is not shown yet
 
@@ -168,8 +190,9 @@ HERCOSS reports what is measured.
 ## What comes next
 
 1. **A stronger check for the ML-KEM modulus** and more timing margin.
-2. **Polynomial multiplication on shared values,** needed for ML-KEM
-   decapsulation.
+2. **Done, 1 December: multiplication of a protected secret by a public
+   polynomial** (version 0.7). Next: the complete ML-KEM decapsulation and
+   ML-DSA signing built on it.
 3. **Protected hashing (Keccak) and a protected random source.**
 4. **Side-channel measurements on the board.**
 

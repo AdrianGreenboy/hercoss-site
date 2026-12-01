@@ -167,5 +167,5 @@
 - nombre: PQ_LSL
   cat: Sicherheit
   estado: validado
-  que: "Post-Quanten-Sicherheitsknoten: NIST-Standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in einer Hardwarearchitektur, in der vier Lanes die Arbeit von sechs leisten, gegen Strahlung und Seitenkanalanalyse zugleich. Läuft auf einem AMD-Versal-FPGA mit 250 MHz, ML-KEM- und ML-DSA-Core: je eine Stunde Dauertest, über 1,7 Millionen injizierte Lane-Fehler wiederhergestellt, 0 falsche Daten; Scrub und NTT in konstanter Zeit. In Patentprüfung."
+  que: "Post-Quanten-Sicherheitsknoten: NIST-Standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in einer Hardwarearchitektur, in der vier Lanes die Arbeit von sechs leisten, gegen Strahlung und Seitenkanalanalyse zugleich. Läuft auf einem AMD-Versal-FPGA mit 250 MHz, ML-KEM- und ML-DSA-Core: je eine Stunde Dauertest, über 1,7 Millionen injizierte Lane-Fehler wiederhergestellt, 0 falsche Daten; Scrub und NTT in konstanter Zeit. Version 0.7 multipliziert auf dem Board ein geschütztes Geheimnis mit einem öffentlichen Polynom. In Patentprüfung."
   a1: Sicherheitsknoten

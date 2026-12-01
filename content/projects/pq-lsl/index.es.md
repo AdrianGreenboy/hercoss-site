@@ -2,7 +2,7 @@
 title: "PQ_LSL: seguridad post-cuántica para el HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Corre en una FPGA AMD Versal a 250 MHz · prueba de una hora superada en ambos núcleos (30 nov 2026) · técnicas de implementación en análisis de patente"
+estado: "La versión 0.7 corre en una FPGA AMD Versal a 250 MHz · secreto protegido × polinomio público en la placa · pruebas de una hora superadas (1 dic 2026) · técnicas de implementación en análisis de patente"
 hidecover: true
 seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM y ML-DSA — Hercoss"
 summary: "El núcleo aritmético post-cuántico del nodo de seguridad del HERCOSS Exxo A1, construido sobre los estándares del NIST ML-KEM y ML-DSA. Cada valor secreto se guarda en cuatro carriles separados con un código corrector de errores, así que una sola estructura sirve para dos cosas: proteger los secretos y tolerar las perturbaciones por radiación. Ahora corre en una FPGA AMD Versal a 250 MHz: en una prueba de una hora por núcleo se detectaron y reconstruyeron más de 1.7 millones de carriles dañados, y no se leyó ni un solo valor equivocado."
@@ -11,6 +11,7 @@ datos:
   - "Corre en FPGA AMD Versal, 250 MHz"
   - "5.3 M comandos, 0 datos equivocados"
   - "Tiempo constante: barrido de 567 ciclos"
+  - "Secreto × polinomio público en la placa"
   - "4 carriles en lugar de 6 rutas de datos"
   - "En análisis de patente"
 ---
@@ -18,7 +19,7 @@ datos:
 {{< stats >}}
 {{< stat "250 MHz" "dos núcleos en un bitstream en una FPGA AMD Versal, uno para ML-KEM y otro para ML-DSA" >}}
 {{< stat "0" "datos equivocados leídos en 5.3 millones de comandos, una hora en cada núcleo" >}}
-{{< stat "1.79 M" "carriles dañados detectados y reconstruidos en las dos pruebas, con fallos inyectados por el programa de prueba" >}}
+{{< stat "47,000" "productos de un secreto protegido por un polinomio público por núcleo en una hora (versión 0.7), sin datos equivocados" >}}
 {{< stat "567" "ciclos de reloj por barrido, siempre: limpio, reparado o rechazado, en la placa igual que en simulación" >}}
 {{< /stats >}}
 
@@ -27,6 +28,29 @@ Varias técnicas de implementación del nodo de seguridad del A1 están en
 análisis de patente y no se describen en esta página. Los diagramas muestran la
 idea, nunca el mecanismo. Los detalles llegarán cuando ese análisis termine.
 {{< /aviso >}}
+
+## Nuevo, 1 de diciembre: la versión 0.7 multiplica un secreto protegido
+
+**La versión 0.7 añade la multiplicación de un polinomio secreto protegido por
+un polinomio público,** la operación que necesitan el desencapsulado de ML-KEM
+y la firma de ML-DSA. **En la placa, el núcleo calculó el producto s·u de un
+secreto protegido s y un público u, y coincidió con una referencia calculada a
+mano.**
+
+{{< fig "pq-product.es.svg" "La versión 0.7 en la FPGA AMD Versal a 250 MHz: ciclos por producto, tamaño y margen de timing frente a la versión 0.6." >}}
+
+- **Un producto toma 5,260 ciclos de reloj (ML-KEM) y 3,084 (ML-DSA),
+  constantes.**
+- **Timing cumplido a 250 MHz con +0.209 ns de margen de setup,** más que la
+  versión 0.6 (+0.119 ns).
+- **Tamaño:** 10,453 LUT el núcleo de ML-KEM, 18,253 el de ML-DSA.
+
+{{< fig "pq-v07soak.es.svg" "Prueba de una hora de la versión 0.7 por núcleo en la FPGA. Fallos inyectados por el programa de prueba." >}}
+
+**Prueba de una hora superada en ambos núcleos:** 2.70 millones de comandos
+por núcleo, 933,000 carriles dañados detectados y reconstruidos por núcleo,
+47,000 productos por núcleo, **ningún dato equivocado leído.** Las operaciones
+completas de ML-KEM y ML-DSA aún no están implementadas.
 
 ## Nuevo, 30 de noviembre: corriendo en la FPGA
 
@@ -83,7 +107,7 @@ simulación y en la placa.**
 
 - **Timing cumplido a 250 MHz:** +0.119 ns de margen de setup, +0.018 ns de
   hold.
-- **Tamaño:** 7,900 LUT el núcleo de ML-KEM, 16,882 LUT el de ML-DSA.
+- **Tamaño (versión 0.6):** 7,900 LUT el núcleo de ML-KEM, 16,882 LUT el de ML-DSA.
 - **11 de 11 pruebas de simulación** pasaron antes de compilar. Antes, más de
   77,000 palabras de prueba se compararon una por una contra un modelo de
   referencia en simulación, con cada error de un carril localizado y reparado.
@@ -151,7 +175,7 @@ entorno con radiación**, en VHDL, como parte de su propia
 
 ## Dónde está
 
-{{< fig "pq-status.es.svg" "Cada parte de PQ_LSL y su estado al 30 de noviembre de 2026." >}}
+{{< fig "pq-status.es.svg" "Cada parte de PQ_LSL y su estado al 1 de diciembre de 2026." >}}
 
 ## Lo que aún no está demostrado
 
@@ -177,8 +201,9 @@ HERCOSS reporta lo que se mide.
 ## Lo que sigue
 
 1. **Una revisión más fuerte para el módulo de ML-KEM** y más margen de timing.
-2. **Multiplicación de polinomios sobre valores compartidos,** necesaria para el
-   desencapsulado de ML-KEM.
+2. **Hecho, 1 de diciembre: multiplicación de un secreto protegido por un
+   polinomio público** (versión 0.7). Siguiente: el desencapsulado completo de
+   ML-KEM y la firma de ML-DSA sobre esa base.
 3. **Hash protegido (Keccak) y una fuente aleatoria protegida.**
 4. **Mediciones de canales laterales en la placa.**
 

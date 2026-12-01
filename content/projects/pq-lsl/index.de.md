@@ -2,7 +2,7 @@
 title: "PQ_LSL: Post-Quanten-Sicherheit für den HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Läuft auf einem AMD-Versal-FPGA mit 250 MHz · einstündiger Dauertest auf beiden Cores bestanden (30. Nov. 2026) · Implementierungstechniken in Patentprüfung"
+estado: "Version 0.7 läuft auf einem AMD-Versal-FPGA mit 250 MHz · geschütztes Geheimnis × öffentliches Polynom auf dem Board · einstündige Dauertests bestanden (1. Dez. 2026) · Implementierungstechniken in Patentprüfung"
 hidecover: true
 seotitle: "PQ_LSL: Post-Quanten-Sicherheitsknoten für Raumfahrthardware, ML-KEM und ML-DSA — Hercoss"
 summary: "Der Post-Quanten-Rechenkern des Sicherheitsknotens des HERCOSS Exxo A1, aufgebaut auf den NIST-Standards ML-KEM und ML-DSA. Jeder geheime Wert liegt in vier getrennten Lanes mit einem fehlerkorrigierenden Code, sodass eine Struktur zwei Zwecken dient: Geheimnisse schützen und Strahlungsstörungen tolerieren. Er läuft jetzt auf einem AMD-Versal-FPGA mit 250 MHz: In einem einstündigen Dauertest pro Core wurden über 1,7 Millionen beschädigte Lanes gefunden und wiederhergestellt, und kein einziger falscher Wert wurde zurückgelesen."
@@ -11,6 +11,7 @@ datos:
   - "Läuft auf AMD-Versal-FPGA, 250 MHz"
   - "5,3 Mio. Befehle, 0 falsche Daten"
   - "Konstante Zeit: Scrub 567 Takte"
+  - "Geheimnis × öffentliches Polynom auf dem Board"
   - "4 Lanes statt 6 Datenpfade"
   - "In Patentprüfung"
 ---
@@ -18,7 +19,7 @@ datos:
 {{< stats >}}
 {{< stat "250 MHz" "zwei Cores in einem Bitstream auf einem AMD-Versal-FPGA, einer für ML-KEM, einer für ML-DSA" >}}
 {{< stat "0" "falsch zurückgelesene Daten in 5,3 Millionen Befehlen, eine Stunde auf jedem Core" >}}
-{{< stat "1,79 Mio." "beschädigte Lanes in den zwei Dauertests gefunden und wiederhergestellt, Fehler vom Testprogramm injiziert" >}}
+{{< stat "47.000" "Produkte aus geschütztem Geheimnis und öffentlichem Polynom pro Core in einer Stunde (Version 0.7), keine falschen Daten" >}}
 {{< stat "567" "Takte pro Scrub, immer: sauber, repariert oder verweigert, auf dem Board wie in der Simulation" >}}
 {{< /stats >}}
 
@@ -28,6 +29,28 @@ der Patentprüfung und werden auf dieser Seite nicht beschrieben. Die Diagramme
 zeigen die Idee, nie den Mechanismus. Details folgen, sobald diese Prüfung
 abgeschlossen ist.
 {{< /aviso >}}
+
+## Neu am 1. Dezember: Version 0.7 multipliziert ein geschütztes Geheimnis
+
+**Version 0.7 fügt die Multiplikation eines geschützten geheimen Polynoms mit
+einem öffentlichen Polynom hinzu,** die Operation, die die ML-KEM-Entkapselung
+und die ML-DSA-Signatur brauchen. **Auf dem Board berechnete der Core das
+Produkt s·u aus einem geschützten Geheimnis s und einem öffentlichen u, und es
+stimmte mit einer ausgeschriebenen Referenz überein.**
+
+{{< fig "pq-product.de.svg" "Version 0.7 auf dem AMD-Versal-FPGA mit 250 MHz: Takte pro Produkt, Build-Größe und Timing-Reserve gegenüber Version 0.6." >}}
+
+- **Ein Produkt dauert 5.260 Takte (ML-KEM) und 3.084 (ML-DSA), konstant.**
+- **Timing bei 250 MHz mit +0,209 ns Setup-Reserve erfüllt,** mehr als bei
+  Version 0.6 (+0,119 ns).
+- **Größe:** 10.453 LUTs für den ML-KEM-Core, 18.253 für den ML-DSA-Core.
+
+{{< fig "pq-v07soak.de.svg" "Einstündiger Dauertest von Version 0.7 pro Core auf dem FPGA. Fehler vom Testprogramm injiziert." >}}
+
+**Einstündiger Dauertest auf beiden Cores bestanden:** 2,70 Millionen Befehle
+pro Core, 933.000 beschädigte Lanes pro Core gefunden und wiederhergestellt,
+47.000 Produkte pro Core, **keine falsch zurückgelesenen Daten.** Vollständige
+ML-KEM- und ML-DSA-Operationen sind noch nicht implementiert.
 
 ## Neu am 30. November: Er läuft auf dem FPGA
 
@@ -84,7 +107,7 @@ Simulation und auf dem Board identisch.**
 
 - **Timing bei 250 MHz erfüllt:** +0,119 ns Setup-Reserve, +0,018 ns
   Hold-Reserve.
-- **Größe:** 7.900 LUTs für den ML-KEM-Core, 16.882 LUTs für den ML-DSA-Core.
+- **Größe (Version 0.6):** 7.900 LUTs für den ML-KEM-Core, 16.882 LUTs für den ML-DSA-Core.
 - **11 von 11 Simulationstests** vor dem Build bestanden. Zuvor wurden in der
   Simulation mehr als 77.000 Testwörter einzeln mit einem Referenzmodell
   verglichen, jeder Ein-Lane-Fehler gefunden und repariert.
@@ -154,7 +177,7 @@ Steuerungsebene.
 
 ## Wo es steht
 
-{{< fig "pq-status.de.svg" "Jeder Teil von PQ_LSL und sein Stand am 30. November 2026." >}}
+{{< fig "pq-status.de.svg" "Jeder Teil von PQ_LSL und sein Stand am 1. Dezember 2026." >}}
 
 ## Was noch nicht gezeigt ist
 
@@ -180,8 +203,9 @@ HERCOSS berichtet, was gemessen ist.
 ## Wie es weitergeht
 
 1. **Eine stärkere Prüfung für das ML-KEM-Modul** und mehr Timing-Reserve.
-2. **Polynommultiplikation auf geteilten Werten,** nötig für die
-   ML-KEM-Entkapselung.
+2. **Erledigt, 1. Dezember: Multiplikation eines geschützten Geheimnisses mit
+   einem öffentlichen Polynom** (Version 0.7). Als Nächstes: die vollständige
+   ML-KEM-Entkapselung und die ML-DSA-Signatur darauf aufbauend.
 3. **Geschütztes Hashing (Keccak) und eine geschützte Zufallsquelle.**
 4. **Seitenkanalmessungen auf dem Board.**
 
