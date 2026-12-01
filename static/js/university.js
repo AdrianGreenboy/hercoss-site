@@ -430,6 +430,44 @@
         rd = (rd + 1) % 4; count--; paint();
       });
       paint();
+    },
+    "car-wash": function (root) {
+      var st = [0, 0, 0], next = 1, t = 0, nin = 0, nout = 0, done = [], clock = null;
+      var want = root.querySelector("[data-want]"), block = root.querySelector("[data-block]"), auto = root.querySelector("[data-auto]");
+      function q(s) { return root.querySelector(s); }
+      function paint() {
+        var ready = !block.checked, adv = !st[2] || ready;
+        for (var i = 0; i < 3; i++) {
+          root.querySelector('[data-car="' + i + '"]').textContent = st[i] ? "🚗" + st[i] : "";
+          root.querySelector('[data-v="' + i + '"]').textContent = "v" + (i + 1) + " = " + (st[i] ? 1 : 0);
+          root.querySelector('[data-st="' + i + '"]').classList.toggle("on", !!st[i]);
+          root.querySelector('[data-st="' + i + '"]').classList.toggle("stall", !!st[i] && !adv);
+        }
+        q("[data-queue]").textContent = want.checked ? "🚗" + next : "";
+        q("[data-inv]").textContent = "in_valid = " + (want.checked ? 1 : 0);
+        q("[data-inr]").textContent = "in_ready = " + (adv ? 1 : 0);
+        q("[data-outr]").textContent = "out_ready = " + (ready ? 1 : 0);
+        q("[data-gate]").textContent = ready ? "✅" : "⛔";
+        q("[data-exit]").classList.toggle("blocked", !ready);
+        q("[data-stats]").textContent = "tick " + t + "   ·   in: " + nin + "   ·   out: " + nout;
+        q("[data-done]").textContent = done.length ? "→ " + done.join("  ") : "";
+      }
+      function tick() {
+        var ready = !block.checked, adv = !st[2] || ready;
+        if (st[2] && ready) { done.push("🚗" + st[2]); if (done.length > 9) done.shift(); nout++; }
+        if (adv) {
+          st = [want.checked ? next : 0, st[0], st[1]];
+          if (want.checked) { next++; nin++; }
+        }
+        t++; paint();
+      }
+      q("[data-tick]").addEventListener("click", tick);
+      want.addEventListener("change", paint); block.addEventListener("change", paint);
+      auto.addEventListener("click", function () {
+        if (clock) { clearInterval(clock); clock = null; auto.textContent = auto.dataset.play; return; }
+        clock = setInterval(tick, 900); auto.textContent = auto.dataset.stop;
+      });
+      paint();
     }
   };
 

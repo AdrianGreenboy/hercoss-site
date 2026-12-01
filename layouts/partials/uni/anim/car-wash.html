@@ -1,0 +1,28 @@
+{{- /* A 3-station car wash as a pipeline with valid/ready and backpressure. */ -}}
+<div class="anim" data-anim="car-wash">
+  <svg viewBox="0 0 760 260" class="anim-svg" role="img" aria-label="{{ i18n "uni_cw_aria" }}">
+    <text x="20" y="40" class="sb-sl">{{ i18n "uni_cw_queue" }}</text>
+    <text x="20" y="100" class="cw-car" data-queue>🚗</text>
+    <text x="20" y="130" class="pl-lbl" data-inv>in_valid = 1</text>
+    <text x="20" y="150" class="pl-lbl" data-inr>in_ready = 1</text>
+    {{- range $i, $s := slice (i18n "uni_cw_s1") (i18n "uni_cw_s2") (i18n "uni_cw_s3") }}
+    <rect x="{{ add 150 (mul $i 150) }}" y="50" width="130" height="110" rx="8" class="cw-st" data-st="{{ $i }}"/>
+    <text x="{{ add 215 (mul $i 150) }}" y="72" text-anchor="middle" class="sb-sl">{{ $s }}</text>
+    <text x="{{ add 215 (mul $i 150) }}" y="122" text-anchor="middle" class="cw-car" data-car="{{ $i }}"></text>
+    <text x="{{ add 215 (mul $i 150) }}" y="148" text-anchor="middle" class="pl-lbl" data-v="{{ $i }}">v{{ add $i 1 }} = 0</text>
+    {{- end }}
+    <rect x="610" y="50" width="130" height="110" rx="8" class="cw-exit" data-exit/>
+    <text x="675" y="72" text-anchor="middle" class="sb-sl">{{ i18n "uni_cw_exit" }}</text>
+    <text x="675" y="118" text-anchor="middle" class="cw-gate" data-gate>✅</text>
+    <text x="675" y="148" text-anchor="middle" class="pl-lbl" data-outr>out_ready = 1</text>
+    <text x="20" y="200" class="pl-lbl" data-stats></text>
+    <text x="20" y="225" class="pl-lbl" data-done></text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-tick>⏱ {{ i18n "uni_pl_tick" }}</button>
+    <button type="button" class="button secundario" data-auto data-play="▶ {{ i18n "uni_pl_auto" }}" data-stop="■ {{ i18n "uni_stop" }}">▶ {{ i18n "uni_pl_auto" }}</button>
+    <label class="tb-toggle"><input type="checkbox" data-want checked> {{ i18n "uni_cw_want" }}</label>
+    <label class="tb-toggle"><input type="checkbox" data-block> {{ i18n "uni_cw_block" }}</label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_cw_hint" }}</p>
+</div>

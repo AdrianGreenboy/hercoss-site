@@ -790,3 +790,11 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .ff-flag { fill: #151a21; stroke: #3a4350; }
 .anim .ff-flag.on { fill: #3a2a10; stroke: #ffc233; }
 .anim .ff-flagt { font: 700 12px var(--mono); fill: #c8d0da; pointer-events: none; }
+/* Lesson 10 animation: car wash pipeline */
+.anim .cw-car { font-size: 26px; fill: var(--text); font-family: var(--mono); }
+.anim .cw-st { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: all .2s; }
+.anim .cw-st.on { fill: #12202b; stroke: #5b9bd5; }
+.anim .cw-st.stall { stroke: #e06c75; stroke-dasharray: 6 4; }
+.anim .cw-exit { fill: #151a21; stroke: #6fcf97; stroke-width: 2; }
+.anim .cw-exit.blocked { stroke: #e06c75; fill: #2a1418; }
+.anim .cw-gate { font-size: 30px; }
