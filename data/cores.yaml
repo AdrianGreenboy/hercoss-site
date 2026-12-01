@@ -59,7 +59,7 @@
 - nombre: "ETH_1T6"
   cat: "Links"
   estado: validado
-  que: "Complete 1.6 Tb/s Ethernet link layer: MAC, PCS, RS(544,514) FEC, lane alignment. On FPGA silicon (scaled): 312 billion frames in one hour, zero errors; 1–15 symbol errors corrected; bursts repaired at full speed; 16-lane structure on silicon at 326.4 Gb/s, 1.08 trillion words, 0 differences; complete 1.6T receiver in emulation: 120 million+ codewords, 0 silent errors."
+  que: "Complete 1.6 Tb/s Ethernet link layer: MAC, PCS, RS(544,514) FEC, lane alignment. On FPGA silicon (scaled): 312 billion frames in one hour, zero errors; 1–15 symbol errors corrected; bursts repaired at full speed; 16-lane structure on silicon at 326.4 Gb/s, 1.08 trillion words, 0 differences; complete 1.6T receiver in emulation: 720 million+ codewords, 0 silent errors."
   a1: "The 1.6TbE port"
 - nombre: "SERDES_256G v1.0"
   cat: "Links"

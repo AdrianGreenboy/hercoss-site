@@ -108,7 +108,7 @@ bloques:
       - "Weitere 400G auf NRZ-Lanes: 1 × 400G, 4 × 100G, 8 × 50G oder 16 × 25G / 10G."
       - "Gemeinsame PTP- / IEEE-802.1AS-Zeitbasis für alle Ports."
       - "Die eigene Ethernet- und SerDes-IP von Hercoss läuft bereits auf FPGA gegen kommerzielle Netzwerkkarten."
-      - "Der 1.6TbE-Core ist Hercoss' eigener, vom MAC bis zur Fehlerkorrektur: auf FPGA-Silizium 312 Milliarden Frames in einer Stunde mit null Fehlern; 16 Lanes auf Silizium mit 326,4 Gbit/s; der vollständige 1.6T-Empfänger bestand über 120 Millionen Codewörter in der Emulation ohne stille Fehler; bitgenau zu den IEEE-802.3-Vektoren."
+      - "Der 1.6TbE-Core ist Hercoss' eigener, vom MAC bis zur Fehlerkorrektur: auf FPGA-Silizium 312 Milliarden Frames in einer Stunde mit null Fehlern; 16 Lanes auf Silizium mit 326,4 Gbit/s; der vollständige 1.6T-Empfänger bestand über 720 Millionen Codewörter in der Emulation ohne stille Fehler; bitgenau zu den IEEE-802.3-Vektoren."
 
   - id: espacio
     nombre: "SpaceWire · 1553 · CAN"
@@ -191,7 +191,7 @@ fases:
         texto: "Neun einstündige Läufe, 3,19 Billionen AXI4-Transfers, null Fehler; Fehler live korrigiert; auf Silizium heilt sich das Netz in ≈0,6 µs um einen ausgefallenen Switch herum, mehr als 810.000-mal mit zwei Builds, ohne ein Wort zu verlieren. 5 × 5-Chipplan in der Simulation verifiziert."
       - estado: hecho
         titulo: "1.6TbE-Link-Layer auf Silizium"
-        texto: "MAC, PCS, Reed-Solomon-FEC und Lane-Ausrichtung: 312 Milliarden Frames in einer Stunde mit null Fehlern, Fehlerbursts bei voller Geschwindigkeit repariert, bitgenau zu den IEEE-Referenzvektoren; danach 16 Lanes auf Silizium mit 326,4 Gbit/s und über 120 Millionen Codewörter durch den vollständigen Empfänger in der Emulation, null stille Fehler."
+        texto: "MAC, PCS, Reed-Solomon-FEC und Lane-Ausrichtung: 312 Milliarden Frames in einer Stunde mit null Fehlern, Fehlerbursts bei voller Geschwindigkeit repariert, bitgenau zu den IEEE-Referenzvektoren; danach 16 Lanes auf Silizium mit 326,4 Gbit/s und über 720 Millionen Codewörter durch den vollständigen Empfänger in der Emulation, null stille Fehler."
       - estado: hecho
         titulo: "Selbstheilendes Network-on-Chip, auf Silizium und formal verifiziert"
         texto: "Ein Switch mehr als 810.000-mal auf Silizium abgeschaltet, jede Reparatur in ≈0,6 µs, keine Daten verloren; neun Sicherheitsregeln innerhalb der geprüften Tiefe formal verifiziert."

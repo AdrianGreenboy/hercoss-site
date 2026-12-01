@@ -1,24 +1,25 @@
 ---
-title: "1.6T Ethernet: 120 million codewords, zero silent errors"
+title: "1.6T Ethernet: 720 million codewords, zero silent errors"
 layout: article
 weight: 6
-estado: "16-lane structure in silicon · complete 1.6T correcting receiver verified end to end in emulation · patent process in progress"
+estado: "16-lane structure and reworked correction engine in silicon · complete 1.6T correcting receiver verified end to end in emulation · patent process in progress"
 hidecover: true
 seotitle: "1.6 Tb/s Ethernet MAC, PCS and FEC IP core, European and in-house — Hercoss"
-summary: "Hercoss's own 1.6 Tb/s Ethernet link layer for the HERCOSS Exxo A1. The complete two-flow 1.6T error-correcting receiver is now verified end to end: in more than 120 million codewords and 10 billion data blocks it never delivered corrupted data as good. A new receiver architecture cut the codewords it could not serve in time by a factor of 1,660 in three days, with the same number of decoders. The 16-lane structure has run in silicon at 326.4 Gb/s for over a trillion words with zero differences."
+summary: "Hercoss's own 1.6 Tb/s Ethernet link layer for the HERCOSS Exxo A1. The complete two-flow 1.6T error-correcting receiver is verified end to end: in more than 720 million codewords and 57 billion data blocks it never delivered corrupted data as good. A new receiver architecture cut the codewords it could not serve in time by a factor of 1,660 in three days, with the same number of decoders, and the recommended configuration lost none in 496 million, including the IEEE burst model and a channel 22 % worse than the design point. The reworked correction engine is back in silicon: one hour, 108 billion codewords, zero errors."
 datos:
-  - "120 M+ codewords, 0 silent errors"
+  - "720 M+ codewords, 0 silent errors"
+  - "None lost in 496 M, incl. IEEE burst model"
   - "×1,660 in three days, same decoders"
+  - "108 bn codewords, 0 errors (silicon, 1 Dec)"
   - "16 lanes in silicon: 326.4 Gb/s"
-  - "312 billion frames, 0 errors (silicon)"
   - "Bit-exact to IEEE 802.3 vectors"
 ---
 
 {{< stats >}}
-{{< stat "120 M+" "codewords through the complete 1.6T link in emulation; never a corrupted block passed on as good" >}}
+{{< stat "720 M+" "codewords through the complete 1.6T link in emulation; never a corrupted block passed on as good" >}}
+{{< stat "0 in 496 M" "codewords lost by the recommended configuration, across six error channels including the IEEE burst model (emulation)" >}}
 {{< stat "×1,660" "fewer codewords the receiver could not serve in time, in three days, with the same number of decoders (emulation)" >}}
-{{< stat "326.4 Gb/s" "checked through the full 16-lane structure on silicon, 1.08 trillion words, 0 differences" >}}
-{{< stat "312 bn" "frames with error correction active on silicon, zero errors" >}}
+{{< stat "108 bn" "codewords in one hour with the reworked correction engine on silicon, zero errors" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
@@ -27,15 +28,36 @@ process is in progress. This page shows what the core achieves; technology
 details are withheld until that process allows it.
 {{< /aviso >}}
 
-## New on 29 November: 120 million codewords, zero silent errors
+## New on 1 December: 720 million codewords, zero silent errors
 
 {{< fig "eth-evidence.svg" "Two kinds of evidence, kept apart: what ran in silicon, and what was established in simulation and compiled emulation of the real design." >}}
 
-### The full 16-lane structure, in silicon
+Everything below is measured. We keep two kinds of evidence visibly apart:
+what ran **in silicon**, on an AMD Versal FPGA, and what was established in
+**simulation or compiled emulation** of the real design. An emulation number is
+never presented as a silicon number.
 
-The earlier results on this page came from a scaled 8-lane configuration. The
+### In silicon: the reworked correction engine is back
+
+The correction engine was rewritten during the receiver architecture work
+described below. The scaled correcting link was rebuilt with it and run again
+on the FPGA at 300 MHz. **Measured in silicon on 1 December:**
+
+| Result | Measured in silicon |
+|---|---|
+| One-hour endurance run, correction active | **312.8 billion frames, 108 billion codewords, zero errors** |
+| Damaged codewords | 1 to 15 damaged symbols: **all repaired**. 16: detected and flagged |
+| Restart protection | After every loss and recovery of the lanes, the receiver marks its first words instead of trusting them: **seen in silicon on 4 of 4 forced restarts**, followed by 452 million clean frames |
+
+The frame and codeword counts match the run of the earlier design to within a
+rounding error, so **the rewrite cost nothing** in the scaled configuration.
+This silicon build is the scaled one-flow link, not the full two-flow receiver.
+
+### In silicon: the full 16-lane structure
+
+The first results on this page came from a scaled 8-lane configuration. The
 **16-lane transmit structure with lane alignment** has since run on the same
-AMD Versal FPGA at 300 MHz. **Measured in silicon:**
+AMD Versal FPGA at 300 MHz:
 
 | Result | Measured in silicon |
 |---|---|
@@ -53,8 +75,8 @@ or emulation, not silicon:**
 |---|---|
 | Every correction path agrees with an independent reference decoder | 55,000 random codewords, written separately from the design, every count identical |
 | 30 stress configurations pass | Random errors, bursts, destroyed words, cable pulls and re-lock, three datapath widths, one and two flows |
-| **More than 120 million codewords through the complete link** | Compiled emulation of the real design, transmit to receive |
-| **About 10 billion data blocks delivered; none wrong without a flag** | Every block is either the one sent, or marked as an error. Zero exceptions |
+| **More than 720 million codewords through the complete link** | Compiled emulation of the real design, transmit to receive |
+| **About 57 billion data blocks delivered; none wrong without a flag** | Every block is either the one sent, or marked as an error. Zero exceptions |
 
 The last line is the property that matters most in a link: **the receiver may
 give up on data that is beyond repair, but it never hands over corrupted data
@@ -68,26 +90,45 @@ conventional answer is to add more full decoders, which costs area and power.
 **Our receiver takes a different route (patent process in progress), and we
 measured what it buys.**
 
+The test condition is **the worst case the link is designed for**, not a
+comfortable one: random line errors at a bit error rate of 2.4 × 10⁻⁴ before
+correction, the level this class of FEC is specified to work at.
+
 {{< fig "eth-rx.svg" "Codewords the receiver could not serve in time, at the worst-case error rate the link is designed for. Emulation." >}}
 
 | Measured by emulation | Codewords the receiver could not serve in time |
 |---|---|
 | Starting point, three days earlier | 1 in 4,800 |
 | After the architecture work, **same number of decoders** | **1 in 8,000,000** |
-| Recommended configuration | **None in 48 million**, with and without error bursts |
+| Recommended configuration | **None in 496 million**, across six different error channels |
 
 - **A 1,660-fold improvement in three days, without adding a single decoder.**
-- The test condition is the **worst case the link is designed for:** random
-  line errors at a bit error rate of 2.4 × 10⁻⁴ before correction.
 - **The improvement was predicted by our own model before each measurement,
   and the measurements landed on the predictions, three times in a row.** The
   design is steered by numbers, not by trial and error.
 - With long error bursts added on top of the worst-case error rate, the
   recommended configuration still lost nothing.
+- **New on 1 December: tested against the industry's own burst model.** Besides
+  our own stress profile, we now inject the error-burst model that the IEEE 802.3
+  working group uses for 200 Gb/s lanes (error propagation in the receiver
+  equalizer, worst-case setting), with both ways of sharing a physical lane and
+  with precoding. **The recommended configuration lost nothing in 96 million
+  codewords.**
+- **And beyond the design point.** With the worst-case random error rate *plus*
+  those bursts on top, 22 % more line errors than the FEC is specified for, the
+  recommended configuration **still lost nothing in 32 million codewords**. A
+  smaller, lower-area configuration lost 1 in 94,000 on exactly the same errors:
+  **the margin of the recommended configuration is measured, not assumed.**
 - In our own analysis, a conventional receiver would need several times as many
   full decoders to reach the same result.
-- **Small and fast:** the complete correction engine, placed and routed on the
-  evaluation FPGA, **meets 300 MHz in roughly half of a mid-range device.**
+
+### It meets its speed on real FPGA fabric
+
+The complete correction engine, in the recommended configuration, was placed
+and routed on its own on the evaluation FPGA: this is a real implementation, not
+an estimate. **It meets 300 MHz.** It occupies about three quarters of that small
+device by itself, which is why the complete receiver needs a larger one (see
+"What is still ahead").
 
 ### A verification method built for this problem
 
@@ -202,8 +243,9 @@ standard (P802.3dj), exactly.
 | Full link layer on silicon | Error correction and lane alignment added: 129 Gb/s through the complete chain, 312 billion frames in one hour, zero errors |
 | Error bursts on silicon | Two codewords hit at once, ten times in a row: all repaired at full speed, no frame lost |
 | 16-lane structure on silicon | 326.4 Gb/s through the full 16-lane transmit structure with lane alignment; 1.08 trillion words compared, zero differences |
-| Complete 1.6T receiver (emulation) | More than 120 million codewords, about 10 billion data blocks, none wrong without a flag |
-| New receiver architecture (emulation) | Codewords not served in time: from 1 in 4,800 to 1 in 8,000,000 with the same decoders, none in 48 million in the recommended configuration |
+| Complete 1.6T receiver (emulation) | More than 720 million codewords, about 57 billion data blocks, none wrong without a flag |
+| New receiver architecture (emulation) | Codewords not served in time: from 1 in 4,800 to 1 in 8,000,000 with the same decoders; none in 496 million in the recommended configuration, including the IEEE burst model and a channel 22 % beyond the design point |
+| Reworked correction engine on silicon | Rebuilt scaled link at 300 MHz: 312.8 billion frames and 108 billion codewords in one hour, zero errors; restart protection seen on 4 of 4 forced restarts |
 
 {{< detalle "Why is the latest throughput lower than the earlier one?" >}}
 The earlier 258.3 Gb/s run carried the frame controller and the first PCS
@@ -221,13 +263,18 @@ We believe in saying what is not done yet.
   complete 1.6T correcting receiver is larger than our evaluation FPGA. It will
   be proven in silicon on a larger device or on the A1 chip, which is also where
   its full speed is established.
-- **In silicon today:** the scaled correcting link (one error-correction flow,
-  8 lanes) and the full 16-lane structure.
-- **"None in 48 million" is a bound, not zero:** it shows the loss is below
-  roughly 1 in 10 million. A run of several hundred million codewords is in
-  progress to tighten it.
-- **The error bursts used are our own stress profile.** The measurement will be
-  repeated with the error profile of the real transceiver when it is available.
+- **In silicon today:** the scaled correcting link with the reworked correction
+  engine (re-run on 1 December) and the full 16-lane structure.
+- **"None in 496 million" is a bound, not zero:** it shows the loss is below
+  roughly 1 in 160 million (95 % confidence), summed over six error channels:
+  random errors (32 million), our own long bursts (336 million), three variants
+  of the IEEE burst model (96 million) and random errors plus IEEE bursts
+  (32 million). Per channel the bound is weaker; for the last one, 1 in 10 million.
+- **The burst channels are our own stress profile and a published model.**
+  Neither is a measurement of a real transceiver. The emulation is ready to
+  replay a measured error profile as soon as one is available.
+- **The "22 % beyond the design point" case is a stress test we chose**, not a
+  normative test condition.
 - **The test channel is internal** to the device or to the emulation.
   Connection to optical or electrical transceivers is the next integration
   step.
@@ -252,6 +299,7 @@ In the [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/), this core drives the
 1.6TbE port on eight 224 Gb/s PAM4 lanes, part of up to ~2 Tbps of Ethernet
 the chip can carry at once.
 
+*Technology details are withheld while the patent process is in progress.*
 For technical or investment enquiries:
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·
 [Invest in Hercoss →](/invest/)

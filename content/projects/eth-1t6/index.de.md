@@ -1,24 +1,25 @@
 ---
-title: "1.6T-Ethernet: 120 Millionen Codewörter, null stille Fehler"
+title: "1.6T-Ethernet: 720 Millionen Codewörter, null stille Fehler"
 layout: article
 weight: 6
-estado: "16-Lane-Struktur auf Silizium · vollständiger 1.6T-Korrekturempfänger Ende zu Ende in der Emulation verifiziert · Patentverfahren läuft"
+estado: "16-Lane-Struktur und überarbeitete Fehlerkorrektur auf Silizium · vollständiger 1.6T-Korrekturempfänger Ende zu Ende in der Emulation verifiziert · Patentverfahren läuft"
 hidecover: true
 seotitle: "1,6-Tbit/s-Ethernet-MAC-, PCS- und FEC-IP-Core, europäisch und im Haus entwickelt — Hercoss"
-summary: "Hercoss' eigener 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1. Der vollständige fehlerkorrigierende 1.6T-Empfänger mit zwei Strömen ist jetzt Ende zu Ende verifiziert: In mehr als 120 Millionen Codewörtern und 10 Milliarden Datenblöcken hat er nie verfälschte Daten als gut ausgeliefert. Eine neue Empfängerarchitektur hat die Codewörter, die er nicht rechtzeitig bedienen konnte, in drei Tagen um den Faktor 1.660 reduziert, mit derselben Anzahl Decoder. Die 16-Lane-Struktur lief auf Silizium mit 326,4 Gbit/s über mehr als eine Billion Wörter mit null Abweichungen."
+summary: "Hercoss' eigener 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1. Der vollständige fehlerkorrigierende 1.6T-Empfänger mit zwei Strömen ist Ende zu Ende verifiziert: In mehr als 720 Millionen Codewörtern und 57 Milliarden Datenblöcken hat er nie verfälschte Daten als gut ausgeliefert. Eine neue Empfängerarchitektur hat die Codewörter, die er nicht rechtzeitig bedienen konnte, in drei Tagen um den Faktor 1.660 reduziert, mit derselben Anzahl Decoder, und die empfohlene Konfiguration hat in 496 Millionen keines verloren, einschließlich des IEEE-Burst-Modells und eines Kanals, der 22 % schlechter ist als der Auslegungspunkt. Die überarbeitete Fehlerkorrektur läuft wieder auf Silizium: eine Stunde, 108 Milliarden Codewörter, null Fehler."
 datos:
-  - "120 Mio.+ Codewörter, 0 stille Fehler"
+  - "720 Mio.+ Codewörter, 0 stille Fehler"
+  - "Keines verloren in 496 Mio., inkl. IEEE-Burst-Modell"
   - "×1.660 in drei Tagen, gleiche Decoder"
+  - "108 Mrd. Codewörter, 0 Fehler (Silizium, 1. Dez.)"
   - "16 Lanes auf Silizium: 326,4 Gbit/s"
-  - "312 Mrd. Frames, 0 Fehler (Silizium)"
   - "Bitgenau zu den IEEE-802.3-Vektoren"
 ---
 
 {{< stats >}}
-{{< stat "120 Mio.+" "Codewörter durch die vollständige 1.6T-Verbindung in der Emulation; nie ein verfälschter Block als gut weitergegeben" >}}
+{{< stat "720 Mio.+" "Codewörter durch die vollständige 1.6T-Verbindung in der Emulation; nie ein verfälschter Block als gut weitergegeben" >}}
+{{< stat "0 in 496 Mio." "von der empfohlenen Konfiguration verlorene Codewörter, über sechs Fehlerkanäle einschließlich des IEEE-Burst-Modells (Emulation)" >}}
 {{< stat "×1.660" "weniger Codewörter, die nicht rechtzeitig bedient wurden, in drei Tagen, mit derselben Anzahl Decoder (Emulation)" >}}
-{{< stat "326,4 Gbit/s" "geprüft durch die volle 16-Lane-Struktur auf Silizium, 1,08 Billionen Wörter, 0 Abweichungen" >}}
-{{< stat "312 Mrd." "Frames mit aktiver Fehlerkorrektur auf Silizium, null Fehler" >}}
+{{< stat "108 Mrd." "Codewörter in einer Stunde mit der überarbeiteten Fehlerkorrektur auf Silizium, null Fehler" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
@@ -27,84 +28,125 @@ läuft. Diese Seite zeigt, was der Core erreicht; technische Details werden
 zurückgehalten, bis das Verfahren es erlaubt.
 {{< /aviso >}}
 
-## Neu am 29. November: 120 Millionen Codewörter, null stille Fehler
+## Neu am 1. Dezember: 720 Millionen Codewörter, null stille Fehler
 
-{{< fig "eth-evidence.de.svg" "Zwei Arten von Belegen, getrennt: was auf Silizium lief, und was in der Simulation und in kompilierter Emulation des echten Designs belegt wurde." >}}
+{{< fig "eth-evidence.de.svg" "Zwei Arten von Belegen, getrennt gehalten: was auf Silizium lief, und was in Simulation und kompilierter Emulation des echten Designs festgestellt wurde." >}}
 
-### Die volle 16-Lane-Struktur, auf Silizium
+Alles Folgende ist gemessen. Wir halten zwei Arten von Belegen sichtbar
+getrennt: was **auf Silizium** lief, auf einem AMD-Versal-FPGA, und was in
+**Simulation oder kompilierter Emulation** des echten Designs festgestellt wurde.
+Eine Emulationszahl wird nie als Siliziumzahl ausgegeben.
 
-Die früheren Ergebnisse auf dieser Seite stammten aus einer skalierten
-8-Lane-Konfiguration. Inzwischen lief die **16-Lane-Sendestruktur mit
-Lane-Ausrichtung** auf demselben AMD-Versal-FPGA bei 300 MHz. **Auf Silizium
-gemessen:**
+### Auf Silizium: die überarbeitete Fehlerkorrektur ist zurück
 
-| Ergebnis | Auf Silizium gemessen |
+Die Fehlerkorrektur wurde während der unten beschriebenen Arbeit an der
+Empfängerarchitektur neu geschrieben. Die skalierte Korrekturverbindung wurde
+damit neu gebaut und lief erneut auf dem FPGA bei 300 MHz. **Gemessen auf
+Silizium am 1. Dezember:**
+
+| Ergebnis | Gemessen auf Silizium |
+|---|---|
+| Einstündiger Dauertest, Korrektur aktiv | **312,8 Milliarden Frames, 108 Milliarden Codewörter, null Fehler** |
+| Beschädigte Codewörter | 1 bis 15 beschädigte Symbole: **alle repariert**. 16: erkannt und markiert |
+| Schutz beim Neustart | Nach jedem Verlust und jeder Wiederherstellung der Lanes markiert der Empfänger seine ersten Wörter, statt ihnen zu vertrauen: **auf Silizium bei 4 von 4 erzwungenen Neustarts gesehen**, gefolgt von 452 Millionen sauberen Frames |
+
+Die Frame- und Codewortzahlen stimmen bis auf eine Rundungsdifferenz mit dem
+Lauf des früheren Designs überein, **das Neuschreiben hat also nichts
+gekostet** in der skalierten Konfiguration. Dieser Silizium-Build ist die
+skalierte Verbindung mit einem Strom, nicht der vollständige Empfänger mit zwei
+Strömen.
+
+### Auf Silizium: die volle 16-Lane-Struktur
+
+Die ersten Ergebnisse auf dieser Seite stammten aus einer skalierten
+8-Lane-Konfiguration. Die **16-Lane-Sendestruktur mit Lane-Ausrichtung** lief
+inzwischen auf demselben AMD-Versal-FPGA bei 300 MHz:
+
+| Ergebnis | Gemessen auf Silizium |
 |---|---|
 | Durch die 16-Lane-Struktur geprüfte Daten | **326,4 Gbit/s** |
-| Dauerlauf | **1,08 Billionen Wörter verglichen, null Abweichungen** |
-| Lane-Handhabung | Alle 16 Lanes automatisch eingerastet, entzerrt und in die richtige Reihenfolge gebracht |
+| Dauertest | **1,08 Billionen Wörter verglichen, null Abweichungen** |
+| Lane-Behandlung | Alle 16 Lanes eingerastet, entzerrt und automatisch wieder in die richtige Reihenfolge gebracht |
 
 ### Der vollständige 1.6T-Empfänger, Ende zu Ende verifiziert
 
 Das ist die volle 1.6T-Empfangsstruktur: zwei Fehlerkorrekturströme, 16 Lanes,
-vier Codewörter gleichzeitig, mit Fehlerkorrektur. **All das ist Simulation
-oder Emulation, nicht Silizium:**
+vier Codewörter gleichzeitig, mit Fehlerkorrektur. **All das ist Simulation oder
+Emulation, nicht Silizium:**
 
-| Ergebnis | Wie es belegt wurde |
+| Ergebnis | Wie es festgestellt wurde |
 |---|---|
-| Jeder Korrekturpfad stimmt mit einem unabhängigen Referenzdecoder überein | 55.000 zufällige Codewörter, getrennt vom Design geschrieben, jeder Zählwert identisch |
-| 30 Stresskonfigurationen bestanden | Zufallsfehler, Bursts, zerstörte Wörter, gezogene Kabel und Wiedereinrasten, drei Datenpfadbreiten, ein und zwei Ströme |
-| **Mehr als 120 Millionen Codewörter durch die vollständige Verbindung** | Kompilierte Emulation des echten Designs, vom Senden bis zum Empfangen |
-| **Etwa 10 Milliarden Datenblöcke ausgeliefert; keiner falsch ohne Markierung** | Jeder Block ist entweder der gesendete oder als Fehler markiert. Null Ausnahmen |
+| Jeder Korrekturpfad stimmt mit einem unabhängigen Referenzdecoder überein | 55.000 zufällige Codewörter, mit einem getrennt vom Design geschriebenen Decoder; jeder Zählwert identisch |
+| 30 Stresskonfigurationen bestanden | Zufallsfehler, Bursts, zerstörte Wörter, gezogene Kabel und erneutes Einrasten, drei Datenpfadbreiten, ein und zwei Ströme |
+| **Mehr als 720 Millionen Codewörter durch die vollständige Verbindung** | Kompilierte Emulation des echten Designs, vom Senden bis zum Empfangen |
+| **Etwa 57 Milliarden Datenblöcke ausgeliefert; keiner falsch ohne Markierung** | Jeder Block ist entweder der gesendete oder als Fehler markiert. Null Ausnahmen |
 
-Die letzte Zeile ist die Eigenschaft, die bei einer Verbindung am meisten
-zählt: **Der Empfänger darf Daten aufgeben, die nicht mehr zu reparieren sind,
-aber er liefert nie verfälschte Daten als gut aus.** Das galt in jedem Lauf,
-auch in Läufen, die absichtlich weit über den Auslegungspunkt hinaus überlastet
-wurden.
+Die letzte Zeile ist die Eigenschaft, die in einer Verbindung am meisten zählt:
+**Der Empfänger darf Daten aufgeben, die nicht mehr zu retten sind, aber er gibt
+nie verfälschte Daten als gut weiter.** Das galt in jedem Lauf, auch in
+absichtlich weit über den Auslegungspunkt hinaus überlasteten.
 
 ### Eine neue Empfängerarchitektur, gemessen statt geschätzt
 
-Bei 1.6T muss ein Empfänger einen ununterbrochenen Strom beschädigter
-Codewörter reparieren. Die übliche Antwort sind mehr vollständige Decoder, was
-Fläche und Leistung kostet. **Unser Empfänger geht einen anderen Weg
-(Patentverfahren läuft), und wir haben gemessen, was er bringt.**
+Bei 1.6T muss ein Empfänger einen ununterbrochenen Strom beschädigter Codewörter
+reparieren. Die übliche Antwort sind mehr vollständige Decoder, was Fläche und
+Energie kostet. **Unser Empfänger geht einen anderen Weg (Patentverfahren
+läuft), und wir haben gemessen, was er bringt.**
+
+Die Testbedingung ist **der schlimmste Fall, für den die Verbindung ausgelegt
+ist**, kein bequemer: zufällige Leitungsfehler bei einer Bitfehlerrate von
+2,4 × 10⁻⁴ vor der Korrektur, dem Wert, für den diese FEC-Klasse spezifiziert
+ist.
 
 {{< fig "eth-rx.de.svg" "Codewörter, die der Empfänger nicht rechtzeitig bedienen konnte, bei der Worst-Case-Fehlerrate, für die die Verbindung ausgelegt ist. Emulation." >}}
 
-| Per Emulation gemessen | Codewörter, die der Empfänger nicht rechtzeitig bedienen konnte |
+| Gemessen per Emulation | Codewörter, die der Empfänger nicht rechtzeitig bedienen konnte |
 |---|---|
 | Ausgangspunkt, drei Tage zuvor | 1 von 4.800 |
 | Nach der Architekturarbeit, **gleiche Anzahl Decoder** | **1 von 8.000.000** |
-| Empfohlene Konfiguration | **Keines in 48 Millionen**, mit und ohne Fehlerbursts |
+| Empfohlene Konfiguration | **Keines in 496 Millionen**, über sechs verschiedene Fehlerkanäle |
 
 - **Eine 1.660-fache Verbesserung in drei Tagen, ohne einen einzigen Decoder
   hinzuzufügen.**
-- Die Testbedingung ist **der Worst Case, für den die Verbindung ausgelegt ist:**
-  zufällige Leitungsfehler bei einer Bitfehlerrate von 2,4 × 10⁻⁴ vor der
-  Korrektur.
-- **Unser eigenes Modell hat die Verbesserung vor jeder Messung vorhergesagt,
-  und die Messungen lagen auf den Vorhersagen, dreimal hintereinander.** Das
-  Design wird von Zahlen gesteuert, nicht von Versuch und Irrtum.
+- **Unser eigenes Modell hat die Verbesserung vor jeder Messung vorhergesagt, und
+  die Messungen trafen die Vorhersagen, dreimal hintereinander.** Das Design wird
+  von Zahlen gesteuert, nicht von Versuch und Irrtum.
 - Mit langen Fehlerbursts zusätzlich zur Worst-Case-Fehlerrate verlor die
   empfohlene Konfiguration weiterhin nichts.
+- **Neu am 1. Dezember: getestet mit dem Burst-Modell der Branche selbst.** Neben
+  unserem eigenen Stressprofil speisen wir jetzt das Fehlerburst-Modell ein, das
+  die Arbeitsgruppe IEEE 802.3 für 200-Gbit/s-Lanes verwendet
+  (Fehlerfortpflanzung im Entzerrer des Empfängers, Worst-Case-Einstellung), mit
+  beiden Arten, eine physische Lane zu teilen, und mit Vorkodierung. **Die
+  empfohlene Konfiguration verlor in 96 Millionen Codewörtern nichts.**
+- **Und jenseits des Auslegungspunkts.** Mit der Worst-Case-Zufallsfehlerrate
+  *plus* diesen Bursts obendrauf, 22 % mehr Leitungsfehler, als die FEC
+  spezifiziert ist, **verlor die empfohlene Konfiguration in 32 Millionen
+  Codewörtern weiterhin nichts**. Eine kleinere Konfiguration mit weniger Fläche
+  verlor bei exakt denselben Fehlern 1 von 94.000: **Die Reserve der empfohlenen
+  Konfiguration ist gemessen, nicht angenommen.**
 - Nach unserer eigenen Analyse bräuchte ein herkömmlicher Empfänger ein
   Mehrfaches an vollständigen Decodern, um dasselbe Ergebnis zu erreichen.
-- **Klein und schnell:** Die vollständige Korrektur-Engine, platziert und
-  geroutet auf dem Evaluierungs-FPGA, **erreicht 300 MHz in etwa der Hälfte
-  eines Bausteins der Mittelklasse.**
+
+### Er erreicht seine Geschwindigkeit auf echter FPGA-Logik
+
+Die vollständige Fehlerkorrektur in der empfohlenen Konfiguration wurde für sich
+allein auf dem Evaluierungs-FPGA platziert und verdrahtet: eine echte
+Implementierung, keine Schätzung. **Sie erreicht 300 MHz.** Sie belegt allein etwa
+drei Viertel dieses kleinen Bausteins, weshalb der vollständige Empfänger einen
+größeren braucht (siehe „Was noch vor uns liegt“).
 
 ### Eine Verifikationsmethode für genau dieses Problem
 
-Seltene Ereignisse lassen sich mit gewöhnlicher Simulation nicht untersuchen:
-Bei wenigen Verbindungstakten pro Sekunde würde ein Ereignis von eins zu einer
-Million Monate brauchen, um einmal aufzutreten. Deshalb haben wir eine
-**kompilierte Emulation des echten Designs** gebaut, derselben Quelle, die aufs
-Silizium geht, kein Modell davon, die **etwa 2.400-mal schneller** läuft als die
-Simulation: 8.400 Verbindungstakte pro Sekunde und Prozessorkern. Viele
+Seltene Ereignisse lassen sich mit gewöhnlicher Simulation nicht untersuchen: Bei
+wenigen Link-Zyklen pro Sekunde würde ein Ereignis mit einer Wahrscheinlichkeit
+von eins zu einer Million Monate brauchen, um einmal aufzutreten. Deshalb haben
+wir eine **kompilierte Emulation des echten Designs** gebaut, derselben Quelle,
+die auf Silizium geht, kein Modell davon, die **etwa 2.400-mal schneller** läuft
+als die Simulation: 8.400 Link-Zyklen pro Sekunde und Prozessorkern. Viele
 unabhängige Verbindungen laufen parallel auf einer gewöhnlichen Workstation:
-**32 Millionen Codewörter in etwa einer Stunde.** Genau das hat aus „wir
-schätzen“ ein „wir haben gemessen“ gemacht.
+**32 Millionen Codewörter in etwa einer Stunde.** Das hat aus „wir schätzen“ ein
+„wir haben gemessen“ gemacht.
 
 ## Zuvor: die skalierte Verbindung auf Silizium (26. November)
 
@@ -210,8 +252,9 @@ Der Sendepfad reproduziert exakt die offiziellen Referenz-Testvektoren von IEEE
 | Vollständiger Link-Layer auf Silizium | Fehlerkorrektur und Lane-Ausrichtung ergänzt: 129 Gbit/s durch die komplette Kette, 312 Milliarden Frames in einer Stunde, null Fehler |
 | Fehlerbursts auf Silizium | Zwei Codewörter gleichzeitig getroffen, zehnmal hintereinander: alle bei voller Geschwindigkeit repariert, kein Frame verloren |
 | 16-Lane-Struktur auf Silizium | 326,4 Gbit/s durch die volle 16-Lane-Sendestruktur mit Lane-Ausrichtung; 1,08 Billionen Wörter verglichen, null Abweichungen |
-| Vollständiger 1.6T-Empfänger (Emulation) | Mehr als 120 Millionen Codewörter, etwa 10 Milliarden Datenblöcke, keiner falsch ohne Markierung |
-| Neue Empfängerarchitektur (Emulation) | Nicht rechtzeitig bediente Codewörter: von 1 zu 4.800 auf 1 zu 8.000.000 mit denselben Decodern, keines in 48 Millionen in der empfohlenen Konfiguration |
+| Vollständiger 1.6T-Empfänger (Emulation) | Mehr als 720 Millionen Codewörter, etwa 57 Milliarden Datenblöcke, keiner falsch ohne Markierung |
+| Neue Empfängerarchitektur (Emulation) | Nicht rechtzeitig bediente Codewörter: von 1 zu 4.800 auf 1 zu 8.000.000 mit denselben Decodern; keines in 496 Millionen in der empfohlenen Konfiguration, einschließlich des IEEE-Burst-Modells und eines Kanals 22 % jenseits des Auslegungspunkts |
+| Überarbeitete Fehlerkorrektur auf Silizium | Skalierte Verbindung neu gebaut, bei 300 MHz: 312,8 Milliarden Frames und 108 Milliarden Codewörter in einer Stunde, null Fehler; Schutz beim Neustart bei 4 von 4 erzwungenen Neustarts gesehen |
 
 {{< detalle "Warum ist der neueste Durchsatz niedriger als der frühere?" >}}
 Der frühere Lauf mit 258,3 Gbit/s enthielt den Frame-Controller und die ersten
@@ -231,14 +274,21 @@ Wir sagen lieber offen, was noch nicht fertig ist.
   unser Evaluierungs-FPGA. Er wird auf einem größeren Baustein oder auf dem
   A1-Chip auf Silizium bewiesen, wo auch seine volle Geschwindigkeit ermittelt
   wird.
-- **Heute auf Silizium:** die skalierte Korrekturverbindung (ein
-  Fehlerkorrekturstrom, 8 Lanes) und die volle 16-Lane-Struktur.
-- **„Keines in 48 Millionen“ ist eine Schranke, nicht null:** Der Verlust liegt
-  unter etwa 1 zu 10 Millionen. Ein Lauf über mehrere hundert Millionen
-  Codewörter ist in Arbeit, um sie zu verschärfen.
-- **Die verwendeten Fehlerbursts sind unser eigenes Stressprofil.** Die Messung
-  wird mit dem Fehlerprofil des echten Transceivers wiederholt, sobald es
+- **Heute auf Silizium:** die skalierte Korrekturverbindung mit der
+  überarbeiteten Fehlerkorrektur (am 1. Dezember erneut gelaufen) und die volle
+  16-Lane-Struktur.
+- **„Keines in 496 Millionen“ ist eine Schranke, nicht null:** Der Verlust liegt
+  unter etwa 1 zu 160 Millionen (95 % Konfidenz), summiert über sechs
+  Fehlerkanäle: Zufallsfehler (32 Millionen), unsere eigenen langen Bursts
+  (336 Millionen), drei Varianten des IEEE-Burst-Modells (96 Millionen) und
+  Zufallsfehler plus IEEE-Bursts (32 Millionen). Pro Kanal ist die Schranke
+  schwächer; für den letzten 1 zu 10 Millionen.
+- **Die Burst-Kanäle sind unser eigenes Stressprofil und ein veröffentlichtes
+  Modell.** Keines von beiden ist eine Messung an einem echten Transceiver. Die
+  Emulation ist bereit, ein gemessenes Fehlerprofil abzuspielen, sobald eines
   verfügbar ist.
+- **Der Fall „22 % jenseits des Auslegungspunkts“ ist ein von uns gewählter
+  Stresstest**, keine normative Testbedingung.
 - **Der Testkanal ist intern** im Baustein oder in der Emulation. Die Anbindung
   an optische oder elektrische Transceiver ist der nächste
   Integrationsschritt.
@@ -264,6 +314,7 @@ Im [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/) steuert dieser Core den
 1.6TbE-Port auf acht PAM4-Lanes mit 224 Gbit/s, Teil der bis zu ~2 Tbit/s
 Ethernet, die der Chip gleichzeitig tragen kann.
 
+*Technische Details werden zurückgehalten, solange das Patentverfahren läuft.*
 Für technische Anfragen oder Investitionsanfragen:
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·
 [In Hercoss investieren →](/de/invest/)

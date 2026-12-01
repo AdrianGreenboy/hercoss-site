@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Enlaces
   estado: validado
-  que: 'Capa de enlace Ethernet completa de 1.6 Tb/s: MAC, PCS, FEC RS(544,514), alineación de carriles. En silicio FPGA (a escala): 312 mil millones de tramas en una hora, cero errores; de 1 a 15 errores de símbolo corregidos; ráfagas reparadas a velocidad completa; estructura de 16 carriles en silicio a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias; receptor 1.6T completo en emulación: más de 120 millones de palabras de código, 0 errores silenciosos.'
+  que: 'Capa de enlace Ethernet completa de 1.6 Tb/s: MAC, PCS, FEC RS(544,514), alineación de carriles. En silicio FPGA (a escala): 312 mil millones de tramas en una hora, cero errores; de 1 a 15 errores de símbolo corregidos; ráfagas reparadas a velocidad completa; estructura de 16 carriles en silicio a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias; receptor 1.6T completo en emulación: más de 720 millones de palabras de código, 0 errores silenciosos.'
   a1: El puerto 1.6TbE
 - nombre: SERDES_256G v1.0
   cat: Enlaces

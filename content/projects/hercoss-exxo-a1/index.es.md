@@ -28,7 +28,7 @@ proceso lo permita.
 {{< stats >}}
 {{< stat "129 MB/s" "SHA-3 en hardware desde Linux, sin driver, en nuestro propio núcleo RISC-V de 128 bits" >}}
 {{< stat "≈0.6 µs" "para que la red en chip se repare sola alrededor de un switch muerto, más de 810,000 veces en silicio" >}}
-{{< stat "120 M+" "palabras de código por nuestro propio receptor 1.6T completo en emulación, cero errores silenciosos" >}}
+{{< stat "720 M+" "palabras de código por nuestro propio receptor 1.6T completo en emulación, cero errores silenciosos" >}}
 {{< stat "1 chip" "de memoria puede morir y los datos siguen regresando correctos (DDRC_72, simulación)" >}}
 {{< /stats >}}
 
@@ -249,7 +249,7 @@ diseño y qué sigue pendiente.
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
-| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles, 312 mil millones de tramas en una hora, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 120 millones de palabras de código, ~10 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
+| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles, 312 mil millones de tramas en una hora, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 720 millones de palabras de código, ~57 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
 
 ## Lo que falta
 
@@ -276,7 +276,7 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
   enlace a escala con corrección (312 mil millones de tramas en una hora, cero
   errores) y la estructura completa de 16 carriles (326.4 Gb/s, 1.08 billones de
   palabras, cero diferencias). El receptor 1.6T completo de dos flujos está
-  verificado de extremo a extremo en emulación (más de 120 millones de palabras
+  verificado de extremo a extremo en emulación (más de 720 millones de palabras
   de código, cero errores silenciosos) y necesita un dispositivo más grande para
   llegar a silicio; la conexión a transceptores reales es lo siguiente.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
