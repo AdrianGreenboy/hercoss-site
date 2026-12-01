@@ -706,3 +706,23 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .ss-seg { fill: #1c2129; stroke: #2a313b; transition: fill .2s; }
 .anim .ss-seg.on { fill: #ff4d4d; stroke: #ff7a7a; filter: drop-shadow(0 0 6px rgba(255,77,77,.8)); }
 .anim .ss-lbl { font: 12px var(--mono); fill: #5c6673; }
+/* Lesson 4 animation: a testbench at work */
+.anim .tb-frame { fill: none; stroke: #3a4350; stroke-dasharray: 8 5; }
+.anim .tb-blk { fill: #151a21; stroke: #3a4350; }
+.anim .tb-ref { fill: #12202b; stroke: #5b9bd5; }
+.anim .tb-clk { fill: none; stroke: #6fcf97; stroke-width: 2; transition: transform .2s; }
+.anim .tb-clk.tick { transform: translateX(6px); }
+.anim .tb-big { font: 700 24px var(--mono); fill: #f2a03d; letter-spacing: 3px; }
+.anim .tb-out { font: 700 14px var(--mono); fill: var(--text); }
+.anim .tb-cmp { fill: #151a21; stroke: #8a94a3; stroke-width: 2; transition: all .2s; }
+.anim .tb-cmp.ok { stroke: #6fcf97; fill: rgba(111,207,151,.15); }
+.anim .tb-cmp.bad { stroke: #e06c75; fill: rgba(224,108,117,.2); }
+.anim .tb-mark { font: 700 24px var(--sans); fill: var(--text); }
+.anim .tb-row rect { fill: #11151b; stroke: #2a313b; }
+.anim .tb-row.ok rect { stroke: #6fcf97; }
+.anim .tb-row.bad rect { stroke: #e06c75; fill: rgba(224,108,117,.15); }
+.anim .tb-rowt { font: 11px var(--mono); fill: #c8d0da; }
+.anim .tb-verdict { font: 700 16px var(--mono); }
+.anim .tb-verdict.ok { fill: #6fcf97; }
+.anim .tb-verdict.bad { fill: #e06c75; }
+.tb-toggle { margin-left: 14px; font-size: 14px; color: var(--muted); }

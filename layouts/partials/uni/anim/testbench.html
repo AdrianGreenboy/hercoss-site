@@ -1,0 +1,48 @@
+{{- /* A testbench at work: clock, stimulus, device under test, reference model, comparison, scoreboard. */ -}}
+<div class="anim" data-anim="testbench" data-ok="{{ i18n "uni_tb_ok" }}" data-bad="{{ i18n "uni_tb_bad" }}" data-pass="{{ i18n "uni_tb_pass" }}" data-fail="{{ i18n "uni_tb_fail" }}">
+  <svg viewBox="0 0 760 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_tb_aria" }}">
+    <rect x="6" y="6" width="748" height="318" rx="10" class="tb-frame"/>
+    <text x="20" y="28" class="sb-sl">{{ i18n "uni_tb_frame" }}</text>
+    <!-- clock -->
+    <rect x="22" y="44" width="120" height="46" rx="6" class="tb-blk"/>
+    <text x="34" y="64" class="sb-sl">{{ i18n "uni_tb_clock" }}</text>
+    <path class="tb-clk" data-clkwave d="M34,82 h12 v-10 h12 v10 h12 v-10 h12 v10 h12 v-10 h12"/>
+    <!-- stimulus -->
+    <rect x="22" y="120" width="120" height="110" rx="6" class="tb-blk"/>
+    <text x="34" y="140" class="sb-sl">{{ i18n "uni_tb_stim" }}</text>
+    <text x="34" y="166" class="sb-sl">c b a</text>
+    <text x="34" y="196" class="tb-big" data-smoke>000</text>
+    <text x="34" y="220" class="sb-sl" data-step>0 / 8</text>
+    <path class="w on" d="M142,175 H250"/>
+    <path class="w on" d="M200,175 V275 H250"/>
+    <circle class="j on" cx="200" cy="175" r="4.5"/>
+    <!-- DUT -->
+    <rect x="250" y="130" width="170" height="90" rx="6" class="sb-box" data-dutbox/>
+    <text x="335" y="166" text-anchor="middle" class="sb-name">majority_vote</text>
+    <text x="335" y="188" text-anchor="middle" class="sb-sub" data-dutname>DUT</text>
+    <text x="335" y="208" text-anchor="middle" class="tb-out" data-dut>alarm = 0</text>
+    <!-- reference model -->
+    <rect x="250" y="245" width="170" height="62" rx="6" class="tb-ref"/>
+    <text x="335" y="268" text-anchor="middle" class="sb-sl">{{ i18n "uni_tb_ref" }}</text>
+    <text x="335" y="292" text-anchor="middle" class="tb-out" data-ref>{{ i18n "uni_tb_exp" }} 0</text>
+    <path class="w on" d="M420,175 H470 V205 H490"/>
+    <path class="w on" d="M420,275 H470 V235 H490"/>
+    <!-- comparison -->
+    <circle cx="520" cy="220" r="30" class="tb-cmp" data-cmp/>
+    <text x="520" y="230" text-anchor="middle" class="tb-mark" data-mark>=</text>
+    <!-- scoreboard -->
+    <text x="580" y="58" class="sb-sl">{{ i18n "uni_tb_board" }}</text>
+    {{- range $i := seq 0 7 }}
+    <g data-row="{{ $i }}" class="tb-row">
+      <rect x="580" y="{{ add 68 (mul $i 26) }}" width="160" height="22" rx="3"/>
+      <text x="590" y="{{ add 84 (mul $i 26) }}" class="tb-rowt" data-rowt>—</text>
+    </g>
+    {{- end }}
+    <text x="580" y="306" class="tb-verdict" data-verdict></text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-run data-play="▶ {{ i18n "uni_tb_run" }}" data-again="↺ {{ i18n "uni_tb_again" }}">▶ {{ i18n "uni_tb_run" }}</button>
+    <label class="tb-toggle"><input type="checkbox" data-broken> {{ i18n "uni_tb_broken" }}</label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_tb_hint" }}</p>
+</div>

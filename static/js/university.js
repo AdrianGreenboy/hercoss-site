@@ -228,6 +228,49 @@
         b.addEventListener("click", function () { n = (n + +b.dataset.step + 16) % 16; paint(); });
       });
       paint();
+    },
+    "testbench": function (root) {
+      var run = root.querySelector("[data-run]"), broken = root.querySelector("[data-broken]");
+      var timer = null, i = 0, errors = 0;
+      function q(sel) { return root.querySelector(sel); }
+      function reset() {
+        i = 0; errors = 0;
+        root.querySelectorAll("[data-row]").forEach(function (r) { r.classList.remove("ok", "bad"); r.querySelector("[data-rowt]").textContent = "—"; });
+        q("[data-verdict]").textContent = ""; q("[data-verdict]").classList.remove("ok", "bad");
+        q("[data-cmp]").classList.remove("ok", "bad"); q("[data-mark]").textContent = "=";
+        q("[data-dutname]").textContent = broken.checked ? "DUT (!)" : "DUT";
+      }
+      function step() {
+        var a = i & 1, b = (i >> 1) & 1, c = (i >> 2) & 1;
+        var exp = (a + b + c) >= 2 ? 1 : 0;
+        var dut = broken.checked ? ((a & b) | (b & c)) : ((a & b) | (a & c) | (b & c));
+        var good = dut === exp;
+        if (!good) errors++;
+        q("[data-smoke]").textContent = "" + c + b + a;
+        q("[data-step]").textContent = (i + 1) + " / 8";
+        q("[data-dut]").textContent = "alarm = " + dut;
+        q("[data-ref]").textContent = q("[data-ref]").textContent.replace(/[01]$/, exp);
+        q("[data-cmp]").classList.toggle("ok", good); q("[data-cmp]").classList.toggle("bad", !good);
+        q("[data-mark]").textContent = good ? "✓" : "✗";
+        var row = root.querySelector('[data-row="' + i + '"]');
+        row.classList.add(good ? "ok" : "bad");
+        row.querySelector("[data-rowt]").textContent = (i * 10 + 15) + " ns  " + c + b + a + " → " + dut + (good ? "  " + root.dataset.ok : "  " + root.dataset.bad);
+        q("[data-clkwave]").classList.toggle("tick");
+        i++;
+        if (i === 8) {
+          clearInterval(timer); timer = null; run.textContent = run.dataset.again;
+          var v = q("[data-verdict]");
+          v.textContent = errors ? root.dataset.fail.replace("%d", errors) : root.dataset.pass;
+          v.classList.toggle("ok", !errors); v.classList.toggle("bad", !!errors);
+        }
+      }
+      run.addEventListener("click", function () {
+        if (timer) return;
+        reset(); run.textContent = run.dataset.play; step();
+        timer = setInterval(step, 900);
+      });
+      broken.addEventListener("change", function () { if (timer) { clearInterval(timer); timer = null; } reset(); run.textContent = run.dataset.play; });
+      reset();
     }
   };
 
