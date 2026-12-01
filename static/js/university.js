@@ -398,6 +398,38 @@
       }
       nin.addEventListener("input", paint); lin.addEventListener("input", paint);
       paint();
+    },
+    "fifo-belt": function (root) {
+      var mem = ["", "", "", ""], wr = 0, rd = 0, count = 0, next = 1, out = [];
+      var noprot = root.querySelector("[data-noprot]");
+      function place(g, i, y) { g.setAttribute("transform", "translate(" + (175 + i * 130) + "," + y + ")"); }
+      function paint() {
+        root.querySelectorAll("[data-val]").forEach(function (e) { e.textContent = mem[+e.dataset.val]; });
+        root.querySelectorAll("[data-box]").forEach(function (b) {
+          var i = +b.dataset.box, used = ((i - rd + 4) % 4) < Math.min(count, 4);
+          b.classList.toggle("used", used); b.classList.toggle("front", used && i === rd);
+        });
+        place(root.querySelector("[data-wrp]"), wr, 86);
+        place(root.querySelector("[data-rdp]"), rd, 174);
+        root.querySelector("[data-count]").textContent = "count = " + count;
+        root.querySelector("[data-full]").classList.toggle("on", count >= 4);
+        root.querySelector("[data-empty]").classList.toggle("on", count === 0);
+        root.querySelector("[data-next]").textContent = next;
+        root.querySelector("[data-out]").textContent = out.length ? root.dataset.outlbl + " " + out.join(", ") : "";
+      }
+      root.dataset.outlbl = root.querySelector("[data-pop]").dataset.outlbl;
+      root.querySelector("[data-push]").addEventListener("click", function () {
+        if (count >= 4 && !noprot.checked) return;
+        mem[wr] = next++; wr = (wr + 1) % 4; count++;
+        if (count > 4) { count = 4; rd = wr; }     // without protection: the oldest item is lost
+        paint();
+      });
+      root.querySelector("[data-pop]").addEventListener("click", function () {
+        if (count === 0) return;
+        out.push(mem[rd]); if (out.length > 10) out.shift();
+        rd = (rd + 1) % 4; count--; paint();
+      });
+      paint();
     }
   };
 

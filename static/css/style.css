@@ -778,3 +778,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .bg-clipt { font: 700 11px var(--mono); fill: #c8d0da; pointer-events: none; }
 .bg-ctl { margin-right: 24px; font: 13px var(--mono); color: var(--muted); }
 .bg-ctl input { vertical-align: middle; width: 160px; }
+/* Lesson 9 animation: FIFO ring */
+.anim .ff-box { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: all .2s; }
+.anim .ff-box.used { fill: #1d2a1f; stroke: #6fcf97; }
+.anim .ff-box.front { stroke: #f2a03d; stroke-width: 3; }
+.anim .ff-val { font: 700 26px var(--mono); fill: var(--text); }
+.anim .ff-ring { fill: none; stroke: #3a4350; stroke-width: 2; stroke-dasharray: 6 5; }
+.anim .ff-wp { fill: #5b9bd5; } .anim .ff-rp { fill: #f2a03d; }
+.anim .ff-pl { font: 700 12px var(--mono); } .anim .ff-wpt { fill: #5b9bd5; } .anim .ff-rpt { fill: #f2a03d; }
+.anim [data-wrp], .anim [data-rdp] { transition: transform .3s; }
+.anim .ff-flag { fill: #151a21; stroke: #3a4350; }
+.anim .ff-flag.on { fill: #3a2a10; stroke: #ffc233; }
+.anim .ff-flagt { font: 700 12px var(--mono); fill: #c8d0da; pointer-events: none; }

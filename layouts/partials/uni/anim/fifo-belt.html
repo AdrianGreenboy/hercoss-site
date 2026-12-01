@@ -1,0 +1,26 @@
+{{- /* A 4-box FIFO drawn as a ring of boxes with write and read pointers. */ -}}
+<div class="anim" data-anim="fifo-belt">
+  <svg viewBox="0 0 760 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_ff_aria" }}">
+    <text x="20" y="30" class="sb-sl">{{ i18n "uni_ff_mem" }}</text>
+    {{- range $i := seq 0 3 }}
+    <rect x="{{ add 120 (mul $i 130) }}" y="90" width="110" height="80" rx="8" class="ff-box" data-box="{{ $i }}"/>
+    <text x="{{ add 175 (mul $i 130) }}" y="142" text-anchor="middle" class="ff-val" data-val="{{ $i }}"></text>
+    <text x="{{ add 175 (mul $i 130) }}" y="190" text-anchor="middle" class="pl-lbl">mem({{ $i }})</text>
+    {{- end }}
+    <path class="ff-ring" d="M640,130 C720,130 720,250 380,250 C60,250 40,130 110,130" marker-end="url(#ff-arr)"/>
+    <defs><marker id="ff-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" class="cr-arrh"/></marker></defs>
+    <text x="380" y="270" text-anchor="middle" class="pl-lbl">{{ i18n "uni_ff_ring" }}</text>
+    <g data-wrp><path class="ff-wp" d="M0,0 l-10,-18 h20 Z"/><text class="ff-pl ff-wpt" x="0" y="-24" text-anchor="middle">wr_ptr</text></g>
+    <g data-rdp><path class="ff-rp" d="M0,0 l-10,18 h20 Z"/><text class="ff-pl ff-rpt" x="0" y="34" text-anchor="middle">rd_ptr</text></g>
+    <text x="20" y="60" class="pl-lbl" data-count>count = 0</text>
+    <rect x="600" y="16" width="64" height="26" rx="5" class="ff-flag" data-full/><text x="632" y="34" text-anchor="middle" class="ff-flagt">full</text>
+    <rect x="676" y="16" width="64" height="26" rx="5" class="ff-flag on" data-empty/><text x="708" y="34" text-anchor="middle" class="ff-flagt">empty</text>
+    <text x="20" y="290" class="pl-lbl" data-out></text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-push>➕ {{ i18n "uni_ff_push" }} <span data-next>1</span></button>
+    <button type="button" class="button secundario" data-pop data-outlbl="{{ i18n "uni_ff_out" }}">➖ {{ i18n "uni_ff_pop" }}</button>
+    <label class="tb-toggle"><input type="checkbox" data-noprot> {{ i18n "uni_ff_noprot" }}</label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_ff_hint" }}</p>
+</div>
