@@ -1,0 +1,27 @@
+{{- /* A photo taken while a counter changes: binary vs Gray, with wires of different length. */ -}}
+<div class="anim" data-anim="gray-photo" data-ok="{{ i18n "uni_gp_ok" }}" data-bad="{{ i18n "uni_gp_bad" }}">
+  <svg viewBox="0 0 760 290" class="anim-svg" role="img" aria-label="{{ i18n "uni_gp_aria" }}">
+    <text x="20" y="30" class="sb-sl" data-title></text>
+    {{- range $r, $row := slice (dict "k" "b" "y" 60 "l" "binary") (dict "k" "g" "y" 165 "l" "Gray") }}
+    <text x="20" y="{{ add $row.y 34 }}" class="sb-name">{{ $row.l }}</text>
+    {{- range $i := seq 0 3 }}
+    {{- $b := sub 3 $i }}
+    <rect x="{{ add 130 (mul $i 66) }}" y="{{ $row.y }}" width="56" height="56" rx="6" class="gp-bit" data-bit="{{ $row.k }}{{ $b }}"/>
+    <text x="{{ add 158 (mul $i 66) }}" y="{{ add $row.y 37 }}" text-anchor="middle" class="ss-bit gp-t" data-bt="{{ $row.k }}{{ $b }}">0</text>
+    {{- end }}
+    <text x="410" y="{{ add $row.y 24 }}" class="pl-lbl">{{ i18n "uni_gp_photo" }}</text>
+    <text x="410" y="{{ add $row.y 50 }}" class="ss-dec" data-photo="{{ $row.k }}">0</text>
+    <rect x="540" y="{{ $row.y }}" width="200" height="56" rx="8" class="gp-verdict" data-verdict="{{ $row.k }}"/>
+    <text x="640" y="{{ add $row.y 34 }}" text-anchor="middle" class="gp-vt" data-vt="{{ $row.k }}"></text>
+    {{- end }}
+    <text x="130" y="258" class="pl-lbl">{{ i18n "uni_gp_wires" }}</text>
+    <text x="130" y="280" class="pl-lbl">bit 0 → 1 → 2 → 3</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-step>+1</button>
+    <button type="button" class="button secundario" data-go="7">7 → 8</button>
+    <button type="button" class="button secundario" data-go="3">3 → 4</button>
+    <label class="bg-ctl">{{ i18n "uni_gp_moment" }} <input type="range" min="0" max="100" value="40" data-t></label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_gp_hint" }}</p>
+</div>

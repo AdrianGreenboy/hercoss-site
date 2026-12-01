@@ -468,6 +468,36 @@
         clock = setInterval(tick, 900); auto.textContent = auto.dataset.stop;
       });
       paint();
+    },
+    "gray-photo": function (root) {
+      var n = 7, slider = root.querySelector("[data-t]");
+      function gray(v) { return v ^ (v >> 1); }
+      function ungray(g) { var b = 0; for (var i = 3; i >= 0; i--) b |= (((b >> (i + 1)) & 1) ^ ((g >> i) & 1)) << i; return b; }
+      function paint() {
+        var from = n, to = (n + 1) & 15, t = +slider.value;
+        // bit i has "arrived" when the photo moment passes 25*i %: wires of different length
+        function photo(a, b) { var v = 0; for (var i = 0; i < 4; i++) v |= (((t >= 25 * i + 1) ? (b >> i) : (a >> i)) & 1) << i; return v; }
+        var pb = photo(from, to), pg = photo(gray(from), gray(to)), rows = { b: [from, to, pb, pb], g: [gray(from), gray(to), pg, ungray(pg)] };
+        root.querySelector("[data-title]").textContent = from + " → " + to;
+        ["b", "g"].forEach(function (k) {
+          var r = rows[k];
+          for (var i = 0; i < 4; i++) {
+            var e = root.querySelector('[data-bit="' + k + i + '"]'), changes = ((r[0] ^ r[1]) >> i) & 1;
+            e.classList.toggle("chg", !!changes);
+            e.classList.toggle("on", ((r[2] >> i) & 1) === 1);
+            root.querySelector('[data-bt="' + k + i + '"]').textContent = (r[2] >> i) & 1;
+          }
+          var val = r[3], ok = val === from || val === to;
+          root.querySelector('[data-photo="' + k + '"]').textContent = val;
+          root.querySelector('[data-verdict="' + k + '"]').classList.toggle("bad", !ok);
+          root.querySelector('[data-verdict="' + k + '"]').classList.toggle("ok", ok);
+          root.querySelector('[data-vt="' + k + '"]').textContent = ok ? root.dataset.ok : root.dataset.bad;
+        });
+      }
+      root.querySelector("[data-step]").addEventListener("click", function () { n = (n + 1) & 15; paint(); });
+      root.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { n = +b.dataset.go; paint(); }); });
+      slider.addEventListener("input", paint);
+      paint();
     }
   };
 

@@ -798,3 +798,12 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .cw-exit { fill: #151a21; stroke: #6fcf97; stroke-width: 2; }
 .anim .cw-exit.blocked { stroke: #e06c75; fill: #2a1418; }
 .anim .cw-gate { font-size: 30px; }
+/* Lesson 11 animation: photo during a change, binary vs Gray */
+.anim .gp-bit { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: fill .15s; }
+.anim .gp-bit.on { fill: #2a1f10; }
+.anim .gp-bit.chg { stroke: #f2a03d; stroke-dasharray: 5 3; }
+.anim .gp-t { pointer-events: none; }
+.anim .gp-verdict { fill: #151a21; stroke: #3a4350; stroke-width: 2; }
+.anim .gp-verdict.ok { fill: #17261e; stroke: #6fcf97; }
+.anim .gp-verdict.bad { fill: #3a1418; stroke: #e06c75; }
+.anim .gp-vt { font: 700 11px var(--mono); fill: var(--text); }
