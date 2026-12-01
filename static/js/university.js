@@ -197,6 +197,16 @@
   };
   document.querySelectorAll("[data-anim]").forEach(function (r) { var f = ANIM[r.dataset.anim]; if (f) f(r); });
 
+  /* ------------------------------------------------------------ "Sign in" or the student's name */
+  var me = document.querySelector("[data-uni-me]");
+  if (me && window.fetch) {
+    fetch(me.dataset.api + "/api/university/auth/session", { credentials: "include" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) {
+        if (s && s.signed_in) { me.textContent = (s.full_name || "").split(" ")[0] || "✓"; me.href = me.dataset.account; }
+      }).catch(function () {});
+  }
+
   /* ------------------------------------------------------------ quiz */
   document.querySelectorAll("form[data-quiz]").forEach(function (f) {
     f.addEventListener("submit", function (e) {

@@ -1,0 +1,93 @@
+{{ define "main" }}
+{{- $keys := split "ok_register ok_confirm ok_forgot ok_reset ok_saved ok_pw ok_deleted confirming no_token pw_mismatch confirm_delete err_privacy err_email err_phone err_pw_short err_pw_long err_pw_email err_pw_pwned err_bot err_link err_bad_login err_confirm_first err_signed_out err_cur_pw err_rate err_net" " " -}}
+{{- $js := dict -}}{{- range $keys }}{{ $js = merge $js (dict . (i18n (printf "uaj_%s" .))) }}{{ end -}}
+{{- $u := "university/" | relLangURL -}}
+{{- $course := printf "%shdl/" $u -}}
+<script type="application/json" id="ua-i18n">{{ $js | jsonify | safeJS }}</script>
+<article class="uni ua" id="ua" data-api="{{ site.Params.api }}" data-page="{{ .Params.auth }}" data-lang="{{ site.Language.Lang }}"
+         data-course="{{ $course }}" data-account="{{ $u }}account/" data-login="{{ $u }}login/">
+  <p class="eyebrow"><a href="{{ $u }}">{{ i18n "uni_name" }}</a></p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
+
+  {{- if eq .Params.auth "register" }}
+  <form class="ua-form" data-form="register" novalidate>
+    <label>{{ i18n "ua_name" }}<input name="full_name" autocomplete="name" required minlength="2" maxlength="120"><small>{{ i18n "ua_name_h" }}</small></label>
+    <label>{{ i18n "ua_email" }}<input name="email" type="email" autocomplete="email" required maxlength="254"><small>{{ i18n "ua_email_h" }}</small></label>
+    <label>{{ i18n "ua_phone" }}<input name="phone" type="tel" autocomplete="tel" maxlength="24"><small>{{ i18n "ua_phone_h" }}</small></label>
+    <label>{{ i18n "ua_pw" }}<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"><small>{{ i18n "ua_pw_h" }}</small></label>
+    <label>{{ i18n "ua_pw2" }}<input name="password2" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+    <label class="ua-check"><input type="checkbox" name="privacy" required> <span>{{ printf (i18n "ua_privacy") ("legal/datenschutz/" | relLangURL) | safeHTML }}</span></label>
+    <label class="ua-check"><input type="checkbox" name="marketing"> <span>{{ i18n "ua_marketing" }}</span></label>
+    <label class="ua-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="button" type="submit">{{ i18n "ua_create" }}</button>
+    <p class="ua-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="ua-alt">{{ i18n "ua_have" }} <a href="{{ $u }}login/">{{ i18n "ua_signin" }}</a></p>
+
+  {{- else if eq .Params.auth "login" }}
+  <form class="ua-form" data-form="login" novalidate>
+    <label>{{ i18n "ua_email" }}<input name="email" type="email" autocomplete="email" required></label>
+    <label>{{ i18n "ua_pw" }}<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button" type="submit">{{ i18n "ua_signin" }}</button>
+    <p class="ua-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="ua-alt"><a href="{{ $u }}forgot/">{{ i18n "ua_forgot" }}</a> · {{ i18n "ua_new" }} <a href="{{ $u }}register/">{{ i18n "ua_register" }}</a></p>
+
+  {{- else if eq .Params.auth "confirm" }}
+  <p class="ua-msg ua-big" role="status" aria-live="polite" data-confirm>{{ i18n "ua_loading" }}</p>
+  <p class="ua-alt" data-after hidden><a class="button" href="{{ $course }}">{{ i18n "ua_continue" }} →</a></p>
+
+  {{- else if eq .Params.auth "forgot" }}
+  <form class="ua-form" data-form="forgot" novalidate>
+    <label>{{ i18n "ua_email" }}<input name="email" type="email" autocomplete="email" required></label>
+    <button class="button" type="submit">{{ i18n "ua_send_reset" }}</button>
+    <p class="ua-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="ua-alt"><a href="{{ $u }}login/">{{ i18n "ua_signin" }}</a></p>
+
+  {{- else if eq .Params.auth "reset" }}
+  <form class="ua-form" data-form="reset" novalidate>
+    <label>{{ i18n "ua_new_pw" }}<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"><small>{{ i18n "ua_pw_h" }}</small></label>
+    <label>{{ i18n "ua_pw2" }}<input name="password2" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+    <button class="button" type="submit">{{ i18n "ua_save_pw" }}</button>
+    <p class="ua-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="ua-alt" data-after hidden><a class="button" href="{{ $course }}">{{ i18n "ua_continue" }} →</a></p>
+
+  {{- else if eq .Params.auth "account" }}
+  <p class="ua-msg ua-big" data-loading>{{ i18n "ua_loading" }}</p>
+  <div data-account hidden>
+    <p class="ua-since">{{ i18n "ua_member_since" }} <span data-since></span> · <a href="{{ $course }}">{{ i18n "ua_continue" }} →</a></p>
+    <h2>{{ i18n "ua_profile" }}</h2>
+    <form class="ua-form" data-form="profile" novalidate>
+      <label>{{ i18n "ua_name" }}<input name="full_name" autocomplete="name" required minlength="2" maxlength="120"></label>
+      <label>{{ i18n "ua_email" }}<input name="email" type="email" readonly></label>
+      <label>{{ i18n "ua_phone" }}<input name="phone" type="tel" autocomplete="tel" maxlength="24"></label>
+      <label>{{ i18n "ua_lang" }}<select name="locale"><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+      <label class="ua-check"><input type="checkbox" name="marketing_opt_in"> <span>{{ i18n "ua_marketing" }}</span></label>
+      <button class="button" type="submit">{{ i18n "ua_save" }}</button>
+      <p class="ua-msg" role="status" aria-live="polite"></p>
+    </form>
+    <h2>{{ i18n "ua_change_pw" }}</h2>
+    <form class="ua-form" data-form="password" novalidate>
+      <label>{{ i18n "ua_cur_pw" }}<input name="current_password" type="password" autocomplete="current-password" required></label>
+      <label>{{ i18n "ua_new_pw" }}<input name="new_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"><small>{{ i18n "ua_change_pw_h" }}</small></label>
+      <label>{{ i18n "ua_pw2" }}<input name="password2" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+      <button class="button" type="submit">{{ i18n "ua_change_pw" }}</button>
+      <p class="ua-msg" role="status" aria-live="polite"></p>
+    </form>
+    <h2>{{ i18n "ua_yourdata" }}</h2>
+    <p><button class="button secundario" type="button" data-export>{{ i18n "ua_export" }}</button>
+       <button class="button secundario" type="button" data-logout>{{ i18n "ua_logout" }}</button></p>
+    <form class="ua-form ua-danger" data-form="delete" novalidate>
+      <p>{{ i18n "ua_delete_h" }}</p>
+      <label>{{ i18n "ua_pw" }}<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">{{ i18n "ua_delete" }}</button>
+      <p class="ua-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  {{- end }}
+</article>
+<script src="{{ "js/uni-auth.js" | relURL }}" defer></script>
+{{ end }}

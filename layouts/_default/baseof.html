@@ -14,6 +14,7 @@
     <a class="brand" href="{{ "/" | relLangURL }}">HERCOSS</a>
     <nav>
       {{ range site.Menus.main }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}
+      {{ if eq .Type "university" }}<a class="uni-me" data-uni-me data-api="{{ site.Params.api }}" data-account="{{ "university/account/" | relLangURL }}" href="{{ "university/login/" | relLangURL }}">{{ i18n "ua_signin" }}</a>{{ end }}
     </nav>
     <div class="lang" role="navigation" aria-label="{{ i18n "language" }}">
       {{- $p := . -}}

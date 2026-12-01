@@ -625,3 +625,26 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .uni-exercise { border: 1px solid #5b9bd5; border-left-width: 4px; background: var(--panel); padding: 16px 20px; margin: 16px 0 28px; max-width: 46em; }
 .hdl-code code { display: block; border: 0; background: none; padding: 0; font: inherit; color: #d6dce4; }
 .uni-coursecard > .uni-levels { display: flex; }
+
+/* University accounts */
+.uni-me { color: var(--accent) !important; border: 1px solid var(--accent); padding: 3px 10px; }
+.ua-form { max-width: 34em; display: grid; gap: 16px; margin: 8px 0 28px; }
+.ua-form label { display: grid; gap: 6px; font-size: 15px; }
+.ua-form input:not([type=checkbox]), .ua-form select { font: 16px var(--sans); padding: 10px 12px; background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+.ua-form input:focus, .ua-form select:focus { outline: none; border-color: var(--accent); }
+.ua-form input[readonly] { color: var(--muted); }
+.ua-form small { color: var(--muted); font-size: 13px; }
+.ua-form .ua-check { display: flex; gap: 10px; align-items: flex-start; }
+.ua-form .ua-check input { margin-top: 4px; accent-color: var(--accent); }
+.ua-form .button { justify-self: start; margin: 4px 0 0; }
+.ua-form .button[disabled] { opacity: .5; }
+.ua-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ua-msg { margin: 0; min-height: 1.4em; font-size: 15px; }
+.ua-msg.ok { color: #6fcf97; }
+.ua-msg.bad { color: #e06c75; }
+.ua-big { font-size: 18px; margin: 12px 0 20px; }
+.ua-alt { color: var(--muted); }
+.ua-since { color: var(--muted); }
+.ua-danger { border: 1px solid #e06c75; padding: 16px 20px; background: rgba(224,108,117,.05); }
+.ua-danger .button { border-color: #e06c75; color: #e06c75; }
+.ua-danger .button:hover { background: #e06c75; color: var(--bg); }
