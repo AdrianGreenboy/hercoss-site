@@ -1,0 +1,32 @@
+{{- /* People counter at a shop door: enter/leave buttons, the 4 bits of the count, a FULL sign. */ -}}
+<div class="anim" data-anim="people-counter">
+  <svg viewBox="0 0 760 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_pc_aria" }}">
+    <rect x="20" y="40" width="150" height="220" rx="8" class="pc-door"/>
+    <rect x="34" y="56" width="122" height="190" rx="4" class="pc-glass"/>
+    <text x="95" y="30" text-anchor="middle" class="sb-sl">{{ i18n "uni_pc_door" }}</text>
+    <text x="95" y="160" text-anchor="middle" class="pc-walker" data-walker></text>
+    <path class="w" data-sig="enter" d="M170,110 H260"/><text x="180" y="100" class="pl-lbl">enter</text>
+    <path class="w" data-sig="leave" d="M170,190 H260"/><text x="180" y="180" class="pl-lbl">leave</text>
+    <rect x="260" y="70" width="150" height="160" rx="6" class="sb-box"/>
+    <text x="335" y="110" text-anchor="middle" class="sb-name">people_counter</text>
+    <text x="335" y="132" text-anchor="middle" class="sb-sub">+1 · −1 · <text x="335" y="132" text-anchor="middle" class="sb-sub">count_r + 1 · count_r − 1</text>gt;= 9</text>
+    <text x="335" y="190" text-anchor="middle" class="ss-dec" data-dec>0</text>
+    <path class="w on" d="M410,150 H450"/>
+    <text x="460" y="58" class="sb-sl">count (4 bits)</text>
+    {{- range $i, $w := slice 8 4 2 1 }}
+    <rect x="{{ add 460 (mul $i 52) }}" y="70" width="44" height="50" rx="6" class="pc-bit" data-bit="{{ sub 3 $i }}"/>
+    <text x="{{ add 482 (mul $i 52) }}" y="103" text-anchor="middle" class="ss-bit" data-bv="{{ sub 3 $i }}">0</text>
+    <text x="{{ add 482 (mul $i 52) }}" y="138" text-anchor="middle" class="sb-sl">{{ $w }}</text>
+    {{- end }}
+    <rect x="460" y="170" width="200" height="60" rx="8" class="pc-full" data-full/>
+    <text x="560" y="208" text-anchor="middle" class="pc-fullt">{{ i18n "uni_pc_full" }}</text>
+    <text x="460" y="262" class="sb-sl">{{ i18n "uni_pc_limit" }}</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-ev="E">🚶 {{ i18n "uni_pc_in" }}</button>
+    <button type="button" class="button secundario" data-ev="L">🚶 {{ i18n "uni_pc_out" }}</button>
+    <button type="button" class="button secundario" data-ev="R">↺ reset</button>
+    <label class="tb-toggle"><input type="checkbox" data-nolimit> {{ i18n "uni_pc_wrap" }}</label>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_pc_hint" }}</p>
+</div>

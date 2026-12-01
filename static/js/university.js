@@ -308,6 +308,49 @@
         timer = setInterval(tick, 1000); auto.textContent = auto.dataset.stop;
       });
       paint(false);
+    },
+    "people-counter": function (root) {
+      var n = 0, wrap = root.querySelector("[data-nolimit]"), timer = null;
+      function paint(ev) {
+        root.querySelector("[data-dec]").textContent = n;
+        root.querySelectorAll("[data-bit]").forEach(function (e) { e.classList.toggle("on", ((n >> +e.dataset.bit) & 1) === 1); });
+        root.querySelectorAll("[data-bv]").forEach(function (e) { e.textContent = (n >> +e.dataset.bv) & 1; });
+        root.querySelector("[data-full]").classList.toggle("on", n >= 9);
+        light(root, { enter: ev === "E" ? 1 : 0, leave: ev === "L" ? 1 : 0 });
+        var w = root.querySelector("[data-walker]");
+        w.textContent = ev === "E" ? "🚶➡" : ev === "L" ? "⬅🚶" : "";
+        clearTimeout(timer);
+        timer = setTimeout(function () { light(root, { enter: 0, leave: 0 }); w.textContent = ""; }, 600);
+      }
+      root.querySelectorAll("[data-ev]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var e = b.dataset.ev;
+          if (e === "R") n = 0;
+          else if (e === "E") n = wrap.checked ? (n + 1) & 15 : Math.min(n + 1, 15);
+          else n = wrap.checked ? (n + 15) & 15 : Math.max(n - 1, 0);
+          paint(e);
+        });
+      });
+      paint("");
+    },
+    "bits-value": function (root) {
+      var v = 0;
+      function paint() {
+        var bits = {};
+        for (var b = 0; b < 8; b++) bits["b" + b] = (v >> b) & 1;
+        light(root, bits);
+        root.querySelectorAll("[data-bv]").forEach(function (e) { e.textContent = (v >> +e.dataset.bv) & 1; });
+        root.querySelector("[data-u]").textContent = v;
+        root.querySelector("[data-s]").textContent = v > 127 ? v - 256 : v;
+        root.querySelector("[data-h]").textContent = ("0" + v.toString(16).toUpperCase()).slice(-2);
+      }
+      root.querySelectorAll("[data-bit]").forEach(function (g) {
+        function flip() { v ^= 1 << +g.dataset.bit; paint(); }
+        g.addEventListener("click", flip);
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      });
+      root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { v = +b.dataset.set; paint(); }); });
+      paint();
     }
   };
 

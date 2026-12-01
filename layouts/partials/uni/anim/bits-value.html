@@ -1,0 +1,31 @@
+{{- /* Eight bits, read as unsigned and as signed (two's complement). */ -}}
+<div class="anim" data-anim="bits-value">
+  <svg viewBox="0 0 760 230" class="anim-svg" role="img" aria-label="{{ i18n "uni_bv_aria" }}">
+    <text x="20" y="30" class="sb-sl">{{ i18n "uni_bv_bits" }}</text>
+    {{- range $i := seq 0 7 }}
+    {{- $b := sub 7 $i }}
+    <g class="sw" data-bit="{{ $b }}" tabindex="0" role="button" aria-label="bit {{ $b }}">
+      <rect x="{{ add 20 (mul $i 70) }}" y="42" width="60" height="60" rx="6" data-sig="b{{ $b }}"/>
+      <text x="{{ add 50 (mul $i 70) }}" y="82" text-anchor="middle" class="ss-bit" data-bv="{{ $b }}">0</text>
+    </g>
+    <text x="{{ add 50 (mul $i 70) }}" y="122" text-anchor="middle" class="sb-sl">{{ index (slice "128" "64" "32" "16" "8" "4" "2" "1") $i }}</text>
+    <text x="{{ add 50 (mul $i 70) }}" y="140" text-anchor="middle" class="bv-sw">{{ index (slice "−128" "64" "32" "16" "8" "4" "2" "1") $i }}</text>
+    {{- end }}
+    <text x="590" y="122" class="sb-sl">unsigned</text>
+    <text x="590" y="140" class="bv-sw">signed</text>
+    <rect x="20" y="160" width="230" height="56" rx="6" class="tb-blk"/>
+    <text x="34" y="182" class="sb-sl">unsigned</text><text x="34" y="206" class="ss-dec" data-u>0</text>
+    <rect x="270" y="160" width="230" height="56" rx="6" class="tb-blk"/>
+    <text x="284" y="182" class="bv-sw">signed</text><text x="284" y="206" class="ss-dec" data-s>0</text>
+    <rect x="520" y="160" width="220" height="56" rx="6" class="tb-blk"/>
+    <text x="534" y="182" class="sb-sl">hex</text><text x="534" y="206" class="ss-dec" data-h>00</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-set="5">5</button>
+    <button type="button" class="button secundario" data-set="127">127</button>
+    <button type="button" class="button secundario" data-set="128">1000 0000</button>
+    <button type="button" class="button secundario" data-set="255">1111 1111</button>
+    <button type="button" class="button secundario" data-set="0">0</button>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_bv_hint" }}</p>
+</div>

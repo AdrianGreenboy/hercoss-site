@@ -738,3 +738,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .pl-cell { fill: #11151b; stroke: #2a313b; }
 .anim .pl-cell.off { fill: #1a1f27; }
 .anim .pl-cell.on { fill: #f2a03d; stroke: #f2a03d; }
+/* Lesson 6 animations: people counter, bits and values */
+.anim .pc-door { fill: #1b222c; stroke: #3a4350; stroke-width: 2; }
+.anim .pc-glass { fill: #0f1a24; stroke: #2a3a4a; }
+.anim .pc-walker { font-size: 34px; }
+.anim .pc-bit { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: all .2s; }
+.anim .pc-bit.on { fill: #2a1f10; stroke: #f2a03d; }
+.anim .pc-full { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: all .25s; }
+.anim .pc-full.on { fill: #3a1418; stroke: #e06c75; filter: drop-shadow(0 0 10px rgba(224,108,117,.7)); }
+.anim .pc-fullt { font: 700 20px var(--mono); fill: #5c6673; letter-spacing: 3px; }
+.anim .pc-full.on + .pc-fullt { fill: #ff8a94; }
+.anim .bv-sw { font: 12px var(--mono); fill: #b48ead; }
