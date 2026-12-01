@@ -38,6 +38,10 @@ defaultContentLanguageInSubdir = false
     pageRef = "/investors"
     weight = 12
   [[languages.en.menus.main]]
+    name = "University"
+    pageRef = "/university"
+    weight = 13
+  [[languages.en.menus.main]]
     name = "Contact"
     url = "/#contact"
     weight = 20
@@ -76,6 +80,10 @@ defaultContentLanguageInSubdir = false
     pageRef = "/investors"
     weight = 12
   [[languages.es.menus.main]]
+    name = "University"
+    pageRef = "/university"
+    weight = 13
+  [[languages.es.menus.main]]
     name = "Contacto"
     url = "/es/#contact"
     weight = 20
@@ -113,6 +121,10 @@ defaultContentLanguageInSubdir = false
     name = "Investor Hub"
     pageRef = "/investors"
     weight = 12
+  [[languages.de.menus.main]]
+    name = "University"
+    pageRef = "/university"
+    weight = 13
   [[languages.de.menus.main]]
     name = "Kontakt"
     url = "/de/#contact"

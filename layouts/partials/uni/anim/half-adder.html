@@ -1,0 +1,48 @@
+{{- /* Half adder: two switches, an XOR and an AND gate working at the same time, live truth table. */ -}}
+<div class="anim" data-anim="half-adder">
+  <svg viewBox="0 0 760 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_anim_ha" }}">
+    <!-- wires: A -->
+    <path class="w" data-sig="a" d="M118,90 H300"/>
+    <path class="w" data-sig="a" d="M220,90 V210 H300"/>
+    <!-- wires: B -->
+    <path class="w" data-sig="b" d="M118,250 H300"/>
+    <path class="w" data-sig="b" d="M250,250 V130 H300"/>
+    <circle class="j" data-sig="a" cx="220" cy="90" r="5"/>
+    <circle class="j" data-sig="b" cx="250" cy="250" r="5"/>
+    <!-- XOR gate -->
+    <path class="g" d="M290,70 Q308,110 290,150" fill="none"/>
+    <path class="g" d="M300,70 Q350,70 384,110 Q350,150 300,150 Q318,110 300,70 Z"/>
+    <text class="gl" x="330" y="115">XOR</text>
+    <!-- AND gate -->
+    <path class="g" d="M300,190 H342 A40,40 0 0 1 342,270 H300 Z"/>
+    <text class="gl" x="320" y="235">AND</text>
+    <!-- outputs -->
+    <path class="w out" data-sig="s" d="M384,110 H520"/>
+    <path class="w out" data-sig="c" d="M382,230 H520"/>
+    <circle class="led" data-sig="s" cx="540" cy="110" r="18"/>
+    <circle class="led" data-sig="c" cx="540" cy="230" r="18"/>
+    <text class="ol" x="568" y="104">sum</text><text class="ov" x="568" y="126" data-val="s">0</text>
+    <text class="ol" x="568" y="224">carry</text><text class="ov" x="568" y="246" data-val="c">0</text>
+    <!-- input switches -->
+    <g class="sw" data-in="a" tabindex="0" role="button" aria-label="A">
+      <rect x="30" y="66" width="88" height="48" rx="6" data-sig="a"/>
+      <text x="48" y="97" class="swl">A</text><text x="84" y="98" class="swv" data-val="a">0</text>
+    </g>
+    <g class="sw" data-in="b" tabindex="0" role="button" aria-label="B">
+      <rect x="30" y="226" width="88" height="48" rx="6" data-sig="b"/>
+      <text x="48" y="257" class="swl">B</text><text x="84" y="258" class="swv" data-val="b">0</text>
+    </g>
+    <!-- truth table -->
+    <g class="tt" transform="translate(640,60)">
+      <text x="0" y="0" class="tth">a b │ s c</text>
+      <g data-row="00"><rect x="-8" y="10" width="112" height="30" rx="4"/><text x="0" y="31">0 0 │ 0 0</text></g>
+      <g data-row="01"><rect x="-8" y="44" width="112" height="30" rx="4"/><text x="0" y="65">0 1 │ 1 0</text></g>
+      <g data-row="10"><rect x="-8" y="78" width="112" height="30" rx="4"/><text x="0" y="99">1 0 │ 1 0</text></g>
+      <g data-row="11"><rect x="-8" y="112" width="112" height="30" rx="4"/><text x="0" y="133">1 1 │ 0 1</text></g>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-play="▶ {{ i18n "uni_play" }}" data-stop="■ {{ i18n "uni_stop" }}">▶ {{ i18n "uni_play" }}</button>
+    <span class="anim-hint">{{ i18n "uni_anim_hint" }}</span>
+  </p>
+</div>

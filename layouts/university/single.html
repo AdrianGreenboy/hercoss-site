@@ -1,0 +1,48 @@
+{{ define "main" }}
+{{- $lang := site.Language.Lang -}}
+{{- $lessons := hugo.Data.university.hdl.lessons -}}
+{{- $n := int .Params.lesson -}}
+{{- $total := len $lessons -}}
+{{- $me := index (where $lessons "n" $n) 0 -}}
+{{- $course := .Parent -}}
+<article class="uni uni-lesson">
+  <p class="eyebrow">
+    <a href="{{ $course.Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> ·
+    <a href="{{ $course.RelPermalink }}">{{ $course.Title }}</a>
+  </p>
+
+  <nav class="uni-progress" aria-label="{{ i18n "uni_progress" }}">
+    {{ range $lessons }}
+      {{- $p := $course.GetPage .slug -}}
+      {{- $cls := cond (eq .n $n) "now" (cond (lt .n $n) "past" "next") -}}
+      {{ if $p }}<a class="uni-step {{ $cls }} uni-lvl-{{ .level }}" href="{{ $p.RelPermalink }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</a>
+      {{ else }}<span class="uni-step {{ $cls }} uni-lvl-{{ .level }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</span>{{ end }}
+    {{ end }}
+  </nav>
+
+  <p class="eyebrow uni-lvltag uni-lvl-{{ $me.level }}">{{ printf (i18n "uni_lesson_of") $n $total }} · {{ i18n (printf "uni_%s" $me.level) }}</p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
+
+  <dl class="uni-facts">
+    <div><dt>{{ i18n "uni_level" }}</dt><dd>{{ i18n (printf "uni_%s" $me.level) }}</dd></div>
+    <div><dt>{{ i18n "uni_time" }}</dt><dd>{{ printf (i18n "uni_minutes") $me.minutes }}</dd></div>
+    {{ with .Params.prereq }}<div class="uni-prereq"><dt>{{ i18n "uni_prereq" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+  </dl>
+
+  <div class="prose uni-prose">{{ .Content }}</div>
+
+  <nav class="uni-pager">
+    {{ with where $lessons "n" (sub $n 1) }}{{ with index . 0 }}
+      {{ $p := $course.GetPage .slug }}
+      <span class="uni-pager-prev">{{ i18n "uni_prev" }}<br>
+        {{ if $p }}<a href="{{ $p.RelPermalink }}">{{ .n }}. {{ index .title $lang }}</a>{{ else }}<strong>{{ .n }}. {{ index .title $lang }}</strong>{{ end }}</span>
+    {{ end }}{{ else }}<span class="uni-pager-prev"><a href="{{ $course.RelPermalink }}">← {{ i18n "uni_back_course" }}</a></span>{{ end }}
+    {{ with where $lessons "n" (add $n 1) }}{{ with index . 0 }}
+      {{ $p := $course.GetPage .slug }}
+      <span class="uni-pager-next">{{ i18n "uni_next" }}<br>
+        {{ if $p }}<a href="{{ $p.RelPermalink }}">{{ .n }}. {{ index .title $lang }} →</a>{{ else }}<strong>{{ .n }}. {{ index .title $lang }}</strong><br><small>{{ i18n "uni_soon" }}</small>{{ end }}</span>
+    {{ end }}{{ end }}
+  </nav>
+</article>
+{{ end }}

@@ -1,0 +1,5 @@
+{{- /* {{< anim name="half-adder" caption="..." >}}: interactive SVG animation from partials/uni/anim/<name>.html */ -}}
+<figure class="fig uni-anim">
+  {{ partial (printf "uni/anim/%s.html" (.Get "name")) .Page }}
+  {{ with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>

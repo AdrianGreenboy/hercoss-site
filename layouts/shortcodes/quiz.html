@@ -1,0 +1,15 @@
+{{- /* {{< quiz >}}: self-check questions from the page's front matter "quiz" list:
+       - q: question   options: [..]   answer: index (0-based)   why: explanation */ -}}
+{{- $id := .Page.File.UniqueID -}}
+<form class="uni-quiz" data-quiz data-score="{{ i18n "uni_quiz_score" }}" data-right="{{ i18n "uni_quiz_right" }}" data-wrong="{{ i18n "uni_quiz_wrong" }}">
+  {{ range $i, $q := .Page.Params.quiz }}
+  <fieldset class="uni-q" data-answer="{{ $q.answer }}">
+    <legend>{{ add $i 1 }}. {{ $q.q | markdownify }}</legend>
+    {{ range $j, $o := $q.options }}
+    <label><input type="radio" name="q{{ $id }}{{ $i }}" value="{{ $j }}"> <span>{{ $o | markdownify }}</span></label>
+    {{ end }}
+    <p class="uni-why" hidden>{{ $q.why | markdownify }}</p>
+  </fieldset>
+  {{ end }}
+  <p><button type="submit" class="button">{{ i18n "uni_quiz_check" }}</button> <span class="uni-score" aria-live="polite"></span></p>
+</form>

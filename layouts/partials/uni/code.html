@@ -1,0 +1,7 @@
+{{- /* Renders one HDL source file with numbered lines. Context: dict "res" resource "lang" vhdl|verilog|systemverilog */ -}}
+{{- $lines := split (strings.TrimRight "\n" .res.Content) "\n" -}}
+<div class="hdl-file">
+  <div class="hdl-head"><span class="hdl-fname">{{ .res.Name }}</span><button type="button" class="hdl-copy" data-done="{{ i18n "uni_copied" }}">{{ i18n "uni_copy" }}</button></div>
+  <pre class="hdl-code" data-lang="{{ .lang }}"><code>{{ range $lines }}<span class="l">{{ . }}</span>
+{{ end }}</code></pre>
+</div>

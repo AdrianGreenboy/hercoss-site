@@ -1,0 +1,64 @@
+{{ define "main" }}
+{{- $lang := site.Language.Lang -}}
+{{- $lessons := hugo.Data.university.hdl.lessons -}}
+{{- $levels := slice "fundamental" "intermediate" "advanced" -}}
+<article class="uni">
+  {{- if eq .Parent.Kind "home" }}
+  {{/* ------------------------------------------------ University home */}}
+  <p class="eyebrow">{{ with .Params.estado }}{{ . }}{{ else }}{{ i18n "uni_name" }}{{ end }}</p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
+  <div class="prose">{{ .Content }}</div>
+
+  {{ range where .Pages "Kind" "section" }}
+  <a class="uni-coursecard" href="{{ .RelPermalink }}">
+    <span class="uni-coursecard-k">{{ i18n "uni_course" }} 1 · {{ len $lessons }} {{ i18n "uni_lessons" }} · {{ i18n "uni_langs" }}</span>
+    <span class="uni-coursecard-t">{{ .Title }}</span>
+    <span class="uni-coursecard-s">{{ .Params.summary }}</span>
+    <span class="uni-levels">
+      {{ range $levels }}<span class="uni-lvl uni-lvl-{{ . }}">{{ i18n (printf "uni_%s" .) }}</span>{{ end }}
+    </span>
+    <span class="button">{{ i18n "uni_open" }} →</span>
+  </a>
+  {{ end }}
+
+  {{- else }}
+  {{/* ------------------------------------------------ Course page */}}
+  <p class="eyebrow"><a href="{{ .Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> · {{ i18n "uni_course" }} 1</p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
+  <ul class="datos">
+    <li>{{ len $lessons }} {{ i18n "uni_lessons" }}</li>
+    <li>3 {{ i18n "uni_levels" }}</li>
+    <li>{{ i18n "uni_langs" }}</li>
+  </ul>
+  <div class="prose">{{ .Content }}</div>
+
+  {{- $sec := . }}
+  <h2 id="syllabus">{{ i18n "uni_syllabus" }}</h2>
+  {{ range $levels }}
+    {{- $lvl := . }}
+    <h3 class="uni-lvlhead uni-lvl-{{ $lvl }}">{{ i18n (printf "uni_%s" $lvl) }}</h3>
+    <ol class="uni-syllabus uni-lvl-{{ $lvl }}" start="{{ (index (where $lessons "level" $lvl) 0).n }}">
+    {{ range where $lessons "level" $lvl }}
+      {{- $page := $sec.GetPage .slug }}
+      <li class="uni-row{{ if .flagship }} uni-flag{{ end }}">
+        <span class="uni-n">{{ printf "%02d" .n }}</span>
+        <span class="uni-body">
+          <span class="uni-t">{{ if $page }}<a href="{{ $page.RelPermalink }}">{{ index .title $lang }}</a>{{ else }}{{ index .title $lang }}{{ end }}</span>
+          <span class="uni-s">{{ index .topics $lang }}</span>
+        </span>
+        <span class="uni-meta">
+          <span>{{ printf (i18n "uni_minutes") .minutes }}</span>
+          {{ if .free }}<span class="uni-badge uni-badge-free">{{ i18n "uni_free" }}</span>
+          {{ else }}<span class="uni-badge">{{ i18n "uni_soon" }}</span>{{ end }}
+          {{ if .flagship }}<span class="uni-badge uni-badge-flag">{{ i18n "uni_flagship" }}</span>{{ end }}
+        </span>
+      </li>
+    {{ end }}
+    </ol>
+  {{ end }}
+  {{ with $sec.GetPage (index $lessons 0).slug }}<p><a class="button" href="{{ .RelPermalink }}">{{ i18n "uni_start" }} →</a></p>{{ end }}
+  {{- end }}
+</article>
+{{ end }}

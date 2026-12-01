@@ -1,0 +1,96 @@
+{
+ "runs": {
+  "vhdl": {
+   "cmds": [
+    "ghdl -a --std=08 half_adder.vhd tb_half_adder.vhd",
+    "ghdl -e --std=08 tb_half_adder",
+    "ghdl -r --std=08 tb_half_adder --vcd=wave.vcd --stop-time=1us"
+   ],
+   "stdout": "tb_half_adder.vhd:36:7:@40ns:(report note): PASS: all 4 input combinations checked\n"
+  },
+  "verilog": {
+   "cmds": [
+    "iverilog -g2012 -Wall -o sim half_adder.v tb_half_adder.v",
+    "vvp -n sim"
+   ],
+   "stdout": "VCD info: dumpfile tb_half_adder.vcd opened for output.\nPASS: all 4 input combinations checked\ntb_half_adder.v:28: $finish called at 40000 (1ps)\n"
+  },
+  "systemverilog": {
+   "cmds": [
+    "iverilog -g2012 -Wall -o sim half_adder.sv tb_half_adder.sv",
+    "vvp -n sim"
+   ],
+   "stdout": "VCD info: dumpfile tb_half_adder.vcd opened for output.\nPASS: all 4 input combinations checked\ntb_half_adder.sv:28: $finish called at 40000 (1ps)\n"
+  }
+ },
+ "wave": {
+  "unit": "ns",
+  "end": 40,
+  "signals": [
+   {
+    "name": "a",
+    "changes": [
+     [
+      0,
+      "0"
+     ],
+     [
+      20,
+      "1"
+     ]
+    ]
+   },
+   {
+    "name": "b",
+    "changes": [
+     [
+      0,
+      "0"
+     ],
+     [
+      10,
+      "1"
+     ],
+     [
+      20,
+      "0"
+     ],
+     [
+      30,
+      "1"
+     ]
+    ]
+   },
+   {
+    "name": "sum",
+    "changes": [
+     [
+      0,
+      "0"
+     ],
+     [
+      10,
+      "1"
+     ],
+     [
+      30,
+      "0"
+     ]
+    ]
+   },
+   {
+    "name": "carry",
+    "changes": [
+     [
+      0,
+      "0"
+     ],
+     [
+      30,
+      "1"
+     ]
+    ]
+   }
+  ]
+ }
+}

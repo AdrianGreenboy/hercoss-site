@@ -1,0 +1,18 @@
+{{- /* {{< hdl-tabs "half_adder" >}}: the same circuit as .vhd / .v / .sv from the page bundle, in tabs */ -}}
+{{- $base := .Get 0 -}}
+{{- $page := .Page -}}
+{{- $langs := slice (dict "id" "vhdl" "ext" "vhd" "label" "VHDL") (dict "id" "verilog" "ext" "v" "label" "Verilog") (dict "id" "systemverilog" "ext" "sv" "label" "SystemVerilog") -}}
+<div class="hdl-tabs" data-hdl-tabs>
+  <div class="hdl-tabbar" role="tablist">
+    {{- range $i, $l := $langs }}{{ if $page.Resources.Get (printf "%s.%s" $base $l.ext) }}
+    <button type="button" role="tab" data-tab="{{ $l.id }}"{{ if eq $i 0 }} aria-selected="true"{{ end }}>{{ $l.label }}</button>
+    {{- end }}{{ end }}
+  </div>
+  {{- range $i, $l := $langs }}
+  {{- with $page.Resources.Get (printf "%s.%s" $base $l.ext) }}
+  <div class="hdl-pane" data-pane="{{ $l.id }}"{{ if ne $i 0 }} hidden{{ end }}>
+    {{ partial "uni/code.html" (dict "res" . "lang" $l.id) }}
+  </div>
+  {{- else }}{{ errorf "hdl-tabs: %s.%s missing in %s" $base $l.ext $page.File.Path }}{{ end }}
+  {{- end }}
+</div>

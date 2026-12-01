@@ -1,0 +1,35 @@
+{{- /* {{< hdl-lab design="half_adder" tb="tb_half_adder" lab="lab.json" >}}
+       Design + testbench in three languages, Run button, console and waveform viewer.
+       Phase 1: Run is off; console and waves show the recorded output of this exact code. */ -}}
+{{- $page := .Page -}}
+{{- $design := .Get "design" -}}
+{{- $tb := .Get "tb" -}}
+{{- $lab := $page.Resources.Get (.Get "lab") -}}
+{{- if not $lab }}{{ errorf "hdl-lab: %s missing in %s" (.Get "lab") $page.File.Path }}{{ end -}}
+{{- $data := $lab.Content | transform.Unmarshal -}}
+{{- $langs := slice (dict "id" "vhdl" "ext" "vhd" "label" "VHDL") (dict "id" "verilog" "ext" "v" "label" "Verilog") (dict "id" "systemverilog" "ext" "sv" "label" "SystemVerilog") -}}
+<div class="hdl-lab" data-hdl-tabs>
+  <div class="hdl-tabbar" role="tablist">
+    {{- range $i, $l := $langs }}
+    <button type="button" role="tab" data-tab="{{ $l.id }}"{{ if eq $i 0 }} aria-selected="true"{{ end }}>{{ $l.label }}</button>
+    {{- end }}
+  </div>
+  {{- range $i, $l := $langs }}
+  {{- $run := index $data.runs $l.id }}
+  <div class="hdl-pane" data-pane="{{ $l.id }}"{{ if ne $i 0 }} hidden{{ end }}>
+    <div class="hdl-lab-files">
+      <details open><summary>{{ i18n "uni_design" }}</summary>{{ partial "uni/code.html" (dict "res" ($page.Resources.Get (printf "%s.%s" $design $l.ext)) "lang" $l.id) }}</details>
+      <details><summary>{{ i18n "uni_testbench" }}</summary>{{ partial "uni/code.html" (dict "res" ($page.Resources.Get (printf "%s.%s" $tb $l.ext)) "lang" $l.id) }}</details>
+    </div>
+    <div class="hdl-lab-bar">
+      <button type="button" class="button" disabled>▶ {{ i18n "uni_run" }}</button>
+      <span class="hdl-lab-note">{{ i18n "uni_run_off" }}</span>
+    </div>
+    <p class="hdl-lab-k">{{ i18n "uni_console" }}</p>
+    <pre class="hdl-console">{{ range $run.cmds }}<span class="hdl-cmd">$ {{ . }}</span>
+{{ end }}{{ $run.stdout }}</pre>
+  </div>
+  {{- end }}
+  <p class="hdl-lab-k">{{ i18n "uni_waves" }}</p>
+  <div class="wave" data-wave='{{ $data.wave | jsonify }}' data-zin="{{ i18n "uni_zoom_in" }}" data-zout="{{ i18n "uni_zoom_out" }}"></div>
+</div>

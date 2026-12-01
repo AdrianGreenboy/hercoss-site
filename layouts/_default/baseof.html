@@ -36,5 +36,6 @@
     </span>
   </footer>
   <script src="{{ "js/site.js" | relURL }}" defer></script>
+  {{ if eq .Type "university" }}<script src="{{ "js/university.js" | relURL }}" defer></script>{{ end }}
 </body>
 </html>

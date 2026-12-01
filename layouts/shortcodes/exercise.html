@@ -1,0 +1,4 @@
+<aside class="uni-exercise">
+  <p class="aviso-titulo" style="color:#5b9bd5">{{ .Get 0 }}</p>
+  <div>{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</aside>

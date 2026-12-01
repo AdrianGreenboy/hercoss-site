@@ -1,0 +1,8 @@
+{{- /* {{< wave src="waves.json" caption="..." >}}: timing diagram drawn from a JSON file in the bundle.
+       Format: {"unit":"ns","end":40,"signals":[{"name":"a","changes":[[0,"0"],[20,"1"]]}]} */ -}}
+{{- with .Page.Resources.Get (.Get "src") -}}
+<figure class="fig">
+  <div class="wave" data-wave='{{ (.Content | transform.Unmarshal) | jsonify }}'></div>
+  {{ with $.Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+{{- else }}{{ errorf "wave: %s missing in %s" (.Get "src") .Page.File.Path }}{{ end -}}

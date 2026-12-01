@@ -1,0 +1,149 @@
+# HERCOSS University — course "HDL Design: VHDL, Verilog and SystemVerilog"
+# One entry per lesson. "free: true" marks the public sample lesson.
+lessons:
+  - n: 1
+    slug: 01-hardware-is-not-software
+    level: fundamental
+    minutes: 45
+    free: true
+    title:
+      en: "Hardware is not software"
+      es: "El hardware no es software"
+      de: "Hardware ist keine Software"
+    topics:
+      en: "What an HDL is, concurrency, logic gates. Your first circuit in all three languages."
+      es: "Qué es un HDL, concurrencia, puertas lógicas. Tu primer circuito en los tres lenguajes."
+      de: "Was eine HDL ist, Nebenläufigkeit, Logikgatter. Deine erste Schaltung in allen drei Sprachen."
+  - n: 2
+    slug: 02-anatomy-of-a-design
+    level: fundamental
+    minutes: 50
+    title:
+      en: "Anatomy of a design"
+      es: "Anatomía de un diseño"
+      de: "Anatomie eines Designs"
+    topics:
+      en: "entity/architecture and module, ports, the types std_logic, wire/reg and logic."
+      es: "entity/architecture y module, puertos, los tipos std_logic, wire/reg y logic."
+      de: "entity/architecture und module, Ports, die Typen std_logic, wire/reg und logic."
+  - n: 3
+    slug: 03-combinational-logic
+    level: fundamental
+    minutes: 60
+    title:
+      en: "Combinational logic"
+      es: "Lógica combinacional"
+      de: "Kombinatorische Logik"
+    topics:
+      en: "Concurrent assignments, multiplexers, decoders, when/else, with/select, always_comb, accidental latches."
+      es: "Asignaciones concurrentes, multiplexores, decodificadores, when/else, with/select, always_comb, latches accidentales."
+      de: "Nebenläufige Zuweisungen, Multiplexer, Decoder, when/else, with/select, always_comb, ungewollte Latches."
+  - n: 4
+    slug: 04-testbenches-and-simulation
+    level: fundamental
+    minutes: 60
+    title:
+      en: "Testbenches and simulation"
+      es: "Testbenches y simulación"
+      de: "Testbenches und Simulation"
+    topics:
+      en: "Stimuli, clocks, assert/report, $display, reading waveforms, the delta cycle."
+      es: "Estímulos, reloj, assert/report, $display, lectura de formas de onda, el ciclo delta."
+      de: "Stimuli, Takt, assert/report, $display, Wellenformen lesen, der Delta-Zyklus."
+  - n: 5
+    slug: 05-sequential-logic
+    level: intermediate
+    minutes: 60
+    title:
+      en: "Sequential logic"
+      es: "Lógica secuencial"
+      de: "Sequentielle Logik"
+    topics:
+      en: "D flip-flops, clocks, synchronous and asynchronous reset, process(clk), always_ff, blocking and non-blocking."
+      es: "Flip-flop D, reloj, reset síncrono y asíncrono, process(clk), always_ff, bloqueante y no bloqueante."
+      de: "D-Flipflops, Takt, synchroner und asynchroner Reset, process(clk), always_ff, blockierend und nicht blockierend."
+  - n: 6
+    slug: 06-vectors-and-arithmetic
+    level: intermediate
+    minutes: 60
+    title:
+      en: "Vectors and arithmetic"
+      es: "Vectores y aritmética"
+      de: "Vektoren und Arithmetik"
+    topics:
+      en: "numeric_std, signed and unsigned, widths, overflow, counters, adders."
+      es: "numeric_std, signed y unsigned, anchos, desbordamiento, contadores, sumadores."
+      de: "numeric_std, signed und unsigned, Breiten, Überlauf, Zähler, Addierer."
+  - n: 7
+    slug: 07-finite-state-machines
+    level: intermediate
+    minutes: 75
+    title:
+      en: "Finite state machines"
+      es: "Máquinas de estados finitos"
+      de: "Endliche Automaten"
+    topics:
+      en: "Moore and Mealy, enumerated types, binary, one-hot and Gray encoding, unreachable states."
+      es: "Moore y Mealy, tipos enumerados, codificación binaria, one-hot y Gray, estados inalcanzables."
+      de: "Moore und Mealy, Aufzählungstypen, Binär-, One-hot- und Gray-Codierung, unerreichbare Zustände."
+  - n: 8
+    slug: 08-parameterized-and-hierarchical-design
+    level: intermediate
+    minutes: 60
+    title:
+      en: "Parameterized and hierarchical design"
+      es: "Diseño parametrizado y jerárquico"
+      de: "Parametrisiertes und hierarchisches Design"
+    topics:
+      en: "generic and parameter, generate, packages, instantiation, reuse."
+      es: "generic y parameter, generate, packages, instanciación, reutilización."
+      de: "generic und parameter, generate, Packages, Instanziierung, Wiederverwendung."
+  - n: 9
+    slug: 09-memories-and-fifos
+    level: advanced
+    minutes: 75
+    title:
+      en: "Memories and FIFOs"
+      es: "Memorias y FIFOs"
+      de: "Speicher und FIFOs"
+    topics:
+      en: "Register files, RAM and ROM inference, synchronous FIFOs, pointers, full and empty."
+      es: "Bancos de registros, inferencia de RAM y ROM, FIFO síncrona, punteros, full y empty."
+      de: "Registerbänke, RAM- und ROM-Inferenz, synchrone FIFOs, Zeiger, full und empty."
+  - n: 10
+    slug: 10-interfaces-and-pipelining
+    level: advanced
+    minutes: 75
+    title:
+      en: "Interfaces and pipelining"
+      es: "Interfaces y pipelining"
+      de: "Schnittstellen und Pipelining"
+    topics:
+      en: "valid/ready handshakes, backpressure, pipeline stages, latency versus frequency."
+      es: "Handshake valid/ready, backpressure, etapas de pipeline, latencia frente a frecuencia."
+      de: "valid/ready-Handshake, Backpressure, Pipeline-Stufen, Latenz gegen Frequenz."
+  - n: 11
+    slug: 11-clock-domain-crossing
+    level: advanced
+    minutes: 75
+    title:
+      en: "Clock domain crossing"
+      es: "Cruce de dominios de reloj"
+      de: "Taktdomänenübergänge"
+    topics:
+      en: "Metastability, two-flip-flop synchronizers, Gray code, asynchronous FIFOs, reset across domains."
+      es: "Metaestabilidad, sincronizador de 2 flip-flops, código Gray, FIFO asíncrona, reset entre dominios."
+      de: "Metastabilität, Zwei-Flipflop-Synchronisierer, Gray-Code, asynchrone FIFOs, Reset über Domänen hinweg."
+  - n: 12
+    slug: 12-design-for-radiation-and-verification
+    level: advanced
+    minutes: 90
+    flagship: true
+    title:
+      en: "Design for radiation and verification"
+      es: "Diseño para radiación y verificación"
+      de: "Design für Strahlung und Verifikation"
+    topics:
+      en: "SEU and SET, TMR with a voter, Hamming/EDAC, safe FSMs, scrubbing; fault injection in the testbench, PSL and SVA assertions, coverage."
+      es: "SEU y SET, TMR con votador, Hamming/EDAC, FSM seguras, scrubbing; inyección de fallos en el testbench, aserciones PSL y SVA, cobertura."
+      de: "SEU und SET, TMR mit Voter, Hamming/EDAC, sichere FSMs, Scrubbing; Fehlerinjektion im Testbench, PSL- und SVA-Assertions, Coverage."
