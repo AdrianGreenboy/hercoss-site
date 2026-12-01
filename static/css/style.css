@@ -726,3 +726,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .tb-verdict.ok { fill: #6fcf97; }
 .anim .tb-verdict.bad { fill: #e06c75; }
 .tb-toggle { margin-left: 14px; font-size: 14px; color: var(--muted); }
+/* Lesson 5 animation: push-button lamp with flip-flops */
+.anim .pl-ff { fill: #1b222c; stroke: #c8d0da; stroke-width: 2; transition: all .2s; }
+.anim .pl-ff.snap { stroke: #6fcf97; fill: #17261e; }
+.anim .pl-d { font: 11px var(--mono); fill: #9aa4b2; }
+.anim .pl-name { font: 700 13px var(--mono); fill: var(--text); }
+.anim .pl-q { font: 700 15px var(--mono); fill: #f2a03d; }
+.anim .pl-tri { fill: none; stroke: #c8d0da; stroke-width: 1.5; }
+.anim .pl-lbl { font: 12px var(--mono); fill: var(--muted); }
+.anim .pl-lamp.on { fill: #ffd166; stroke: #ffd166; filter: drop-shadow(0 0 14px rgba(255,209,102,.9)); }
+.anim .pl-cell { fill: #11151b; stroke: #2a313b; }
+.anim .pl-cell.off { fill: #1a1f27; }
+.anim .pl-cell.on { fill: #f2a03d; stroke: #f2a03d; }

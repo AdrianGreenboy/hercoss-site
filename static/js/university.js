@@ -271,6 +271,43 @@
       });
       broken.addEventListener("change", function () { if (timer) { clearInterval(timer); timer = null; } reset(); run.textContent = run.dataset.play; });
       reset();
+    },
+    "pushbutton-lamp": function (root) {
+      var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
+      var auto = root.querySelector("[data-auto]");
+      function paint(flash) {
+        var pressed = btn & (prev ^ 1);
+        light(root, { btn: btn, prev: prev, nprev: prev ^ 1, pressed: pressed, lamp: lamp, clk: flash ? 1 : 0 });
+        var bt = root.querySelector("[data-btntxt]"); bt.textContent = btn ? bt.dataset.v1 : bt.dataset.v0;
+        root.querySelector("[data-q1]").textContent = "Q = " + prev;
+        root.querySelector("[data-q2]").textContent = "Q = " + lamp;
+        root.querySelectorAll("[data-ff]").forEach(function (f) { f.classList.toggle("snap", !!flash); });
+        for (var i = 0; i < 16; i++) {
+          var h = hist[i];
+          ["b", "p", "l"].forEach(function (k, j) {
+            var c = root.querySelector('[data-cell="' + k + i + '"]');
+            c.classList.toggle("on", !!h && h[j] === 1); c.classList.toggle("off", !!h && h[j] === 0);
+          });
+        }
+        root.querySelector("[data-ticks]").textContent = "tick " + t;
+      }
+      function tick() {
+        var pressed = btn & (prev ^ 1);
+        lamp ^= pressed; prev = btn; t++;              // the photo: both flip-flops at the same instant
+        hist.push([btn, pressed, lamp]); if (hist.length > 16) hist.shift();
+        paint(true); setTimeout(function () { paint(false); }, 220);
+      }
+      function toggle() { btn ^= 1; paint(false); }
+      var p = root.querySelector("[data-press]");
+      p.addEventListener("click", toggle);
+      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      root.querySelector("[data-hold]").addEventListener("click", toggle);
+      root.querySelector("[data-tick]").addEventListener("click", tick);
+      auto.addEventListener("click", function () {
+        if (timer) { clearInterval(timer); timer = null; auto.textContent = auto.dataset.play; return; }
+        timer = setInterval(tick, 1000); auto.textContent = auto.dataset.stop;
+      });
+      paint(false);
     }
   };
 

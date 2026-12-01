@@ -1,0 +1,56 @@
+{{- /* Push-button lamp: two flip-flops, an edge detector, a manual clock and a timeline. */ -}}
+<div class="anim" data-anim="pushbutton-lamp">
+  <svg viewBox="0 0 760 340" class="anim-svg" role="img" aria-label="{{ i18n "uni_pl_aria" }}">
+    <!-- button -->
+    <g class="sw" data-press tabindex="0" role="button" aria-label="{{ i18n "uni_pl_button" }}">
+      <rect x="14" y="60" width="150" height="54" rx="6" data-sig="btn"/>
+      <text x="26" y="82" class="sb-sl">{{ i18n "uni_pl_button" }}</text>
+      <text x="26" y="102" class="sb-sv" data-btntxt data-v0="{{ i18n "uni_pl_up" }}" data-v1="{{ i18n "uni_pl_down" }}">{{ i18n "uni_pl_up" }}</text>
+    </g>
+    <path class="w" data-sig="btn" d="M164,87 H230"/>
+    <path class="w" data-sig="btn" d="M200,87 V165 H400"/>
+    <circle class="j" data-sig="btn" cx="200" cy="87" r="4.5"/>
+    <!-- flip-flop 1: button one tick ago -->
+    <rect x="230" y="50" width="100" height="80" rx="4" class="pl-ff" data-ff="1"/>
+    <text x="238" y="66" class="pl-d">D</text><text x="318" y="66" class="pl-d">Q</text>
+    <text x="280" y="92" text-anchor="middle" class="pl-name">button_prev</text>
+    <text x="280" y="114" text-anchor="middle" class="pl-q" data-q1>Q = 0</text>
+    <path class="pl-tri" d="M272,130 L280,120 L288,130"/>
+    <path class="w" data-sig="prev" d="M330,87 H345 V185 H355"/>
+    <path class="g" d="M355,175 L355,195 L376,185 Z"/><circle class="g" cx="381" cy="185" r="5"/>
+    <path class="w" data-sig="nprev" d="M386,185 H400"/>
+    <path class="g" d="M400,150 H425 A25,25 0 0 1 425,200 H400 Z"/>
+    <text class="gl" x="404" y="179">AND</text>
+    <path class="w" data-sig="pressed" d="M450,175 H495 V110 H520"/>
+    <text x="462" y="196" class="pl-lbl">pressed</text>
+    <!-- flip-flop 2: lamp -->
+    <rect x="520" y="50" width="110" height="90" rx="4" class="pl-ff" data-ff="2"/>
+    <text x="528" y="66" class="pl-d">T</text><text x="618" y="66" class="pl-d">Q</text>
+    <text x="575" y="92" text-anchor="middle" class="pl-name">lamp_state</text>
+    <text x="575" y="114" text-anchor="middle" class="pl-q" data-q2>Q = 0</text>
+    <path class="pl-tri" d="M567,140 L575,130 L583,140"/>
+    <path class="w" data-sig="lamp" d="M630,95 H672"/>
+    <circle cx="704" cy="95" r="30" class="sb-lamp pl-lamp" data-sig="lamp"/>
+    <text x="704" y="146" text-anchor="middle" class="sb-dl">{{ i18n "uni_pl_lamp" }}</text>
+    <!-- clock -->
+    <path class="w pl-clkw" data-sig="clk" d="M90,215 H575 V140 M280,215 V130"/>
+    <circle class="j" data-sig="clk" cx="280" cy="215" r="4.5"/>
+    <text x="20" y="220" class="pl-lbl">clk</text>
+    <!-- timeline -->
+    <text x="20" y="252" class="pl-lbl">button</text>
+    <text x="20" y="280" class="pl-lbl">pressed</text>
+    <text x="20" y="308" class="pl-lbl">lamp</text>
+    {{- range $i := seq 0 15 }}
+    <rect class="pl-cell" data-cell="b{{ $i }}" x="{{ add 100 (mul $i 40) }}" y="238" width="36" height="20" rx="2"/>
+    <rect class="pl-cell" data-cell="p{{ $i }}" x="{{ add 100 (mul $i 40) }}" y="266" width="36" height="20" rx="2"/>
+    <rect class="pl-cell" data-cell="l{{ $i }}" x="{{ add 100 (mul $i 40) }}" y="294" width="36" height="20" rx="2"/>
+    {{- end }}
+    <text x="100" y="333" class="pl-lbl" data-ticks>tick 0</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-hold>{{ i18n "uni_pl_hold" }}</button>
+    <button type="button" class="button" data-tick>⏱ {{ i18n "uni_pl_tick" }}</button>
+    <button type="button" class="button secundario" data-auto data-play="▶ {{ i18n "uni_pl_auto" }}" data-stop="■ {{ i18n "uni_stop" }}">▶ {{ i18n "uni_pl_auto" }}</button>
+  </p>
+  <p class="anim-hint">{{ i18n "uni_pl_hint" }}</p>
+</div>
