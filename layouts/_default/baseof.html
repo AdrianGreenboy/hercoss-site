@@ -32,7 +32,6 @@
     <span>© {{ now.Year }} Hercoss · {{ i18n "footer_made" }}</span>
     <span>
       <a href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a>
-      <a href="{{ site.Params.github }}">GitHub</a>
       {{ range site.Menus.footer }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}
     </span>
   </footer>

@@ -10,7 +10,6 @@ defaultContentLanguageInSubdir = false
   city = "Bremen"
   country = "DE"
   email = "adrian@hercoss.com"
-  github = "https://github.com/AdrianGreenboy"
   api = "https://api.hercoss.com"
 
 # ---------------------------------------------------------------- English
@@ -38,10 +37,6 @@ defaultContentLanguageInSubdir = false
     name = "Investor Hub"
     pageRef = "/investors"
     weight = 12
-  [[languages.en.menus.main]]
-    name = "GitHub"
-    url = "https://github.com/AdrianGreenboy"
-    weight = 15
   [[languages.en.menus.main]]
     name = "Contact"
     url = "/#contact"
@@ -81,10 +76,6 @@ defaultContentLanguageInSubdir = false
     pageRef = "/investors"
     weight = 12
   [[languages.es.menus.main]]
-    name = "GitHub"
-    url = "https://github.com/AdrianGreenboy"
-    weight = 15
-  [[languages.es.menus.main]]
     name = "Contacto"
     url = "/es/#contact"
     weight = 20
@@ -122,10 +113,6 @@ defaultContentLanguageInSubdir = false
     name = "Investor Hub"
     pageRef = "/investors"
     weight = 12
-  [[languages.de.menus.main]]
-    name = "GitHub"
-    url = "https://github.com/AdrianGreenboy"
-    weight = 15
   [[languages.de.menus.main]]
     name = "Kontakt"
     url = "/de/#contact"

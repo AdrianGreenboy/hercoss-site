@@ -34,7 +34,6 @@
   "description" site.Params.description
   "address" (dict "@type" "PostalAddress" "addressLocality" site.Params.city "addressCountry" site.Params.country)
   "founder" (dict "@type" "Person" "name" "Adrian Irineo Hernandez Cossio")
-  "sameAs" (slice site.Params.github)
   "knowsAbout" (slice "Radiation-hardened electronics" "Space-grade processors" "RISC-V" "FPGA SoC" "Embedded FPGA" "SpaceWire" "MIL-STD-1553" "Ethernet IP cores" "Post-quantum cryptography")
 -}}
 {{- $graph := slice $org (dict "@type" "WebSite" "@id" (printf "%s#website" site.BaseURL) "url" site.BaseURL "name" "Hercoss" "publisher" (dict "@id" (printf "%s#organization" site.BaseURL))) -}}
