@@ -1,37 +1,30 @@
-/* HERCOSS University — lesson widgets. No dependencies.
-   Tabs, syntax highlighting, copy, waveform viewer, circuit animations, quiz. */
+/* HERCOSS University — lesson widgets, sign-in state, protected lessons and progress. No dependencies.
+   Widgets: tabs, syntax highlighting, copy, waveform viewer, circuit animations, quiz.
+   Protected lessons arrive as HTML from api.hercoss.com (built by Hercoss from the private repository)
+   and are initialised with the same widgets. */
 (function () {
   "use strict";
 
-  /* ------------------------------------------------------------ tabs
+  /* ============================================================ tabs
      Choosing a language in one tab group switches every group on the page. */
   function selectLang(id) {
     document.querySelectorAll("[data-hdl-tabs]").forEach(function (g) {
-      var has = g.querySelector(':scope > .hdl-tabbar [data-tab="' + id + '"]');
-      if (!has) return;
+      if (!g.querySelector(':scope > .hdl-tabbar [data-tab="' + id + '"]')) return;
       g.querySelectorAll(":scope > .hdl-tabbar [data-tab]").forEach(function (b) {
         b.setAttribute("aria-selected", b.dataset.tab === id ? "true" : "false");
       });
-      g.querySelectorAll(":scope > .hdl-pane").forEach(function (p) {
-        p.hidden = p.dataset.pane !== id;
-      });
+      g.querySelectorAll(":scope > .hdl-pane").forEach(function (p) { p.hidden = p.dataset.pane !== id; });
     });
   }
-  document.querySelectorAll("[data-hdl-tabs] > .hdl-tabbar [data-tab]").forEach(function (b) {
-    b.addEventListener("click", function () { selectLang(b.dataset.tab); });
-  });
 
-  /* ------------------------------------------------------------ highlighting */
+  /* ============================================================ highlighting */
   var KW = {
     vhdl: "library use entity is port in out inout buffer end architecture of begin signal process wait for until loop while if then else elsif assert report severity type record array constant variable range when select with others downto to map generic component all function procedure return package body case null exit next and or xor not nand nor xnor rising_edge falling_edge",
     verilog: "module endmodule input output inout wire reg assign always initial begin end if else for while repeat forever integer posedge negedge or parameter localparam case casez casex endcase default generate endgenerate genvar function endfunction task endtask",
     systemverilog: "module endmodule input output inout wire reg logic bit byte int assign always always_comb always_ff always_latch initial begin end if else for foreach while repeat forever integer posedge negedge or parameter localparam case endcase default generate endgenerate genvar function endfunction task endtask assert property typedef enum struct packed unique priority interface endinterface modport package endpackage import"
   };
-  var TYPES = {
-    vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit",
-    verilog: "", systemverilog: ""
-  };
-  function set(s) { var o = {}; s.split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
+  var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
+  function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
   var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog) };
   var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -41,17 +34,16 @@
     return /(\/\/.*$|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*")|(\d*'[sS]?[bdhoBDHO][0-9a-fA-FxzXZ_?]+|\b\d+(?:\.\d+)?\b)|(`[A-Za-z_]\w*|\$[A-Za-z_]\w*)|([A-Za-z_][A-Za-z0-9_]*)/g;
   }
   function highlight(line, lang) {
-    var out = "", last = 0, m, re = rx(lang);
+    var out = "", last = 0, m, re = rx(lang), v = lang === "vhdl";
     while ((m = re.exec(line))) {
       out += esc(line.slice(last, m.index));
       var t = m[0], cls = "";
       if (m[1]) cls = "c";
-      else if (m[2]) cls = "s";
-      else if (lang === "vhdl" ? m[3] : false) cls = "s";
-      else if (lang === "vhdl" ? m[4] : m[3]) cls = "n";
-      else if (lang !== "vhdl" && m[4]) cls = "d";
+      else if (m[2] || (v && m[3])) cls = "s";
+      else if (v ? m[4] : m[3]) cls = "n";
+      else if (!v && m[4]) cls = "d";
       else {
-        var w = lang === "vhdl" ? t.toLowerCase() : t;
+        var w = v ? t.toLowerCase() : t;
         if (KWS[lang][w]) cls = "k"; else if (TYS[lang][w]) cls = "t";
       }
       out += cls ? '<span class="' + cls + '">' + esc(t) + "</span>" : esc(t);
@@ -59,26 +51,9 @@
     }
     return out + esc(line.slice(last));
   }
-  document.querySelectorAll("pre.hdl-code").forEach(function (pre) {
-    var lang = pre.dataset.lang;
-    pre.querySelectorAll("span.l").forEach(function (l) { l.innerHTML = highlight(l.textContent, lang); });
-  });
 
-  /* ------------------------------------------------------------ copy */
-  document.querySelectorAll(".hdl-copy").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var pre = b.closest(".hdl-file").querySelector("pre");
-      var text = Array.prototype.map.call(pre.querySelectorAll("span.l"), function (l) { return l.textContent; }).join("\n") + "\n";
-      var label = b.textContent;
-      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
-        b.textContent = b.dataset.done || "✓";
-        setTimeout(function () { b.textContent = label; }, 1500);
-      }).catch(function () {});
-    });
-  });
-
-  /* ------------------------------------------------------------ waveform viewer
-     data: {unit, end, signals:[{name, changes:[[t, v], ...]}]} — v is "0","1","x","z" or a bus value */
+  /* ============================================================ waveform viewer
+     data: {unit, end, signals:[{name, changes:[[t, v], ...]}]}; v is "0","1","x","u","z" or a bus value */
   var NS = "http://www.w3.org/2000/svg";
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -94,7 +69,7 @@
   function valueAt(ch, t) {
     var v = ch[0][1];
     for (var i = 0; i < ch.length && ch[i][0] <= t; i++) v = ch[i][1];
-    return v;
+    return String(v).toUpperCase() === "U" ? "U" : v;
   }
   function drawWave(box) {
     var d = JSON.parse(box.dataset.wave), zoom = 1;
@@ -127,7 +102,12 @@
         for (var k = 0; k < ch.length - 1; k++) {
           var x1 = sx(ch[k][0]), x2 = sx(ch[k + 1][0]), v = String(ch[k][1]).toLowerCase();
           if (bits) {
-            if (v === "x") { el("rect", { x: x1, y: hi, width: x2 - x1, height: lo - hi, class: "wave-x" }, svg); continue; }
+            if (v === "x" || v === "u") {
+              if (path) { el("path", { d: path, class: "wave-line" }, svg); path = ""; }
+              el("rect", { x: x1, y: hi, width: x2 - x1, height: lo - hi, class: v === "u" ? "wave-u" : "wave-x" }, svg);
+              if (x2 - x1 > 14) el("text", { x: (x1 + x2) / 2, y: mid + 4, class: "wave-busv", "text-anchor": "middle" }, svg).textContent = v === "u" ? "U" : "X";
+              continue;
+            }
             var y = v === "1" ? hi : v === "z" ? mid : lo;
             path += (path ? " L" : "M") + x1 + "," + y + " L" + x2 + "," + y;
           } else {
@@ -155,37 +135,33 @@
     var w = box.clientWidth;
     window.addEventListener("resize", function () { if (box.clientWidth !== w) { w = box.clientWidth; render(); } });
   }
-  document.querySelectorAll(".wave[data-wave]").forEach(function (b) {
-    if (b.closest("[hidden]")) {
-      // Draw when its tab becomes visible, so it gets a real width.
-      var obs = new MutationObserver(function () { if (!b.closest("[hidden]")) { obs.disconnect(); drawWave(b); } });
-      obs.observe(b.closest("[hidden]"), { attributes: true });
-    } else drawWave(b);
-  });
 
-  /* ------------------------------------------------------------ animations */
+  /* ============================================================ animations */
+  function switches(root, st, paint, stop) {
+    root.querySelectorAll("[data-in]").forEach(function (b) {
+      b.addEventListener("click", function () { if (stop) stop(); st[b.dataset.in] ^= 1; paint(); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.dispatchEvent(new Event("click")); }
+      });
+    });
+  }
+  function light(root, v) {
+    root.querySelectorAll("[data-sig]").forEach(function (e) { e.classList.toggle("on", v[e.dataset.sig] === 1); });
+  }
   var ANIM = {
     "half-adder": function (root) {
-      var st = { a: 0, b: 0 }, timer = null;
+      var st = { a: 0, b: 0 }, timer = null, play = root.querySelector("[data-play]");
       function paint() {
         var v = { a: st.a, b: st.b, s: st.a ^ st.b, c: st.a & st.b };
-        root.querySelectorAll("[data-sig]").forEach(function (e) {
-          e.classList.toggle("on", v[e.dataset.sig] === 1);
-        });
+        light(root, v);
         root.querySelectorAll("[data-val]").forEach(function (e) { e.textContent = v[e.dataset.val]; });
-        root.querySelectorAll("[data-row]").forEach(function (e) {
-          e.classList.toggle("now", e.dataset.row === "" + st.a + st.b);
-        });
+        root.querySelectorAll("[data-row]").forEach(function (e) { e.classList.toggle("now", e.dataset.row === "" + st.a + st.b); });
       }
-      root.querySelectorAll("[data-in]").forEach(function (b) {
-        b.addEventListener("click", function () { stop(); st[b.dataset.in] ^= 1; paint(); });
-        b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.dispatchEvent(new Event("click")); } });
-      });
+      function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = play.dataset.play; } }
+      switches(root, st, paint, stop);
       root.querySelectorAll("[data-row]").forEach(function (r) {
         r.addEventListener("click", function () { stop(); st.a = +r.dataset.row[0]; st.b = +r.dataset.row[1]; paint(); });
       });
-      var play = root.querySelector("[data-play]");
-      function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = play.dataset.play; } }
       play.addEventListener("click", function () {
         if (timer) return stop();
         var n = st.a * 2 + st.b;
@@ -193,22 +169,27 @@
         play.textContent = play.dataset.stop;
       });
       paint();
+    },
+    "seatbelt": function (root) {
+      var st = { seat: 0, belt: 0, engine: 0 };
+      function paint() {
+        var u = st.seat & (st.belt ^ 1);
+        light(root, { seat: st.seat, belt: st.belt, nbelt: st.belt ^ 1, engine: st.engine, u: u, light: u, beep: u & st.engine });
+        root.querySelectorAll("[data-txt]").forEach(function (e) { e.textContent = st[e.dataset.txt] ? e.dataset.v1 : e.dataset.v0; });
+      }
+      switches(root, st, paint);
+      var btn = root.querySelector("[data-inside]");
+      btn.addEventListener("click", function () {
+        var open = root.classList.toggle("sb-open");
+        btn.textContent = open ? btn.dataset.hide : btn.dataset.show;
+      });
+      paint();
     }
   };
-  document.querySelectorAll("[data-anim]").forEach(function (r) { var f = ANIM[r.dataset.anim]; if (f) f(r); });
 
-  /* ------------------------------------------------------------ "Sign in" or the student's name */
-  var me = document.querySelector("[data-uni-me]");
-  if (me && window.fetch) {
-    fetch(me.dataset.api + "/api/university/auth/session", { credentials: "include" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (s) {
-        if (s && s.signed_in) { me.textContent = (s.full_name || "").split(" ")[0] || "✓"; me.href = me.dataset.account; }
-      }).catch(function () {});
-  }
-
-  /* ------------------------------------------------------------ quiz */
-  document.querySelectorAll("form[data-quiz]").forEach(function (f) {
+  /* ============================================================ quiz */
+  var onQuiz = null;   // set when the student is signed in: saves the score
+  function initQuiz(f) {
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var qs = f.querySelectorAll(".uni-q"), ok = 0;
@@ -221,6 +202,113 @@
         if (sel) { why.hidden = false; why.dataset.verdict = right ? f.dataset.right : f.dataset.wrong; }
       });
       f.querySelector(".uni-score").textContent = f.dataset.score.replace("%d", ok).replace("%d", qs.length);
+      if (onQuiz) onQuiz(ok, qs.length);
     });
-  });
+  }
+
+  /* ============================================================ initialise a part of the page */
+  function initAll(scope) {
+    scope.querySelectorAll("[data-hdl-tabs] > .hdl-tabbar [data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { selectLang(b.dataset.tab); });
+    });
+    scope.querySelectorAll("pre.hdl-code").forEach(function (pre) {
+      var lang = pre.dataset.lang;
+      pre.querySelectorAll("span.l").forEach(function (l) { l.innerHTML = highlight(l.textContent, lang); });
+    });
+    scope.querySelectorAll(".hdl-copy").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var pre = b.closest(".hdl-file").querySelector("pre");
+        var text = Array.prototype.map.call(pre.querySelectorAll("span.l"), function (l) { return l.textContent; }).join("\n") + "\n";
+        var label = b.textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+          b.textContent = b.dataset.done || "✓";
+          setTimeout(function () { b.textContent = label; }, 1500);
+        }).catch(function () {});
+      });
+    });
+    scope.querySelectorAll(".wave[data-wave]").forEach(function (b) {
+      var hid = b.closest("[hidden]");
+      if (hid) {
+        var obs = new MutationObserver(function () { if (!b.closest("[hidden]")) { obs.disconnect(); drawWave(b); } });
+        obs.observe(hid, { attributes: true });
+      } else drawWave(b);
+    });
+    scope.querySelectorAll("[data-anim]").forEach(function (r) { var f = ANIM[r.dataset.anim]; if (f) f(r); });
+    scope.querySelectorAll("form[data-quiz]").forEach(initQuiz);
+  }
+  initAll(document);
+
+  /* ============================================================ account: name in the menu, lessons, progress */
+  var me = document.querySelector("[data-uni-me]");
+  var page = document.querySelector("article.uni");
+  var API = (me && me.dataset.api) || (page && page.dataset.api);
+  if (!API || !window.fetch) return;
+  function call(method, path, body) {
+    return fetch(API + "/api/university" + path, {
+      method: method, credentials: "include",
+      headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-Requested-With": "hercoss" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+  }
+
+  var lessonEl = document.querySelector("article.uni-lesson[data-lesson]");
+  var n = lessonEl ? +lessonEl.dataset.lesson : 0;
+  var body = lessonEl && lessonEl.querySelector("[data-lesson-body]");
+  var shell = body && body.querySelector("[data-locked]");
+  var done = lessonEl && lessonEl.querySelector("[data-uni-done]");
+
+  function markProgress(list) {
+    var fin = {};
+    (list || []).forEach(function (p) { if (p.completed_at) fin[p.lesson] = 1; });
+    document.querySelectorAll(".uni-step[data-n]").forEach(function (s) { s.classList.toggle("done", !!fin[s.dataset.n]); });
+    document.querySelectorAll(".uni-row[data-n]").forEach(function (r) {
+      var c = r.querySelector("[data-check]"); if (c) c.hidden = !fin[r.dataset.n];
+    });
+    if (done) setDone(!!fin[n]);
+  }
+  function setDone(isDone) {
+    var b = done.querySelector("[data-done-btn]");
+    b.textContent = isDone ? done.dataset.isDone : done.dataset.mark;
+    b.classList.toggle("secundario", isDone);
+    b.title = isDone ? done.dataset.undo : "";
+    done.dataset.state = isDone ? "1" : "0";
+  }
+
+  call("GET", "/auth/session").then(function (s) {
+    var signed = s.ok && s.j.signed_in;
+    if (me && signed) { me.textContent = (s.j.full_name || "").split(" ")[0] || "✓"; me.href = me.dataset.account; }
+    if (!signed) return;
+
+    // A protected lesson: replace the "sign in" box with the lesson itself.
+    var ready = Promise.resolve();
+    if (shell) {
+      shell.hidden = true;
+      var loading = body.querySelector("[data-loading]"); loading.hidden = false;
+      ready = call("GET", "/lessons/" + n + "?lang=" + encodeURIComponent(lessonEl.dataset.lang)).then(function (r) {
+        loading.hidden = true;
+        if (!r.ok) { body.querySelector(r.status === 404 ? "[data-unpublished]" : "[data-locked]").hidden = false; return false; }
+        var box = document.createElement("div");
+        box.innerHTML = r.j.html;          // built by Hercoss from the private repository
+        body.appendChild(box);
+        initAll(box);
+        return true;
+      });
+    }
+
+    ready.then(function (ok) {
+      if (ok === false) return;
+      if (done) {
+        done.hidden = false;
+        done.querySelector("[data-done-btn]").addEventListener("click", function () {
+          call("PUT", "/progress/" + n, { completed: done.dataset.state !== "1" }).then(function (r) { if (r.ok) markProgress(r.j.lessons); });
+        });
+        onQuiz = function (score, total) {
+          call("PUT", "/progress/" + n, { quiz_score: score, quiz_total: total }).then(function (r) {
+            if (r.ok) done.querySelector(".uni-done-msg").textContent = done.dataset.saved;
+          });
+        };
+      }
+      call("GET", "/progress").then(function (r) { if (r.ok) markProgress(r.j.lessons); });
+    });
+  }).catch(function () {});
 })();

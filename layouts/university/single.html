@@ -5,7 +5,7 @@
 {{- $total := len $lessons -}}
 {{- $me := index (where $lessons "n" $n) 0 -}}
 {{- $course := .Parent -}}
-<article class="uni uni-lesson">
+<article class="uni uni-lesson" data-lesson="{{ $n }}" data-api="{{ site.Params.api }}" data-lang="{{ $lang }}">
   <p class="eyebrow">
     <a href="{{ $course.Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> ·
     <a href="{{ $course.RelPermalink }}">{{ $course.Title }}</a>
@@ -15,8 +15,8 @@
     {{ range $lessons }}
       {{- $p := $course.GetPage .slug -}}
       {{- $cls := cond (eq .n $n) "now" (cond (lt .n $n) "past" "next") -}}
-      {{ if $p }}<a class="uni-step {{ $cls }} uni-lvl-{{ .level }}" href="{{ $p.RelPermalink }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</a>
-      {{ else }}<span class="uni-step {{ $cls }} uni-lvl-{{ .level }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</span>{{ end }}
+      {{ if $p }}<a class="uni-step {{ $cls }} uni-lvl-{{ .level }}" data-n="{{ .n }}" href="{{ $p.RelPermalink }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</a>
+      {{ else }}<span class="uni-step {{ $cls }} uni-lvl-{{ .level }}" data-n="{{ .n }}" title="{{ .n }}. {{ index .title $lang }}">{{ .n }}</span>{{ end }}
     {{ end }}
   </nav>
 
@@ -30,7 +30,26 @@
     {{ with .Params.prereq }}<div class="uni-prereq"><dt>{{ i18n "uni_prereq" }}</dt><dd>{{ . }}</dd></div>{{ end }}
   </dl>
 
-  <div class="prose uni-prose">{{ .Content }}</div>
+  {{- if .Params.shell }}
+  {{- $u := "university/" | relLangURL }}
+  <div class="prose uni-prose" data-lesson-body>
+    <div class="uni-locked" data-locked>
+      <p class="uni-locked-t">🔒 {{ i18n "uni_locked_t" }}</p>
+      <p>{{ i18n "uni_locked_b" }}</p>
+      <p><a class="button" href="{{ $u }}login/?next={{ .RelPermalink }}">{{ i18n "ua_signin" }}</a>
+         <a class="button secundario" href="{{ $u }}register/">{{ i18n "uni_locked_reg" }}</a></p>
+    </div>
+    <p class="uni-loadmsg" data-loading hidden>{{ i18n "uni_loading_lesson" }}</p>
+    <p class="uni-loadmsg" data-unpublished hidden>{{ i18n "uni_not_published" }}</p>
+  </div>
+  {{- else }}
+  <div class="prose uni-prose" data-lesson-body>{{ .Content }}</div>
+  {{- end }}
+
+  <div class="uni-done" data-uni-done hidden data-mark="{{ i18n "uni_mark_done" }}" data-is-done="{{ i18n "uni_done" }}" data-undo="{{ i18n "uni_done_undo" }}" data-saved="{{ i18n "uni_quiz_saved" }}">
+    <button type="button" class="button" data-done-btn>{{ i18n "uni_mark_done" }}</button>
+    <span class="uni-done-msg" aria-live="polite"></span>
+  </div>
 
   <nav class="uni-pager">
     {{ with where $lessons "n" (sub $n 1) }}{{ with index . 0 }}

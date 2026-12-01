@@ -2,7 +2,7 @@
 {{- $lang := site.Language.Lang -}}
 {{- $lessons := hugo.Data.university.hdl.lessons -}}
 {{- $levels := slice "fundamental" "intermediate" "advanced" -}}
-<article class="uni">
+<article class="uni" data-api="{{ site.Params.api }}">
   {{- if eq .Parent.Kind "home" }}
   {{/* ------------------------------------------------ University home */}}
   <p class="eyebrow">{{ with .Params.estado }}{{ . }}{{ else }}{{ i18n "uni_name" }}{{ end }}</p>
@@ -42,7 +42,7 @@
     <ol class="uni-syllabus uni-lvl-{{ $lvl }}" start="{{ (index (where $lessons "level" $lvl) 0).n }}">
     {{ range where $lessons "level" $lvl }}
       {{- $page := $sec.GetPage .slug }}
-      <li class="uni-row{{ if .flagship }} uni-flag{{ end }}">
+      <li class="uni-row{{ if .flagship }} uni-flag{{ end }}" data-n="{{ .n }}">
         <span class="uni-n">{{ printf "%02d" .n }}</span>
         <span class="uni-body">
           <span class="uni-t">{{ if $page }}<a href="{{ $page.RelPermalink }}">{{ index .title $lang }}</a>{{ else }}{{ index .title $lang }}{{ end }}</span>
@@ -50,7 +50,9 @@
         </span>
         <span class="uni-meta">
           <span>{{ printf (i18n "uni_minutes") .minutes }}</span>
+          <span class="uni-check" data-check hidden>✓</span>
           {{ if .free }}<span class="uni-badge uni-badge-free">{{ i18n "uni_free" }}</span>
+          {{ else if $page }}<span class="uni-badge uni-badge-acc">{{ i18n "uni_account_badge" }}</span>
           {{ else }}<span class="uni-badge">{{ i18n "uni_soon" }}</span>{{ end }}
           {{ if .flagship }}<span class="uni-badge uni-badge-flag">{{ i18n "uni_flagship" }}</span>{{ end }}
         </span>

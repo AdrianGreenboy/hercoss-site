@@ -1,0 +1,75 @@
+{{- /* Seat-belt warning: the box from outside (pins only) and, on request, the inside (gates and the internal wire). */ -}}
+<div class="anim" data-anim="seatbelt">
+  <svg viewBox="0 0 760 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_sb_aria" }}">
+    <!-- input wires, outside the box -->
+    <path class="w" data-sig="seat"   d="M150,95 H300"/>
+    <path class="w" data-sig="belt"   d="M150,185 H300"/>
+    <path class="w" data-sig="engine" d="M150,275 H300"/>
+    <!-- output wires to the dashboard -->
+    <path class="w out" data-sig="light" d="M520,120 H620"/>
+    <path class="w out" data-sig="beep"  d="M520,230 H620"/>
+
+    <!-- the inside: drawn first, covered by the lid until "look inside" -->
+    <g class="sb-inside">
+      <rect x="300" y="50" width="220" height="250" rx="6" class="sb-box-in"/>
+      <path class="w" data-sig="seat" d="M300,95 H350 V105 H420"/>
+      <path class="w" data-sig="belt" d="M300,185 H340"/>
+      <path class="g" d="M340,170 L340,200 L366,185 Z"/><circle class="g" cx="371" cy="185" r="5"/>
+      <path class="w" data-sig="nbelt" d="M376,185 H395 V135 H420"/>
+      <path class="g" d="M420,95 H448 A25,25 0 0 1 448,145 H420 Z"/>
+      <text class="gl" x="424" y="124">AND</text>
+      <path class="w" data-sig="u" d="M473,120 H520"/>
+      <path class="w" data-sig="u" d="M500,120 V180 H425 V212 H440"/>
+      <path class="w" data-sig="engine" d="M300,275 H420 V244 H440"/>
+      <path class="g" d="M440,200 H463 A28,28 0 0 1 463,256 H440 Z"/>
+      <text class="gl" x="442" y="233">AND</text>
+      <path class="w" data-sig="beep" d="M491,228 H520"/>
+      <circle class="j" data-sig="u" cx="500" cy="120" r="4.5"/>
+      <text class="sb-int" x="506" y="160">unbuckled</text>
+      <text class="sb-not" x="331" y="214">NOT</text>
+    </g>
+    <!-- the lid: what the rest of the car sees -->
+    <g class="sb-lid">
+      <rect x="300" y="50" width="220" height="250" rx="6" class="sb-box"/>
+      <text class="sb-name" x="410" y="172" text-anchor="middle">seatbelt_warning</text>
+      <text class="sb-sub" x="410" y="194" text-anchor="middle">entity · module</text>
+      <text class="sb-pin" x="308" y="90">seat_occupied</text>
+      <text class="sb-pin" x="308" y="180">belt_fastened</text>
+      <text class="sb-pin" x="308" y="270">engine_on</text>
+      <text class="sb-pin" x="512" y="115" text-anchor="end">warning_light</text>
+      <text class="sb-pin" x="512" y="225" text-anchor="end">buzzer</text>
+    </g>
+    <!-- pins -->
+    <g class="sb-pins">
+      <rect x="294" y="89" width="12" height="12"/><rect x="294" y="179" width="12" height="12"/>
+      <rect x="294" y="269" width="12" height="12"/><rect x="514" y="114" width="12" height="12"/>
+      <rect x="514" y="224" width="12" height="12"/>
+    </g>
+
+    <!-- input switches -->
+    {{- range $i, $s := slice (dict "k" "seat" "y" 70 "l" (i18n "uni_sb_seat") "off" (i18n "uni_sb_empty") "on" (i18n "uni_sb_occupied"))
+                              (dict "k" "belt" "y" 160 "l" (i18n "uni_sb_belt") "off" (i18n "uni_sb_open") "on" (i18n "uni_sb_clicked"))
+                              (dict "k" "engine" "y" 250 "l" (i18n "uni_sb_engine") "off" (i18n "uni_sb_off") "on" (i18n "uni_sb_on")) }}
+    <g class="sw" data-in="{{ $s.k }}" tabindex="0" role="button" aria-label="{{ $s.l }}">
+      <rect x="20" y="{{ $s.y }}" width="130" height="50" rx="6" data-sig="{{ $s.k }}"/>
+      <text x="32" y="{{ add $s.y 20 }}" class="sb-sl">{{ $s.l }}</text>
+      <text x="32" y="{{ add $s.y 40 }}" class="sb-sv" data-txt="{{ $s.k }}" data-v0="{{ $s.off }}" data-v1="{{ $s.on }}">{{ $s.off }}</text>
+    </g>
+    {{- end }}
+
+    <!-- dashboard -->
+    <rect x="620" y="60" width="128" height="230" rx="10" class="sb-dash"/>
+    <circle class="sb-lamp" data-sig="light" cx="684" cy="120" r="26"/>
+    <g class="sb-belt-icon" data-sig="light">
+      <circle cx="684" cy="106" r="6"/><path d="M673,140 V122 Q684,114 695,122 V140"/><path d="M674,118 L694,138" class="sb-strap"/>
+    </g>
+    <text class="sb-dl" x="684" y="166" text-anchor="middle">{{ i18n "uni_sb_light" }}</text>
+    <path class="sb-spk" data-sig="beep" d="M664,222 H676 L690,210 V250 L676,238 H664 Z"/>
+    <path class="sb-wave" data-sig="beep" d="M698,220 Q706,230 698,240 M706,213 Q718,230 706,247"/>
+    <text class="sb-dl" x="684" y="276" text-anchor="middle">{{ i18n "uni_sb_beep" }}</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button secundario" data-inside data-show="{{ i18n "uni_sb_inside" }}" data-hide="{{ i18n "uni_sb_outside" }}">{{ i18n "uni_sb_inside" }}</button>
+    <span class="anim-hint">{{ i18n "uni_sb_hint" }}</span>
+  </p>
+</div>
