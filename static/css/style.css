@@ -980,3 +980,28 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 /* Electronics lesson 10: op-amps */
 .anim .oa-tri { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; stroke-linejoin: round; }
 .anim .oa-pm { font: 700 20px var(--mono); fill: #c8d0da; }
+
+/* lesson 11: CMOS */
+.anim .cm-t line, .anim .cm-t circle { stroke: #59626f; stroke-width: 3; fill: none; transition: stroke .2s; }
+.anim .cm-t .cm-ch { stroke-width: 5; }
+.anim .cm-t.on line, .anim .cm-t.on circle { stroke: #6fcf97; }
+.anim .cm-t.on .cm-ch { filter: drop-shadow(0 0 4px rgba(111,207,151,.6)); }
+.anim .cm-t.part line, .anim .cm-t.part circle { stroke: #e5c15f; }
+.anim .cm-bub { fill: #0f1318 !important; }
+.anim .cm-st { font: 12px var(--mono); fill: #9aa4b2; }
+.anim .cm-t.on .cm-st { fill: #6fcf97; }
+.anim .cm-t.part .cm-st { fill: #e5c15f; }
+.anim .cm-in { font: 700 15px var(--mono); fill: #c8d0da; }
+.anim .cm-rail { stroke: #e5735f; stroke-width: 4; stroke-linecap: round; }
+.anim .cm-net { font: 12px var(--mono); fill: #9aa4b2; }
+.anim .cm-zone0, .anim .cm-zone1 { fill: rgba(91,155,213,.07); }
+.anim .cm-zt { font: 12px var(--mono); fill: #9aa4b2; }
+.anim .cm-vtc { fill: none; stroke: #f2a03d; stroke-width: 3; }
+.anim .cm-idd { fill: none; stroke: #e5735f; stroke-width: 2; stroke-dasharray: 5 4; }
+.anim .cm-dot { fill: #f2a03d; }
+.anim .cm-dot2 { fill: #e5735f; }
+.anim .cm-lg { font: 700 13px var(--mono); }
+.anim .cm-lgv { fill: #f2a03d; } .anim .cm-lgi { fill: #e5735f; }
+.anim .cm-led { fill: #1b2129; stroke: #59626f; stroke-width: 2; transition: fill .2s; }
+.anim .cm-led.lit { fill: #f2a03d; stroke: #f2a03d; filter: drop-shadow(0 0 8px rgba(242,160,61,.8)); }
+.anim .cm-row { fill: rgba(242,160,61,.15); stroke: #f2a03d; stroke-width: 1.5; transition: y .2s; }

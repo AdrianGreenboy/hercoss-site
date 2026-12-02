@@ -1,0 +1,32 @@
+{{- /* The CMOS inverter: a p-channel pull-up and an n-channel pull-down. Move the input and watch which transistor conducts, the transfer curve and the supply current (level-1 models matching cmos.lib). */ -}}
+<div class="anim" data-anim="cmos-inverter" data-ton="{{ i18n "uni_cm_on" }}" data-offt="{{ i18n "uni_cm_off" }}" data-part="{{ i18n "uni_cm_part" }}" data-lo="{{ i18n "uni_ci_lo" }}" data-hi="{{ i18n "uni_ci_hi" }}" data-mid="{{ i18n "uni_ci_mid" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_ci_aria" }}">
+    <line x1="160" y1="40" x2="240" y2="40" class="cm-rail"/><text x="200" y="30" class="sp-v" text-anchor="middle">1.8 V</text>
+    <path class="w" data-wu d="M200,40 V80"/>
+    <g class="cm-t" data-tr="p"><line x1="200" y1="80" x2="200" y2="120" class="cm-ch"/><line x1="190" y1="84" x2="190" y2="116" class="cm-g"/><circle cx="185" cy="100" r="5" class="cm-bub"/><line x1="180" y1="100" x2="164" y2="100" class="cm-g"/><text x="210" y="104" class="cm-st" text-anchor="start" data-st></text></g>
+    <path class="w" data-wu d="M200,120 V165"/>
+    <path class="w" data-wd d="M200,165 V210"/>
+    <g class="cm-t" data-tr="n"><line x1="200" y1="210" x2="200" y2="250" class="cm-ch"/><line x1="190" y1="214" x2="190" y2="246" class="cm-g"/><line x1="190" y1="230" x2="164" y2="230" class="cm-g"/><text x="210" y="234" class="cm-st" text-anchor="start" data-st></text></g>
+    <path class="w" data-wd d="M200,250 V290"/><line x1="182" y1="290" x2="218" y2="290" class="rc-plate"/><line x1="191" y1="297" x2="209" y2="297" class="rc-plate cm-g2"/>
+    <path class="w" data-wo d="M200,165 H300"/><circle cx="300" cy="165" r="6" class="sp-node"/>
+    <text x="300" y="150" class="fl-lbl" text-anchor="middle">{{ i18n "uni_cm_out" }}</text>
+    <text x="300" y="192" class="sp-v" text-anchor="middle" data-cvo></text>
+    <path class="w on" d="M40,165 H140 M140,100 V230 M140,100 H164 M140,230 H164"/><circle cx="140" cy="165" r="4" class="sp-node"/>
+    <text x="40" y="150" class="fl-lbl">{{ i18n "uni_cm_in" }}</text>
+    <text x="40" y="192" class="sp-v" data-cvi></text>
+    <text x="250" y="66" class="fl-lbl" data-cid></text>
+    <!-- transfer curve -->
+    <g transform="translate(420,30)">
+      <rect x="0" y="0" width="340" height="240" class="plot-bg"/>
+      <rect x="0" y="0" width="145" height="240" class="cm-zone0"/><rect x="195" y="0" width="145" height="240" class="cm-zone1"/>
+      <text x="72" y="232" class="cm-zt" text-anchor="middle">{{ i18n "uni_ci_reads0" }}</text><text x="268" y="20" class="cm-zt" text-anchor="middle">{{ i18n "uni_ci_reads1" }}</text>
+      <path data-cidd class="cm-idd"/><path data-cvtc class="cm-vtc"/>
+      <circle r="6" data-cdot class="cm-dot"/><circle r="5" data-cdot2 class="cm-dot2"/>
+      <text x="0" y="258" class="plot-tick">0</text><text x="340" y="258" class="plot-tick" text-anchor="end">1.8 V</text><text x="170" y="258" class="plot-tick" text-anchor="middle">v(in)</text>
+      <text x="-6" y="10" class="plot-tick" text-anchor="end">1.8</text><text x="-6" y="244" class="plot-tick" text-anchor="end">0</text>
+      <text x="8" y="-8" class="cm-lg cm-lgv">v(out)</text><text x="90" y="-8" class="cm-lg cm-lgi">{{ i18n "uni_ci_idd" }}</text>
+    </g>
+  </svg>
+  <p class="anim-bar"><label class="anim-hint oh-slider">V_in <input type="range" min="0" max="1.8" step="0.01" value="0" data-cvin></label></p>
+  <p class="mm-verdict" data-cnote></p>
+</div>

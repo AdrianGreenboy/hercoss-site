@@ -25,7 +25,7 @@
   };
   var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
   function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
-  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db";
+  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db linearize gt uic ic trig targ val rise fall cross deriv";
   var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog), spice: set(KW.spice) };
   var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {}, spice: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1056,6 +1056,81 @@
       }
       root.querySelectorAll("[data-bfm] [data-m]").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; paint(); }); });
       paint();
+    },
+    "cmos-inverter": function (root) {
+      var VDD = 1.8, VT = 0.45, K = 400e-6, LAM = 0.1, vin = 0, D = root.dataset;   // K = Kp·W/L, equal for both (p is twice as wide)
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function ids(vgs, vds) {                                   // level-1, as in ngspice
+        var ov = vgs - VT; if (ov <= 0 || vds <= 0) return 0;
+        return (vds < ov ? K * (ov * vds - vds * vds / 2) : K / 2 * ov * ov) * (1 + LAM * vds);
+      }
+      function solve(vi) {
+        var lo = 0, hi = VDD;
+        for (var i = 0; i < 60; i++) { var vo = (lo + hi) / 2; if (ids(vi, vo) > ids(VDD - vi, VDD - vo)) hi = vo; else lo = vo; }
+        var v = (lo + hi) / 2; return [v, ids(vi, v)];
+      }
+      var W = 340, H = 240, IMAX = 50e-6, vtc = [], idd = [];
+      for (var k = 0; k <= 180; k++) { var r = solve(k / 100); vtc.push((k ? "L" : "M") + (k / 180 * W).toFixed(1) + "," + (H - r[0] / VDD * H).toFixed(1)); idd.push((k ? "L" : "M") + (k / 180 * W).toFixed(1) + "," + (H - r[1] / IMAX * H).toFixed(1)); }
+      root.querySelector("[data-cvtc]").setAttribute("d", vtc.join(""));
+      root.querySelector("[data-cidd]").setAttribute("d", idd.join(""));
+      function state(t, on, full) {
+        var g = root.querySelector('[data-tr="' + t + '"]');
+        g.classList.toggle("on", on); g.classList.toggle("part", on && !full);
+        g.querySelector("[data-st]").textContent = !on ? D.offt : full ? D.ton : D.part;
+      }
+      function paint() {
+        var r = solve(vin), vo = r[0], i = r[1], x = vin / VDD * W;
+        var non = vin > VT, pon = VDD - vin > VT;
+        state("n", non, !pon); state("p", pon, !non);
+        root.querySelectorAll("[data-wu]").forEach(function (w) { w.classList.toggle("on", pon); });
+        root.querySelectorAll("[data-wd]").forEach(function (w) { w.classList.toggle("on", non); });
+        root.querySelector("[data-wo]").classList.toggle("on", vo > 0.9);
+        var d1 = root.querySelector("[data-cdot]"); d1.setAttribute("cx", x); d1.setAttribute("cy", H - vo / VDD * H);
+        var d2 = root.querySelector("[data-cdot2]"); d2.setAttribute("cx", x); d2.setAttribute("cy", H - i / IMAX * H);
+        root.querySelector("[data-cvi]").textContent = num(vin, 2) + " V";
+        root.querySelector("[data-cvo]").textContent = num(vo, 2) + " V";
+        root.querySelector("[data-cid]").textContent = "I = " + num(i * 1e6, 1) + " µA";
+        root.querySelector("[data-cnote]").textContent = vin < 0.77 ? D.lo : vin > 1.03 ? D.hi : D.mid;
+      }
+      root.querySelector("[data-cvin]").addEventListener("input", function (e) { vin = +e.target.value; paint(); });
+      paint();
+    },
+    "cmos-gates": function (root) {
+      var kind = "nand", a = 0, b = 0, D = root.dataset;
+      var OUTY = { nand: 150, nor: 210 };
+      function f(k, x, y) { return k === "nand" ? 1 - (x & y) : 1 - (x | y); }
+      var tt = root.querySelector("[data-gtt]");
+      function table() {
+        tt.innerHTML = "";
+        [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(function (r, i) {
+          [r[0], r[1], f(kind, r[0], r[1])].forEach(function (v, j) {
+            el("text", { x: [0, 50, 110][j], y: 36 + i * 40, class: "ov" }, tt).textContent = v;
+          });
+        });
+      }
+      function paint() {
+        var y = f(kind, a, b), g = root.querySelector('[data-gcfg="' + kind + '"]');
+        root.querySelectorAll("[data-gcfg]").forEach(function (e) { e.style.display = e.dataset.gcfg === kind ? "" : "none"; });
+        var on = { pa: !a, pb: !b, na: !!a, nb: !!b };
+        Object.keys(on).forEach(function (t) {
+          var e = g.querySelector('[data-tr="' + t + '"]'); e.classList.toggle("on", on[t]);
+          e.querySelector("[data-st]").textContent = on[t] ? D.ton : D.offt;
+        });
+        g.querySelector("[data-pu]").classList.toggle("on", !!y);
+        g.querySelector("[data-pd]").classList.toggle("on", !y);
+        g.querySelector("[data-wo]").classList.toggle("on", !!y);
+        var led = root.querySelector("[data-gled]"); led.setAttribute("cx", 400); led.setAttribute("cy", OUTY[kind]); led.classList.toggle("lit", !!y);
+        var t = root.querySelector("[data-gout]"); t.setAttribute("x", 400); t.setAttribute("y", OUTY[kind] + 40); t.textContent = "= " + y;
+        root.querySelector("[data-gname]").textContent = kind.toUpperCase();
+        root.querySelector("[data-grow]").setAttribute("y", 12 + (a * 2 + b) * 40);
+        root.querySelector("[data-gnote]").textContent = y ? D.up : D.dn;
+        root.querySelectorAll("[data-gin]").forEach(function (bt) { var v = bt.dataset.gin === "a" ? a : b; bt.textContent = bt.dataset.gin.toUpperCase() + " = " + v; bt.classList.toggle("secundario", !v); });
+        root.querySelectorAll("[data-gkinds] [data-k]").forEach(function (bt) { bt.classList.toggle("secundario", bt.dataset.k !== kind); });
+      }
+      root.querySelectorAll("[data-gin]").forEach(function (bt) { bt.addEventListener("click", function () { if (bt.dataset.gin === "a") a ^= 1; else b ^= 1; paint(); }); });
+      root.querySelectorAll("[data-gkinds] [data-k]").forEach(function (bt) { bt.addEventListener("click", function () { kind = bt.dataset.k; table(); paint(); }); });
+      table(); paint();
     },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
