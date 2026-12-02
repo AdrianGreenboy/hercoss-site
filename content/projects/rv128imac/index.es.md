@@ -4,7 +4,7 @@ layout: rv128
 weight: 2
 estado: "Funciona en silicio FPGA · Núcleo de procesador del HERCOSS Exxo A1"
 seotitle: "RV128IMAC: núcleo de procesador RISC-V de 128 bits para cómputo espacial — Hercoss"
-summary: "RISC-V de 128 bits, construido desde cero en Europa. Un núcleo funciona como CPU de 128 bits, como CPU de 64 bits o como dos CPUs de 64 bits; un programa de Linux llama a una función en otra CPU en 1.35 µs y calcula hashes con SHA-3 en hardware a 129 MB/s, unas 140× el software, sin driver. Desde el 27 de noviembre, una versión de 17 estaciones de su anillo de núcleos funciona en silicio, con la prioridad de servicio fijada por software en ejecución. Es el procesador en el corazón del HERCOSS Exxo A1."
+summary: "RISC-V de 128 bits, construido desde cero en Europa. Un núcleo funciona como CPU de 128 bits, como CPU de 64 bits o como dos CPUs de 64 bits; un programa de Linux llama a una función en otra CPU en 1.35 µs y calcula hashes con SHA-3 en hardware a 129 MB/s, unas 140× el software, sin driver. Desde el 27 de noviembre, una versión de 17 estaciones de su anillo de núcleos funciona en silicio, con la prioridad de servicio fijada por software en ejecución. Desde el 2 de diciembre el anillo transporta 1.9 veces el tráfico en silicio, y una cuota garantizada fijada por software sigue permitiendo que el núcleo crítico termine entre un 17 y un 20 % antes. Es el procesador en el corazón del HERCOSS Exxo A1."
 datos:
   - "RISC-V de 128 bits"
   - "SHA-3 a 129 MB/s, sin driver"
@@ -14,6 +14,7 @@ datos:
   - "Anillo de 17 estaciones en silicio"
   - "Prioridad fijada por software"
   - "Capacidad adaptativa en silicio: −20 % a plena carga"
+  - "1.9× tráfico en silicio, trabajo crítico −17 a −20 %"
 ---
 
 {{< stats >}}
@@ -28,6 +29,92 @@ El anillo de núcleos y las innovaciones de esta página están en proceso de
 patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 2 de diciembre: el doble de tráfico, y el núcleo crítico sigue llegando primero {#guaranteed}
+
+**Medido en silicio: el anillo de núcleos de HERCOSS ahora transporta casi el
+doble de tráfico, y el núcleo crítico sigue terminando su trabajo entre un 17 y
+un 20 % antes. Un solo ajuste decide qué parte del anillo tiene garantizada ese
+núcleo.**
+
+{{< stats >}}
+{{< stat "1.9×" "mensajes por ciclo de reloj en el mismo anillo, con cada estación enviando tan rápido como puede" >}}
+{{< stat "−17 %" "tiempo del trabajo del procesador a plena carga con una cuota garantizada fijada por software; −20 % con una cuota mayor" >}}
+{{< stat "−36 %" "frente a hace tres semanas, con el anillo saturado: 10.16 → 6.49 millones de ciclos" >}}
+{{< stat "0" "errores en 9 a 14 millones de mensajes por corrida, cada uno comprobado" >}}
+{{< /stats >}}
+
+Una interconexión compartida suele obligar a elegir. Si se ajusta para el
+rendimiento, el único núcleo que no puede esperar recibe lo que sobra. Si se
+ajusta para ese núcleo, todos los demás van más lentos.
+
+**Este paso elimina casi toda esa elección.** La capacidad del anillo casi se
+duplicó, y eso ayuda a todas las estaciones. Además, el software del sistema
+puede dar a una estación una **cuota garantizada** del anillo, en ejecución, y
+retirársela. Un ordenador de una nave podría garantizar su cuota al núcleo de
+control de actitud durante una maniobra y liberarla después, sin cambiar el
+hardware ni reiniciar, mientras los datos de la carga útil siguen fluyendo al
+doble del ritmo anterior. Es un enfoque que no hemos visto en otra parte.
+
+### La capacidad sola no era la victoria
+
+{{< fig "rv-guarantee.es.svg" "El mismo trabajo SHA-3 de 1 MiB en el mismo anillo de 15 estaciones a plena carga. Sin cuota garantizada, la capacidad extra se la llevaron las estaciones ocupadas; con ella, el trabajo es más rápido que antes mientras el anillo transporta 1.9 veces el tráfico. Silicio, prototipo FPGA a 60 MHz." >}}
+
+| En silicio, anillo de 15 estaciones, 60 MHz, plena carga | Tiempo del trabajo | Tráfico por ciclo | Mensajes comprobados |
+|---|---|---|---|
+| Hace dos días (resultado del 30 de noviembre) | 8.13 M ciclos | 1.0× | 6.0 M, 0 errores |
+| Nueva capacidad, sin cuota garantizada | 10.40 M (+28 %) | 1.9× | 14.4 M, 0 errores |
+| Nueva capacidad, **cuota garantizada** | **6.75 M (−17 %)** | **1.9×** | 9.4 M, 0 errores |
+| Nueva capacidad, cuota garantizada mayor | **6.49 M (−20 %)** | 1.9× | 9.0 M, 0 errores |
+| Anillo en reposo, antes y ahora | 5.36 M ambos | | |
+
+- **No escondemos la fila del medio.** Con el doble de capacidad y sin
+  garantía, los vecinos ocupados se la llevaron toda y el núcleo crítico fue un
+  28 % más lento. También lo medimos en el chip. El resultado es la
+  combinación.
+- **Un ajuste, la misma imagen del chip.** La cuota garantizada se activa con
+  un registro en una misma imagen de la FPGA, así que la comparación tiene una
+  sola variable.
+- **No cuesta nada en reposo.** Con el anillo en reposo, el trabajo tarda
+  5,361,259 ciclos con las nuevas capacidades y 5,361,230 sin ellas: 29 ciclos
+  de diferencia en 5.4 millones.
+- **Pequeño.** Unas 200 celdas lógicas por estación, un 2 % del prototipo.
+
+**Tres semanas en una línea:** sin ninguna de las funciones adaptativas del
+anillo, el mismo trabajo tardaba 10.16 millones de ciclos con el anillo
+saturado; con todas tarda 6.49 millones (un 36 % menos) mientras el anillo
+transporta 1.9 veces el tráfico. A plena carga, el trabajo está ahora a un 21 %
+de su tiempo en reposo; antes estaba a un 52 %.
+
+### La simulación decía 23 %, el silicio dice 17 %
+
+La simulación predijo un 23 % con la cuota garantizada; el silicio da un 17 %.
+Misma dirección, menor tamaño. La diferencia aún no está explicada y queda
+registrada como punto abierto. **Publicamos el 17.**
+
+{{< detalle "Cómo se verificó y qué queda abierto" >}}
+- Simulación exacta al ciclo, comprobada instrucción por instrucción contra un
+  modelo de referencia, antes de cualquier síntesis para el chip.
+- 18 fallos inyectados a propósito en la lógica de control de flujo, uno a uno:
+  los 18 detectados.
+- 18 configuraciones de estrés del anillo solo, incluida una en la que todas
+  las estaciones reciben una cuota garantizada a la vez, más de lo que el
+  anillo puede cumplir: va más lento, nunca se bloquea.
+- En silicio, 9 a 14 millones de mensajes por corrida, cada uno verificado:
+  enviados = recibidos, cero errores, en todas las corridas.
+- **Aún no hecho:** una prueba de equidad específica para la lógica de la cuota
+  garantizada. Es el siguiente punto de verificación.
+{{< /detalle >}}
+
+**Alcance, con honestidad:** prototipo FPGA con un núcleo de procesador real,
+el acelerador SHA-3 y 13 estaciones de tráfico que se autoverifican; no 16
+núcleos reales ni un ASIC. La carga es un peor caso deliberado, con cada
+estación de tráfico enviando tan rápido como puede; las cargas reales son más
+ligeras, y ahí la ganancia para el núcleo crítico es menor (nula con el anillo
+en reposo). "1.9×" es una proporción entre corridas medidas de la misma forma.
+Esta síntesis tiene el margen de tiempo más justo de la serie, aunque se
+cumple; el límite está en el núcleo del procesador, no en el anillo, y no se
+afirma una frecuencia de reloj mayor.
 
 ## Nuevo, 30 de noviembre: predicho 19 %, medido 20 %, en silicio {#adaptive}
 
@@ -524,7 +611,7 @@ detectar.
 | Modo dual | Dos hilos de hardware de 64 bits en una ruta de datos de 128 bits |
 | Motor SHA-3 | Keccak-f[1600], una ronda por ciclo; todas las variantes SHA-3 y SHAKE; ~8,000 LUT |
 
-## Avance en noviembre de 2026
+## Avance en noviembre y diciembre de 2026
 
 | Fecha | Hito |
 |---|---|
@@ -542,6 +629,8 @@ detectar.
 | 25 nov | Anillo de núcleos rediseñado para 64 hilos de hardware: nueva versión 2,900 celdas lógicas más pequeña, timing cumplido |
 | 26 nov | **Anillo de 16 estaciones a plena carga en simulación**: núcleos reales, cero divergencias, cada estación con su turno garantizado |
 | 27 nov | **Anillo de 17 estaciones en silicio a plena carga**: ~9 M de mensajes por corrida, 0 errores; prioridad de servicio fijada por software, trabajo crítico un 36 % antes |
+| 30 nov | Capacidad adaptativa en silicio: predicho 19 %, medido 20 % a plena carga |
+| 2 dic | **1.9× el tráfico en el mismo anillo**; una cuota garantizada fijada por software: trabajo crítico entre un 17 y un 20 % antes, 0 errores en hasta 14 M de mensajes por corrida |
 
 ## Siguiente: de 17 estaciones al A1
 
@@ -552,6 +641,9 @@ silicio; los siguientes pasos:
 
 1. **Pruebas de resistencia de horas** del anillo de 17 estaciones, con cada
    mensaje revisado.
+2. **Una prueba de equidad específica para la cuota garantizada**, el
+   siguiente punto de verificación, y una explicación de la diferencia entre el
+   23 % simulado y el 17 % medido.
 2. **Ajustes de prioridad con cargas de software reales**, no solo con el peor
    caso a propósito.
 3. **Más núcleos reales en el anillo**, en un dispositivo más grande que la

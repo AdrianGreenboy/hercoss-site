@@ -4,7 +4,7 @@ layout: rv128
 weight: 2
 estado: "Running on FPGA silicon · Processor core of the HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-bit RISC-V processor core for space computing — Hercoss"
-summary: "128-bit RISC-V, built from scratch in Europe. One core runs as a 128-bit CPU, a 64-bit CPU or two 64-bit CPUs; a Linux program calls a function on another CPU in 1.35 µs, and hashes with hardware SHA-3 at 129 MB/s, about 140× software, with no driver. Since 27 November a 17-station version of its core fabric runs on silicon, with service priority set by software at run time. It is the processor at the heart of the HERCOSS Exxo A1."
+summary: "128-bit RISC-V, built from scratch in Europe. One core runs as a 128-bit CPU, a 64-bit CPU or two 64-bit CPUs; a Linux program calls a function on another CPU in 1.35 µs, and hashes with hardware SHA-3 at 129 MB/s, about 140× software, with no driver. Since 27 November a 17-station version of its core fabric runs on silicon, with service priority set by software at run time. Since 2 December the fabric carries 1.9 times the traffic on silicon, and a guaranteed share set by software still lets the critical core finish 17 to 20 % sooner. It is the processor at the heart of the HERCOSS Exxo A1."
 datos:
   - "128-bit RISC-V"
   - "SHA-3 at 129 MB/s, no driver"
@@ -14,6 +14,7 @@ datos:
   - "17-station ring on silicon"
   - "Priority set by software"
   - "Adaptive capacity on silicon: −20 % under full load"
+  - "1.9× traffic on silicon, critical job −17 to −20 %"
 ---
 
 {{< stats >}}
@@ -28,6 +29,90 @@ The core fabric and the innovations on this page are in the patent process.
 This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
+
+## New on 2 December: twice the traffic, and the critical core still gets there first {#guaranteed}
+
+**Measured on silicon: the HERCOSS core fabric now carries almost twice the
+traffic, and the critical core still finishes its job 17 to 20 % sooner. One
+setting decides how much of the fabric that core is guaranteed.**
+
+{{< stats >}}
+{{< stat "1.9×" "messages per clock cycle on the same ring, every station sending as fast as it can" >}}
+{{< stat "−17 %" "time for the processor's job under full load with a guaranteed share set by software; −20 % with a larger share" >}}
+{{< stat "−36 %" "against three weeks ago on a saturated ring: 10.16 → 6.49 million cycles" >}}
+{{< stat "0" "errors in 9 to 14 million messages per run, every one checked" >}}
+{{< /stats >}}
+
+A shared interconnect usually forces a choice. Tune it for throughput and the
+one core that must not wait gets whatever is left. Tune it for that core and
+everyone else slows down.
+
+**This step removes most of that choice.** The fabric's capacity roughly
+doubled, which helps every station. On top of that, system software can give a
+station a **guaranteed share** of the fabric, at run time, and take it back. A
+spacecraft computer could guarantee the attitude-control core its share during
+a manoeuvre and release it afterwards, with no hardware change and no reboot,
+while payload data keeps flowing at twice the old rate. It is an approach we
+have not seen elsewhere.
+
+### Capacity alone was not the win
+
+{{< fig "rv-guarantee.svg" "The same 1 MiB SHA-3 job on the same 15-station ring under full load. Without a guaranteed share the extra capacity went to the busy stations; with it, the job is faster than before while the ring carries 1.9 times the traffic. Silicon, FPGA prototype at 60 MHz." >}}
+
+| On silicon, 15-station ring, 60 MHz, full load | Job time | Traffic per cycle | Messages checked |
+|---|---|---|---|
+| Two days ago (30 November result) | 8.13 M cycles | 1.0× | 6.0 M, 0 errors |
+| New capacity, no guaranteed share | 10.40 M (+28 %) | 1.9× | 14.4 M, 0 errors |
+| New capacity, **guaranteed share** | **6.75 M (−17 %)** | **1.9×** | 9.4 M, 0 errors |
+| New capacity, larger guaranteed share | **6.49 M (−20 %)** | 1.9× | 9.0 M, 0 errors |
+| Idle ring, old and new | 5.36 M both | | |
+
+- **We do not hide the middle row.** With double the capacity and no
+  guarantee, the busy neighbours took all of it and the critical core got
+  28 % slower. We measured that on the chip too. The result is the
+  combination.
+- **One setting, same chip image.** The guaranteed share is switched by a
+  register on one and the same FPGA image, so the comparison has a single
+  variable.
+- **It costs nothing when idle.** On an idle ring the job takes 5,361,259
+  cycles with the new capabilities and 5,361,230 without: 29 cycles apart in
+  5.4 million.
+- **Small.** About 200 logic cells per station, 2 % of the prototype.
+
+**Three weeks in one line:** with none of the fabric's adaptive features the
+same job took 10.16 million cycles on a saturated ring; with all of them it
+takes 6.49 million (36 % less) while the ring carries 1.9 times the traffic.
+Under full load the job is now within 21 % of its idle time; it used to be
+52 % away.
+
+### Simulation said 23 %, silicon says 17 %
+
+Simulation predicted 23 % for the guaranteed-share setting; silicon gives 17 %.
+Same direction, smaller size. The difference is not explained yet and is
+recorded as an open item. **We publish the 17.**
+
+{{< detalle "How it was verified, and what is still open" >}}
+- Cycle-accurate simulation, checked instruction by instruction against a
+  reference model, before any chip build.
+- 18 deliberately injected faults in the flow-control logic, one at a time:
+  all 18 caught.
+- 18 stress configurations of the ring alone, including one where every
+  station is given a guaranteed share at once, more than the ring can honour:
+  it slows down, it never locks up.
+- On silicon, 9 to 14 million messages per run, every one verified:
+  sent = received, zero errors, in every run.
+- **Not yet done:** a dedicated fairness test for the guaranteed-share logic.
+  It is the next verification item.
+{{< /detalle >}}
+
+**Scope, honestly:** FPGA prototype with one real processor core, the SHA-3
+accelerator and 13 self-checking traffic stations, not 16 real cores and not an
+ASIC. The load is a deliberate worst case, every traffic station sending as fast
+as it can; real workloads are lighter, and there the gain for the critical core
+is smaller (nothing on an idle ring). "1.9×" is a ratio between runs measured
+the same way. This build has the tightest timing margin of the series, still
+met; the limit is in the processor core, not in the fabric, and no higher clock
+speed is claimed.
 
 ## New on 30 November: predicted 19 %, measured 20 %, on silicon {#adaptive}
 
@@ -507,7 +592,7 @@ one was fixed, and each one now has a test that would catch it again.
 | Dual mode | Two 64-bit hardware threads on one 128-bit datapath |
 | SHA-3 engine | Keccak-f[1600], one round per clock; all SHA-3 and SHAKE variants; ~8,000 LUTs |
 
-## Progress in November 2026
+## Progress, November and December 2026
 
 | Date | Milestone |
 |---|---|
@@ -525,6 +610,8 @@ one was fixed, and each one now has a test that would catch it again.
 | 25 Nov | Core fabric re-engineered for 64 hardware threads: new build 2,900 logic cells smaller, timing met |
 | 26 Nov | **16-station ring at full load in simulation**: real cores, zero divergences, every station guaranteed its turn |
 | 27 Nov | **17-station ring on silicon at full load**: ~9 M messages per run, 0 errors; service priority set by software, critical job 36 % sooner |
+| 30 Nov | Adaptive capacity on silicon: predicted 19 %, measured 20 % under full load |
+| 2 Dec | **1.9× the traffic on the same ring**; a guaranteed share set by software: critical job 17 to 20 % sooner, 0 errors in up to 14 M messages per run |
 
 ## Next: from 17 stations to the A1
 
@@ -534,6 +621,9 @@ memory and I/O. The full-length ring now runs on silicon; the next steps:
 
 1. **Hours-long soak runs** of the 17-station ring, with every message
    checked.
+2. **A dedicated fairness test for the guaranteed share**, the next
+   verification item, and an explanation for the gap between the simulated
+   23 % and the measured 17 %.
 2. **Priority settings under real software workloads**, not only the
    deliberate worst case.
 3. **More real cores on the ring**, on a larger device than today's board,

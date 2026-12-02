@@ -4,7 +4,7 @@ layout: rv128
 weight: 2
 estado: "Läuft auf FPGA-Silizium · Prozessorkern des HERCOSS Exxo A1"
 seotitle: "RV128IMAC: 128-Bit-RISC-V-Prozessorkern für Raumfahrt-Computing — Hercoss"
-summary: "128-Bit-RISC-V, von Grund auf in Europa gebaut. Ein Kern läuft als 128-Bit-CPU, als 64-Bit-CPU oder als zwei 64-Bit-CPUs; ein Linux-Programm ruft in 1,35 µs eine Funktion auf einer anderen CPU auf und hasht mit SHA-3 in Hardware mit 129 MB/s, etwa 140× Software, ohne Treiber. Seit dem 27. November läuft eine Version seines Kern-Rings mit 17 Stationen auf Silizium, mit einer Dienstpriorität, die Software zur Laufzeit festlegt. Er ist der Prozessor im Herzen des HERCOSS Exxo A1."
+summary: "128-Bit-RISC-V, von Grund auf in Europa gebaut. Ein Kern läuft als 128-Bit-CPU, als 64-Bit-CPU oder als zwei 64-Bit-CPUs; ein Linux-Programm ruft in 1,35 µs eine Funktion auf einer anderen CPU auf und hasht mit SHA-3 in Hardware mit 129 MB/s, etwa 140× Software, ohne Treiber. Seit dem 27. November läuft eine Version seines Kern-Rings mit 17 Stationen auf Silizium, mit einer Dienstpriorität, die Software zur Laufzeit festlegt. Seit dem 2. Dezember trägt der Ring auf Silizium den 1,9-fachen Verkehr, und ein per Software garantierter Anteil lässt den kritischen Kern trotzdem 17 bis 20 % früher fertig werden. Er ist der Prozessor im Herzen des HERCOSS Exxo A1."
 datos:
   - "128-Bit-RISC-V"
   - "SHA-3 mit 129 MB/s, ohne Treiber"
@@ -14,6 +14,7 @@ datos:
   - "Ring mit 17 Stationen auf Silizium"
   - "Priorität per Software"
   - "Adaptive Kapazität auf Silizium: −20 % unter Volllast"
+  - "1,9× Verkehr auf Silizium, kritischer Job −17 bis −20 %"
 ---
 
 {{< stats >}}
@@ -28,6 +29,94 @@ Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
 Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
+
+## Neu am 2. Dezember: doppelter Verkehr, und der kritische Kern ist trotzdem zuerst fertig {#guaranteed}
+
+**Auf Silizium gemessen: Der HERCOSS-Kern-Ring trägt jetzt fast den doppelten
+Verkehr, und der kritische Kern beendet seinen Job trotzdem 17 bis 20 %
+früher. Eine einzige Einstellung bestimmt, wie viel des Rings diesem Kern
+garantiert ist.**
+
+{{< stats >}}
+{{< stat "1,9×" "Nachrichten pro Takt auf demselben Ring, jede Station sendet so schnell sie kann" >}}
+{{< stat "−17 %" "Jobdauer des Prozessors unter Volllast mit einem per Software garantierten Anteil; −20 % mit einem größeren Anteil" >}}
+{{< stat "−36 %" "gegenüber vor drei Wochen auf gesättigtem Ring: 10,16 → 6,49 Millionen Takte" >}}
+{{< stat "0" "Fehler in 9 bis 14 Millionen Nachrichten pro Lauf, jede geprüft" >}}
+{{< /stats >}}
+
+Eine geteilte Verbindungsstruktur zwingt meist zu einer Wahl. Optimiert man sie
+auf Durchsatz, bekommt der eine Kern, der nicht warten darf, nur den Rest.
+Optimiert man sie für diesen Kern, werden alle anderen langsamer.
+
+**Dieser Schritt hebt den größten Teil dieser Wahl auf.** Die Kapazität des
+Rings hat sich ungefähr verdoppelt, das hilft jeder Station. Zusätzlich kann
+die Systemsoftware einer Station zur Laufzeit einen **garantierten Anteil** des
+Rings geben und ihn wieder zurücknehmen. Ein Raumfahrzeugrechner könnte dem
+Lageregelungskern während eines Manövers seinen Anteil garantieren und ihn
+danach freigeben, ohne Hardwareänderung und ohne Neustart, während die
+Nutzlastdaten mit der doppelten Rate weiterfließen. Es ist ein Ansatz, den wir
+anderswo nicht gesehen haben.
+
+### Kapazität allein war nicht der Gewinn
+
+{{< fig "rv-guarantee.de.svg" "Derselbe 1-MiB-SHA-3-Job auf demselben Ring mit 15 Stationen unter Volllast. Ohne garantierten Anteil ging die zusätzliche Kapazität an die beschäftigten Stationen; mit ihm ist der Job schneller als zuvor, während der Ring den 1,9-fachen Verkehr trägt. Silizium, FPGA-Prototyp mit 60 MHz." >}}
+
+| Auf Silizium, Ring mit 15 Stationen, 60 MHz, Volllast | Jobdauer | Verkehr pro Takt | Geprüfte Nachrichten |
+|---|---|---|---|
+| Vor zwei Tagen (Ergebnis vom 30. November) | 8,13 Mio. Takte | 1,0× | 6,0 Mio., 0 Fehler |
+| Neue Kapazität, ohne garantierten Anteil | 10,40 Mio. (+28 %) | 1,9× | 14,4 Mio., 0 Fehler |
+| Neue Kapazität, **garantierter Anteil** | **6,75 Mio. (−17 %)** | **1,9×** | 9,4 Mio., 0 Fehler |
+| Neue Kapazität, größerer garantierter Anteil | **6,49 Mio. (−20 %)** | 1,9× | 9,0 Mio., 0 Fehler |
+| Ruhender Ring, alt und neu | jeweils 5,36 Mio. | | |
+
+- **Wir verstecken die mittlere Zeile nicht.** Mit doppelter Kapazität und
+  ohne Garantie nahmen die beschäftigten Nachbarn alles, und der kritische Kern
+  wurde 28 % langsamer. Auch das haben wir auf dem Chip gemessen. Das Ergebnis
+  ist die Kombination.
+- **Eine Einstellung, dasselbe Chip-Image.** Der garantierte Anteil wird über
+  ein Register auf ein und demselben FPGA-Image geschaltet; der Vergleich hat
+  also nur eine Variable.
+- **Im Leerlauf kostet es nichts.** Auf einem ruhenden Ring braucht der Job mit
+  den neuen Fähigkeiten 5.361.259 Takte und ohne sie 5.361.230: 29 Takte
+  Unterschied bei 5,4 Millionen.
+- **Klein.** Etwa 200 Logikzellen pro Station, 2 % des Prototyps.
+
+**Drei Wochen in einer Zeile:** Ohne die adaptiven Funktionen des Rings
+brauchte derselbe Job auf gesättigtem Ring 10,16 Millionen Takte; mit allen
+braucht er 6,49 Millionen (36 % weniger), während der Ring den 1,9-fachen
+Verkehr trägt. Unter Volllast liegt der Job jetzt nur noch 21 % über seiner
+Leerlaufzeit; früher waren es 52 %.
+
+### Die Simulation sagte 23 %, das Silizium sagt 17 %
+
+Die Simulation hatte für den garantierten Anteil 23 % vorhergesagt; das
+Silizium liefert 17 %. Gleiche Richtung, kleinerer Betrag. Der Unterschied ist
+noch nicht erklärt und als offener Punkt festgehalten. **Wir veröffentlichen
+die 17.**
+
+{{< detalle "Wie es verifiziert wurde und was noch offen ist" >}}
+- Taktgenaue Simulation, Befehl für Befehl gegen ein Referenzmodell geprüft,
+  vor jedem Chip-Build.
+- 18 absichtlich eingebaute Fehler in der Flusssteuerung, einer nach dem
+  anderen: alle 18 erkannt.
+- 18 Stresskonfigurationen nur des Rings, darunter eine, in der jede Station
+  gleichzeitig einen garantierten Anteil bekommt, mehr als der Ring erfüllen
+  kann: Er wird langsamer, blockiert aber nie.
+- Auf Silizium 9 bis 14 Millionen Nachrichten pro Lauf, jede verifiziert:
+  gesendet = empfangen, null Fehler, in jedem Lauf.
+- **Noch nicht erledigt:** ein eigener Fairness-Test für die Logik des
+  garantierten Anteils. Er ist der nächste Verifikationspunkt.
+{{< /detalle >}}
+
+**Umfang, ehrlich gesagt:** FPGA-Prototyp mit einem echten Prozessorkern, dem
+SHA-3-Beschleuniger und 13 selbstprüfenden Verkehrsstationen, nicht 16 echte
+Kerne und kein ASIC. Die Last ist ein bewusster Worst Case, jede
+Verkehrsstation sendet so schnell sie kann; echte Lasten sind leichter, und
+dort ist der Gewinn für den kritischen Kern kleiner (im Leerlauf null). „1,9×“
+ist ein Verhältnis zwischen gleich gemessenen Läufen. Dieser Build hat die
+knappste Timing-Reserve der Serie, sie wird aber eingehalten; die Grenze liegt
+im Prozessorkern, nicht im Ring, und eine höhere Taktfrequenz wird nicht
+behauptet.
 
 ## Neu am 30. November: 19 % vorhergesagt, 20 % gemessen, auf Silizium {#adaptive}
 
@@ -528,7 +617,7 @@ gibt es jetzt einen Test, der ihn wieder erkennen würde.
 | Dual-Modus | Zwei 64-Bit-Hardware-Threads auf einem 128-Bit-Datenpfad |
 | SHA-3-Engine | Keccak-f[1600], eine Runde pro Takt; alle SHA-3- und SHAKE-Varianten; ~8.000 LUTs |
 
-## Fortschritt im November 2026
+## Fortschritt im November und Dezember 2026
 
 | Datum | Meilenstein |
 |---|---|
@@ -546,6 +635,8 @@ gibt es jetzt einen Test, der ihn wieder erkennen würde.
 | 25. Nov. | Kern-Ring für 64 Hardware-Threads umgebaut: neuer Build 2.900 Logikzellen kleiner, Timing erfüllt |
 | 26. Nov. | **Ring mit 16 Stationen unter Volllast in der Simulation**: echte Kerne, null Abweichungen, jede Station kommt garantiert an die Reihe |
 | 27. Nov. | **Ring mit 17 Stationen auf Silizium unter Volllast**: ~9 Mio. Nachrichten pro Lauf, 0 Fehler; Dienstpriorität per Software, kritische Aufgabe 36 % früher |
+| 30. Nov. | Adaptive Kapazität auf Silizium: 19 % vorhergesagt, 20 % unter Volllast gemessen |
+| 2. Dez. | **1,9-facher Verkehr auf demselben Ring**; ein per Software garantierter Anteil: kritischer Job 17 bis 20 % früher, 0 Fehler in bis zu 14 Mio. Nachrichten pro Lauf |
 
 ## Als Nächstes: von 17 Stationen zum A1
 
@@ -556,6 +647,9 @@ Schritte:
 
 1. **Stundenlange Dauertests** des Rings mit 17 Stationen, mit Prüfung jeder
    Nachricht.
+2. **Ein eigener Fairness-Test für den garantierten Anteil**, der nächste
+   Verifikationspunkt, und eine Erklärung für den Abstand zwischen den
+   simulierten 23 % und den gemessenen 17 %.
 2. **Prioritätseinstellungen unter realen Software-Lasten**, nicht nur im
    absichtlichen Worst Case.
 3. **Mehr echte Kerne auf dem Ring**, auf einem größeren Baustein als dem
