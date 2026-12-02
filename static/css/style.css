@@ -1043,3 +1043,20 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .bc-w.m { stroke: #f2a03d; }
 .anim .bc-w.s { stroke: #6fcf97; }
 .anim .bc-bit { font: 12px var(--mono); fill: #9aa4b2; }
+
+/* lesson 15: PCB design */
+.anim .rp-plane { fill: rgba(111,207,151,.07); stroke: #3a4350; stroke-width: 1.5; }
+.anim .rp-slot { fill: #0f1318; stroke: #e5735f; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.anim .rp-loop { fill: rgba(229,115,95,.18); stroke: none; }
+.anim .rp-ret { fill: none; stroke: #6fcf97; stroke-width: 4; stroke-dasharray: 10 6; stroke-linecap: round; }
+.anim .rp-trace { fill: none; stroke: #f2a03d; stroke-width: 6; stroke-linejoin: round; }
+.anim .rp-chip { fill: #151a21; stroke: #c8d0da; stroke-width: 2; }
+.anim .rp-via { fill: #0f1318; stroke: #6fcf97; stroke-width: 3; }
+.anim .rp-lgr { fill: #6fcf97; }
+.anim .su-core { fill: rgba(200,180,120,.18); }
+.anim .su-prepreg { fill: rgba(200,180,120,.08); }
+.anim .su-cu { stroke: none; }
+.anim .su-sig { fill: #f2a03d; } .anim .su-gnd { fill: #6fcf97; } .anim .su-pwr { fill: #e5735f; } .anim .su-mix { fill: #c8a060; }
+.anim .su-lbl { font: 700 13px var(--mono); }
+.anim .su-tsig { fill: #f2a03d; } .anim .su-tgnd { fill: #6fcf97; } .anim .su-tpwr { fill: #e5735f; } .anim .su-tmix { fill: #c8a060; }
+.anim .tw-bar { fill: #c87533; stroke: #f2a03d; stroke-width: 1; }

@@ -1,0 +1,26 @@
+{{- /* A trace-width calculator after IPC-2221: the width a copper trace needs for a current and an allowed temperature rise, and what that trace then costs in resistance, voltage and heat. */ -}}
+<div class="anim" data-anim="trace-width" data-ok="{{ i18n "uni_tw_ok" }}" data-warn="{{ i18n "uni_tw_warn" }}">
+  <svg viewBox="0 0 820 250" class="anim-svg" role="img" aria-label="{{ i18n "uni_tw_aria" }}">
+    <rect x="40" y="30" width="740" height="110" class="plot-bg"/>
+    <rect data-twbar class="tw-bar" x="60" y="60" height="40"/>
+    <text x="60" y="52" class="plot-tick" data-twscale></text>
+    <g transform="translate(40,175)">
+      <text class="ol">{{ i18n "uni_tw_width" }}</text><text y="28" class="ov" data-tww></text>
+      <text x="190" class="ol">{{ i18n "uni_tw_res" }}</text><text x="190" y="28" class="ov" data-twr></text>
+      <text x="370" class="ol">{{ i18n "uni_tw_drop" }}</text><text x="370" y="28" class="ov" data-twv></text>
+      <text x="550" class="ol">{{ i18n "uni_tw_heat" }}</text><text x="550" y="28" class="ov" data-twp></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">I <input type="range" min="0.1" max="10" step="0.1" value="2" data-twi></label><span class="anim-hint" data-twiv></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_tw_len" }} <input type="range" min="1" max="50" step="1" value="10" data-twl></label><span class="anim-hint" data-twlv></span>
+  </p>
+  <p class="anim-bar">
+    <span class="anim-hint">ΔT</span>
+    <span class="fl-seg" data-twdts><button type="button" class="button secundario" data-v="10">10 °C</button><button type="button" class="button" data-v="20">20 °C</button><button type="button" class="button secundario" data-v="40">40 °C</button></span>
+    <span class="anim-hint">Cu</span>
+    <span class="fl-seg" data-twozs><button type="button" class="button secundario" data-v="0.5">½ oz</button><button type="button" class="button" data-v="1">1 oz</button><button type="button" class="button secundario" data-v="2">2 oz</button></span>
+    <span class="fl-seg" data-twlays><button type="button" class="button" data-v="ext">{{ i18n "uni_tw_ext" }}</button><button type="button" class="button secundario" data-v="int">{{ i18n "uni_tw_int" }}</button></span>
+  </p>
+  <p class="mm-verdict" data-twnote></p>
+</div>

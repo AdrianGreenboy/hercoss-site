@@ -1459,6 +1459,103 @@
       root.querySelectorAll("[data-bckinds] [data-k]").forEach(function (b) { b.addEventListener("click", function () { stopAuto(); kind = b.dataset.k; step = -1; paint(); }); });
       paint();
     },
+    "return-path": function (root) {
+      var lf = 1, cut = false, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var SIG = [[150, 120], [400, 120], [400, 230], [640, 230]];
+      var HF = [[680, 280], [646, 236], [406, 236], [406, 126], [150, 126], [110, 170]];
+      var HFS = [[680, 280], [646, 236], [600, 262], [560, 279], [520, 282], [480, 279], [440, 262], [406, 236], [406, 126], [150, 126], [110, 170]];
+      var DC = [[680, 280], [110, 170]];
+      var DCS = [[680, 280], [520, 282], [110, 170]];
+      function resample(P, n) {
+        var L = [0]; for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+        var out = [], tot = L[L.length - 1], j = 0;
+        for (var k = 0; k < n; k++) {
+          var d = tot * k / (n - 1); while (j < P.length - 2 && L[j + 1] < d) j++;
+          var u = (d - L[j]) / (L[j + 1] - L[j] || 1); out.push([P[j][0] + u * (P[j + 1][0] - P[j][0]), P[j][1] + u * (P[j + 1][1] - P[j][1])]);
+        }
+        return out;
+      }
+      function paint() {
+        var w = Math.max(0, Math.min(1, (lf - 3) / 3)), a = resample(cut ? DCS : DC, 80), b = resample(cut ? HFS : HF, 80), R = [];
+        for (var k = 0; k < 80; k++) R.push([a[k][0] + w * (b[k][0] - a[k][0]), a[k][1] + w * (b[k][1] - a[k][1])]);
+        root.querySelector("[data-rpret]").setAttribute("d", R.map(function (p, k) { return (k ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(""));
+        var poly = SIG.concat(R);
+        root.querySelector("[data-rploop]").setAttribute("points", poly.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "));
+        var A = 0; for (var i = 0; i < poly.length; i++) { var p = poly[i], q = poly[(i + 1) % poly.length]; A += p[0] * q[1] - q[0] * p[1]; }
+        var mm2 = Math.abs(A) / 2 * Math.pow(100 / 740, 2);
+        root.querySelector("[data-rpread]").textContent = D.area + " ≈ " + num(mm2 / 100, mm2 < 100 ? 2 : 1) + " cm²";
+        root.querySelector("[data-rpslot]").style.display = cut ? "" : "none";
+        var f = Math.pow(10, lf), u = ["Hz", "kHz", "MHz", "GHz"], e = Math.min(3, Math.floor(lf / 3));
+        root.querySelector("[data-rpfv]").textContent = num(f / Math.pow(1000, e), f / Math.pow(1000, e) < 10 ? 1 : 0) + " " + u[e];
+        root.querySelector("[data-rpnote]").textContent = lf < 3.5 ? D.dc : lf < 5.5 ? D.mid : cut ? D.slot : D.hf;
+      }
+      root.querySelector("[data-rpf]").addEventListener("input", function (e) { lf = +e.target.value; paint(); });
+      root.querySelector("[data-rpcut]").addEventListener("change", function (e) { cut = e.target.checked; paint(); });
+      paint();
+    },
+    "stackup": function (root) {
+      var kind = "2", D = root.dataset;
+      var S = {
+        "2": ["mix", "core", "mix"],
+        "4": ["sig", "prepreg", "gnd", "core", "pwr", "prepreg", "sig"],
+        "4b": ["sig", "prepreg", "gnd", "core", "gnd", "prepreg", "sig"],
+        "6": ["sig", "prepreg", "gnd", "core", "sig", "prepreg", "pwr", "core", "gnd", "prepreg", "sig"],
+        "8": ["sig", "prepreg", "gnd", "core", "sig", "prepreg", "gnd", "core", "pwr", "prepreg", "sig", "core", "gnd", "prepreg", "sig"]
+      };
+      function paint() {
+        var L = S[kind], g = root.querySelector("[data-sulayers]"); g.innerHTML = "";
+        var hCu = 10, hD = kind === "2" ? 150 : (280 - L.filter(function (x) { return x !== "core" && x !== "prepreg"; }).length * hCu) / L.filter(function (x) { return x === "core" || x === "prepreg"; }).length;
+        var y = 25, n = 0;
+        L.forEach(function (t) {
+          if (t === "core" || t === "prepreg") {
+            el("rect", { x: 60, y: y, width: 470, height: hD, class: "su-" + t }, g);
+            el("text", { x: 295, y: y + hD / 2 + 4, class: "plot-tick", "text-anchor": "middle" }, g).textContent = D[t];
+            y += hD;
+          } else {
+            n++;
+            el("rect", { x: 60, y: y, width: 470, height: hCu, class: "su-cu su-" + t }, g);
+            el("text", { x: 550, y: y + hCu / 2 + 5, class: "su-lbl su-t" + t }, g).textContent = "L" + n + "  " + D[t];
+            y += hCu;
+          }
+        });
+        root.querySelector("[data-sunote]").textContent = D["n" + kind];
+        root.querySelectorAll("[data-sukinds] [data-k]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.k !== kind); });
+      }
+      root.querySelectorAll("[data-sukinds] [data-k]").forEach(function (b) { b.addEventListener("click", function () { kind = b.dataset.k; paint(); }); });
+      paint();
+    },
+    "trace-width": function (root) {
+      var I = 2, len = 10, dT = 20, oz = 1, lay = "ext", D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function paint() {
+        var k = lay === "ext" ? 0.048 : 0.024, tmil = 1.378 * oz;
+        var A = Math.pow(I / (k * Math.pow(dT, 0.44)), 1 / 0.725);          // mil^2
+        var wmil = A / tmil, wmm = wmil * 0.0254, tm = tmil * 25.4e-6;
+        var R = 1.72e-8 * (len / 100) / (wmm / 1000 * tm), V = R * I, P = R * I * I;
+        var px = Math.min(700, Math.max(2, wmm * 60));
+        var bar = root.querySelector("[data-twbar]"); bar.setAttribute("width", 700); bar.setAttribute("height", Math.min(70, Math.max(2, wmm * 12))); bar.setAttribute("y", 85 - Math.min(70, Math.max(2, wmm * 12)) / 2);
+        root.querySelector("[data-twscale]").textContent = "1 mm = 12 px · " + num(wmm, 2) + " mm";
+        root.querySelector("[data-tww]").textContent = num(wmm, wmm < 1 ? 2 : 1) + " mm (" + Math.round(wmil) + " mil)";
+        root.querySelector("[data-twr]").textContent = R < 1 ? num(R * 1000, 0) + " mΩ" : num(R, 2) + " Ω";
+        root.querySelector("[data-twv]").textContent = V < 1 ? num(V * 1000, 0) + " mV" : num(V, 2) + " V";
+        root.querySelector("[data-twp]").textContent = P < 1 ? num(P * 1000, 0) + " mW" : num(P, 2) + " W";
+        root.querySelector("[data-twiv]").textContent = num(I, 1) + " A";
+        root.querySelector("[data-twlv]").textContent = len + " cm";
+        root.querySelector("[data-twnote]").textContent = V > 0.1 ? D.warn.replace("{v}", num(V * 1000, 0)) : D.ok;
+        [["[data-twdts]", dT], ["[data-twozs]", oz], ["[data-twlays]", lay]].forEach(function (q) {
+          root.querySelectorAll(q[0] + " [data-v]").forEach(function (b) { b.classList.toggle("secundario", String(b.dataset.v) !== String(q[1])); });
+        });
+      }
+      root.querySelector("[data-twi]").addEventListener("input", function (e) { I = +e.target.value; paint(); });
+      root.querySelector("[data-twl]").addEventListener("input", function (e) { len = +e.target.value; paint(); });
+      root.querySelectorAll("[data-twdts] [data-v]").forEach(function (b) { b.addEventListener("click", function () { dT = +b.dataset.v; paint(); }); });
+      root.querySelectorAll("[data-twozs] [data-v]").forEach(function (b) { b.addEventListener("click", function () { oz = +b.dataset.v; paint(); }); });
+      root.querySelectorAll("[data-twlays] [data-v]").forEach(function (b) { b.addEventListener("click", function () { lay = b.dataset.v; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

@@ -1,0 +1,17 @@
+{{- /* PCB stackups in cross-section: 2, 4, 6 and 8 layers, with what each copper layer carries. Every signal layer should sit next to a solid reference plane. */ -}}
+<div class="anim" data-anim="stackup" data-sig="{{ i18n "uni_su_sig" }}" data-gnd="{{ i18n "uni_su_gnd" }}" data-pwr="{{ i18n "uni_su_pwr" }}" data-mix="{{ i18n "uni_su_mix" }}" data-core="{{ i18n "uni_su_core" }}" data-prepreg="{{ i18n "uni_su_prepreg" }}"
+  data-n2="{{ i18n "uni_su_n2" }}" data-n4="{{ i18n "uni_su_n4" }}" data-n4b="{{ i18n "uni_su_n4b" }}" data-n6="{{ i18n "uni_su_n6" }}" data-n8="{{ i18n "uni_su_n8" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_su_aria" }}">
+    <g data-sulayers></g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-sukinds>
+      <button type="button" class="button" data-k="2">{{ i18n "uni_su_b2" }}</button>
+      <button type="button" class="button secundario" data-k="4">{{ i18n "uni_su_b4" }}</button>
+      <button type="button" class="button secundario" data-k="4b">{{ i18n "uni_su_b4b" }}</button>
+      <button type="button" class="button secundario" data-k="6">{{ i18n "uni_su_b6" }}</button>
+      <button type="button" class="button secundario" data-k="8">{{ i18n "uni_su_b8" }}</button>
+    </span>
+  </p>
+  <p class="mm-verdict" data-sunote></p>
+</div>

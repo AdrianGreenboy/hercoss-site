@@ -1,0 +1,23 @@
+{{- /* Top view of a board: a signal trace from a driver to a receiver over a ground plane. Where does the return current flow? At DC, the shortest way; at high frequency, right under the trace. A slot in the plane forces a detour and a large loop. */ -}}
+<div class="anim" data-anim="return-path" data-dc="{{ i18n "uni_rp_dc" }}" data-mid="{{ i18n "uni_rp_mid" }}" data-hf="{{ i18n "uni_rp_hf" }}" data-slot="{{ i18n "uni_rp_slot" }}" data-area="{{ i18n "uni_rp_area" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_rp_aria" }}">
+    <rect x="40" y="30" width="740" height="260" rx="8" class="rp-plane"/>
+    <text x="50" y="48" class="plot-tick">{{ i18n "uni_rp_plane" }}</text>
+    <rect x="512" y="38" width="16" height="232" class="rp-slot" data-rpslot/>
+    <polygon data-rploop class="rp-loop"/>
+    <path data-rpret class="rp-ret"/>
+    <path d="M150,120 H400 V230 H640" class="rp-trace"/>
+    <rect x="70" y="95" width="80" height="60" rx="5" class="rp-chip"/><text x="110" y="130" class="fl-lbl" text-anchor="middle">{{ i18n "uni_rp_drv" }}</text>
+    <rect x="640" y="205" width="80" height="60" rx="5" class="rp-chip"/><text x="680" y="240" class="fl-lbl" text-anchor="middle">{{ i18n "uni_rp_rcv" }}</text>
+    <circle cx="110" cy="170" r="6" class="rp-via"/><circle cx="680" cy="280" r="6" class="rp-via"/>
+    <text x="300" y="112" class="cm-lg fs-lgs">{{ i18n "uni_rp_sig" }}</text>
+    <text x="40" y="318" class="cm-lg rp-lgr">{{ i18n "uni_rp_ret" }}</text>
+    <text x="780" y="318" class="sp-v" text-anchor="end" data-rpread></text>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">f <input type="range" min="1" max="9" step="0.05" value="1" data-rpf></label>
+    <span class="anim-hint" data-rpfv></span>
+    <label class="anim-hint"><input type="checkbox" data-rpcut> {{ i18n "uni_rp_cut" }}</label>
+  </p>
+  <p class="mm-verdict" data-rpnote></p>
+</div>
