@@ -879,6 +879,58 @@
       root.querySelectorAll("[data-lgis] [data-i]").forEach(function (b) { b.addEventListener("click", function () { I = +b.dataset.i; paint(); }); });
       paint();
     },
+    "bjt-switch": function (root) {
+      var vin = 3.3, Rb = 1000, B = 200, VCC = 12, RL = 120;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function paint() {
+        var ib = Math.max(0, (vin - 0.7) / Rb), isat = (VCC - 0.15) / RL, ic = Math.min(B * ib, isat);
+        var vce = VCC - ic * RL, P = vce * ic, region = ib < 1e-7 ? "cut" : (B * ib < isat ? "act" : "sat");
+        root.querySelector("[data-bvin]").textContent = num(vin, 2) + " V";
+        root.querySelector("[data-brb]").textContent = Rb >= 1000 ? Rb / 1000 + " kΩ" : Rb + " Ω";
+        root.querySelector("[data-bib]").textContent = "I_B = " + (ib * 1000 < 0.1 ? num(ib * 1e6, 0) + " µA" : num(ib * 1000, 2) + " mA");
+        root.querySelector("[data-bic]").textContent = num(ic * 1000, 1) + " mA";
+        root.querySelector("[data-bvce]").textContent = num(vce, 2) + " V";
+        root.querySelector("[data-bp]").textContent = num(P * 1000, 0) + " mW";
+        root.querySelector("[data-bbeta]").textContent = ib > 1e-7 ? num(ic / ib, 0) : "—";
+        var g = root.querySelector("[data-lglow]"); g.style.fill = "#f7d26a"; g.style.opacity = Math.pow(ic / isat, 2);
+        root.querySelector("[data-lfil]").classList.toggle("on", ic > 0.005);
+        root.querySelector("[data-bjheat]").style.fill = "rgba(229,115,95," + Math.min(0.85, P / 0.3) + ")";
+        root.querySelectorAll("[data-bjc]").forEach(function (w) { w.classList.toggle("on", ic > 0.001); });
+        root.querySelectorAll("[data-bjb]").forEach(function (w) { w.classList.toggle("on", ib > 1e-7); });
+        root.querySelector("[data-bnote]").textContent = root.dataset[region];
+        root.querySelectorAll("[data-brs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== Rb); });
+      }
+      root.querySelector("[data-bvs]").addEventListener("input", function (e) { vin = +e.target.value; paint(); });
+      root.querySelectorAll("[data-brs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { Rb = +b.dataset.r; paint(); }); });
+      paint();
+    },
+    "bjt-amp": function (root) {
+      var bias = 2.05, amp = 0.1, N = 300;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function vc(vb) { var ve = Math.max(0, vb - 0.65), c = 12 - ve / 1000 * 4700, fl = ve + 0.2; return [Math.min(12, Math.max(c, fl)), ve, c < fl, ve <= 0]; }
+      function paint() {
+        var pin = [], pout = [], mx = -1, mn = 99, top = 0, bot = 0;
+        for (var i = 0; i <= N; i++) {
+          var t = i / N * 3, x = i / N * 700, v = amp * Math.sin(2 * Math.PI * t), r = vc(bias + v);
+          pin.push((i ? "L" : "M") + x.toFixed(1) + "," + (35 - v / 1.4 * 32).toFixed(1));
+          pout.push((i ? "L" : "M") + x.toFixed(1) + "," + (190 - r[0] / 12 * 190).toFixed(1));
+          mx = Math.max(mx, r[0]); mn = Math.min(mn, r[0]); if (r[2]) bot = 1; if (r[3]) top = 1;
+        }
+        root.querySelector("[data-bain]").setAttribute("d", pin.join(""));
+        root.querySelector("[data-baout]").setAttribute("d", pout.join(""));
+        var q = vc(bias), yq = 190 - q[0] / 12 * 190, yf = 190 - (q[1] + 0.2) / 12 * 190;
+        var ql = root.querySelector("[data-baq]"); ql.setAttribute("y1", yq); ql.setAttribute("y2", yq);
+        var fl = root.querySelector("[data-bafloor]"); fl.setAttribute("y1", yf); fl.setAttribute("y2", yf);
+        root.querySelector("[data-bainl]").textContent = "±" + num(amp * 1000, 0) + " mV";
+        root.querySelector("[data-bagain]").textContent = amp > 0 ? (root.dataset.gl || "gain") + " " + num((mx - mn) / (2 * amp), 1) : "";
+        root.querySelector("[data-banote]").textContent = top ? root.dataset.top : (bot ? root.dataset.bot : root.dataset.ok);
+      }
+      root.querySelector("[data-babias]").addEventListener("input", function (e) { bias = +e.target.value; paint(); });
+      root.querySelector("[data-baamp]").addEventListener("input", function (e) { amp = +e.target.value; paint(); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

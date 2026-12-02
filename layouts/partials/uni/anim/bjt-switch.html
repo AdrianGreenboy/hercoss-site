@@ -1,0 +1,41 @@
+{{- /* An NPN transistor switches a 12 V lamp from a 3.3 V microcontroller pin. Choose the base resistor and the pin voltage: off, half-on (hot), or fully on. */ -}}
+<div class="anim" data-anim="bjt-switch" data-cut="{{ i18n "uni_bj_cut" }}" data-act="{{ i18n "uni_bj_act" }}" data-sat="{{ i18n "uni_bj_sat" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_bj_aria" }}">
+    <text x="440" y="24" class="oh-v" text-anchor="middle">+12 V</text>
+    <path class="w" data-bjc d="M440,32 V50"/>
+    <circle cx="440" cy="80" r="44" class="di-glow" data-lglow/>
+    <circle cx="440" cy="80" r="28" class="fl-bulb"/><path d="M440,52 V62 L430,72 L450,80 L430,88 L440,98 V108" class="fl-fil" data-lfil/>
+    <text x="482" y="84" class="fl-lbl">{{ i18n "uni_fl_lamp" }} 120 Ω</text>
+    <path class="w" data-bjc d="M440,108 V150"/>
+    <!-- NPN -->
+    <circle cx="420" cy="190" r="34" class="bj-body" data-bjheat/>
+    <line x1="404" y1="168" x2="404" y2="212" class="bj-base"/>
+    <path class="w" data-bjc d="M404,180 L440,158 V150"/>
+    <path class="w" data-bjc d="M404,200 L440,222 V290"/>
+    <path d="M440,222 L426,220 L434,210 Z" class="bj-arrow"/>
+    <text x="448" y="160" class="fl-lbl">C</text><text x="448" y="230" class="fl-lbl">E</text><text x="380" y="176" class="fl-lbl">B</text>
+    <line x1="400" y1="290" x2="480" y2="290" class="rc-plate"/>
+    <!-- base drive -->
+    <rect x="40" y="160" width="110" height="60" rx="6" class="bj-mcu"/>
+    <text x="95" y="186" class="fl-lbl" text-anchor="middle">{{ i18n "uni_bj_pin" }}</text>
+    <text x="95" y="208" class="sp-v" text-anchor="middle" data-bvin>3.3 V</text>
+    <path class="w" data-bjb d="M150,190 H230"/>
+    <path class="oh-res" d="M230,190 L238,190 L245,178 L259,202 L273,178 L287,202 L301,178 L308,190 L316,190"/>
+    <text x="273" y="170" class="sp-r" text-anchor="middle" data-brb>1 kΩ</text>
+    <path class="w" data-bjb d="M316,190 H404"/>
+    <text x="300" y="226" class="sp-i" text-anchor="middle" data-bib></text>
+    <!-- readouts -->
+    <g transform="translate(600,40)">
+      <text class="ol">I_C</text><text y="26" class="ov" data-bic></text>
+      <text y="66" class="ol">V_CE</text><text y="92" class="ov" data-bvce></text>
+      <text y="132" class="ol">{{ i18n "uni_bj_heat" }}</text><text y="158" class="ov" data-bp></text>
+      <text y="198" class="ol">β = I_C / I_B</text><text y="224" class="ov" data-bbeta></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_bj_pin" }}: <input type="range" min="0" max="3.3" step="0.05" value="3.3" data-bvs></label>
+    <span class="anim-hint">R_B</span>
+    <span class="fl-seg" data-brs><button type="button" class="button" data-r="1000">1 kΩ</button><button type="button" class="button secundario" data-r="10000">10 kΩ</button><button type="button" class="button secundario" data-r="100000">100 kΩ</button></span>
+  </p>
+  <p class="mm-verdict" data-bnote></p>
+</div>

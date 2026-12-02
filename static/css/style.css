@@ -961,3 +961,8 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .br-out { fill: none; stroke: #f2a03d; stroke-width: 3; }
 .anim .lg-box { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
 .anim .lg-heat { fill: #e5735f; opacity: 0; filter: blur(6px); transition: opacity .2s; }
+/* Electronics lesson 8: BJT */
+.anim .bj-body { fill: rgba(229,115,95,0); stroke: #c8d0da; stroke-width: 2.5; transition: fill .2s; }
+.anim .bj-base { stroke: #c8d0da; stroke-width: 5; }
+.anim .bj-arrow { fill: #c8d0da; }
+.anim .bj-mcu { fill: #151a21; stroke: #5b9bd5; stroke-width: 2; }

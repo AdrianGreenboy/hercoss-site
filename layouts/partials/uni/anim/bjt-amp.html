@@ -1,0 +1,28 @@
+{{- /* Common-emitter amplifier: the input wiggle at the base and the collector voltage, with the bias point and the clipping limits. */ -}}
+<div class="anim" data-anim="bjt-amp" data-gl="{{ i18n "uni_ba_gain" }}" data-ok="{{ i18n "uni_ba_ok" }}" data-top="{{ i18n "uni_ba_top" }}" data-bot="{{ i18n "uni_ba_bot" }}">
+  <svg viewBox="0 0 820 320" class="anim-svg" role="img" aria-label="{{ i18n "uni_ba_aria" }}">
+    <g transform="translate(70,20)">
+      <rect width="700" height="70" class="oh-plot"/>
+      <line x1="0" x2="700" y1="35" y2="35" class="oh-grid"/>
+      <path data-bain class="br-in" d=""/>
+      <text x="-8" y="40" class="oh-tick" text-anchor="end">v(in)</text>
+      <text x="694" y="16" class="oh-tick" text-anchor="end" data-bainl></text>
+    </g>
+    <g transform="translate(70,110)">
+      <rect width="700" height="190" class="oh-plot"/>
+      <line x1="0" x2="700" y1="0" y2="0" class="bs-mark"/>
+      <line x1="0" x2="700" y1="0" y2="0" class="bs-mark" data-bafloor/>
+      <line x1="0" x2="700" y1="0" y2="0" class="rc-tau" data-baq/>
+      <path data-baout class="br-out" d=""/>
+      <text x="-8" y="6" class="oh-tick" text-anchor="end">12 V</text>
+      <text x="-8" y="194" class="oh-tick" text-anchor="end">0 V</text>
+      <text x="694" y="30" class="oh-tick" text-anchor="end">v(collector)</text>
+      <text x="694" y="182" class="sp-i" text-anchor="end" data-bagain></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_ba_bias" }} <input type="range" min="1" max="4" step="0.05" value="2.05" data-babias></label>
+    <label class="anim-hint oh-slider">{{ i18n "uni_ba_amp" }} <input type="range" min="0" max="1.4" step="0.02" value="0.1" data-baamp></label>
+  </p>
+  <p class="mm-verdict" data-banote></p>
+</div>
