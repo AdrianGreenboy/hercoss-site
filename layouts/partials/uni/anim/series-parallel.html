@@ -1,0 +1,54 @@
+{{- /* Series and parallel: the same two resistors connected two ways, with the voltages, the currents and Kirchhoff's two laws. */ -}}
+<div class="anim" data-anim="series-parallel" data-kvl="{{ i18n "uni_sp_kvl" }}" data-kcl="{{ i18n "uni_sp_kcl" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_sp_aria" }}">
+    <g class="fl-bat"><rect x="34" y="110" width="72" height="120" rx="8"/>
+      <text x="70" y="134" class="fl-pm" text-anchor="middle">+</text><text x="70" y="222" class="fl-pm" text-anchor="middle">−</text>
+      <text x="70" y="178" class="oh-v" text-anchor="middle">12 V</text></g>
+    <!-- series -->
+    <g data-show="series">
+      <path class="w on" d="M70,110 V60 H240"/><path class="w on" d="M340,60 H440"/><path class="w on" d="M540,60 H600 V290 H70 V230"/>
+      <path class="oh-res" d="M240,60 L250,60 L258,46 L274,74 L290,46 L306,74 L322,46 L330,60 L340,60"/>
+      <path class="oh-res" d="M440,60 L450,60 L458,46 L474,74 L490,46 L506,74 L522,46 L530,60 L540,60"/>
+      <text x="290" y="30" class="sp-r" text-anchor="middle" data-rl="1">R1</text>
+      <text x="490" y="30" class="sp-r" text-anchor="middle" data-rl="2">R2</text>
+      <text x="290" y="106" class="sp-v" text-anchor="middle" data-sv1></text>
+      <text x="490" y="106" class="sp-v" text-anchor="middle" data-sv2></text>
+      <text x="590" y="180" class="sp-i" text-anchor="end" data-si></text>
+    </g>
+    <!-- parallel -->
+    <g data-show="parallel">
+      <path class="w on" d="M70,110 V60 H500"/><path class="w on" d="M330,60 V120"/><path class="w on" d="M330,200 V290"/>
+      <path class="w on" d="M500,60 V120"/><path class="w on" d="M500,200 V290"/><path class="w on" d="M500,290 H70 V230"/>
+      <path class="oh-res" d="M330,120 L330,130 L316,138 L344,150 L316,162 L344,174 L316,186 L330,194 L330,200"/>
+      <path class="oh-res" d="M500,120 L500,130 L486,138 L514,150 L486,162 L514,174 L486,186 L500,194 L500,200"/>
+      <circle cx="330" cy="60" r="6" class="sp-node"/><circle cx="330" cy="290" r="6" class="sp-node"/>
+      <text x="338" y="48" class="fl-lbl">{{ i18n "uni_sp_node" }} a</text>
+      <text x="290" y="164" class="sp-r" text-anchor="end" data-rl="1">R1</text>
+      <text x="460" y="164" class="sp-r" text-anchor="end" data-rl="2">R2</text>
+      <text x="180" y="48" class="sp-i" text-anchor="middle" data-pi></text>
+      <text x="342" y="250" class="sp-i" data-pi1></text>
+      <text x="512" y="250" class="sp-i" data-pi2></text>
+    </g>
+    <!-- readouts -->
+    <g transform="translate(640,40)">
+      <text class="ol" y="0">{{ i18n "uni_sp_total" }}</text>
+      <text class="ov" y="26" data-rt></text>
+      <text class="ol" y="66">{{ i18n "uni_fl_current" }}</text>
+      <text class="ov" y="92" data-it></text>
+      <text class="ol fl-note" y="138" data-lawname></text>
+      <text class="sp-law" y="162" data-law1></text>
+      <text class="sp-law" y="184" data-law2></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-mode>
+      <button type="button" class="button" data-m="series">{{ i18n "uni_sp_series" }}</button>
+      <button type="button" class="button secundario" data-m="parallel">{{ i18n "uni_sp_parallel" }}</button>
+    </span>
+    <span class="anim-hint">R1</span>
+    <span class="fl-seg" data-pick="1">{{ range slice "1000" "2000" "3000" "6000" }}<button type="button" class="button secundario" data-r="{{ . }}">{{ div (int .) 1000 }} kΩ</button>{{ end }}</span>
+    <span class="anim-hint">R2</span>
+    <span class="fl-seg" data-pick="2">{{ range slice "1000" "2000" "3000" "6000" }}<button type="button" class="button secundario" data-r="{{ . }}">{{ div (int .) 1000 }} kΩ</button>{{ end }}</span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_sp_hint" }}</span></p>
+</div>

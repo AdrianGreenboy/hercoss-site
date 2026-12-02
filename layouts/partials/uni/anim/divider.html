@@ -1,0 +1,46 @@
+{{- /* Voltage divider: a 10 kΩ potentiometer across 10 V, its wiper feeding a voltmeter, and an optional load. */ -}}
+<div class="anim" data-anim="divider" data-ideal="{{ i18n "uni_dv_ideal" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_dv_aria" }}">
+    <g class="fl-bat"><rect x="34" y="110" width="72" height="120" rx="8"/>
+      <text x="70" y="134" class="fl-pm" text-anchor="middle">+</text><text x="70" y="222" class="fl-pm" text-anchor="middle">−</text>
+      <text x="70" y="178" class="oh-v" text-anchor="middle">10 V</text></g>
+    <path class="w on" d="M70,110 V40 H260 V60"/><path class="w on" d="M260,280 V300 H70 V230"/>
+    <rect x="244" y="60" width="32" height="220" rx="4" class="dv-pot"/>
+    <rect x="248" y="64" width="24" height="0" class="dv-top" data-topfill/>
+    <text x="232" y="110" class="sp-r" text-anchor="end" data-r1>R1</text>
+    <text x="232" y="250" class="sp-r" text-anchor="end" data-r2>R2</text>
+    <!-- wiper -->
+    <g data-wiper><path d="M310,0 L282,0" class="dv-arrow"/><path d="M290,-7 L280,0 L290,7 Z" class="dv-head"/>
+      <path class="w on" d="M310,0 H420"/><circle cx="420" cy="0" r="6" class="sp-node"/></g>
+    <path class="w on" data-outv d="M420,170 V170"/>
+    <!-- load -->
+    <g data-loadg>
+      <path class="w on" d="M560,170 V200"/>
+      <path class="oh-res" d="M560,200 L560,210 L546,218 L574,230 L546,242 L574,254 L546,266 L560,274 L560,280"/>
+      <path class="w on" d="M560,280 V300 H260"/>
+      <text x="584" y="244" class="sp-r" data-lname></text>
+    </g>
+    <path class="w on" d="M420,170 H620"/>
+    <text x="430" y="200" class="fl-lbl">out</text>
+    <!-- meter -->
+    <g transform="translate(620,60)">
+      <rect width="170" height="150" rx="12" class="vs-meter"/>
+      <rect x="16" y="18" width="138" height="56" rx="4" class="vs-lcd"/>
+      <text x="146" y="58" text-anchor="end" class="vs-read" data-vout>5.00</text>
+      <text x="150" y="70" text-anchor="end" class="vs-unit">V</text>
+      <text x="85" y="104" text-anchor="middle" class="fl-lbl" data-videal></text>
+      <text x="85" y="128" text-anchor="middle" class="dv-loss" data-vloss></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_dv_pos" }} <input type="range" min="0" max="100" step="1" value="50" data-pos></label>
+    <span class="anim-hint">{{ i18n "uni_dv_load" }}</span>
+    <span class="fl-seg" data-loads>
+      <button type="button" class="button" data-l="0">{{ i18n "uni_dv_none" }}</button>
+      <button type="button" class="button secundario" data-l="100000">100 kΩ</button>
+      <button type="button" class="button secundario" data-l="10000">10 kΩ</button>
+      <button type="button" class="button secundario" data-l="1000">1 kΩ</button>
+    </span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_dv_hint" }}</span></p>
+</div>

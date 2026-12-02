@@ -907,3 +907,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .cc-band:focus rect, .anim .cc-band:hover rect { stroke: #fff; stroke-width: 2; }
 .anim .cc-lbl { font: 12px var(--mono); fill: #9aa4b2; }
 .anim .cc-val { font: 700 24px var(--mono); fill: #f2a03d; }
+/* Electronics lesson 3: series/parallel and divider */
+.anim .sp-r { font: 700 14px var(--mono); fill: var(--text); }
+.anim .sp-v { font: 700 14px var(--mono); fill: #f2a03d; }
+.anim .sp-i { font: 700 14px var(--mono); fill: #6fcf97; }
+.anim .sp-node { fill: #f2a03d; }
+.anim .sp-law { font: 700 14px var(--mono); fill: #e6e9ee; }
+.anim .dv-pot { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .dv-top { fill: rgba(242,160,61,.18); }
+.anim .dv-arrow { stroke: #f2a03d; stroke-width: 4; }
+.anim .dv-head { fill: #f2a03d; }
+.anim .dv-loss { font: 700 13px var(--mono); fill: #e5735f; }

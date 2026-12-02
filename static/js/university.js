@@ -502,6 +502,74 @@
       });
       paint();
     },
+    "series-parallel": function (root) {
+      var mode = "series", R = { 1: 1000, 2: 2000 }, V = 12;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function kO(r) { return r >= 1000 ? String(+(r / 1000).toFixed(2)).replace(".", dec) + " kΩ" : Math.round(r) + " Ω"; }
+      function mA(i) { return num(i * 1000, 2) + " mA"; }
+      var law = root.querySelector("[data-lawname]");
+      function paint() {
+        root.querySelectorAll("[data-show]").forEach(function (g) { g.style.display = g.dataset.show === mode ? "" : "none"; });
+        root.querySelectorAll("[data-rl]").forEach(function (t) { t.textContent = "R" + t.dataset.rl + " = " + kO(R[t.dataset.rl]); });
+        var Rt, It;
+        if (mode === "series") {
+          Rt = R[1] + R[2]; It = V / Rt;
+          var v1 = It * R[1], v2 = It * R[2];
+          root.querySelector("[data-sv1]").textContent = "V1 = " + num(v1, 2) + " V";
+          root.querySelector("[data-sv2]").textContent = "V2 = " + num(v2, 2) + " V";
+          root.querySelector("[data-si]").textContent = "I = " + mA(It);
+          law.textContent = root.dataset.kvl || "KVL";
+          root.querySelector("[data-law1]").textContent = "12 V = V1 + V2";
+          root.querySelector("[data-law2]").textContent = "12 = " + num(v1, 2) + " + " + num(v2, 2);
+        } else {
+          Rt = R[1] * R[2] / (R[1] + R[2]); It = V / Rt;
+          var i1 = V / R[1], i2 = V / R[2];
+          root.querySelector("[data-pi]").textContent = "I = " + mA(It);
+          root.querySelector("[data-pi1]").textContent = "I1 = " + mA(i1);
+          root.querySelector("[data-pi2]").textContent = "I2 = " + mA(i2);
+          law.textContent = root.dataset.kcl || "KCL";
+          root.querySelector("[data-law1]").textContent = "I = I1 + I2";
+          root.querySelector("[data-law2]").textContent = num(It * 1000, 2) + " = " + num(i1 * 1000, 2) + " + " + num(i2 * 1000, 2);
+        }
+        root.querySelector("[data-rt]").textContent = kO(Rt);
+        root.querySelector("[data-it]").textContent = mA(It);
+        root.querySelectorAll("[data-mode] [data-m]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.m !== mode); });
+        [1, 2].forEach(function (k) {
+          root.querySelectorAll('[data-pick="' + k + '"] [data-r]').forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== R[k]); });
+        });
+      }
+      root.querySelectorAll("[data-mode] [data-m]").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; paint(); }); });
+      root.querySelectorAll("[data-pick] [data-r]").forEach(function (b) {
+        b.addEventListener("click", function () { R[b.parentNode.dataset.pick] = +b.dataset.r; paint(); });
+      });
+      paint();
+    },
+    "divider": function (root) {
+      var a = 0.5, RL = 0, VIN = 10, RT = 10000;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function kO(r) { return r >= 1000 ? num(r / 1000, r % 1000 ? 1 : 0) + " kΩ" : Math.round(r) + " Ω"; }
+      function paint() {
+        var r2 = a * RT, r1 = RT - r2, rp = RL ? (r2 * RL) / (r2 + RL || 1) : r2;
+        var vout = r1 + rp > 0 ? VIN * rp / (r1 + rp) : 0, ideal = VIN * a;
+        var y = 280 - a * 220;
+        root.querySelector("[data-wiper]").setAttribute("transform", "translate(0," + y + ")");
+        root.querySelector("[data-topfill]").setAttribute("height", Math.max(0, y - 64));
+        root.querySelector("[data-outv]").setAttribute("d", "M420," + y + " V170");
+        root.querySelector("[data-r1]").textContent = "R1 = " + kO(r1);
+        root.querySelector("[data-r2]").textContent = "R2 = " + kO(r2);
+        root.querySelector("[data-vout]").textContent = num(vout, 2);
+        root.querySelector("[data-videal]").textContent = (root.dataset.ideal || "ideal") + ": " + num(ideal, 2) + " V";
+        root.querySelector("[data-vloss]").textContent = RL && ideal - vout > 0.005 ? "−" + num(ideal - vout, 2) + " V" : "";
+        root.querySelector("[data-loadg]").style.display = RL ? "" : "none";
+        root.querySelector("[data-lname]").textContent = RL ? "R_load = " + kO(RL) : "";
+        root.querySelectorAll("[data-loads] [data-l]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.l !== RL); });
+      }
+      root.querySelector("[data-pos]").addEventListener("input", function (e) { a = +e.target.value / 100; paint(); });
+      root.querySelectorAll("[data-loads] [data-l]").forEach(function (b) { b.addEventListener("click", function () { RL = +b.dataset.l; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");
