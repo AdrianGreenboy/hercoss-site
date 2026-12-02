@@ -819,3 +819,61 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .ph-flag { fill: #151a21; stroke: #3a4350; }
 .anim .ph-flag.on { fill: #3a2a10; stroke: #ffc233; }
 .anim .ph-flagt { font: 700 11px var(--mono); fill: #c8d0da; pointer-events: none; }
+
+/* University: analog plots from ngspice, electronics course levels */
+.plot { border: 1px solid var(--line); background: #06080b; margin: 0 12px 14px; }
+.plot-readout { font: 12px var(--mono); color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: pre; overflow-x: auto; min-height: 1.5em; }
+.plot-svg { display: block; width: 100%; height: auto; }
+.plot-bg { fill: #0a0d12; }
+.plot-grid { stroke: #1b222c; stroke-width: 1; }
+.plot-tick { font: 11px var(--mono); fill: #7d8896; }
+.plot-name { font: 12px var(--mono); font-weight: 700; }
+.plot-line { fill: none; stroke-width: 2; }
+.uni-lvl-semiconductors { --lvl: #e5c07b; }
+.uni-lvl-systems { --lvl: #5b9bd5; }
+/* Electronics lesson 1: flashlight and voltage stairs */
+.anim .fl-bat rect { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .fl-plate { stroke: #c8d0da; stroke-width: 4; }
+.anim .fl-short { stroke-width: 8; }
+.anim .fl-pm { font: 700 18px var(--mono); fill: #c8d0da; }
+.anim .fl-vbat { font: 700 16px var(--mono); fill: #f2a03d; }
+.anim .fl-hit { fill: transparent; stroke: none; }
+.anim .fl-switch .fl-hit { fill: transparent !important; stroke: none !important; }
+.anim .fl-pin { fill: #c8d0da; }
+.anim .fl-lever { stroke: #c8d0da; stroke-width: 5; stroke-linecap: round; transition: all .2s; }
+.anim .fl-lbl { font: 13px var(--mono); fill: var(--muted); }
+.anim .fl-bulb { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .fl-glow { fill: #f7d26a; filter: blur(10px); opacity: 0; transition: opacity .3s; }
+.anim .fl-fil { fill: none; stroke: #59626f; stroke-width: 2.5; transition: stroke .3s; }
+.anim .fl-fil.on { stroke: #fff3c4; }
+.anim .fl-dot { fill: #5b9bd5; }
+.anim.fl-elec .fl-dot { fill: #b48ead; }
+.anim .fl-small { font-size: 14px; }
+.anim .fl-note { font-size: 12px; }
+.fl-seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.fl-seg .button { padding: 4px 10px; min-width: 0; }
+.anim .vs-levels line { stroke: #1f2630; stroke-dasharray: 4 5; }
+.anim .vs-levels text { font: 12px var(--mono); fill: #7d8896; }
+.anim .vs-cell rect { fill: #151a21; stroke: #c8d0da; stroke-width: 2; }
+.anim .vs-cl { font: 700 13px var(--mono); fill: #c8d0da; }
+.anim .vs-cv { font: 12px var(--mono); fill: #f2a03d; }
+.anim .vs-lamp { fill: #2a2412; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .vs-fil { stroke: #fff3c4; }
+.anim .vs-node { cursor: pointer; }
+.anim .vs-node circle { fill: #3a4350; stroke: #c8d0da; stroke-width: 2; transition: fill .2s; }
+.anim .vs-node.on circle { fill: #f2a03d; }
+.anim .vs-nl { font: 700 15px var(--mono); fill: var(--text); }
+.anim .vs-cable { fill: none; stroke-width: 3.5; opacity: .9; }
+.anim .vs-red { stroke: #e5735f; fill: #e5735f; }
+.anim .vs-black { stroke: #9aa4b2; fill: #2a313b; }
+.anim .vs-cable.vs-red, .anim .vs-cable.vs-black { fill: none; }
+.anim .vs-probe { stroke-width: 2; }
+.anim .vs-meter { fill: #1c2026; stroke: #f2a03d; stroke-width: 3; }
+.anim .vs-lcd { fill: #b8c4a8; }
+.anim .vs-read { font: 700 38px var(--mono); fill: #1a1f14; }
+.anim .vs-unit { font: 700 11px var(--mono); fill: #1a1f14; }
+.anim .vs-jack { stroke-width: 3; }
+.anim .vs-jl { font: 11px var(--mono); fill: #9aa4b2; }
+.anim .vs-formula { font: 13px var(--mono); fill: #e6e9ee; }
+.vs-red-t { color: #e5735f; }
+.vs-black-t { color: #9aa4b2; }

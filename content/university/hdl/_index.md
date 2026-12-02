@@ -1,5 +1,7 @@
 ---
 title: "HDL Design: VHDL, Verilog and SystemVerilog"
+course: hdl
+weight: 1
 summary: "Twelve lessons from \"what is a logic gate\" to designing hardware that survives radiation. You learn the three hardware description languages used in industry side by side, so you can read and write any of them."
 ---
 

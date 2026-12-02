@@ -25,10 +25,13 @@
   };
   var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
   function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
-  var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog) };
-  var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {} };
+  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include";
+  var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog), spice: set(KW.spice) };
+  var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {}, spice: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function rx(lang) {
+    if (lang === "spice")   // SPICE netlist: "*" comment lines, ";" end-of-line comments, values with unit suffixes, .directives
+      return /(^\s*\*.*$|;.*$)|("[^"]*")|(\b\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?:meg|[tgkmunpf])?\b)|(\.[A-Za-z]+\b)|([A-Za-z_][A-Za-z0-9_#]*)/gi;
     if (lang === "vhdl")
       return /(--.*$)|("(?:[^"])*")|('[01UXZWLH-]')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)/g;
     return /(\/\/.*$|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*")|(\d*'[sS]?[bdhoBDHO][0-9a-fA-FxzXZ_?]+|\b\d+(?:\.\d+)?\b)|(`[A-Za-z_]\w*|\$[A-Za-z_]\w*)|([A-Za-z_][A-Za-z0-9_]*)/g;
@@ -43,7 +46,7 @@
       else if (v ? m[4] : m[3]) cls = "n";
       else if (!v && m[4]) cls = "d";
       else {
-        var w = v ? t.toLowerCase() : t;
+        var w = (v || lang === "spice") ? t.toLowerCase() : t;
         if (KWS[lang][w]) cls = "k"; else if (TYS[lang][w]) cls = "t";
       }
       out += cls ? '<span class="' + cls + '">' + esc(t) + "</span>" : esc(t);
@@ -131,6 +134,77 @@
     }
     zin.addEventListener("click", function () { zoom = Math.min(16, zoom * 2); render(); });
     zout.addEventListener("click", function () { zoom = Math.max(1, zoom / 2); render(); });
+    render();
+    var w = box.clientWidth;
+    window.addEventListener("resize", function () { if (box.clientWidth !== w) { w = box.clientWidth; render(); } });
+  }
+
+
+  /* ============================================================ analog plot (ngspice results)
+     data: {x:{name, unit}, xs:[...], series:[{name, unit, color, y:[...]}]}; one panel per series, shared x axis */
+  function fmt(v) {
+    var a = Math.abs(v);
+    if (a !== 0 && (a < 1e-3 || a >= 1e5)) return v.toExponential(2);
+    return String(+v.toPrecision(4));
+  }
+  function niceRange(lo, hi) {
+    if (hi - lo < 1e-12) { var c = hi; lo = c - (Math.abs(c) || 1) * 0.5; hi = c + (Math.abs(c) || 1) * 0.5; }
+    var pad = (hi - lo) * 0.08, lo0 = lo; lo -= pad; hi += pad;
+    if (lo0 >= 0 && lo < 0) lo = 0;
+    var st = niceStep(hi - lo, 90 * 3); lo = Math.floor(lo / st + 1e-9) * st; hi = Math.ceil(hi / st - 1e-9) * st;
+    return [lo, hi, st];
+  }
+  function drawPlot(box) {
+    var d = JSON.parse(box.dataset.plot);
+    var readout = document.createElement("div"); readout.className = "plot-readout"; box.appendChild(readout);
+    var holder = document.createElement("div"); box.appendChild(holder);
+    var xs = d.xs, n = xs.length;
+    function render() {
+      holder.innerHTML = "";
+      var W = Math.max(320, box.clientWidth), LBL = 70, R = 16, PH = 130, GAP = 22, TOP = 10;
+      var H = TOP + d.series.length * (PH + GAP) + 18, pw = W - LBL - R;
+      var x0 = xs[0], x1 = xs[n - 1];
+      function sx(x) { return LBL + (x - x0) / (x1 - x0) * pw; }
+      var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, class: "plot-svg", role: "img" }, holder);
+      var xst = niceStep(x1 - x0, pw);
+      d.series.forEach(function (s, k) {
+        var top = TOP + k * (PH + GAP), lo = Math.min.apply(null, s.y), hi = Math.max.apply(null, s.y);
+        var rg = niceRange(lo, hi); lo = rg[0]; hi = rg[1];
+        function sy(v) { return top + PH - (v - lo) / (hi - lo) * PH; }
+        el("rect", { x: LBL, y: top, width: pw, height: PH, class: "plot-bg" }, svg);
+        for (var v = lo; v <= hi + rg[2] / 2; v += rg[2]) {
+          el("line", { x1: LBL, x2: LBL + pw, y1: sy(v), y2: sy(v), class: "plot-grid" }, svg);
+          el("text", { x: LBL - 6, y: sy(v) + 4, class: "plot-tick", "text-anchor": "end" }, svg).textContent = fmt(+v.toPrecision(6));
+        }
+        for (var t = Math.ceil(x0 / xst) * xst; t <= x1 + xst / 1e6; t += xst) {
+          el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + PH, class: "plot-grid" }, svg);
+          if (k === d.series.length - 1) el("text", { x: sx(t), y: top + PH + 16, class: "plot-tick", "text-anchor": "middle" }, svg).textContent = fmt(+t.toPrecision(6)) + " " + d.x.unit;
+        }
+        el("text", { x: LBL + 8, y: top + 16, class: "plot-name", fill: s.color }, svg).textContent = s.name + " [" + s.unit + "]";
+        var pts = [];
+        for (var i = 0; i < n; i++) pts.push((i ? "L" : "M") + sx(xs[i]).toFixed(1) + "," + sy(s.y[i]).toFixed(1));
+        el("path", { d: pts.join(""), class: "plot-line", stroke: s.color }, svg);
+        s._sy = sy;
+      });
+      var cur = el("line", { x1: -10, x2: -10, y1: TOP, y2: H - 18, class: "wave-cursor" }, svg);
+      var dots = d.series.map(function (s) { return el("circle", { r: 4, cx: -10, cy: -10, fill: s.color }, svg); });
+      function show(px) {
+        var x = x0 + (px - LBL) / pw * (x1 - x0);
+        var i = 0, a = 0, b = n - 1;
+        while (b - a > 1) { var m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
+        i = (x - xs[a] < xs[b] - x) ? a : b;
+        cur.setAttribute("x1", sx(xs[i])); cur.setAttribute("x2", sx(xs[i]));
+        readout.textContent = d.x.name + " = " + fmt(xs[i]) + " " + d.x.unit + "    " + d.series.map(function (s, k) {
+          dots[k].setAttribute("cx", sx(xs[i])); dots[k].setAttribute("cy", s._sy(s.y[i]));
+          return s.name + " = " + fmt(s.y[i]) + " " + s.unit;
+        }).join("    ");
+      }
+      svg.addEventListener("mousemove", function (ev) {
+        var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+        if (px >= LBL && px <= LBL + pw) show(px);
+      });
+      show(LBL + pw / 2);
+    }
     render();
     var w = box.clientWidth;
     window.addEventListener("resize", function () { if (box.clientWidth !== w) { w = box.clientWidth; render(); } });
@@ -271,6 +345,86 @@
       });
       broken.addEventListener("change", function () { if (timer) { clearInterval(timer); timer = null; } reset(); run.textContent = run.dataset.play; });
       reset();
+    },
+    "flashlight": function (root) {
+      var V = 4.5, R = 15, closed = 0, elec = 0, off = 0, last = 0, raf = 0;
+      var loop = root.querySelector("[data-loop]"), L = loop.getTotalLength(), N = 22, dots = [];
+      var g = root.querySelector("[data-dots]");
+      for (var i = 0; i < N; i++) dots.push(el("circle", { r: 4.5, class: "fl-dot" }, g));
+      if ((document.documentElement.lang || "en").slice(0, 2) === "de")
+        root.querySelectorAll("[data-bats] [data-v]").forEach(function (b) { b.textContent = b.textContent.replace(".", ","); });
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function place() {
+        for (var i = 0; i < N; i++) {
+          var p = loop.getPointAtLength((((i / N) * L + off) % L + L) % L);
+          dots[i].setAttribute("cx", p.x); dots[i].setAttribute("cy", p.y);
+        }
+      }
+      function frame(t) {
+        var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+        var I = closed ? V / R : 0;
+        off += (elec ? -1 : 1) * I * 260 * dt;          // speed on screen ∝ current
+        place();
+        raf = closed ? requestAnimationFrame(frame) : 0;
+        if (!raf) last = 0;
+      }
+      function paint() {
+        var I = closed ? V / R : 0;
+        root.querySelector("[data-vbat]").textContent = num(V, 1) + " V";
+        root.querySelector("[data-rv]").textContent = num(V, 1) + " V";
+        root.querySelector("[data-ri]").textContent = closed ? num(I * 1000, 0) + " mA" : "0 mA";
+        root.querySelector("[data-rq]").textContent = closed ? num(I, 2) + " C/s" : "0";
+        root.querySelector("[data-rq2]").textContent = closed ? "≈ " + num(I / 1.602e-19 / 1e18, 1) + "·10¹⁸ e⁻/s" : "";
+        var lev = root.querySelector("[data-lever]");
+        lev.setAttribute("x2", closed ? 368 : 364); lev.setAttribute("y2", closed ? 60 : 30);
+        var st = root.querySelector("[data-swtxt]"); st.textContent = closed ? st.dataset.v1 : st.dataset.v0;
+        root.querySelectorAll(".fl-w").forEach(function (w) { w.classList.toggle("on", !!closed); });
+        var b = Math.min(1, (I * I * R) / 5.4);            // brightness from power, 9 V = full
+        root.querySelector("[data-glow]").style.opacity = closed ? 0.15 + 0.85 * b : 0;
+        root.querySelector("[data-fil]").classList.toggle("on", !!closed);
+        var m = root.querySelector("[data-mode]"); m.textContent = elec ? m.dataset.elec : m.dataset.conv;
+        var rd = root.querySelector("[data-rdir]"); rd.textContent = elec ? rd.dataset.v1 : rd.dataset.v0;
+        root.classList.toggle("fl-elec", !!elec);
+        root.querySelectorAll("[data-bats] [data-v]").forEach(function (x) { x.classList.toggle("secundario", +x.dataset.v !== V); });
+        if (closed && !raf) raf = requestAnimationFrame(frame);
+      }
+      var sw = root.querySelector("[data-switch]");
+      sw.addEventListener("click", function () { closed ^= 1; paint(); });
+      sw.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closed ^= 1; paint(); } });
+      root.querySelectorAll("[data-bats] [data-v]").forEach(function (x) { x.addEventListener("click", function () { V = +x.dataset.v; paint(); }); });
+      root.querySelector("[data-mode]").addEventListener("click", function () { elec ^= 1; paint(); });
+      place(); paint();
+    },
+    "volt-stairs": function (root) {
+      var Vn = { "0": 0, a: 1.5, b: 3, c: 4.5 }, Y = { "0": 290, a: 210, b: 130, c: 50 };
+      var pick = { red: "c", black: "0" };
+      if ((document.documentElement.lang || "en").slice(0, 2) === "de")
+        root.querySelectorAll(".vs-levels text, .vs-cv").forEach(function (t) { t.textContent = t.textContent.replace(".", ","); });
+      var jack = { red: [648, 240], black: [722, 240] };
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function paint() {
+        ["red", "black"].forEach(function (k, j) {
+          var x = 185 - 22, y = Y[pick[k]] + (j ? 12 : -12);
+          var pr = root.querySelector('[data-probe="' + k + '"]'); pr.setAttribute("cx", x); pr.setAttribute("cy", y);
+          var jx = jack[k][0], jy = jack[k][1];
+          root.querySelector('[data-cable="' + k + '"]').setAttribute("d", "M" + x + "," + y + " C" + (x + 160) + "," + (y + 40) + " " + (jx - 60) + "," + (jy + 80) + " " + jx + "," + jy);
+          root.querySelectorAll('[data-pick="' + k + '"] [data-k]').forEach(function (b) { b.classList.toggle("secundario", b.dataset.k !== pick[k]); });
+        });
+        var v = Vn[pick.red] - Vn[pick.black];
+        root.querySelector("[data-read]").textContent = (v < 0 ? "−" : " ") + Math.abs(v).toFixed(2).replace(".", dec);
+        root.querySelector("[data-formula]").textContent = "V(" + pick.red + ") − V(" + pick.black + ")";
+        root.querySelectorAll("[data-node]").forEach(function (n) {
+          n.classList.toggle("on", n.dataset.node === pick.red || n.dataset.node === pick.black);
+        });
+      }
+      root.querySelectorAll("[data-pick] [data-k]").forEach(function (b) {
+        b.addEventListener("click", function () { pick[b.parentNode.dataset.pick] = b.dataset.k; paint(); });
+      });
+      root.querySelectorAll("[data-node]").forEach(function (n) {
+        n.addEventListener("click", function (e) { pick[e.shiftKey ? "black" : "red"] = n.dataset.node; paint(); });
+      });
+      paint();
     },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
@@ -586,6 +740,13 @@
         obs.observe(hid, { attributes: true });
       } else drawWave(b);
     });
+    scope.querySelectorAll(".plot[data-plot]").forEach(function (b) {
+      var hid = b.closest("[hidden]");
+      if (hid) {
+        var obs = new MutationObserver(function () { if (!b.closest("[hidden]")) { obs.disconnect(); drawPlot(b); } });
+        obs.observe(hid, { attributes: true });
+      } else drawPlot(b);
+    });
     scope.querySelectorAll("[data-anim]").forEach(function (r) { var f = ANIM[r.dataset.anim]; if (f) f(r); });
     scope.querySelectorAll("form[data-quiz]").forEach(initQuiz);
   }
@@ -606,6 +767,9 @@
 
   var lessonEl = document.querySelector("article.uni-lesson[data-lesson]");
   var n = lessonEl ? +lessonEl.dataset.lesson : 0;
+  var course = (lessonEl && lessonEl.dataset.course) || "hdl";
+  var offset = lessonEl ? +(lessonEl.dataset.offset || 0) : 0;
+  var cq = "course=" + encodeURIComponent(course);
   var body = lessonEl && lessonEl.querySelector("[data-lesson-body]");
   var shell = body && body.querySelector("[data-locked]");
   var done = lessonEl && lessonEl.querySelector("[data-uni-done]");
@@ -613,11 +777,12 @@
   function markProgress(list) {
     var fin = {};
     (list || []).forEach(function (p) { if (p.completed_at) fin[p.lesson] = 1; });
-    document.querySelectorAll(".uni-step[data-n]").forEach(function (s) { s.classList.toggle("done", !!fin[s.dataset.n]); });
+    document.querySelectorAll(".uni-step[data-n]").forEach(function (s) { s.classList.toggle("done", !!fin[offset + +s.dataset.n]); });
     document.querySelectorAll(".uni-row[data-n]").forEach(function (r) {
-      var c = r.querySelector("[data-check]"); if (c) c.hidden = !fin[r.dataset.n];
+      var box = r.closest("[data-offset]"), off = box ? +box.dataset.offset : 0;
+      var c = r.querySelector("[data-check]"); if (c) c.hidden = !fin[off + +r.dataset.n];
     });
-    if (done) setDone(!!fin[n]);
+    if (done) setDone(!!fin[offset + n]);
   }
   function setDone(isDone) {
     var b = done.querySelector("[data-done-btn]");
@@ -637,7 +802,7 @@
     if (shell) {
       shell.hidden = true;
       var loading = body.querySelector("[data-loading]"); loading.hidden = false;
-      ready = call("GET", "/lessons/" + n + "?lang=" + encodeURIComponent(lessonEl.dataset.lang)).then(function (r) {
+      ready = call("GET", "/lessons/" + n + "?lang=" + encodeURIComponent(lessonEl.dataset.lang) + "&" + cq).then(function (r) {
         loading.hidden = true;
         if (!r.ok) { body.querySelector(r.status === 404 ? "[data-unpublished]" : "[data-locked]").hidden = false; return false; }
         var box = document.createElement("div");
@@ -653,10 +818,10 @@
       if (done) {
         done.hidden = false;
         done.querySelector("[data-done-btn]").addEventListener("click", function () {
-          call("PUT", "/progress/" + n, { completed: done.dataset.state !== "1" }).then(function (r) { if (r.ok) markProgress(r.j.lessons); });
+          call("PUT", "/progress/" + n + "?" + cq, { completed: done.dataset.state !== "1" }).then(function (r) { if (r.ok) markProgress(r.j.lessons); });
         });
         onQuiz = function (score, total) {
-          call("PUT", "/progress/" + n, { quiz_score: score, quiz_total: total }).then(function (r) {
+          call("PUT", "/progress/" + n + "?" + cq, { quiz_score: score, quiz_total: total }).then(function (r) {
             if (r.ok) done.querySelector(".uni-done-msg").textContent = done.dataset.saved;
           });
         };

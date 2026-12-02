@@ -1,0 +1,20 @@
+{{- /* {{< spice-lab cir="flashlight.cir" lab="flashlight.json" >}}
+       A circuit netlist, the ngspice command and console output, and the recorded plot (if any).
+       lab.json: {"cmds":[...], "stdout":"...", "plot":{x, xs, series}} produced by tools/mkspice.py */ -}}
+{{- $page := .Page -}}
+{{- $cir := $page.Resources.Get (.Get "cir") -}}
+{{- $lab := $page.Resources.Get (.Get "lab") -}}
+{{- if not (and $cir $lab) }}{{ errorf "spice-lab: %s or %s missing in %s" (.Get "cir") (.Get "lab") $page.File.Path }}{{ end -}}
+{{- $d := $lab.Content | transform.Unmarshal -}}
+<div class="hdl-lab spice-lab">
+  <div class="hdl-lab-files">
+    <details open><summary>{{ i18n "uni_netlist" }}</summary>{{ partial "uni/code.html" (dict "res" $cir "lang" "spice") }}</details>
+  </div>
+  <p class="hdl-lab-k">{{ i18n "uni_console" }}</p>
+  <pre class="hdl-console">{{ range $d.cmds }}<span class="hdl-cmd">$ {{ . }}</span>
+{{ end }}{{ $d.stdout }}</pre>
+  {{- with $d.plot }}
+  <p class="hdl-lab-k">{{ i18n "uni_plot" }}</p>
+  <div class="plot" data-plot='{{ . | jsonify }}'></div>
+  {{- end }}
+</div>

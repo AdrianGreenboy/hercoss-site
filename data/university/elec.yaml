@@ -1,0 +1,249 @@
+# HERCOSS University — course "Electronics"
+# One entry per lesson. "free: true" marks the public sample lesson.
+# offset: progress rows are stored as offset + n in the API (HDL uses 0).
+tag: uni_tag_elec
+offset: 100
+levels: [fundamental, semiconductors, systems, advanced]
+lessons:
+  - n: 1
+    slug: 01-charge-voltage-current
+    level: fundamental
+    minutes: 45
+    free: true
+    title:
+      en: "Charge, voltage and current"
+      es: "Carga, voltaje y corriente"
+      de: "Ladung, Spannung und Strom"
+    topics:
+      en: "What moves in a wire, the volt and the ampere, a closed circuit. Your first circuit in ngspice."
+      es: "Qué se mueve en un cable, el voltio y el amperio, el circuito cerrado. Tu primer circuito en ngspice."
+      de: "Was sich in einem Draht bewegt, Volt und Ampere, der geschlossene Stromkreis. Deine erste Schaltung in ngspice."
+  - n: 2
+    slug: 02-ohms-law-and-power
+    level: fundamental
+    minutes: 50
+    title:
+      en: "Ohm's law and power"
+      es: "Ley de Ohm y potencia"
+      de: "Ohmsches Gesetz und Leistung"
+    topics:
+      en: "Resistance, V = I·R, why a resistor gets warm, watts and the energy in a battery."
+      es: "Resistencia, V = I·R, por qué se calienta una resistencia, vatios y la energía de una pila."
+      de: "Widerstand, U = R·I, warum ein Widerstand warm wird, Watt und die Energie in einer Batterie."
+  - n: 3
+    slug: 03-kirchhoff-and-dividers
+    level: fundamental
+    minutes: 55
+    title:
+      en: "Kirchhoff's laws and the voltage divider"
+      es: "Leyes de Kirchhoff y el divisor de voltaje"
+      de: "Kirchhoffsche Regeln und der Spannungsteiler"
+    topics:
+      en: "Series and parallel, nodes and loops, the divider every circuit uses."
+      es: "Serie y paralelo, nodos y mallas, el divisor que usa todo circuito."
+      de: "Reihe und parallel, Knoten und Maschen, der Teiler, den jede Schaltung nutzt."
+  - n: 4
+    slug: 04-measuring
+    level: fundamental
+    minutes: 45
+    title:
+      en: "Measuring: multimeter, supplies and batteries"
+      es: "Medir: multímetro, fuentes y pilas"
+      de: "Messen: Multimeter, Netzteile und Batterien"
+    topics:
+      en: "How to measure voltage, current and resistance without breaking anything; internal resistance."
+      es: "Cómo medir voltaje, corriente y resistencia sin romper nada; resistencia interna."
+      de: "Spannung, Strom und Widerstand messen, ohne etwas kaputtzumachen; Innenwiderstand."
+  - n: 5
+    slug: 05-capacitors-inductors-rc
+    level: fundamental
+    minutes: 60
+    title:
+      en: "Capacitors, inductors and the RC circuit"
+      es: "Condensadores, bobinas y el circuito RC"
+      de: "Kondensatoren, Spulen und die RC-Schaltung"
+    topics:
+      en: "Storing energy, the time constant, charging and discharging over time."
+      es: "Almacenar energía, la constante de tiempo, carga y descarga en el tiempo."
+      de: "Energie speichern, die Zeitkonstante, Laden und Entladen über die Zeit."
+  - n: 6
+    slug: 06-diodes-and-leds
+    level: semiconductors
+    minutes: 50
+    title:
+      en: "Diodes and LEDs"
+      es: "Diodos y LEDs"
+      de: "Dioden und LEDs"
+    topics:
+      en: "The one-way valve for current, forward voltage, the series resistor for an LED."
+      es: "La válvula de un solo sentido, el voltaje directo, la resistencia en serie de un LED."
+      de: "Das Ventil für Strom, Durchlassspannung, der Vorwiderstand einer LED."
+  - n: 7
+    slug: 07-power-supplies
+    level: semiconductors
+    minutes: 60
+    title:
+      en: "From the mains to 5 V: rectify, filter, regulate"
+      es: "De la red a 5 V: rectificar, filtrar, regular"
+      de: "Vom Netz auf 5 V: gleichrichten, glätten, regeln"
+    topics:
+      en: "Transformer, bridge rectifier, ripple, linear regulators."
+      es: "Transformador, puente rectificador, rizado, reguladores lineales."
+      de: "Transformator, Brückengleichrichter, Restwelligkeit, Linearregler."
+  - n: 8
+    slug: 08-bjt
+    level: semiconductors
+    minutes: 60
+    title:
+      en: "The BJT transistor as switch and amplifier"
+      es: "El transistor BJT como interruptor y amplificador"
+      de: "Der Bipolartransistor als Schalter und Verstärker"
+    topics:
+      en: "Base current controls collector current, saturation, driving a relay."
+      es: "La corriente de base controla la de colector, saturación, manejar un relé."
+      de: "Der Basisstrom steuert den Kollektorstrom, Sättigung, ein Relais ansteuern."
+  - n: 9
+    slug: 09-mosfet
+    level: semiconductors
+    minutes: 60
+    title:
+      en: "The MOSFET: the switch in every chip"
+      es: "El MOSFET: el interruptor de todo chip"
+      de: "Der MOSFET: der Schalter in jedem Chip"
+    topics:
+      en: "Gate voltage, threshold, on-resistance, why chips are made of MOSFETs."
+      es: "Voltaje de puerta, umbral, resistencia en conducción, por qué los chips son MOSFETs."
+      de: "Gatespannung, Schwelle, Einschaltwiderstand, warum Chips aus MOSFETs bestehen."
+  - n: 10
+    slug: 10-op-amps
+    level: semiconductors
+    minutes: 60
+    title:
+      en: "Operational amplifiers"
+      es: "Amplificadores operacionales"
+      de: "Operationsverstärker"
+    topics:
+      en: "The golden rules, inverting and non-inverting amplifiers, comparators."
+      es: "Las reglas de oro, amplificador inversor y no inversor, comparadores."
+      de: "Die goldenen Regeln, invertierender und nichtinvertierender Verstärker, Komparatoren."
+  - n: 11
+    slug: 11-transistors-to-gates
+    level: systems
+    minutes: 55
+    title:
+      en: "From transistors to logic gates (CMOS)"
+      es: "De transistores a puertas lógicas (CMOS)"
+      de: "Von Transistoren zu Logikgattern (CMOS)"
+    topics:
+      en: "The CMOS inverter, NAND and NOR, delay and power: the bridge to the HDL course."
+      es: "El inversor CMOS, NAND y NOR, retardo y consumo: el puente con el curso de HDL."
+      de: "Der CMOS-Inverter, NAND und NOR, Verzögerung und Leistung: die Brücke zum HDL-Kurs."
+  - n: 12
+    slug: 12-signals-and-filters
+    level: systems
+    minutes: 60
+    title:
+      en: "Signals and frequency: filters, decibels, Bode"
+      es: "Señales y frecuencia: filtros, decibelios, Bode"
+      de: "Signale und Frequenz: Filter, Dezibel, Bode"
+    topics:
+      en: "Sine waves, frequency response, low-pass and high-pass filters, the dB scale."
+      es: "Senoidales, respuesta en frecuencia, filtros paso bajo y paso alto, la escala en dB."
+      de: "Sinussignale, Frequenzgang, Tief- und Hochpass, die dB-Skala."
+  - n: 13
+    slug: 13-adc-dac
+    level: systems
+    minutes: 55
+    title:
+      en: "ADC and DAC converters"
+      es: "Convertidores ADC y DAC"
+      de: "ADC- und DAC-Wandler"
+    topics:
+      en: "Sampling, resolution, quantisation noise, aliasing."
+      es: "Muestreo, resolución, ruido de cuantización, aliasing."
+      de: "Abtastung, Auflösung, Quantisierungsrauschen, Aliasing."
+  - n: 14
+    slug: 14-microcontrollers-and-buses
+    level: systems
+    minutes: 60
+    title:
+      en: "Microcontrollers and buses: UART, SPI, I²C"
+      es: "Microcontroladores y buses: UART, SPI, I²C"
+      de: "Mikrocontroller und Busse: UART, SPI, I²C"
+    topics:
+      en: "GPIO, pull-ups, logic levels, the three buses every board uses."
+      es: "GPIO, pull-ups, niveles lógicos, los tres buses que usa toda placa."
+      de: "GPIO, Pull-ups, Logikpegel, die drei Busse auf jeder Platine."
+  - n: 15
+    slug: 15-pcb-design
+    level: systems
+    minutes: 60
+    title:
+      en: "PCB design: from schematic to board"
+      es: "Diseño de PCB: del esquema a la placa"
+      de: "Leiterplattendesign: vom Schaltplan zur Platine"
+    topics:
+      en: "Footprints, layers, traces, ground planes, decoupling, design rules."
+      es: "Huellas, capas, pistas, planos de tierra, desacoplo, reglas de diseño."
+      de: "Footprints, Lagen, Leiterbahnen, Masseflächen, Entkopplung, Designregeln."
+  - n: 16
+    slug: 16-transmission-lines
+    level: advanced
+    minutes: 65
+    title:
+      en: "Transmission lines and signal integrity"
+      es: "Líneas de transmisión e integridad de señal"
+      de: "Leitungen und Signalintegrität"
+    topics:
+      en: "When a trace becomes a line, impedance, reflections, termination, crosstalk."
+      es: "Cuándo una pista se vuelve línea, impedancia, reflexiones, terminación, diafonía."
+      de: "Wann eine Leiterbahn zur Leitung wird, Impedanz, Reflexionen, Abschluss, Übersprechen."
+  - n: 17
+    slug: 17-power-integrity
+    level: advanced
+    minutes: 65
+    title:
+      en: "Power integrity and switching supplies"
+      es: "Integridad de potencia y fuentes conmutadas"
+      de: "Power Integrity und Schaltnetzteile"
+    topics:
+      en: "Buck converters, PDN impedance, decoupling capacitors that really work."
+      es: "Convertidores buck, impedancia de la red de alimentación, condensadores de desacoplo que funcionan."
+      de: "Abwärtswandler, PDN-Impedanz, Entkoppelkondensatoren, die wirklich wirken."
+  - n: 18
+    slug: 18-rf-basics
+    level: advanced
+    minutes: 65
+    title:
+      en: "RF: impedance, the Smith chart, antennas"
+      es: "RF: impedancia, carta de Smith, antenas"
+      de: "HF: Impedanz, Smith-Diagramm, Antennen"
+    topics:
+      en: "Matching, S-parameters, the Smith chart, how an antenna radiates."
+      es: "Adaptación, parámetros S, la carta de Smith, cómo radia una antena."
+      de: "Anpassung, S-Parameter, das Smith-Diagramm, wie eine Antenne abstrahlt."
+  - n: 19
+    slug: 19-high-speed-links
+    level: advanced
+    minutes: 65
+    title:
+      en: "High-speed links: SerDes, eye diagrams, FEC"
+      es: "Enlaces de alta velocidad: SerDes, diagramas de ojo, FEC"
+      de: "Hochgeschwindigkeitslinks: SerDes, Augendiagramme, FEC"
+    topics:
+      en: "Loss, equalisation, jitter, PAM4, error correction: how 1.6 Tb/s gets through copper."
+      es: "Pérdidas, ecualización, jitter, PAM4, corrección de errores: cómo pasan 1.6 Tb/s por cobre."
+      de: "Dämpfung, Entzerrung, Jitter, PAM4, Fehlerkorrektur: wie 1,6 Tbit/s durch Kupfer kommen."
+  - n: 20
+    slug: 20-electronics-for-space
+    level: advanced
+    minutes: 60
+    flagship: true
+    title:
+      en: "Electronics for space: radiation, derating, EMC"
+      es: "Electrónica para el espacio: radiación, derating, EMC"
+      de: "Elektronik für den Weltraum: Strahlung, Derating, EMV"
+    topics:
+      en: "What radiation does to parts, derating, thermal design in vacuum, EMC."
+      es: "Qué hace la radiación a los componentes, derating, diseño térmico en vacío, EMC."
+      de: "Was Strahlung mit Bauteilen macht, Derating, Thermik im Vakuum, EMV."

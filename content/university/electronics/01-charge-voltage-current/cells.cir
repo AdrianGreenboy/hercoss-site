@@ -1,0 +1,16 @@
+* HERCOSS University · Electronics · Lesson 1
+* Three 1.5 V cells in series, like in a flashlight, and a lamp across all of them.
+* Voltage is always measured BETWEEN two points; node 0 is the reference (ground).
+
+V1    a   0   DC 1.5      ; first cell:  from ground (0) up to node a
+V2    b   a   DC 1.5      ; second cell: from a up to b
+V3    c   b   DC 1.5      ; third cell:  from b up to c
+Rlamp c   0   15          ; the lamp, across all three cells
+
+.control
+op
+print v(a) v(b) v(c)
+print v(c,a) v(b,a)
+print -i(V1)
+.endc
+.end

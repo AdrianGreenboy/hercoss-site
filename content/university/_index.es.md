@@ -1,8 +1,8 @@
 ---
-title: "Aprende a diseñar chips, desde la primera puerta hasta el hardware para el espacio"
+title: "Aprende electrónica y diseño de chips, desde el primer voltio hasta el hardware para el espacio"
 estado: "HERCOSS University · beta abierta"
-seotitle: "HERCOSS University — aprende diseño de chips con VHDL, Verilog y SystemVerilog"
-summary: "HERCOSS diseña chips que vuelan en el espacio. HERCOSS University enseña a cualquier persona, desde cero, cómo se diseñan los chips: qué es una puerta lógica, cómo se describe el hardware en código y cómo se hace que un diseño sobreviva a la radiación. Cada lección tiene animaciones con las que puedes jugar, el mismo circuito en tres lenguajes, la salida de un simulador real y un quiz."
+seotitle: "HERCOSS University — aprende electrónica y diseño de chips con ngspice, VHDL, Verilog y SystemVerilog"
+summary: "HERCOSS diseña chips que vuelan en el espacio. HERCOSS University enseña a cualquier persona, desde cero, las dos cosas que hay detrás: la electrónica, desde lo que se mueve en un cable hasta los enlaces de alta velocidad y la RF, y el diseño de chips, desde la primera puerta lógica hasta el hardware que sobrevive a la radiación. Cada lección tiene animaciones con las que puedes jugar, la salida de un simulador real, un ejercicio y un quiz."
 ---
 
 La mayoría de los cursos empiezan por la sintaxis. Nosotros empezamos por el
@@ -26,5 +26,6 @@ qué dice un simulador real sobre él.
 El curso termina donde HERCOSS trabaja todos los días: **diseñar hardware que
 sigue funcionando cuando la radiación le invierte los bits.**
 
-La lección 1 es gratuita y abierta a todos. El resto del curso se abre con las
-cuentas de alumno.
+**Dos cursos.** **Electrónica** empieza por lo que se mueve en un cable y termina en los enlaces de alta velocidad, la RF y la electrónica para el espacio; sus laboratorios son circuitos simulados con **ngspice**. **Diseño HDL** empieza por una puerta lógica y termina en chips tolerantes a la radiación; sus laboratorios son código VHDL, Verilog y SystemVerilog. La lección 11 de Electrónica, de transistores a puertas, es donde se encuentran los dos.
+
+La lección 1 de cada curso es gratuita y abierta a todos. El resto se abre con las cuentas de alumno.

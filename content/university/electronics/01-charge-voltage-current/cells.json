@@ -1,0 +1,1 @@
+{"cmds":["ngspice -b cells.cir"],"stdout":"Circuit: * hercoss university · electronics · lesson 1\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\nNo. of Data Rows : 1\nv(a) = 1.500000e+00\nv(b) = 3.000000e+00\nv(c) = 4.500000e+00\nv(c,a) = 3.000000e+00\nv(b,a) = 1.500000e+00\n-i(v1) = 3.000000e-01\nNote: Simulation executed from .control section\n"}

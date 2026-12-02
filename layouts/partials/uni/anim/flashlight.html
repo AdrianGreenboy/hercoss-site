@@ -1,0 +1,59 @@
+{{- /* Flashlight: battery, switch and lamp. The wire is always full of charges; the battery only pushes them.
+       Pick the battery, close the switch, and switch between conventional current and electron flow. */ -}}
+<div class="anim" data-anim="flashlight">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_fl_aria" }}">
+    <!-- the loop the charges travel along (not drawn) -->
+    <path data-loop d="M120,112 V60 H600 V280 H120 V228" fill="none" stroke="none"/>
+    <!-- wires -->
+    <path class="w fl-w" d="M120,112 V60 H300"/>
+    <path class="w fl-w" d="M372,60 H600 V136"/>
+    <path class="w fl-w" d="M600,204 V280 H120 V228"/>
+    <!-- battery -->
+    <g class="fl-bat">
+      <rect x="78" y="112" width="84" height="116" rx="8"/>
+      <line x1="98" y1="146" x2="142" y2="146" class="fl-plate"/>
+      <line x1="108" y1="158" x2="132" y2="158" class="fl-plate fl-short"/>
+      <line x1="98" y1="182" x2="142" y2="182" class="fl-plate"/>
+      <line x1="108" y1="194" x2="132" y2="194" class="fl-plate fl-short"/>
+      <text x="120" y="132" class="fl-pm" text-anchor="middle">+</text>
+      <text x="120" y="222" class="fl-pm" text-anchor="middle">−</text>
+      <text x="40" y="176" class="fl-vbat" text-anchor="middle" data-vbat>4.5 V</text>
+    </g>
+    <!-- switch -->
+    <g class="sw fl-switch" data-switch tabindex="0" role="button" aria-label="{{ i18n "uni_fl_switch" }}">
+      <rect x="286" y="20" width="100" height="70" rx="6" class="fl-hit"/>
+      <circle cx="304" cy="60" r="6" class="fl-pin"/><circle cx="368" cy="60" r="6" class="fl-pin"/>
+      <line x1="304" y1="60" x2="364" y2="30" class="fl-lever" data-lever/>
+      <text x="336" y="110" class="fl-lbl" text-anchor="middle" data-swtxt data-v0="{{ i18n "uni_fl_open" }}" data-v1="{{ i18n "uni_fl_closed" }}">{{ i18n "uni_fl_open" }}</text>
+    </g>
+    <!-- lamp -->
+    <circle cx="600" cy="170" r="52" class="fl-glow" data-glow/>
+    <circle cx="600" cy="170" r="34" class="fl-bulb"/>
+    <path d="M600,136 V150 L588,162 L612,174 L588,186 L600,198 V204" class="fl-fil" data-fil/>
+    <text x="586" y="250" class="fl-lbl" text-anchor="end">{{ i18n "uni_fl_lamp" }} · 15 Ω</text>
+    <!-- charges: always in the wire -->
+    <g data-dots></g>
+    <!-- readouts -->
+    <g class="fl-read" transform="translate(660,40)">
+      <text x="0" y="0" class="ol">{{ i18n "uni_fl_voltage" }}</text>
+      <text x="0" y="26" class="ov" data-rv>4.5 V</text>
+      <text x="0" y="70" class="ol">{{ i18n "uni_fl_current" }}</text>
+      <text x="0" y="96" class="ov" data-ri>0 mA</text>
+      <text x="0" y="140" class="ol">{{ i18n "uni_fl_persec" }}</text>
+      <text x="0" y="166" class="ov fl-small" data-rq>0</text>
+      <text x="0" y="188" class="ov fl-small" data-rq2></text>
+      <text x="0" y="226" class="ol fl-note" data-rdir data-v0="{{ i18n "uni_fl_conv" }}" data-v1="{{ i18n "uni_fl_elec" }}">{{ i18n "uni_fl_conv" }}</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">{{ i18n "uni_fl_battery" }}</span>
+    <span class="fl-seg" data-bats>
+      <button type="button" class="button secundario" data-v="1.5">1.5 V</button>
+      <button type="button" class="button secundario" data-v="3">3 V</button>
+      <button type="button" class="button" data-v="4.5">4.5 V</button>
+      <button type="button" class="button secundario" data-v="9">9 V</button>
+    </span>
+    <button type="button" class="button secundario" data-mode data-conv="{{ i18n "uni_fl_show_e" }}" data-elec="{{ i18n "uni_fl_show_c" }}">{{ i18n "uni_fl_show_e" }}</button>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_fl_hint" }}</span></p>
+</div>

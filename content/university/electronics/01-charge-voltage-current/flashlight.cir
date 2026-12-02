@@ -1,0 +1,22 @@
+* HERCOSS University · Electronics · Lesson 1
+* A flashlight: a 4.5 V battery, a switch and a lamp.
+* The switch closes at t = 1 ms and opens again at t = 3 ms.
+* For now the lamp behaves like a fixed 15-ohm resistance (lesson 2 explains why that works).
+
+Vbat   bat   0     DC 4.5               ; the battery: 4.5 V between "bat" and ground (0)
+S1     bat   lamp  ctrl 0  switch       ; the switch, between the battery and the lamp
+Rlamp  lamp  0     15                   ; the lamp filament
+Vctrl  ctrl  0     PULSE(0 1 1m 1u 1u 2m 10m)   ; a hand that presses the switch from 1 ms to 3 ms
+
+.model switch SW(vt=0.5 ron=0.01 roff=1e9)
+
+.control
+tran 5u 4m
+let i_lamp = -i(Vbat)                   ; current leaving the battery's + terminal
+meas tran v_lamp_on   FIND v(lamp)    AT=2m
+meas tran i_on        FIND i_lamp     AT=2m
+meas tran i_off       FIND i_lamp     AT=0.5m
+meas tran charge      INTEG i_lamp    FROM=0 TO=4m
+wrdata flashlight.txt v(lamp) i_lamp
+.endc
+.end

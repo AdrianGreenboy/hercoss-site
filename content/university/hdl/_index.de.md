@@ -1,5 +1,7 @@
 ---
 title: "HDL-Design: VHDL, Verilog und SystemVerilog"
+course: hdl
+weight: 1
 summary: "Zwölf Lektionen von \"Was ist ein Logikgatter\" bis zum Entwurf von Hardware, die Strahlung übersteht. Du lernst die drei Hardwarebeschreibungssprachen der Industrie nebeneinander, damit du jede davon lesen und schreiben kannst."
 ---
 

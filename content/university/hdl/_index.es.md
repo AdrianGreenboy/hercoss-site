@@ -1,5 +1,7 @@
 ---
 title: "Diseño HDL: VHDL, Verilog y SystemVerilog"
+course: hdl
+weight: 1
 summary: "Doce lecciones desde \"qué es una puerta lógica\" hasta diseñar hardware que sobrevive a la radiación. Aprendes los tres lenguajes de descripción de hardware que se usan en la industria lado a lado, para poder leer y escribir cualquiera de ellos."
 ---
 

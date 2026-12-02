@@ -1,11 +1,13 @@
 {{ define "main" }}
 {{- $lang := site.Language.Lang -}}
-{{- $lessons := hugo.Data.university.hdl.lessons -}}
+{{- $ckey := .Parent.Params.course | default "hdl" -}}
+{{- $cd := index hugo.Data.university $ckey -}}
+{{- $lessons := $cd.lessons -}}
 {{- $n := int .Params.lesson -}}
 {{- $total := len $lessons -}}
 {{- $me := index (where $lessons "n" $n) 0 -}}
 {{- $course := .Parent -}}
-<article class="uni uni-lesson" data-lesson="{{ $n }}" data-api="{{ site.Params.api }}" data-lang="{{ $lang }}">
+<article class="uni uni-lesson" data-course="{{ $ckey }}" data-offset="{{ $cd.offset | default 0 }}" data-lesson="{{ $n }}" data-api="{{ site.Params.api }}" data-lang="{{ $lang }}">
   <p class="eyebrow">
     <a href="{{ $course.Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> ·
     <a href="{{ $course.RelPermalink }}">{{ $course.Title }}</a>

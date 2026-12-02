@@ -1,7 +1,5 @@
 {{ define "main" }}
 {{- $lang := site.Language.Lang -}}
-{{- $lessons := hugo.Data.university.hdl.lessons -}}
-{{- $levels := slice "fundamental" "intermediate" "advanced" -}}
 <article class="uni" data-api="{{ site.Params.api }}">
   {{- if eq .Parent.Kind "home" }}
   {{/* ------------------------------------------------ University home */}}
@@ -10,13 +8,14 @@
   {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
   <div class="prose">{{ .Content }}</div>
 
-  {{ range where .Pages "Kind" "section" }}
-  <a class="uni-coursecard" href="{{ .RelPermalink }}">
-    <span class="uni-coursecard-k">{{ i18n "uni_course" }} 1 · {{ len $lessons }} {{ i18n "uni_lessons" }} · {{ i18n "uni_langs" }}</span>
-    <span class="uni-coursecard-t">{{ .Title }}</span>
-    <span class="uni-coursecard-s">{{ .Params.summary }}</span>
+  {{ range $i, $c := (where .Pages "Kind" "section").ByWeight }}
+  {{- $cd := index hugo.Data.university ($c.Params.course | default "hdl") }}
+  <a class="uni-coursecard" href="{{ $c.RelPermalink }}">
+    <span class="uni-coursecard-k">{{ i18n "uni_course" }} {{ add $i 1 }} · {{ len $cd.lessons }} {{ i18n "uni_lessons" }} · {{ i18n ($cd.tag | default "uni_langs") }}</span>
+    <span class="uni-coursecard-t">{{ $c.Title }}</span>
+    <span class="uni-coursecard-s">{{ $c.Params.summary }}</span>
     <span class="uni-levels">
-      {{ range $levels }}<span class="uni-lvl uni-lvl-{{ . }}">{{ i18n (printf "uni_%s" .) }}</span>{{ end }}
+      {{ range ($cd.levels | default (slice "fundamental" "intermediate" "advanced")) }}<span class="uni-lvl uni-lvl-{{ . }}">{{ i18n (printf "uni_%s" .) }}</span>{{ end }}
     </span>
     <span class="button">{{ i18n "uni_open" }} →</span>
   </a>
@@ -24,13 +23,17 @@
 
   {{- else }}
   {{/* ------------------------------------------------ Course page */}}
-  <p class="eyebrow"><a href="{{ .Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> · {{ i18n "uni_course" }} 1</p>
+  {{- $cd := index hugo.Data.university (.Params.course | default "hdl") }}
+  {{- $lessons := $cd.lessons }}
+  {{- $levels := $cd.levels | default (slice "fundamental" "intermediate" "advanced") }}
+  {{- $cno := 1 }}{{ range $i, $c := (where .Parent.Pages "Kind" "section").ByWeight }}{{ if eq $c $ }}{{ $cno = add $i 1 }}{{ end }}{{ end }}
+  <p class="eyebrow"><a href="{{ .Parent.RelPermalink }}">{{ i18n "uni_name" }}</a> · {{ i18n "uni_course" }} {{ $cno }}</p>
   <h1>{{ .Title }}</h1>
   {{ with .Params.summary }}<p class="lead">{{ . }}</p>{{ end }}
   <ul class="datos">
     <li>{{ len $lessons }} {{ i18n "uni_lessons" }}</li>
-    <li>3 {{ i18n "uni_levels" }}</li>
-    <li>{{ i18n "uni_langs" }}</li>
+    <li>{{ len $levels }} {{ i18n "uni_levels" }}</li>
+    <li>{{ i18n ($cd.tag | default "uni_langs") }}</li>
   </ul>
   <div class="prose">{{ .Content }}</div>
 
@@ -39,7 +42,7 @@
   {{ range $levels }}
     {{- $lvl := . }}
     <h3 class="uni-lvlhead uni-lvl-{{ $lvl }}">{{ i18n (printf "uni_%s" $lvl) }}</h3>
-    <ol class="uni-syllabus uni-lvl-{{ $lvl }}" start="{{ (index (where $lessons "level" $lvl) 0).n }}">
+    <ol class="uni-syllabus uni-lvl-{{ $lvl }}" data-offset="{{ $cd.offset | default 0 }}" start="{{ (index (where $lessons "level" $lvl) 0).n }}">
     {{ range where $lessons "level" $lvl }}
       {{- $page := $sec.GetPage .slug }}
       <li class="uni-row{{ if .flagship }} uni-flag{{ end }}" data-n="{{ .n }}">
