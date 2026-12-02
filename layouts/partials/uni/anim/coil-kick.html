@@ -1,0 +1,36 @@
+{{- /* Inductor: the current builds up slowly, and when the switch opens the coil forces it to keep flowing, whatever voltage that takes. Slowed down 1000 times. */ -}}
+<div class="anim" data-anim="coil-kick" data-non="{{ i18n "uni_ck_non" }}" data-nsnub="{{ i18n "uni_ck_nsnub" }}" data-nnone="{{ i18n "uni_ck_nnone" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_ck_aria" }}">
+    <g class="fl-bat"><rect x="24" y="110" width="64" height="110" rx="8"/>
+      <text x="56" y="132" class="fl-pm" text-anchor="middle">+</text><text x="56" y="212" class="fl-pm" text-anchor="middle">−</text>
+      <text x="56" y="172" class="oh-v" text-anchor="middle">12 V</text></g>
+    <path class="w" data-ckw d="M56,110 V50 H150"/>
+    <g class="sw fl-switch" data-ckswitch tabindex="0" role="button">
+      <rect x="140" y="16" width="90" height="64" rx="6" class="fl-hit"/>
+      <circle cx="154" cy="50" r="6" class="fl-pin"/><circle cx="216" cy="50" r="6" class="fl-pin"/>
+      <line x1="154" y1="50" x2="210" y2="22" class="fl-lever" data-cklever/>
+    </g>
+    <g data-spark><path d="M170,38 L180,52 L174,52 L188,68" class="ck-spark"/><path d="M196,34 L188,48 L196,48 L184,64" class="ck-spark"/></g>
+    <path class="w" data-ckw d="M222,50 H330 V90"/>
+    <path class="ck-coil" d="M330,90 c22,0 22,20 0,20 c22,0 22,20 0,20 c22,0 22,20 0,20 c22,0 22,20 0,20 c22,0 22,20 0,20"/>
+    <text x="362" y="140" class="sp-r">10 mH</text>
+    <text x="362" y="160" class="fl-lbl">10 Ω</text>
+    <path class="w" data-ckw d="M330,190 V290 H56 V220"/>
+    <g data-snub><path class="w" d="M330,70 H440 V120"/>
+      <path class="oh-res" d="M440,120 L440,130 L426,138 L454,150 L426,162 L454,174 L426,186 L440,194 L440,200"/>
+      <path class="w" d="M440,200 V290 H330"/>
+      <text x="466" y="166" class="sp-r" data-snubl></text></g>
+    <text x="40" y="320" class="fl-lbl">{{ i18n "uni_ck_slow" }}</text>
+    <g transform="translate(560,40)">
+      <text class="ol">{{ i18n "uni_fl_current" }}</text><text y="26" class="ov" data-cki>0.00 A</text>
+      <text y="70" class="ol">{{ i18n "uni_ck_vcoil" }}</text><text y="96" class="ov" data-ckv>0 V</text>
+      <text y="140" class="ol">{{ i18n "uni_ck_peak" }}</text><text y="166" class="ov ck-peak" data-ckp>—</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">{{ i18n "uni_ck_snub" }}</span>
+    <span class="fl-seg" data-snubs><button type="button" class="button" data-s="1000">1 kΩ</button><button type="button" class="button secundario" data-s="100">100 Ω</button><button type="button" class="button secundario" data-s="0">{{ i18n "uni_dv_none" }}</button></span>
+  </p>
+  <p class="mm-verdict" data-ckn></p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_ck_hint" }}</span></p>
+</div>

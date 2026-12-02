@@ -930,3 +930,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .bs-box { fill: rgba(91,155,213,.05); stroke: #5b9bd5; stroke-width: 2; stroke-dasharray: 7 5; }
 .anim .bs-curve { fill: none; stroke: #e5735f; stroke-width: 2.5; }
 .anim .bs-mark { stroke: #9aa4b2; stroke-dasharray: 4 4; }
+/* Electronics lesson 5: RC and coil */
+.anim .rc-plate { stroke: #c8d0da; stroke-width: 5; }
+.anim .rc-q { font: 700 13px var(--mono); transition: opacity .2s; }
+.anim .rc-qp { fill: #e5735f; }
+.anim .rc-qm { fill: #5b9bd5; }
+.anim .rc-tau { stroke: #5b9bd5; stroke-dasharray: 4 4; }
+.anim .rc-trace { fill: none; stroke: #f2a03d; stroke-width: 2.5; }
+.anim .ck-coil { fill: none; stroke: #c8d0da; stroke-width: 4; }
+.anim .ck-spark { fill: none; stroke: #f7d26a; stroke-width: 3; filter: drop-shadow(0 0 6px #f7d26a); }
+.anim [data-spark] { opacity: 0; }
+.anim .ck-peak { fill: #e5735f; }
+.anim .ck-note { font-size: 12px; }

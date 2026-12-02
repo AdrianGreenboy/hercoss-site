@@ -1,0 +1,48 @@
+{{- /* RC circuit: charge a capacitor through a resistor, discharge it, and watch the curve being drawn. */ -}}
+<div class="anim" data-anim="rc-charge">
+  <svg viewBox="0 0 820 340" class="anim-svg" role="img" aria-label="{{ i18n "uni_rc_aria" }}">
+    <g class="fl-bat"><rect x="24" y="110" width="64" height="110" rx="8"/>
+      <text x="56" y="132" class="fl-pm" text-anchor="middle">+</text><text x="56" y="212" class="fl-pm" text-anchor="middle">−</text>
+      <text x="56" y="172" class="oh-v" text-anchor="middle">5 V</text></g>
+    <path class="w" data-rcw="c" d="M56,110 V50 H110"/>
+    <circle cx="120" cy="50" r="5" class="fl-pin"/><circle cx="120" cy="110" r="5" class="fl-pin"/>
+    <path class="w" data-rcw="d" d="M120,110 V290"/>
+    <line x1="164" y1="80" x2="124" y2="54" class="fl-lever" data-sw/>
+    <circle cx="164" cy="80" r="5" class="fl-pin"/>
+    <path class="w" data-rcw="a" d="M164,80 H190"/>
+    <path class="oh-res" d="M190,80 L198,80 L205,68 L219,92 L233,68 L247,92 L261,68 L268,80 L276,80"/>
+    <text x="233" y="58" class="sp-r" text-anchor="middle" data-rlbl>10 kΩ</text>
+    <path class="w" data-rcw="a" d="M276,80 H330 V150"/>
+    <line x1="300" y1="150" x2="360" y2="150" class="rc-plate"/><line x1="300" y1="166" x2="360" y2="166" class="rc-plate"/>
+    <g data-charges></g>
+    <text x="372" y="164" class="sp-r">10 µF</text>
+    <path class="w" d="M330,166 V290 H56 V220"/>
+    <text x="142" y="40" class="fl-lbl" text-anchor="middle">{{ i18n "uni_rc_chg" }}</text>
+    <text x="128" y="134" class="fl-lbl">{{ i18n "uni_rc_dis" }}</text>
+    <!-- readouts -->
+    <text x="372" y="214" class="ol">v(C)</text><text x="372" y="238" class="ov" data-vc>0.00 V</text>
+    <text x="372" y="270" class="ol">i</text><text x="400" y="270" class="sp-i" data-ic>0 mA</text>
+    <!-- plot -->
+    <g transform="translate(490,30)">
+      <rect width="310" height="240" class="oh-plot"/>
+      <line x1="0" x2="310" y1="{{ sub 240 (div (mul 240 316) 500) }}" y2="{{ sub 240 (div (mul 240 316) 500) }}" class="bs-mark"/>
+      <text x="306" y="{{ sub 236 (div (mul 240 316) 500) }}" class="oh-tick" text-anchor="end">63 %</text>
+      <line x1="0" x2="310" y1="{{ sub 240 (div (mul 240 497) 500) }}" y2="{{ sub 240 (div (mul 240 497) 500) }}" class="bs-mark"/>
+      <text x="306" y="{{ sub 236 (div (mul 240 497) 500) }}" class="oh-tick" text-anchor="end">99 %</text>
+      <line data-taul x1="0" x2="0" y1="0" y2="240" class="rc-tau"/>
+      <text data-taut x="0" y="256" class="oh-tick" text-anchor="middle">τ</text>
+      <path data-trace class="rc-trace" d=""/>
+      <text x="0" y="276" class="oh-tick">0 s</text><text x="310" y="276" class="oh-tick" text-anchor="end">2.5 s</text>
+      <text x="-6" y="244" class="oh-tick" text-anchor="end">0</text><text x="-6" y="12" class="oh-tick" text-anchor="end">5 V</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-go="1">{{ i18n "uni_rc_charge" }}</button>
+    <button type="button" class="button secundario" data-go="0">{{ i18n "uni_rc_discharge" }}</button>
+    <button type="button" class="button secundario" data-reset>{{ i18n "uni_rc_reset" }}</button>
+    <span class="anim-hint">R:</span>
+    <span class="fl-seg" data-rs><button type="button" class="button" data-r="10">10 kΩ</button><button type="button" class="button secundario" data-r="22">22 kΩ</button><button type="button" class="button secundario" data-r="47">47 kΩ</button></span>
+    <span class="anim-hint" data-taur>τ = 100 ms</span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_rc_hint" }}</span></p>
+</div>

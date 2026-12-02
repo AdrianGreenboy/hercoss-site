@@ -653,6 +653,90 @@
       root.querySelectorAll("[data-ages] [data-ri]").forEach(function (b) { b.addEventListener("click", function () { Ri = +b.dataset.ri; paint(); }); });
       paint();
     },
+    "rc-charge": function (root) {
+      var R = 10, C = 10e-6, vc = 0, target = 0, t = 0, pts = [], raf = 0, last = 0;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function tau() { return R * 1000 * C; }
+      var g = root.querySelector("[data-charges]"), marks = [];
+      for (var k = 0; k < 8; k++) {
+        var p = el("text", { x: 306 + k * 7, y: 145, class: "rc-q rc-qp" }, g); p.textContent = "+";
+        var m = el("text", { x: 306 + k * 7, y: 182, class: "rc-q rc-qm" }, g); m.textContent = "−";
+        marks.push([p, m]);
+      }
+      function paint() {
+        var i = (target * 5 - vc) / (R * 1000);
+        root.querySelector("[data-vc]").textContent = num(vc, 2) + " V";
+        root.querySelector("[data-ic]").textContent = num(i * 1000, 2) + " mA";
+        var n = Math.round(vc / 5 * 8);
+        marks.forEach(function (q, k) { q[0].style.opacity = q[1].style.opacity = k < n ? 1 : 0.08; });
+        root.querySelector("[data-sw]").setAttribute("y2", target ? 54 : 106);
+        root.querySelectorAll('[data-rcw="c"]').forEach(function (w) { w.classList.toggle("on", !!target && Math.abs(i) > 1e-5); });
+        root.querySelectorAll('[data-rcw="d"]').forEach(function (w) { w.classList.toggle("on", !target && Math.abs(i) > 1e-5); });
+        root.querySelectorAll('[data-rcw="a"]').forEach(function (w) { w.classList.toggle("on", Math.abs(i) > 1e-5); });
+        var tx = tau() / 2.5 * 310;
+        root.querySelector("[data-taul]").setAttribute("x1", tx); root.querySelector("[data-taul]").setAttribute("x2", tx);
+        root.querySelector("[data-taut]").setAttribute("x", tx);
+        root.querySelector("[data-taur]").textContent = "τ = R·C = " + Math.round(tau() * 1000) + " ms";
+        root.querySelector("[data-rlbl]").textContent = R + " kΩ";
+        root.querySelector("[data-trace]").setAttribute("d", pts.map(function (p, k) { return (k ? "L" : "M") + (p[0] / 2.5 * 310).toFixed(1) + "," + (240 - p[1] / 5 * 240).toFixed(1); }).join(""));
+        root.querySelectorAll("[data-rs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== R); });
+        root.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.go !== target); });
+      }
+      function frame(now) {
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+        vc += (target * 5 - vc) * (1 - Math.exp(-dt / tau()));
+        t += dt; if (t <= 2.5) pts.push([t, vc]);
+        paint();
+        if (t < 2.5 || Math.abs(target * 5 - vc) > 0.005) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; }
+      }
+      function run() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      root.querySelectorAll("[data-go]").forEach(function (b) {
+        b.addEventListener("click", function () { target = +b.dataset.go; t = 0; pts = [[0, vc]]; run(); });
+      });
+      root.querySelector("[data-reset]").addEventListener("click", function () { target = 0; vc = 0; t = 0; pts = []; paint(); });
+      root.querySelectorAll("[data-rs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { R = +b.dataset.r; paint(); }); });
+      paint();
+    },
+    "coil-kick": function (root) {
+      var closed = 0, i = 0, Rs = 1000, peak = null, raf = 0, last = 0, spark = 0;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var note = { on: root.dataset.non, snub: root.dataset.nsnub, none: root.dataset.nnone };
+      function paint() {
+        var v = closed ? 12 : (Rs ? -i * Rs : (i > 0.01 ? -9999 : 0));
+        root.querySelector("[data-cki]").textContent = num(i, 2) + " A";
+        root.querySelector("[data-ckv]").textContent = v <= -9999 ? "−∞ ?" : num(v, 0) + " V";
+        root.querySelector("[data-ckp]").textContent = peak == null ? "—" : (peak === "spark" ? "⚡ kV" : num(peak, 0) + " V");
+        root.querySelector("[data-cklever]").setAttribute("x2", closed ? 216 : 210);
+        root.querySelector("[data-cklever]").setAttribute("y2", closed ? 50 : 22);
+        root.querySelectorAll("[data-ckw]").forEach(function (w) { w.classList.toggle("on", closed && i > 0.01); });
+        root.querySelector("[data-snub]").style.display = Rs ? "" : "none";
+        root.querySelector("[data-snubl]").textContent = Rs + " Ω";
+        root.querySelector("[data-spark]").style.opacity = spark;
+        root.querySelector("[data-ckn]").textContent = closed ? note.on : (peak == null ? "" : (Rs ? note.snub : note.none));
+        root.querySelectorAll("[data-snubs] [data-s]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.s !== Rs); });
+      }
+      function frame(now) {
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+        if (closed) i += (1.2 - i) * (1 - Math.exp(-dt / 1.0));        // τ = L/R = 1 ms, shown as 1 s
+        else { var tau = Rs ? 0.01 / (10 + Rs) * 1000 : 0.002; i *= Math.exp(-dt / Math.max(tau, 0.03)); spark = Math.max(0, spark - dt * 2); }
+        paint();
+        if ((closed && i < 1.195) || (!closed && (i > 0.002 || spark > 0))) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; }
+      }
+      function toggle() {
+        closed ^= 1;
+        if (!closed && i > 0.01) { peak = Rs ? -i * Rs : "spark"; spark = Rs ? 0 : 1; }
+        if (closed) peak = null;
+        if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+        paint();
+      }
+      var sw = root.querySelector("[data-ckswitch]");
+      sw.addEventListener("click", toggle);
+      sw.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      root.querySelectorAll("[data-snubs] [data-s]").forEach(function (b) { b.addEventListener("click", function () { Rs = +b.dataset.s; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");
