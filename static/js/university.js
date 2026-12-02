@@ -1850,6 +1850,167 @@
       root.querySelectorAll("[data-lbbands] [data-v]").forEach(function (b) { b.addEventListener("click", function () { fr = +b.dataset.v; paint(); }); });
       paint();
     },
+    "eye-diagram": function (root) {
+      var P = { loss: 22.7, ffe: 0, ctle: 0, dfe: 0, pam4: 0, noise: 2, jit: 1 }, D = root.dataset, N = 32, M = 4096, dt = 40 / N, A = 400, Q = 7.03;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function fft(re, im, inv) {
+        var n = re.length, i, j, k, l;
+        for (i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+        for (l = 2; l <= n; l <<= 1) {
+          var ang = (inv ? 2 : -2) * Math.PI / l, wr = Math.cos(ang), wi = Math.sin(ang), hl = l / 2;
+          for (i = 0; i < n; i += l) {
+            var cr = 1, ci = 0;
+            for (k = 0; k < hl; k++) {
+              var u = i + k + hl, ar = re[u] * cr - im[u] * ci, ai = re[u] * ci + im[u] * cr;
+              re[u] = re[i + k] - ar; im[u] = im[i + k] - ai; re[i + k] += ar; im[i + k] += ai;
+              var t2 = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t2;
+            }
+          }
+        }
+        if (inv) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+      }
+      function rnd(seed) { var s = seed; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+      function gauss(r) { var u = Math.max(1e-9, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+      function compute() {
+        // the transmitted unit pulse: one UI with linear edges, through channel and CTLE in the frequency domain
+        var re = new Float64Array(M), im = new Float64Array(M), t0 = 64, rs = N / 4, i;   // 10 ps edges, 30 ps flat top, like the labs
+        for (i = 0; i < M; i++) re[i] = Math.min(Math.min(1, Math.max(0, (i - t0) / rs)), Math.min(1, Math.max(0, (t0 + N + rs - i) / rs)));
+        fft(re, im, false);
+        var ks = P.loss / 7.578, fz = 1.206, fp1 = fz * Math.pow(10, P.ctle / 20), fp2 = 30;   // the seg and ctle models of the labs
+        for (i = 0; i < M; i++) {
+          var f = (i <= M / 2 ? i : i - M) / (M * dt) * 1000;                                  // GHz
+          var lm = ks * 0.5 * Math.log((1 + Math.pow(f / 0.7234, 2)) / ((1 + Math.pow(f / 0.5930, 2)) * (1 + Math.pow(f / 7.4026, 2))));
+          var lp = ks * (Math.atan(f / 0.7234) - Math.atan(f / 0.5930) - Math.atan(f / 7.4026));
+          if (P.ctle > 0) {
+            lm += 0.5 * Math.log((1 + Math.pow(f / fz, 2)) / ((1 + Math.pow(f / fp1, 2)) * (1 + Math.pow(f / fp2, 2)))) - P.ctle / 20 * Math.LN10;
+            lp += Math.atan(f / fz) - Math.atan(f / fp1) - Math.atan(f / fp2);
+          }
+          var g = Math.exp(lm), hr = g * Math.cos(lp), hi = g * Math.sin(lp), xr = re[i], xi = im[i];
+          re[i] = xr * hr - xi * hi; im[i] = xr * hi + xi * hr;
+        }
+        fft(re, im, true);
+        var r = Math.pow(10, -P.ffe / 20), c1 = -(1 - r) / 2, c0 = 1 + c1, p = new Float64Array(M);   // TX FFE: de-emphasis
+        for (i = 0; i < M; i++) p[i] = c0 * re[i] + (i >= N ? c1 * re[i - N] : 0);
+        var pk = 0; for (i = 1; i < M / 2; i++) if (p[i] > p[pk]) pk = i;
+        var h = {}; for (var k = -2; k <= 12; k++) h[k] = p[pk + k * N] || 0;
+        var S = 420, sr = 0x7f, sym = [], lv = P.pam4 ? [-1, -1 / 3, 1 / 3, 1] : [-1, 1];   // PRBS7, x^7 + x^6 + 1
+        function bit() { var nb = ((sr >> 6) ^ (sr >> 5)) & 1; sr = ((sr << 1) | nb) & 0x7f; return nb; }
+        for (var n = 0; n < S; n++) sym.push(P.pam4 ? [0, 1, 3, 2][bit() * 2 + bit()] : bit());     // PAM4 with Gray coding
+        var x = sym.map(function (v) { return lv[v] * A; }), L = S * N + 2 * N, y = new Float64Array(L), PL = Math.min(M / 2, pk + 14 * N);
+        for (n = 0; n < S; n++) { var o = n * N - pk; for (i = Math.max(0, -o); i < PL; i++) { var q = o + i; if (q >= L) break; y[q] += x[n] * p[i]; } }
+        function at(q) {                                    // the signal after the DFE: earlier decisions times h1, h2, ... subtracted
+          var m = Math.round(q / N), v = y[q];
+          for (var kk = 1; kk <= P.dfe; kk++) if (m - kk >= 0) v -= h[kk] * x[m - kk];
+          return v;
+        }
+        var n0 = 24, n1 = S - 16, nl = lv.length;
+        function eyeAt(phi) {
+          var hi = [], lo = [], j;
+          for (j = 0; j < nl; j++) { hi[j] = -1e9; lo[j] = 1e9; }
+          for (var nn = n0; nn < n1; nn++) { var v = at(nn * N + phi); if (v > hi[sym[nn]]) hi[sym[nn]] = v; if (v < lo[sym[nn]]) lo[sym[nn]] = v; }
+          var e = 1e9, th = []; for (j = 0; j + 1 < nl; j++) { e = Math.min(e, lo[j + 1] - hi[j]); th.push((lo[j + 1] + hi[j]) / 2); }
+          return { e: e, th: th };
+        }
+        var e0 = eyeAt(0), open = 0;
+        for (var phi = -N / 2; phi < N / 2; phi++) if (eyeAt(phi).e - 2 * Q * P.noise > 0) open++;
+        return { h: h, eh: e0.e - 2 * Q * P.noise, th: e0.th, ew: Math.max(0, open / N * 100 - 2 * Q * P.jit), at: at, n0: n0, n1: n1 };
+      }
+      function X(phi) { return 60 + (phi + N) / (2 * N) * 460; }
+      function paint() {
+        var R = compute(), tr = root.querySelector("[data-edtr]"), gr = root.querySelector("[data-edgrid]"), th = root.querySelector("[data-edth]");
+        var rn = rnd(7), ymax = 1, traces = [], n, phi;
+        for (n = R.n0; n < R.n1; n++) {
+          var js = gauss(rn) * P.jit / 100 * N, pts = [];
+          for (phi = -N; phi <= N; phi += 2) { var v = R.at(n * N + phi) + gauss(rn) * P.noise; pts.push([phi + js, v]); if (Math.abs(v) > ymax) ymax = Math.abs(v); }
+          traces.push(pts);
+        }
+        var step = ymax > 300 ? 200 : ymax > 150 ? 100 : ymax > 60 ? 50 : ymax > 30 ? 20 : 10, top = Math.ceil(ymax * 1.08 / step) * step;
+        function Y(v) { return 150 - v / top * 130; }
+        gr.innerHTML = ""; tr.innerHTML = ""; th.innerHTML = "";
+        for (var v = -top; v <= top + 1e-9; v += step) {
+          el("line", { x1: 60, x2: 520, y1: Y(v), y2: Y(v), class: "plot-grid" }, gr);
+          el("text", { x: 54, y: Y(v) + 4, class: "plot-tick", "text-anchor": "end" }, gr).textContent = num(v, 0) + " mV";
+        }
+        [-40, -20, 0, 20, 40].forEach(function (t, i) {
+          el("line", { x1: X(t / 40 * N), x2: X(t / 40 * N), y1: 20, y2: 280, class: "plot-grid" }, gr);
+          el("text", { x: X(t / 40 * N), y: 296, class: "plot-tick", "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle" }, gr).textContent = num(t, 0) + " ps";
+        });
+        traces.forEach(function (pts) {
+          el("path", { d: pts.map(function (q, i) { return (i ? "L" : "M") + X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1); }).join(""), class: "ed-tr" }, tr);
+        });
+        R.th.forEach(function (t) { el("line", { x1: 60, x2: 520, y1: Y(t), y2: Y(t), class: "ed-th" }, th); });
+        root.querySelector("[data-edrate]").textContent = P.pam4 ? "50 Gb/s PAM4" : "25 Gb/s NRZ";
+        var eh = root.querySelector("[data-edeh]"), ew = root.querySelector("[data-edew]");
+        eh.textContent = R.eh > 0 ? num(R.eh, 0) + " mV" : D.shut; eh.setAttribute("class", R.eh > 0 ? "ov" : "ov uf-badtxt");
+        var wv = R.eh > 0 ? R.ew : 0;
+        ew.textContent = wv > 0 ? num(wv, 0) + " % UI" : D.shut; ew.setAttribute("class", wv > 0 ? "ov" : "ov uf-badtxt");
+        root.querySelector("[data-edcur]").textContent = "h₋₁ " + num(2 * A * R.h[-1], 0) + " · h₀ " + num(2 * A * R.h[0], 0) + " · h₁ " + num(2 * A * R.h[1], 0) + " mV";
+        root.querySelector("[data-ednote]").textContent = R.eh <= 0 || wv <= 0 ? D.closed : R.eh < 20 || wv < 25 ? D.thin : D.open;
+        root.querySelector("[data-edlossv]").textContent = num(P.loss, 1) + " dB";
+        root.querySelector("[data-edffev]").textContent = num(P.ffe, 1) + " dB";
+        root.querySelector("[data-edctlev]").textContent = num(P.ctle, 1) + " dB";
+        root.querySelector("[data-eddfev]").textContent = P.dfe;
+        root.querySelector("[data-ednoisev]").textContent = num(P.noise, 1) + " mV";
+        root.querySelector("[data-edjitv]").textContent = num(P.jit, 1) + " % UI";
+        root.querySelectorAll("[data-edmode] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== P.pam4); });
+      }
+      ["loss", "ffe", "ctle", "dfe", "noise", "jit"].forEach(function (k) {
+        root.querySelector("[data-ed" + k + "]").addEventListener("input", function (e) { P[k] = +e.target.value; paint(); });
+      });
+      root.querySelectorAll("[data-edmode] [data-v]").forEach(function (b) { b.addEventListener("click", function () { P.pam4 = +b.dataset.v; paint(); }); });
+      paint();
+    },
+    "bathtub": function (root) {
+      var rj = 15, dj = 200, fec = 0, D = root.dataset, RHO = 1;
+      var FEC = [[1e-12, 0], [2.2e-5, 528 / 514 - 1], [2.3e-4, 544 / 514 - 1]];      // raw BER needed for 1e-12 (no FEC) or 1e-15 after FEC
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function erfc(x) {                                       // Numerical Recipes erfcc, relative error < 1.2e-7
+        var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+        var r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+        return x >= 0 ? r : 2 - r;
+      }
+      function erfcinv(y) { var lo = 0, hi = 10; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (erfc(m) > y) lo = m; else hi = m; } return lo; }
+      function sci(b) { var e = Math.floor(Math.log10(b)), m = b / Math.pow(10, e); return (Math.abs(m - 1) < 0.05 ? "" : num(m, 1) + " × ") + "10" + String(e).replace("-", "⁻").replace(/\d/g, function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]; }); }
+      function X(u) { return 60 + u * 460; } function Y(lb) { return 20 + (-lb) / 16 * 260; }
+      var g = root.querySelector("[data-bhgrid]");
+      for (var e = 0; e <= 16; e += 4) {
+        el("line", { x1: 60, x2: 520, y1: Y(-e), y2: Y(-e), class: "plot-grid" }, g);
+        el("text", { x: 54, y: Y(-e) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = e ? sci(Math.pow(10, -e)) : "1";
+      }
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (u, i) {
+        el("line", { x1: X(u), x2: X(u), y1: 20, y2: 280, class: "plot-grid" }, g);
+        el("text", { x: X(u), y: 296, class: "plot-tick", "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle" }, g).textContent = num(u, 2) + " UI";
+      });
+      function paint() {
+        var s = rj / 1000, d = dj / 1000, pth = "";
+        for (var i = 0; i <= 400; i++) {
+          var u = i / 400, b = s > 0 ? RHO / 2 * (erfc((u - d / 2) / (Math.SQRT2 * s)) + erfc((1 - u - d / 2) / (Math.SQRT2 * s))) : ((u < d / 2 || u > 1 - d / 2) ? 0.5 : 0);
+          var lb = Math.max(-16, Math.min(0, Math.log10(Math.min(0.5, Math.max(1e-30, b)))));
+          pth += (i ? "L" : "M") + X(u).toFixed(1) + "," + Y(lb).toFixed(1);
+        }
+        root.querySelector("[data-bhc]").setAttribute("d", pth);
+        var tgt = FEC[fec][0], q = Math.SQRT2 * erfcinv(2 * tgt / RHO), tj = d + 2 * q * s, op = 1 - tj;
+        var t = root.querySelector("[data-bht]"), yt = Y(Math.log10(tgt));
+        t.setAttribute("x1", 60); t.setAttribute("x2", 520); t.setAttribute("y1", yt); t.setAttribute("y2", yt);
+        var ey = root.querySelector("[data-bheye]");
+        if (op > 0) { ey.setAttribute("x1", X(tj / 2)); ey.setAttribute("x2", X(1 - tj / 2)); ey.setAttribute("y1", yt); ey.setAttribute("y2", yt); ey.style.display = ""; } else ey.style.display = "none";
+        root.querySelector("[data-bhreq]").textContent = sci(tgt);
+        var o = root.querySelector("[data-bhopen]"); o.textContent = op > 0 ? num(op * 100, 0) + " % UI" : D.none; o.setAttribute("class", op > 0 ? "ov" : "ov uf-badtxt");
+        root.querySelector("[data-bhtj]").textContent = num(tj * 1000, 0) + " mUI";
+        root.querySelector("[data-bhoh]").textContent = fec ? "+" + num(FEC[fec][1] * 100, 1) + " %" : "0 %";
+        root.querySelector("[data-bhinfo]").textContent = "TJ = DJ + 2 · " + num(q, 2) + " · RJ";
+        root.querySelector("[data-bhrjv]").textContent = num(rj, 1) + " mUI";
+        root.querySelector("[data-bhdjv]").textContent = dj + " mUI";
+        root.querySelector("[data-bhnote]").textContent = op >= 0.2 ? D.ok : D.bad;
+        root.querySelectorAll("[data-bhfec] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== fec); });
+      }
+      root.querySelector("[data-bhrj]").addEventListener("input", function (e) { rj = +e.target.value; paint(); });
+      root.querySelector("[data-bhdj]").addEventListener("input", function (e) { dj = +e.target.value; paint(); });
+      root.querySelectorAll("[data-bhfec] [data-v]").forEach(function (b) { b.addEventListener("click", function () { fec = +b.dataset.v; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

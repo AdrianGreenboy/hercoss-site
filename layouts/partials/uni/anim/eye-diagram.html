@@ -1,0 +1,31 @@
+{{- /* An eye diagram at 25 GBd: a PRBS7 pattern through a lossy channel, folded two UI wide. Channel loss, TX FFE, CTLE, DFE, noise and jitter can be changed; NRZ or PAM4. */ -}}
+<div class="anim" data-anim="eye-diagram" data-open="{{ i18n "uni_ed_open" }}" data-thin="{{ i18n "uni_ed_thin" }}" data-closed="{{ i18n "uni_ed_closed" }}" data-shut="{{ i18n "uni_ed_shut" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_ed_aria" }}">
+    <rect x="60" y="20" width="460" height="260" class="plot-bg"/>
+    <g data-edgrid></g>
+    <g data-edtr></g>
+    <g data-edth></g>
+    <line x1="290" x2="290" y1="20" y2="280" class="ed-samp"/>
+    <g transform="translate(550,40)">
+      <text class="ol">{{ i18n "uni_ed_rate" }}</text><text y="26" class="ov" data-edrate></text>
+      <text y="62" class="ol">{{ i18n "uni_ed_eh" }}</text><text y="88" class="ov" data-edeh></text>
+      <text y="124" class="ol">{{ i18n "uni_ed_ew" }}</text><text y="150" class="ov" data-edew></text>
+      <text y="186" class="ol">{{ i18n "uni_ed_cur" }}</text><text y="212" class="ov ed-cur" data-edcur></text>
+      <text y="244" class="plot-tick">UI = 40 ps · Nyquist 12.5 GHz</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-edmode><button type="button" class="button" data-v="0">NRZ</button><button type="button" class="button secundario" data-v="1">PAM4</button></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_ed_loss" }} <input type="range" min="0" max="30" step="0.1" value="22.7" data-edloss></label><span class="anim-hint" data-edlossv></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_ed_ffe" }} <input type="range" min="0" max="14" step="0.5" value="0" data-edffe></label><span class="anim-hint" data-edffev></span>
+    <label class="anim-hint oh-slider">CTLE <input type="range" min="0" max="12" step="0.5" value="0" data-edctle></label><span class="anim-hint" data-edctlev></span>
+    <label class="anim-hint oh-slider">DFE <input type="range" min="0" max="3" step="1" value="0" data-eddfe></label><span class="anim-hint" data-eddfev></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_ed_noise" }} <input type="range" min="0" max="10" step="0.5" value="2" data-ednoise></label><span class="anim-hint" data-ednoisev></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_ed_jit" }} <input type="range" min="0" max="5" step="0.1" value="1" data-edjit></label><span class="anim-hint" data-edjitv></span>
+  </p>
+  <p class="mm-verdict" data-ednote></p>
+</div>
