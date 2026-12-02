@@ -1,14 +1,14 @@
 ---
-title: "Ethernet 1.6T: 720 millones de palabras de código, cero errores silenciosos"
+title: "Ethernet 1.6T: 780 millones de palabras de código, cero errores silenciosos"
 layout: article
 weight: 6
 estado: "Estructura de 16 carriles y motor de corrección rehecho en silicio · receptor 1.6T completo verificado de extremo a extremo en emulación · patente en proceso"
 hidecover: true
 seotitle: "Núcleo IP Ethernet MAC, PCS y FEC de 1.6 Tb/s, europeo y propio — Hercoss"
-summary: "La capa de enlace Ethernet de 1.6 Tb/s propia de Hercoss para el HERCOSS Exxo A1. El receptor 1.6T completo de dos flujos, con corrección de errores, está verificado de extremo a extremo: en más de 720 millones de palabras de código y 57 mil millones de bloques de datos nunca entregó datos corruptos como buenos. Una nueva arquitectura de receptor redujo 1,660 veces en tres días las palabras de código que no pudo atender a tiempo, con el mismo número de decodificadores, y la configuración recomendada no perdió ninguna en 496 millones, incluido el modelo de ráfagas del IEEE y un canal un 22 % peor que el punto de diseño. El motor de corrección rehecho ya está de vuelta en silicio: una hora, 108 mil millones de palabras de código, cero errores."
+summary: "La capa de enlace Ethernet de 1.6 Tb/s propia de Hercoss para el HERCOSS Exxo A1. El receptor 1.6T completo de dos flujos, con corrección de errores, está verificado de extremo a extremo: en más de 780 millones de palabras de código y 62 mil millones de bloques de datos nunca entregó datos corruptos como buenos. Una nueva arquitectura de receptor (patente en proceso) redujo 1,660 veces en tres días las palabras de código que no pudo atender a tiempo, con el mismo número de decodificadores, y la configuración recomendada no perdió ninguna en 464 millones en el punto de diseño, incluido el modelo de ráfagas del IEEE, y ninguna con un 10 % más de errores de línea. El motor de corrección rehecho ya está de vuelta en silicio: una hora, 108 mil millones de palabras de código, cero errores. La estructura de 16 carriles ha funcionado en silicio a 326.4 Gb/s durante más de un billón de palabras sin una sola diferencia."
 datos:
-  - "720 M+ palabras de código, 0 errores silenciosos"
-  - "Ninguna perdida en 496 M, con el modelo de ráfagas del IEEE"
+  - "780 M+ palabras de código, 0 errores silenciosos"
+  - "Ninguna perdida en 464 M en el punto de diseño, con ráfagas del IEEE"
   - "×1,660 en tres días, mismos decodificadores"
   - "108 mil mill. de palabras, 0 errores (silicio, 1 dic)"
   - "16 carriles en silicio: 326.4 Gb/s"
@@ -16,8 +16,8 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "720 M+" "palabras de código por el enlace 1.6T completo en emulación; nunca un bloque corrupto entregado como bueno" >}}
-{{< stat "0 en 496 M" "palabras de código perdidas por la configuración recomendada, en seis canales de error, incluido el modelo de ráfagas del IEEE (emulación)" >}}
+{{< stat "780 M+" "palabras de código por el enlace 1.6T completo en emulación; nunca un bloque corrupto entregado como bueno" >}}
+{{< stat "0 en 464 M" "palabras de código perdidas por la configuración recomendada en el punto de diseño, en cinco canales de error, incluido el modelo de ráfagas del IEEE (emulación)" >}}
 {{< stat "×1,660" "menos palabras de código sin atender a tiempo, en tres días, con el mismo número de decodificadores (emulación)" >}}
 {{< stat "108 mil M" "palabras de código en una hora con el motor de corrección rehecho, en silicio, cero errores" >}}
 {{< /stats >}}
@@ -28,7 +28,7 @@ está en proceso. Esta página muestra lo que logra el núcleo; los detalles de 
 tecnología se reservan hasta que ese proceso lo permita.
 {{< /aviso >}}
 
-## Nuevo, 1 de diciembre: 720 millones de palabras de código, cero errores silenciosos
+## Nuevo, 2 de diciembre: 780 millones de palabras de código, cero errores silenciosos
 
 {{< fig "eth-evidence.es.svg" "Dos tipos de evidencia, por separado: lo que corrió en silicio y lo que se estableció en simulación y en emulación compilada del diseño real." >}}
 
@@ -77,8 +77,8 @@ Es la estructura completa de recepción 1.6T: dos flujos de corrección de error
 |---|---|
 | Cada ruta de corrección coincide con un decodificador de referencia independiente | 55,000 palabras de código aleatorias, con un decodificador escrito aparte del diseño; cada conteo idéntico |
 | 30 configuraciones de estrés pasan | Errores aleatorios, ráfagas, palabras destruidas, cables desconectados y reenganche, tres anchos de ruta de datos, uno y dos flujos |
-| **Más de 720 millones de palabras de código por el enlace completo** | Emulación compilada del diseño real, de transmisión a recepción |
-| **Unos 57 mil millones de bloques de datos entregados; ninguno equivocado sin marca** | Cada bloque es el que se envió o está marcado como error. Cero excepciones |
+| **Más de 780 millones de palabras de código por el enlace completo** | Emulación compilada del diseño real, de transmisión a recepción |
+| **Unos 62 mil millones de bloques de datos entregados; ninguno equivocado sin marca** | Cada bloque es el que se envió o está marcado como error. Cero excepciones |
 
 La última fila es la propiedad que más importa en un enlace: **el receptor puede
 rendirse con datos que no tienen arreglo, pero nunca entrega datos corruptos como
@@ -103,7 +103,7 @@ FEC.
 |---|---|
 | Punto de partida, tres días antes | 1 de cada 4,800 |
 | Tras el trabajo de arquitectura, **mismo número de decodificadores** | **1 de cada 8,000,000** |
-| Configuración recomendada | **Ninguna en 496 millones**, en seis canales de error distintos |
+| Configuración recomendada, en el punto de diseño | **Ninguna en 464 millones**, en cinco canales de error distintos |
 
 - **Una mejora de 1,660 veces en tres días, sin añadir un solo decodificador.**
 - **Nuestro propio modelo predijo la mejora antes de cada medición, y las
@@ -118,12 +118,21 @@ FEC.
   caso), con las dos formas de compartir un carril físico y con precodificación.
   **La configuración recomendada no perdió nada en 96 millones de palabras de
   código.**
-- **Y más allá del punto de diseño.** Con la tasa de error aleatoria de peor caso
-  *más* esas ráfagas encima, un 22 % más de errores de línea de los que admite la
-  especificación del FEC, la configuración recomendada **siguió sin perder nada
-  en 32 millones de palabras de código**. Una configuración más pequeña, de menos
-  área, perdió 1 de cada 94,000 con exactamente los mismos errores: **el margen de
-  la configuración recomendada está medido, no supuesto.**
+- **Nuevo el 2 de diciembre: más allá del punto de diseño, el margen está
+  medido, no supuesto.** Subimos la tasa de errores de línea por encima de lo que
+  admite la especificación de este FEC (emulación, 32 millones de palabras de
+  código por fila):
+
+  | Errores de línea | Configuración recomendada | Una configuración más pequeña, de menos área |
+  |---|---|---|
+  | Punto de diseño, aleatorios | Ninguna perdida | 1 en 8,000,000 |
+  | 10 % por encima, aleatorios | **Ninguna perdida** | No probada |
+  | 22 % por encima, aleatorios más ráfagas del IEEE | **Ninguna perdida** | 1 en 94,000 |
+  | 22 % por encima, todo aleatorio | 1 en 2,300,000 | 1 en 2,000 |
+
+  La configuración pequeña se desploma justo después del punto de diseño; la
+  recomendada sigue funcionando, y cuando por fin empieza a rendirse, marca cada
+  bloque afectado. **En ninguna fila se entregó nada equivocado.**
 - Según nuestro propio análisis, un receptor convencional necesitaría varias
   veces más decodificadores completos para llegar al mismo resultado.
 
@@ -251,8 +260,8 @@ ejemplo publicados del borrador del estándar 1.6T (P802.3dj).
 | Capa de enlace completa en silicio | Corrección de errores y alineación de carriles añadidas: 129 Gb/s a través de la cadena completa, 312 mil millones de tramas en una hora, cero errores |
 | Ráfagas de errores en silicio | Dos palabras de código dañadas a la vez, diez veces seguidas: todas reparadas a velocidad completa, ninguna trama perdida |
 | Estructura de 16 carriles en silicio | 326.4 Gb/s por la estructura de transmisión completa de 16 carriles con alineación; 1.08 billones de palabras comparadas, cero diferencias |
-| Receptor 1.6T completo (emulación) | Más de 720 millones de palabras de código, unos 57 mil millones de bloques de datos, ninguno equivocado sin marca |
-| Nueva arquitectura de receptor (emulación) | Palabras sin atender a tiempo: de 1 en 4,800 a 1 en 8,000,000 con los mismos decodificadores; ninguna en 496 millones en la configuración recomendada, incluido el modelo de ráfagas del IEEE y un canal un 22 % más allá del punto de diseño |
+| Receptor 1.6T completo (emulación) | Más de 780 millones de palabras de código, unos 62 mil millones de bloques de datos, ninguno equivocado sin marca |
+| Nueva arquitectura de receptor (emulación) | Palabras sin atender a tiempo: de 1 en 4,800 a 1 en 8,000,000 con los mismos decodificadores; ninguna en 464 millones en la configuración recomendada en el punto de diseño, incluido el modelo de ráfagas del IEEE, y ninguna con un 10 % más de errores de línea |
 | Motor de corrección rehecho en silicio | Enlace a escala reconstruido, a 300 MHz: 312.8 mil millones de tramas y 108 mil millones de palabras de código en una hora, cero errores; protección al reiniciar vista en 4 de 4 reinicios forzados |
 
 {{< detalle "¿Por qué el rendimiento más reciente es menor que el anterior?" >}}
@@ -275,18 +284,21 @@ Creemos en decir lo que todavía no está hecho.
 - **En silicio hoy:** el enlace a escala con corrección, con el motor de
   corrección rehecho (corrida repetida el 1 de diciembre), y la estructura
   completa de 16 carriles.
-- **"Ninguna en 496 millones" es una cota, no cero:** muestra que la pérdida está
-  por debajo de aproximadamente 1 en 160 millones (95 % de confianza), sumando
-  seis canales de error: errores aleatorios (32 millones), nuestras propias
-  ráfagas largas (336 millones), tres variantes del modelo de ráfagas del IEEE
-  (96 millones) y errores aleatorios más ráfagas del IEEE (32 millones). Por canal
-  la cota es más débil; para el último, 1 en 10 millones.
+- **"Ninguna en 464 millones" es una cota, no cero:** muestra que la pérdida en
+  el punto de diseño está por debajo de aproximadamente 1 en 150 millones (95 % de
+  confianza), sumando cinco canales de error: errores aleatorios (32 millones),
+  nuestras propias ráfagas largas (336 millones) y tres variantes del modelo de
+  ráfagas del IEEE (96 millones). Por canal la cota es más débil; solo para
+  errores aleatorios, 1 en 10 millones.
+- **Más allá del punto de diseño, la configuración recomendada sí acaba perdiendo
+  palabras de código:** 14 de 32 millones con un 22 % más de errores aleatorios.
+  Todas quedaron marcadas.
 - **Los canales de ráfagas son nuestro propio perfil de estrés y un modelo
   publicado.** Ninguno de los dos es una medición de un transceptor real. La
   emulación está lista para reproducir un perfil de errores medido en cuanto haya
   uno disponible.
-- **El caso "22 % más allá del punto de diseño" es una prueba de estrés que
-  elegimos nosotros**, no una condición de prueba normativa.
+- **Los casos más allá del punto de diseño son pruebas de estrés que elegimos
+  nosotros**, no condiciones de prueba normativas.
 - **El canal de prueba es interno** al dispositivo o a la emulación. La conexión
   a transceptores ópticos o eléctricos es el siguiente paso de integración.
 

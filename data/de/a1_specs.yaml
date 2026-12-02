@@ -122,7 +122,7 @@
   - - Ethernet (TSN)
     - 'Bis zu ~2 Tbit/s gleichzeitig: 1 × 1.6TbE (oder 2 × 800G, 4 × 400G, 8 × 200G) + 400G auf NRZ (1 × 400G, 4 × 100G, 8 × 50G, 16 × 25G / 10G) + 1 × 1G Management'
     - design
-    - '25G- und 40G-MAC/PCS gegen eine kommerzielle NIC validiert; 1.6T-Link-Layer (MAC, PCS, FEC, Lane-Ausrichtung) auf FPGA-Silizium: 312 Milliarden Frames in einer Stunde, null Fehler; 16-Lane-Struktur auf Silizium mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen; vollständiger 1.6T-Empfänger in der Emulation: über 720 Millionen Codewörter, 0 stille Fehler'
+    - '25G- und 40G-MAC/PCS gegen eine kommerzielle NIC validiert; 1.6T-Link-Layer (MAC, PCS, FEC, Lane-Ausrichtung) auf FPGA-Silizium: 312 Milliarden Frames in einer Stunde, null Fehler; 16-Lane-Struktur auf Silizium mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen; vollständiger 1.6T-Empfänger in der Emulation: über 780 Millionen Codewörter, 0 stille Fehler'
   - - Zeitbasis
     - Gemeinsames PTP / IEEE 802.1AS für alle Ethernet-Ports
     - proven

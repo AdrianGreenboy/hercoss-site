@@ -108,7 +108,7 @@ bloques:
       - "400G más en carriles NRZ: 1 × 400G, 4 × 100G, 8 × 50G o 16 × 25G / 10G."
       - "Base de tiempo común PTP / IEEE 802.1AS para todos los puertos."
       - "El IP Ethernet y SerDes propio de Hercoss ya funciona en FPGA contra tarjetas de red comerciales."
-      - "El núcleo 1.6TbE es propio de Hercoss, del MAC a la corrección de errores: en silicio FPGA, 312 mil millones de tramas en una hora con cero errores; 16 carriles en silicio a 326.4 Gb/s; el receptor 1.6T completo pasó más de 720 millones de palabras de código en emulación con cero errores silenciosos; idéntico bit a bit a los vectores del IEEE 802.3."
+      - "El núcleo 1.6TbE es propio de Hercoss, del MAC a la corrección de errores: en silicio FPGA, 312 mil millones de tramas en una hora con cero errores; 16 carriles en silicio a 326.4 Gb/s; el receptor 1.6T completo pasó más de 780 millones de palabras de código en emulación con cero errores silenciosos; idéntico bit a bit a los vectores del IEEE 802.3."
 
   - id: espacio
     nombre: "SpaceWire · 1553 · CAN"
@@ -192,7 +192,7 @@ fases:
         texto: "Nueve corridas de una hora, 3.19 billones de transferencias AXI4, cero errores; fallos corregidos en vivo; en silicio la red se repara sola alrededor de un switch muerto en ≈0.6 µs, más de 810,000 veces en dos compilaciones, sin perder una palabra. Plan del chip de 5 × 5 verificado en simulación."
       - estado: hecho
         titulo: "Capa de enlace 1.6TbE en silicio"
-        texto: "MAC, PCS, FEC Reed-Solomon y alineación de carriles: 312 mil millones de tramas en una hora con cero errores, ráfagas de errores reparadas a velocidad completa, idéntica bit a bit a los vectores de referencia del IEEE; después, 16 carriles en silicio a 326.4 Gb/s y más de 720 millones de palabras de código por el receptor completo en emulación, cero errores silenciosos."
+        texto: "MAC, PCS, FEC Reed-Solomon y alineación de carriles: 312 mil millones de tramas en una hora con cero errores, ráfagas de errores reparadas a velocidad completa, idéntica bit a bit a los vectores de referencia del IEEE; después, 16 carriles en silicio a 326.4 Gb/s y más de 780 millones de palabras de código por el receptor completo en emulación, cero errores silenciosos."
       - estado: hecho
         titulo: "Red en chip que se repara sola, en silicio y verificada formalmente"
         texto: "Un switch apagado más de 810,000 veces en silicio, cada reparación en ≈0.6 µs, sin perder datos; nueve reglas de seguridad verificadas formalmente dentro de la profundidad comprobada."

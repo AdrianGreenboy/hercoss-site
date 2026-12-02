@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Verbindungen
   estado: validado
-  que: 'Vollständiger 1,6-Tbit/s-Ethernet-Link-Layer: MAC, PCS, RS(544,514)-FEC, Lane-Ausrichtung. Auf FPGA-Silizium (skaliert): 312 Milliarden Frames in einer Stunde, null Fehler; 1 bis 15 Symbolfehler korrigiert; Bursts bei voller Geschwindigkeit repariert; 16-Lane-Struktur auf Silizium mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen; vollständiger 1.6T-Empfänger in der Emulation: über 720 Millionen Codewörter, 0 stille Fehler.'
+  que: 'Vollständiger 1,6-Tbit/s-Ethernet-Link-Layer: MAC, PCS, RS(544,514)-FEC, Lane-Ausrichtung. Auf FPGA-Silizium (skaliert): 312 Milliarden Frames in einer Stunde, null Fehler; 1 bis 15 Symbolfehler korrigiert; Bursts bei voller Geschwindigkeit repariert; 16-Lane-Struktur auf Silizium mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen; vollständiger 1.6T-Empfänger in der Emulation: über 780 Millionen Codewörter, 0 stille Fehler.'
   a1: Der 1.6TbE-Port
 - nombre: SERDES_256G v1.0
   cat: Verbindungen

@@ -1,14 +1,14 @@
 ---
-title: "1.6T-Ethernet: 720 Millionen Codewörter, null stille Fehler"
+title: "1.6T-Ethernet: 780 Millionen Codewörter, null stille Fehler"
 layout: article
 weight: 6
 estado: "16-Lane-Struktur und überarbeitete Fehlerkorrektur auf Silizium · vollständiger 1.6T-Korrekturempfänger Ende zu Ende in der Emulation verifiziert · Patentverfahren läuft"
 hidecover: true
 seotitle: "1,6-Tbit/s-Ethernet-MAC-, PCS- und FEC-IP-Core, europäisch und im Haus entwickelt — Hercoss"
-summary: "Hercoss' eigener 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1. Der vollständige fehlerkorrigierende 1.6T-Empfänger mit zwei Strömen ist Ende zu Ende verifiziert: In mehr als 720 Millionen Codewörtern und 57 Milliarden Datenblöcken hat er nie verfälschte Daten als gut ausgeliefert. Eine neue Empfängerarchitektur hat die Codewörter, die er nicht rechtzeitig bedienen konnte, in drei Tagen um den Faktor 1.660 reduziert, mit derselben Anzahl Decoder, und die empfohlene Konfiguration hat in 496 Millionen keines verloren, einschließlich des IEEE-Burst-Modells und eines Kanals, der 22 % schlechter ist als der Auslegungspunkt. Die überarbeitete Fehlerkorrektur läuft wieder auf Silizium: eine Stunde, 108 Milliarden Codewörter, null Fehler."
+summary: "Hercoss' eigener 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1. Der vollständige fehlerkorrigierende 1.6T-Empfänger mit zwei Strömen ist Ende zu Ende verifiziert: In mehr als 780 Millionen Codewörtern und 62 Milliarden Datenblöcken hat er nie verfälschte Daten als gut ausgeliefert. Eine neue Empfängerarchitektur (Patentverfahren läuft) hat die Codewörter, die er nicht rechtzeitig bedienen konnte, in drei Tagen um den Faktor 1.660 reduziert, mit derselben Anzahl Decoder, und die empfohlene Konfiguration hat am Auslegungspunkt in 464 Millionen keines verloren, einschließlich des IEEE-Burst-Modells, und auch mit 10 % mehr Leitungsfehlern keines. Die überarbeitete Fehlerkorrektur läuft wieder auf Silizium: eine Stunde, 108 Milliarden Codewörter, null Fehler. Die 16-Lane-Struktur lief auf Silizium mit 326,4 Gbit/s über mehr als eine Billion Wörter ohne Abweichung."
 datos:
-  - "720 Mio.+ Codewörter, 0 stille Fehler"
-  - "Keines verloren in 496 Mio., inkl. IEEE-Burst-Modell"
+  - "780 Mio.+ Codewörter, 0 stille Fehler"
+  - "Keines verloren in 464 Mio. am Auslegungspunkt, inkl. IEEE-Bursts"
   - "×1.660 in drei Tagen, gleiche Decoder"
   - "108 Mrd. Codewörter, 0 Fehler (Silizium, 1. Dez.)"
   - "16 Lanes auf Silizium: 326,4 Gbit/s"
@@ -16,8 +16,8 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "720 Mio.+" "Codewörter durch die vollständige 1.6T-Verbindung in der Emulation; nie ein verfälschter Block als gut weitergegeben" >}}
-{{< stat "0 in 496 Mio." "von der empfohlenen Konfiguration verlorene Codewörter, über sechs Fehlerkanäle einschließlich des IEEE-Burst-Modells (Emulation)" >}}
+{{< stat "780 Mio.+" "Codewörter durch die vollständige 1.6T-Verbindung in der Emulation; nie ein verfälschter Block als gut weitergegeben" >}}
+{{< stat "0 in 464 Mio." "von der empfohlenen Konfiguration am Auslegungspunkt verlorene Codewörter, über fünf Fehlerkanäle einschließlich des IEEE-Burst-Modells (Emulation)" >}}
 {{< stat "×1.660" "weniger Codewörter, die nicht rechtzeitig bedient wurden, in drei Tagen, mit derselben Anzahl Decoder (Emulation)" >}}
 {{< stat "108 Mrd." "Codewörter in einer Stunde mit der überarbeiteten Fehlerkorrektur auf Silizium, null Fehler" >}}
 {{< /stats >}}
@@ -28,7 +28,7 @@ läuft. Diese Seite zeigt, was der Core erreicht; technische Details werden
 zurückgehalten, bis das Verfahren es erlaubt.
 {{< /aviso >}}
 
-## Neu am 1. Dezember: 720 Millionen Codewörter, null stille Fehler
+## Neu am 2. Dezember: 780 Millionen Codewörter, null stille Fehler
 
 {{< fig "eth-evidence.de.svg" "Zwei Arten von Belegen, getrennt gehalten: was auf Silizium lief, und was in Simulation und kompilierter Emulation des echten Designs festgestellt wurde." >}}
 
@@ -78,8 +78,8 @@ Emulation, nicht Silizium:**
 |---|---|
 | Jeder Korrekturpfad stimmt mit einem unabhängigen Referenzdecoder überein | 55.000 zufällige Codewörter, mit einem getrennt vom Design geschriebenen Decoder; jeder Zählwert identisch |
 | 30 Stresskonfigurationen bestanden | Zufallsfehler, Bursts, zerstörte Wörter, gezogene Kabel und erneutes Einrasten, drei Datenpfadbreiten, ein und zwei Ströme |
-| **Mehr als 720 Millionen Codewörter durch die vollständige Verbindung** | Kompilierte Emulation des echten Designs, vom Senden bis zum Empfangen |
-| **Etwa 57 Milliarden Datenblöcke ausgeliefert; keiner falsch ohne Markierung** | Jeder Block ist entweder der gesendete oder als Fehler markiert. Null Ausnahmen |
+| **Mehr als 780 Millionen Codewörter durch die vollständige Verbindung** | Kompilierte Emulation des echten Designs, vom Senden bis zum Empfangen |
+| **Etwa 62 Milliarden Datenblöcke ausgeliefert; keiner falsch ohne Markierung** | Jeder Block ist entweder der gesendete oder als Fehler markiert. Null Ausnahmen |
 
 Die letzte Zeile ist die Eigenschaft, die in einer Verbindung am meisten zählt:
 **Der Empfänger darf Daten aufgeben, die nicht mehr zu retten sind, aber er gibt
@@ -104,7 +104,7 @@ ist.
 |---|---|
 | Ausgangspunkt, drei Tage zuvor | 1 von 4.800 |
 | Nach der Architekturarbeit, **gleiche Anzahl Decoder** | **1 von 8.000.000** |
-| Empfohlene Konfiguration | **Keines in 496 Millionen**, über sechs verschiedene Fehlerkanäle |
+| Empfohlene Konfiguration, am Auslegungspunkt | **Keines in 464 Millionen**, über fünf verschiedene Fehlerkanäle |
 
 - **Eine 1.660-fache Verbesserung in drei Tagen, ohne einen einzigen Decoder
   hinzuzufügen.**
@@ -119,12 +119,21 @@ ist.
   (Fehlerfortpflanzung im Entzerrer des Empfängers, Worst-Case-Einstellung), mit
   beiden Arten, eine physische Lane zu teilen, und mit Vorkodierung. **Die
   empfohlene Konfiguration verlor in 96 Millionen Codewörtern nichts.**
-- **Und jenseits des Auslegungspunkts.** Mit der Worst-Case-Zufallsfehlerrate
-  *plus* diesen Bursts obendrauf, 22 % mehr Leitungsfehler, als die FEC
-  spezifiziert ist, **verlor die empfohlene Konfiguration in 32 Millionen
-  Codewörtern weiterhin nichts**. Eine kleinere Konfiguration mit weniger Fläche
-  verlor bei exakt denselben Fehlern 1 von 94.000: **Die Reserve der empfohlenen
-  Konfiguration ist gemessen, nicht angenommen.**
+- **Neu am 2. Dezember: jenseits des Auslegungspunkts ist die Reserve gemessen,
+  nicht angenommen.** Wir haben die Leitungsfehlerrate über das hinaus erhöht,
+  wofür diese FEC spezifiziert ist (Emulation, 32 Millionen Codewörter pro
+  Zeile):
+
+  | Leitungsfehler | Empfohlene Konfiguration | Eine kleinere Konfiguration mit weniger Fläche |
+  |---|---|---|
+  | Auslegungspunkt, zufällig | Keines verloren | 1 von 8.000.000 |
+  | 10 % darüber, zufällig | **Keines verloren** | Nicht gelaufen |
+  | 22 % darüber, zufällig plus IEEE-Bursts | **Keines verloren** | 1 von 94.000 |
+  | 22 % darüber, alles zufällig | 1 von 2.300.000 | 1 von 2.000 |
+
+  Die kleinere Konfiguration bricht knapp hinter dem Auslegungspunkt ein; die
+  empfohlene arbeitet weiter, und wo sie schließlich aufgibt, ist jeder
+  betroffene Block markiert. **In keiner Zeile wurde etwas falsch ausgeliefert.**
 - Nach unserer eigenen Analyse bräuchte ein herkömmlicher Empfänger ein
   Mehrfaches an vollständigen Decodern, um dasselbe Ergebnis zu erreichen.
 
@@ -252,8 +261,8 @@ Der Sendepfad reproduziert exakt die offiziellen Referenz-Testvektoren von IEEE
 | Vollständiger Link-Layer auf Silizium | Fehlerkorrektur und Lane-Ausrichtung ergänzt: 129 Gbit/s durch die komplette Kette, 312 Milliarden Frames in einer Stunde, null Fehler |
 | Fehlerbursts auf Silizium | Zwei Codewörter gleichzeitig getroffen, zehnmal hintereinander: alle bei voller Geschwindigkeit repariert, kein Frame verloren |
 | 16-Lane-Struktur auf Silizium | 326,4 Gbit/s durch die volle 16-Lane-Sendestruktur mit Lane-Ausrichtung; 1,08 Billionen Wörter verglichen, null Abweichungen |
-| Vollständiger 1.6T-Empfänger (Emulation) | Mehr als 720 Millionen Codewörter, etwa 57 Milliarden Datenblöcke, keiner falsch ohne Markierung |
-| Neue Empfängerarchitektur (Emulation) | Nicht rechtzeitig bediente Codewörter: von 1 zu 4.800 auf 1 zu 8.000.000 mit denselben Decodern; keines in 496 Millionen in der empfohlenen Konfiguration, einschließlich des IEEE-Burst-Modells und eines Kanals 22 % jenseits des Auslegungspunkts |
+| Vollständiger 1.6T-Empfänger (Emulation) | Mehr als 780 Millionen Codewörter, etwa 62 Milliarden Datenblöcke, keiner falsch ohne Markierung |
+| Neue Empfängerarchitektur (Emulation) | Nicht rechtzeitig bediente Codewörter: von 1 zu 4.800 auf 1 zu 8.000.000 mit denselben Decodern; keines in 464 Millionen in der empfohlenen Konfiguration am Auslegungspunkt, einschließlich des IEEE-Burst-Modells, und keines mit 10 % mehr Leitungsfehlern |
 | Überarbeitete Fehlerkorrektur auf Silizium | Skalierte Verbindung neu gebaut, bei 300 MHz: 312,8 Milliarden Frames und 108 Milliarden Codewörter in einer Stunde, null Fehler; Schutz beim Neustart bei 4 von 4 erzwungenen Neustarts gesehen |
 
 {{< detalle "Warum ist der neueste Durchsatz niedriger als der frühere?" >}}
@@ -277,18 +286,21 @@ Wir sagen lieber offen, was noch nicht fertig ist.
 - **Heute auf Silizium:** die skalierte Korrekturverbindung mit der
   überarbeiteten Fehlerkorrektur (am 1. Dezember erneut gelaufen) und die volle
   16-Lane-Struktur.
-- **„Keines in 496 Millionen“ ist eine Schranke, nicht null:** Der Verlust liegt
-  unter etwa 1 zu 160 Millionen (95 % Konfidenz), summiert über sechs
-  Fehlerkanäle: Zufallsfehler (32 Millionen), unsere eigenen langen Bursts
-  (336 Millionen), drei Varianten des IEEE-Burst-Modells (96 Millionen) und
-  Zufallsfehler plus IEEE-Bursts (32 Millionen). Pro Kanal ist die Schranke
-  schwächer; für den letzten 1 zu 10 Millionen.
+- **„Keines in 464 Millionen“ ist eine Schranke, nicht null:** Der Verlust am
+  Auslegungspunkt liegt unter etwa 1 zu 150 Millionen (95 % Konfidenz),
+  summiert über fünf Fehlerkanäle: Zufallsfehler (32 Millionen), unsere eigenen
+  langen Bursts (336 Millionen) und drei Varianten des IEEE-Burst-Modells
+  (96 Millionen). Pro Kanal ist die Schranke schwächer; für Zufallsfehler allein
+  1 zu 10 Millionen.
+- **Jenseits des Auslegungspunkts verliert auch die empfohlene Konfiguration
+  irgendwann Codewörter:** 14 von 32 Millionen bei 22 % mehr Zufallsfehlern. Alle
+  waren markiert.
 - **Die Burst-Kanäle sind unser eigenes Stressprofil und ein veröffentlichtes
   Modell.** Keines von beiden ist eine Messung an einem echten Transceiver. Die
   Emulation ist bereit, ein gemessenes Fehlerprofil abzuspielen, sobald eines
   verfügbar ist.
-- **Der Fall „22 % jenseits des Auslegungspunkts“ ist ein von uns gewählter
-  Stresstest**, keine normative Testbedingung.
+- **Die Fälle jenseits des Auslegungspunkts sind von uns gewählte Stresstests**,
+  keine normativen Testbedingungen.
 - **Der Testkanal ist intern** im Baustein oder in der Emulation. Die Anbindung
   an optische oder elektrische Transceiver ist der nächste
   Integrationsschritt.

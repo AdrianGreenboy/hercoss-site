@@ -108,7 +108,7 @@ bloques:
       - "400G more on NRZ lanes: 1 × 400G, 4 × 100G, 8 × 50G or 16 × 25G / 10G."
       - "Common PTP / IEEE 802.1AS time base for every port."
       - "Hercoss's own Ethernet and SerDes IP already runs on FPGA against commercial network cards."
-      - "The 1.6TbE core is Hercoss's own, MAC to error correction: on FPGA silicon 312 billion frames in one hour with zero errors; 16 lanes on silicon at 326.4 Gb/s; the complete 1.6T receiver passed 720 million+ codewords in emulation with zero silent errors; bit-exact to IEEE 802.3 vectors."
+      - "The 1.6TbE core is Hercoss's own, MAC to error correction: on FPGA silicon 312 billion frames in one hour with zero errors; 16 lanes on silicon at 326.4 Gb/s; the complete 1.6T receiver passed 780 million+ codewords in emulation with zero silent errors; bit-exact to IEEE 802.3 vectors."
 
   - id: espacio
     nombre: "SpaceWire · 1553 · CAN"
@@ -193,7 +193,7 @@ fases:
         texto: "Nine one-hour runs, 3.19 trillion AXI4 transfers, zero errors; faults corrected live; in silicon the network heals itself around a dead switch in ≈0.6 µs, more than 810,000 times over two builds, with no word lost. 5 × 5 chip plan verified in simulation."
       - estado: hecho
         titulo: "1.6TbE link layer on silicon"
-        texto: "MAC, PCS, Reed-Solomon FEC and lane alignment: 312 billion frames in one hour with zero errors, error bursts repaired at full speed, bit-exact to the IEEE reference vectors; then 16 lanes on silicon at 326.4 Gb/s and 720 million+ codewords through the complete receiver in emulation, zero silent errors."
+        texto: "MAC, PCS, Reed-Solomon FEC and lane alignment: 312 billion frames in one hour with zero errors, error bursts repaired at full speed, bit-exact to the IEEE reference vectors; then 16 lanes on silicon at 326.4 Gb/s and 780 million+ codewords through the complete receiver in emulation, zero silent errors."
       - estado: hecho
         titulo: "Self-healing network on chip, in silicon and formally verified"
         texto: "A switch killed more than 810,000 times in silicon, every repair in ≈0.6 µs, no data lost; nine safety rules formally verified within the checked depth."

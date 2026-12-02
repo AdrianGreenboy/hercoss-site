@@ -28,7 +28,7 @@ Verfahren es erlaubt.
 {{< stats >}}
 {{< stat "129 MB/s" "SHA-3 in Hardware aus Linux, ohne Treiber, auf unserem eigenen 128-Bit-RISC-V-Kern" >}}
 {{< stat "≈0,6 µs" "bis sich das Network-on-Chip um einen ausgefallenen Switch herum repariert, mehr als 810.000-mal auf Silizium" >}}
-{{< stat "720 Mio.+" "Codewörter durch unseren eigenen vollständigen 1.6T-Empfänger in der Emulation, null stille Fehler" >}}
+{{< stat "780 Mio.+" "Codewörter durch unseren eigenen vollständigen 1.6T-Empfänger in der Emulation, null stille Fehler" >}}
 {{< stat "1 Chip" "Speicher kann ausfallen, und die Daten kommen trotzdem korrekt zurück (DDRC_72, Simulation)" >}}
 {{< /stats >}}
 
@@ -251,7 +251,7 @@ ist, was im Design ist und was noch aussteht.
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
-| 1.6TbE-Link-Layer (ETH_1T6) | Silizium: MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung, 312 Milliarden Frames in einer Stunde, 0 Fehler; 16-Lane-Struktur mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 720 Millionen Codewörter, ~57 Mrd. Blöcke, keiner falsch ohne Markierung | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
+| 1.6TbE-Link-Layer (ETH_1T6) | Silizium: MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung, 312 Milliarden Frames in einer Stunde, 0 Fehler; 16-Lane-Struktur mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 780 Millionen Codewörter, ~62 Mrd. Blöcke, keiner falsch ohne Markierung | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
 
 ## Was noch aussteht
 
@@ -280,7 +280,7 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   skalierte Korrekturverbindung (312 Milliarden Frames in einer Stunde, null
   Fehler) und die volle 16-Lane-Struktur (326,4 Gbit/s, 1,08 Billionen Wörter,
   null Abweichungen). Der vollständige 1.6T-Empfänger mit zwei Strömen ist in
-  der Emulation Ende zu Ende verifiziert (über 720 Millionen Codewörter, null
+  der Emulation Ende zu Ende verifiziert (über 780 Millionen Codewörter, null
   stille Fehler) und braucht für Silizium einen größeren Baustein; die
   Anbindung an echte Transceiver ist der nächste Schritt.
 - **AI Engine und DSP-Kerne:** Architektur festgelegt, RTL ausstehend; die NPU

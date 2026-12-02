@@ -28,7 +28,7 @@ process allows it.
 {{< stats >}}
 {{< stat "129 MB/s" "hardware SHA-3 from Linux, no driver, on our own 128-bit RISC-V core" >}}
 {{< stat "≈0.6 µs" "for the network on chip to heal itself around a dead switch, more than 810,000 times in silicon" >}}
-{{< stat "720 M+" "codewords through our own complete 1.6T receiver in emulation, zero silent errors" >}}
+{{< stat "780 M+" "codewords through our own complete 1.6T receiver in emulation, zero silent errors" >}}
 {{< stat "1 chip" "of memory can die and the data still comes back correct (DDRC_72, simulation)" >}}
 {{< /stats >}}
 
@@ -241,7 +241,7 @@ is in design, and what is still pending.
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |
-| 1.6TbE link layer (ETH_1T6) | Silicon: MAC + PCS + RS(544,514) FEC + lane alignment, 312 billion frames in one hour, 0 errors; 16-lane structure at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 720 million+ codewords, ~57 billion blocks, none wrong without a flag | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
+| 1.6TbE link layer (ETH_1T6) | Silicon: MAC + PCS + RS(544,514) FEC + lane alignment, 312 billion frames in one hour, 0 errors; 16-lane structure at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 780 million+ codewords, ~62 billion blocks, none wrong without a flag | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
 
 ## Still pending
 
@@ -268,7 +268,7 @@ An honest list of what has to happen before the A1 is a chip:
   scaled correcting link (312 billion frames in one hour, zero errors) and the
   full 16-lane structure (326.4 Gb/s, 1.08 trillion words, zero differences).
   The complete two-flow 1.6T receiver is verified end to end in emulation
-  (720 million+ codewords, zero silent errors) and needs a larger device for
+  (780 million+ codewords, zero silent errors) and needs a larger device for
   silicon; connection to real transceivers is next.
 - **AI Engine and DSP cores:** architecture defined, RTL pending; the NPU
   and the AOCS accelerator are already validated as building blocks.
