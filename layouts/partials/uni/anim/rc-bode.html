@@ -1,0 +1,31 @@
+{{- /* An RC low-pass or high-pass (1 kΩ, 159 nF, corner 1 kHz). Sweep the frequency: the scope shows input and output, the Bode plot shows gain in dB and phase. Same values as bode.cir. */ -}}
+<div class="anim" data-anim="rc-bode" data-pass="{{ i18n "uni_rb_pass" }}" data-corner="{{ i18n "uni_rb_corner" }}" data-block="{{ i18n "uni_rb_block" }}" data-gain="{{ i18n "uni_rb_gain" }}" data-phase="{{ i18n "uni_rb_phase" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_rb_aria" }}">
+    <!-- scope -->
+    <rect x="30" y="30" width="340" height="150" class="plot-bg"/>
+    <line x1="30" y1="105" x2="370" y2="105" class="plot-grid"/>
+    <path data-rbin class="fs-target"/><path data-rbout class="fs-sum"/>
+    <text x="30" y="20" class="cm-lg fs-lgt">v(in)</text><text x="110" y="20" class="cm-lg fs-lgs">v(out)</text>
+    <text x="370" y="198" class="plot-tick" text-anchor="end">{{ i18n "uni_rb_twop" }}</text>
+    <text x="30" y="232" class="ol">f</text><text x="30" y="258" class="ov" data-rbf></text>
+    <text x="160" y="232" class="ol">{{ i18n "uni_rb_gain" }}</text><text x="160" y="258" class="ov" data-rbg></text>
+    <text x="30" y="292" class="ol">dB</text><text x="30" y="318" class="ov" data-rbdb></text>
+    <text x="160" y="292" class="ol">{{ i18n "uni_rb_phase" }}</text><text x="160" y="318" class="ov" data-rbph></text>
+    <text x="370" y="232" class="plot-tick" text-anchor="end">R 1 kΩ · C 159 nF</text>
+    <text x="370" y="250" class="plot-tick" text-anchor="end">f_c = 1 kHz</text>
+    <!-- bode -->
+    <rect x="450" y="30" width="340" height="140" class="plot-bg"/>
+    <rect x="450" y="200" width="340" height="100" class="plot-bg"/>
+    <g data-rbgrid></g>
+    <path data-rbmag class="cm-vtc"/><path data-rbpha class="fs-pha"/>
+    <line data-rbcur class="fs-cur"/>
+    <circle r="6" data-rbdot1 class="cm-dot"/><circle r="5" data-rbdot2 class="fs-dot2"/>
+    <text x="450" y="20" class="cm-lg fs-lgs">{{ i18n "uni_rb_gain" }} (dB)</text>
+    <text x="450" y="194" class="cm-lg fs-lgp">{{ i18n "uni_rb_phase" }} (°)</text>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-rbkinds><button type="button" class="button" data-k="lp">{{ i18n "uni_rb_lp" }}</button><button type="button" class="button secundario" data-k="hp">{{ i18n "uni_rb_hp" }}</button></span>
+    <label class="anim-hint oh-slider">f <input type="range" min="1" max="5" step="0.01" value="2" data-rbfs></label>
+  </p>
+  <p class="mm-verdict" data-rbnote></p>
+</div>

@@ -1,0 +1,27 @@
+{{- /* Fourier synthesis: a square, triangle or sawtooth wave built from sine waves. Add harmonics and watch the sum approach the target; the spectrum shows each sine's amplitude. */ -}}
+<div class="anim" data-anim="fourier-sum" data-sq="{{ i18n "uni_fs_sqnote" }}" data-tri="{{ i18n "uni_fs_trinote" }}" data-saw="{{ i18n "uni_fs_sawnote" }}" data-terms="{{ i18n "uni_fs_terms" }}">
+  <svg viewBox="0 0 820 310" class="anim-svg" role="img" aria-label="{{ i18n "uni_fs_aria" }}">
+    <rect x="30" y="30" width="440" height="220" class="plot-bg"/>
+    <line x1="30" y1="140" x2="470" y2="140" class="plot-grid"/>
+    <path data-fsparts class="fs-part"/>
+    <path data-fstarget class="fs-target"/>
+    <path data-fssum class="fs-sum"/>
+    <text x="30" y="20" class="cm-lg fs-lgs">{{ i18n "uni_fs_sum" }}</text><text x="200" y="20" class="cm-lg fs-lgt">{{ i18n "uni_fs_target" }}</text>
+    <text x="30" y="272" class="plot-tick">0</text><text x="250" y="272" class="plot-tick" text-anchor="middle">1 ms</text><text x="470" y="272" class="plot-tick" text-anchor="end">2 ms</text>
+    <!-- spectrum -->
+    <rect x="520" y="30" width="270" height="220" class="plot-bg"/>
+    <g data-fsbars></g>
+    <text x="520" y="20" class="cm-lg fs-lgs">{{ i18n "uni_fs_spec" }}</text>
+    <text x="655" y="272" class="plot-tick" text-anchor="middle">{{ i18n "uni_fs_freq" }}</text>
+    <text x="400" y="300" class="sp-v" text-anchor="middle" data-fsread></text>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-fswaves>
+      <button type="button" class="button" data-w="sq">{{ i18n "uni_fs_bsq" }}</button>
+      <button type="button" class="button secundario" data-w="tri">{{ i18n "uni_fs_btri" }}</button>
+      <button type="button" class="button secundario" data-w="saw">{{ i18n "uni_fs_bsaw" }}</button>
+    </span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_fs_slider" }} <input type="range" min="1" max="15" step="1" value="1" data-fsn></label>
+  </p>
+  <p class="mm-verdict" data-fsnote></p>
+</div>

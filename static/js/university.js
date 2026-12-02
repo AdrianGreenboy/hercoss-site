@@ -25,7 +25,7 @@
   };
   var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
   function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
-  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db linearize gt uic ic trig targ val rise fall cross deriv";
+  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db linearize gt uic ic trig targ val rise fall cross deriv fourier cph ph mag";
   var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog), spice: set(KW.spice) };
   var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {}, spice: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1131,6 +1131,109 @@
       root.querySelectorAll("[data-gin]").forEach(function (bt) { bt.addEventListener("click", function () { if (bt.dataset.gin === "a") a ^= 1; else b ^= 1; paint(); }); });
       root.querySelectorAll("[data-gkinds] [data-k]").forEach(function (bt) { bt.addEventListener("click", function () { kind = bt.dataset.k; table(); paint(); }); });
       table(); paint();
+    },
+    "fourier-sum": function (root) {
+      var wave = "sq", N = 1, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      // amplitude of harmonic n (sine series, peak 1): square 4/(n pi) odd n; triangle 8/(pi^2 n^2) odd n, alternating; sawtooth 2/(n pi), alternating
+      function amp(n) {
+        if (wave === "sq") return n % 2 ? 4 / (Math.PI * n) : 0;
+        if (wave === "tri") return n % 2 ? 8 / (Math.PI * Math.PI * n * n) * (((n - 1) / 2) % 2 ? -1 : 1) : 0;
+        return 2 / (Math.PI * n) * (n % 2 ? 1 : -1);
+      }
+      function target(x) {                      // x in periods
+        var u = x - Math.floor(x);
+        if (wave === "sq") return u < 0.5 ? 1 : -1;
+        if (wave === "tri") return u < 0.25 ? 4 * u : u < 0.75 ? 2 - 4 * u : 4 * u - 4;
+        return u < 0.5 ? 2 * u : 2 * u - 2;
+      }
+      function harm() { var h = [], n = 1; while (h.length < N && n <= 40) { if (amp(n) !== 0) h.push(n); n++; } return h; }
+      function X(i) { return 30 + i / 400 * 440; } function Y(v) { return 140 - v * 80; }
+      function paint() {
+        var hs = harm(), sum = [], tg = [], parts = "";
+        for (var i = 0; i <= 400; i++) {
+          var x = i / 200, v = 0;
+          hs.forEach(function (n) { v += amp(n) * Math.sin(2 * Math.PI * n * x); });
+          sum.push((i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1));
+          tg.push((i ? "L" : "M") + X(i).toFixed(1) + "," + Y(target(x)).toFixed(1));
+        }
+        hs.slice(0, 6).forEach(function (n) {
+          for (var i = 0; i <= 400; i += 2) parts += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(amp(n) * Math.sin(2 * Math.PI * n * i / 200)).toFixed(1);
+        });
+        root.querySelector("[data-fssum]").setAttribute("d", sum.join(""));
+        root.querySelector("[data-fstarget]").setAttribute("d", tg.join(""));
+        root.querySelector("[data-fsparts]").setAttribute("d", parts);
+        var bars = root.querySelector("[data-fsbars]"); bars.innerHTML = "";
+        for (var n = 1; n <= 30; n++) {
+          var a = Math.abs(amp(n)), x = 520 + n * 8.6, h = a / 1.3 * 200, on = hs.indexOf(n) >= 0;
+          if (a > 0) el("rect", { x: x - 3, y: 250 - h, width: 6, height: h, class: on ? "fs-bar on" : "fs-bar" }, bars);
+          if (n === 1 || n % 5 === 0) el("text", { x: x, y: 262, class: "plot-tick", "text-anchor": "middle" }, bars).textContent = n;
+        }
+        var last = hs[hs.length - 1];
+        root.querySelector("[data-fsread]").textContent = D.terms.replace("{n}", hs.length).replace("{f}", last);
+        root.querySelector("[data-fsnote]").textContent = D[wave];
+        root.querySelectorAll("[data-fswaves] [data-w]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.w !== wave); });
+      }
+      root.querySelector("[data-fsn]").addEventListener("input", function (e) { N = +e.target.value; paint(); });
+      root.querySelectorAll("[data-fswaves] [data-w]").forEach(function (b) { b.addEventListener("click", function () { wave = b.dataset.w; paint(); }); });
+      paint();
+    },
+    "rc-bode": function (root) {
+      var kind = "lp", lf = 2, FC = 1 / (2 * Math.PI * 1000 * 159e-9), D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function H(f) { var r = f / FC; return kind === "lp" ? { m: 1 / Math.sqrt(1 + r * r), p: -Math.atan(r) } : { m: r / Math.sqrt(1 + r * r), p: Math.PI / 2 - Math.atan(r) }; }
+      function bx(f) { return 450 + (Math.log10(f) - 1) / 4 * 340; }
+      function my(db) { return 30 + Math.min(40, -db) / 40 * 140; }
+      function py(deg) { return 250 - deg / 90 * 50; }
+      var g = root.querySelector("[data-rbgrid]");
+      [10, 100, 1000, 10000, 100000].forEach(function (f, i) {
+        el("line", { x1: bx(f), x2: bx(f), y1: 30, y2: 170, class: "plot-grid" }, g);
+        el("line", { x1: bx(f), x2: bx(f), y1: 200, y2: 300, class: "plot-grid" }, g);
+        el("text", { x: bx(f), y: 318, class: "plot-tick", "text-anchor": i === 4 ? "end" : i ? "middle" : "start" }, g).textContent = ["10 Hz", "100 Hz", "1 kHz", "10 kHz", "100 kHz"][i];
+      });
+      [0, -10, -20, -30, -40].forEach(function (d) {
+        el("line", { x1: 450, x2: 790, y1: my(d), y2: my(d), class: "plot-grid" }, g);
+        el("text", { x: 444, y: my(d) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = d ? "−" + -d : "0";
+      });
+      [90, 0, -90].forEach(function (d) {
+        el("line", { x1: 450, x2: 790, y1: py(d), y2: py(d), class: "plot-grid" }, g);
+        el("text", { x: 444, y: py(d) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d);
+      });
+      el("line", { x1: bx(FC), x2: bx(FC), y1: my(-3), y2: my(-3), class: "plot-grid" }, g);
+      function fstr(f) { return f >= 1000 ? num(f / 1000, f >= 10000 ? 1 : 2) + " kHz" : num(f, f >= 100 ? 0 : 1) + " Hz"; }
+      function paint() {
+        var mag = "", pha = "";
+        for (var i = 0; i <= 200; i++) {
+          var f = Math.pow(10, 1 + i / 50), h = H(f);
+          mag += (i ? "L" : "M") + bx(f).toFixed(1) + "," + my(20 * Math.log10(h.m)).toFixed(1);
+          pha += (i ? "L" : "M") + bx(f).toFixed(1) + "," + py(h.p * 180 / Math.PI).toFixed(1);
+        }
+        root.querySelector("[data-rbmag]").setAttribute("d", mag);
+        root.querySelector("[data-rbpha]").setAttribute("d", pha);
+        var f = Math.pow(10, lf), h = H(f), db = 20 * Math.log10(h.m), deg = h.p * 180 / Math.PI;
+        var d1 = root.querySelector("[data-rbdot1]"); d1.setAttribute("cx", bx(f)); d1.setAttribute("cy", my(db));
+        var d2 = root.querySelector("[data-rbdot2]"); d2.setAttribute("cx", bx(f)); d2.setAttribute("cy", py(deg));
+        var c = root.querySelector("[data-rbcur]"); c.setAttribute("x1", bx(f)); c.setAttribute("x2", bx(f)); c.setAttribute("y1", 30); c.setAttribute("y2", 300);
+        var pin = "", pout = "";
+        for (var i = 0; i <= 200; i++) {
+          var x = 30 + i / 200 * 340, t = i / 100 * 2 * Math.PI;
+          pin += (i ? "L" : "M") + x.toFixed(1) + "," + (105 - 60 * Math.sin(t)).toFixed(1);
+          pout += (i ? "L" : "M") + x.toFixed(1) + "," + (105 - 60 * h.m * Math.sin(t + h.p)).toFixed(1);
+        }
+        root.querySelector("[data-rbin]").setAttribute("d", pin);
+        root.querySelector("[data-rbout]").setAttribute("d", pout);
+        root.querySelector("[data-rbf]").textContent = fstr(f);
+        root.querySelector("[data-rbg]").textContent = num(h.m, 3);
+        root.querySelector("[data-rbdb]").textContent = (Math.abs(db) < 0.05 ? num(0, 1) : num(db, 1)) + " dB";
+        root.querySelector("[data-rbph]").textContent = (deg > 0.05 ? "+" : "") + num(deg, 0) + "°";
+        var r = f / FC, pass = kind === "lp" ? r < 0.5 : r > 2, block = kind === "lp" ? r > 2 : r < 0.5;
+        root.querySelector("[data-rbnote]").textContent = pass ? D.pass : block ? D.block : D.corner;
+        root.querySelectorAll("[data-rbkinds] [data-k]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.k !== kind); });
+      }
+      root.querySelector("[data-rbfs]").addEventListener("input", function (e) { lf = +e.target.value; paint(); });
+      root.querySelectorAll("[data-rbkinds] [data-k]").forEach(function (b) { b.addEventListener("click", function () { kind = b.dataset.k; paint(); }); });
+      paint();
     },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;

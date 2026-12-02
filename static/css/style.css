@@ -1005,3 +1005,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .cm-led { fill: #1b2129; stroke: #59626f; stroke-width: 2; transition: fill .2s; }
 .anim .cm-led.lit { fill: #f2a03d; stroke: #f2a03d; filter: drop-shadow(0 0 8px rgba(242,160,61,.8)); }
 .anim .cm-row { fill: rgba(242,160,61,.15); stroke: #f2a03d; stroke-width: 1.5; transition: y .2s; }
+
+/* lesson 12: signals and filters */
+.anim .fs-target { fill: none; stroke: #8a94a3; stroke-width: 2; stroke-dasharray: 6 4; }
+.anim .fs-sum { fill: none; stroke: #f2a03d; stroke-width: 3; }
+.anim .fs-part { fill: none; stroke: #5b9bd5; stroke-width: 1.2; opacity: .45; }
+.anim .fs-bar { fill: #2a313b; }
+.anim .fs-bar.on { fill: #f2a03d; }
+.anim .fs-lgs { fill: #f2a03d; } .anim .fs-lgt { fill: #8a94a3; } .anim .fs-lgp { fill: #5b9bd5; }
+.anim .fs-pha { fill: none; stroke: #5b9bd5; stroke-width: 3; }
+.anim .fs-dot2 { fill: #5b9bd5; }
+.anim .fs-cur { stroke: #f2a03d; stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
