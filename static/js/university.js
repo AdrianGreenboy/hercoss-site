@@ -1656,6 +1656,100 @@
       root.querySelectorAll("[data-zctypes] [data-v]").forEach(function (b) { b.addEventListener("click", function () { type = b.dataset.v; paint(); }); });
       paint();
     },
+    "buck-anim": function (root) {
+      var vin = 12, vo = 3.3, L = 10e-6, f = 500e3, C = 22e-6, Io = 1, ph = 0, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function calc() {
+        var v = Math.min(vo, vin * 0.95), d = v / vin, di = (vin - v) * d / (L * f), dv = di / (8 * f * C);
+        return { v: v, d: d, di: di, dv: dv, dcm: di / 2 > Io };
+      }
+      function X(t) { return 60 + t / 3 * 740; }                    // t in periods
+      function paint() {
+        var r = calc(), sw = "", il = "", imax = Io + r.di / 2, imin = Math.max(0, Io - r.di / 2), top = Math.max(2.2, imax * 1.15);
+        function Ysw(v) { return 262 - v / vin * 50; } function Yil(i) { return 336 - i / top * 66; }
+        for (var k = 0; k < 3; k++) {
+          sw += (k ? "L" : "M") + X(k).toFixed(1) + "," + Ysw(vin) + "H" + X(k + r.d).toFixed(1) + "V" + Ysw(0) + "H" + X(k + 1).toFixed(1) + (k < 2 ? "V" + Ysw(vin) : "");
+          il += (k ? "L" : "M") + X(k).toFixed(1) + "," + Yil(imin).toFixed(1) + "L" + X(k + r.d).toFixed(1) + "," + Yil(imax).toFixed(1) + "L" + X(k + 1).toFixed(1) + "," + Yil(imin).toFixed(1);
+        }
+        root.querySelector("[data-bkwsw]").setAttribute("d", sw);
+        root.querySelector("[data-bkwil]").setAttribute("d", il);
+        root.querySelector("[data-bkvin]").textContent = num(vin, 1) + " V";
+        root.querySelector("[data-bkvo]").textContent = "V_out " + num(r.v, 2) + " V";
+        root.querySelector("[data-bkl]").textContent = "L " + num(L * 1e6, 1) + " µH";
+        root.querySelector("[data-bkd]").textContent = num(r.d * 100, 1) + " %";
+        root.querySelector("[data-bkdi]").textContent = num(r.di * 1000, 0) + " mA";
+        root.querySelector("[data-bkdv]").textContent = num(r.dv * 1000, 2) + " mV";
+        root.querySelector("[data-bkfv]").textContent = f >= 1e6 ? num(f / 1e6, 2) + " MHz" : num(f / 1e3, 0) + " kHz";
+        root.querySelector("[data-bknote]").textContent = r.dcm ? D.dcm : D.ccm;
+        frame(r);
+      }
+      function frame(r) {
+        r = r || calc();
+        var on = (ph % 1) < r.d;
+        root.querySelector("[data-bkhs]").setAttribute("y2", on ? 30 : 12);
+        root.querySelector("[data-bkls]").setAttribute("x2", on ? 290 : 270);
+        root.querySelectorAll("[data-bkp1]").forEach(function (e) { e.classList.toggle("on", on); });
+        root.querySelectorAll("[data-bkp2]").forEach(function (e) { e.classList.toggle("on", !on); });
+        var c = root.querySelector("[data-bkcur]"); c.setAttribute("x1", X(ph)); c.setAttribute("x2", X(ph));
+      }
+      setInterval(function () { if (!document.hidden && root.offsetParent !== null) { ph = (ph + 0.01) % 3; frame(); } }, 40);
+      [["[data-bkvi]", function (v) { vin = v; }], ["[data-bkvos]", function (v) { vo = v; }], ["[data-bkls2]", function (v) { L = v * 1e-6; }], ["[data-bkf]", function (v) { f = v * 1e3; }]].forEach(function (q) {
+        root.querySelector(q[0]).addEventListener("input", function (e) { q[1](+e.target.value); paint(); });
+      });
+      paint();
+    },
+    "pdn-z": function (root) {
+      var n = { bulk: 1, mid: 0, hf: 2 }, plane = false, via = false, tgt = 15e-3, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var F0 = 3, F1 = 8, Z0 = -4, Z1 = 1;                           // log10 ranges: 1 kHz..100 MHz, 0.1 mOhm..10 Ohm
+      function X(lf) { return 70 + (lf - F0) / (F1 - F0) * 720; } function Y(lz) { return 20 + (Z1 - lz) / (Z1 - Z0) * 250; }
+      var g = root.querySelector("[data-pzgrid]");
+      ["1 kHz", "10 kHz", "100 kHz", "1 MHz", "10 MHz", "100 MHz"].forEach(function (t, i) {
+        el("line", { x1: X(3 + i), x2: X(3 + i), y1: 20, y2: 270, class: "plot-grid" }, g);
+        el("text", { x: X(3 + i), y: 288, class: "plot-tick", "text-anchor": i === 5 ? "end" : i ? "middle" : "start" }, g).textContent = t;
+      });
+      ["0.1 mΩ", "1 mΩ", "10 mΩ", "100 mΩ", "1 Ω", "10 Ω"].forEach(function (t, i) {
+        el("line", { x1: 70, x2: 790, y1: Y(-4 + i), y2: Y(-4 + i), class: "plot-grid" }, g);
+        el("text", { x: 64, y: Y(-4 + i) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = t;
+      });
+      function zcap(w, c, esr, esl) { return [esr, w * esl - 1 / (w * c)]; }
+      function zof(fr) {
+        var w = 2 * Math.PI * fr, br = [[1e-3, w * 80e-9]], yr = 0, yi = 0;
+        if (n.bulk) br.push(zcap(w, 220e-6 * n.bulk, 36e-3 / n.bulk, 2e-9 / n.bulk));
+        if (n.mid) br.push(zcap(w, 10e-6 * n.mid, 18e-3 / n.mid, (via ? 0.9e-9 : 1.6e-9) / n.mid));
+        if (n.hf) br.push(zcap(w, 100e-9 * n.hf, 80e-3 / n.hf, (via ? 0.8e-9 : 1.5e-9) / n.hf));
+        if (plane) br.push(zcap(w, 10e-9, 1e-3, 5e-12));
+        br.forEach(function (z) { var m = z[0] * z[0] + z[1] * z[1]; yr += z[0] / m; yi -= z[1] / m; });
+        var m = yr * yr + yi * yi; return Math.sqrt((yr / m) * (yr / m) + (yi / m) * (yi / m));
+      }
+      function paint() {
+        var d = "", bad = "", zmax = 0, fmax = 0, inBad = false;
+        for (var i = 0; i <= 500; i++) {
+          var lf = F0 + i / 100, z = zof(Math.pow(10, lf)), lz = Math.max(Z0, Math.min(Z1, Math.log10(z)));
+          d += (i ? "L" : "M") + X(lf).toFixed(1) + "," + Y(lz).toFixed(1);
+          if (lf <= 7.7 && z > zmax) { zmax = z; fmax = Math.pow(10, lf); }
+          if (lf <= 7.7 && z > tgt) { bad += (inBad ? "L" : "M") + X(lf).toFixed(1) + "," + Y(lz).toFixed(1); inBad = true; } else inBad = false;
+        }
+        root.querySelector("[data-pzz]").setAttribute("d", d);
+        var pk = root.querySelector("[data-pzpkg]"); pk.setAttribute("x", X(7.7)); pk.setAttribute("width", X(8) - X(7.7));
+        root.querySelector("[data-pzbad]").setAttribute("d", bad);
+        var t = root.querySelector("[data-pzt]"), yt = Y(Math.log10(tgt));
+        t.setAttribute("x1", 70); t.setAttribute("x2", 790); t.setAttribute("y1", yt); t.setAttribute("y2", yt);
+        var tl = root.querySelector("[data-pztl]"); tl.setAttribute("y", yt - 6); tl.textContent = "Z_target " + num(tgt * 1000, 0) + " mΩ";
+        var fs = fmax >= 1e6 ? num(fmax / 1e6, 1) + " MHz" : num(fmax / 1e3, 0) + " kHz";
+        root.querySelector("[data-pzread]").textContent = "max |Z| = " + (zmax < 1 ? num(zmax * 1000, 1) + " mΩ" : num(zmax, 2) + " Ω") + " @ " + fs;
+        root.querySelector("[data-pznote]").textContent = zmax <= tgt ? D.pass : D.fail.replace("{f}", fs);
+        Object.keys(n).forEach(function (k) { root.querySelector('[data-pzv="' + k + '"]').textContent = "× " + n[k]; });
+        root.querySelector("[data-pztv]").textContent = num(tgt * 1000, 0) + " mΩ";
+      }
+      root.querySelectorAll("[data-pzn]").forEach(function (s) { s.addEventListener("input", function () { n[s.dataset.pzn] = +s.value; paint(); }); });
+      root.querySelector("[data-pzplane]").addEventListener("change", function (e) { plane = e.target.checked; paint(); });
+      root.querySelector("[data-pzvia]").addEventListener("change", function (e) { via = e.target.checked; paint(); });
+      root.querySelector("[data-pztg]").addEventListener("input", function (e) { tgt = +e.target.value / 1000; paint(); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

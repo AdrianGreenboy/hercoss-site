@@ -1,0 +1,50 @@
+{{- /* A synchronous buck converter in motion: two switches take turns, the inductor current ramps up and down, the output stays nearly constant. Sliders set the input and output voltage, the inductance and the switching frequency. */ -}}
+<div class="anim" data-anim="buck-anim" data-ccm="{{ i18n "uni_bk_ccm" }}" data-dcm="{{ i18n "uni_bk_dcm" }}">
+  <svg viewBox="0 0 820 360" class="anim-svg" role="img" aria-label="{{ i18n "uni_bk_aria" }}">
+    <!-- schematic -->
+    <circle cx="50" cy="90" r="20" class="oh-meter"/><text x="50" y="95" class="fl-pm" text-anchor="middle">+</text>
+    <text x="50" y="132" class="sp-v" text-anchor="middle" data-bkvin></text>
+    <path class="w" data-bkp1 d="M50,70 V30 H170"/>
+    <!-- high-side switch -->
+    <line x1="170" y1="30" x2="200" y2="30" class="w" data-bkp1/><line data-bkhs x1="200" y1="30" x2="240" y2="30" class="bk-sw"/><circle cx="200" cy="30" r="3" class="sp-node"/><circle cx="240" cy="30" r="3" class="sp-node"/>
+    <text x="220" y="18" class="plot-tick" text-anchor="middle">S1</text>
+    <path class="w" data-bkp1 d="M240,30 H270 V70"/>
+    <circle cx="270" cy="70" r="5" class="sp-node"/><text x="282" y="66" class="plot-tick">sw</text>
+    <!-- low-side switch -->
+    <path class="w" data-bkp2 d="M270,70 V100"/><line data-bkls x1="270" y1="100" x2="270" y2="140" class="bk-sw"/><circle cx="270" cy="100" r="3" class="sp-node"/><circle cx="270" cy="140" r="3" class="sp-node"/>
+    <text x="282" y="124" class="plot-tick">S2</text>
+    <path class="w" data-bkp2 d="M270,140 V165"/><line x1="254" y1="165" x2="286" y2="165" class="rc-plate"/>
+    <!-- inductor -->
+    <path class="w on" d="M270,70 H320"/>
+    <path d="M320,70 q10,-18 20,0 q10,-18 20,0 q10,-18 20,0 q10,-18 20,0" class="bk-coil"/>
+    <text x="360" y="44" class="plot-tick" text-anchor="middle" data-bkl></text>
+    <path class="w on" d="M400,70 H520"/>
+    <!-- output cap and load -->
+    <path class="w" d="M460,70 V100"/><line x1="444" y1="100" x2="476" y2="100" class="rc-plate"/><line x1="444" y1="110" x2="476" y2="110" class="rc-plate"/><path class="w" d="M460,110 V165"/>
+    <text x="440" y="110" class="plot-tick" text-anchor="end">22 µF</text>
+    <rect x="510" y="85" width="20" height="50" rx="3" class="tb-r"/><text x="540" y="115" class="plot-tick">1 A</text>
+    <path class="w" d="M520,70 V85 M520,135 V165"/><line x1="440" y1="165" x2="540" y2="165" class="rc-plate"/>
+    <text x="520" y="58" class="sp-v" text-anchor="middle" data-bkvo></text>
+    <!-- readouts -->
+    <g transform="translate(600,30)">
+      <text class="ol">D</text><text y="24" class="ov" data-bkd></text>
+      <text y="60" class="ol">ΔI_L</text><text y="84" class="ov" data-bkdi></text>
+      <text y="120" class="ol">ΔV_out</text><text y="144" class="ov" data-bkdv></text>
+    </g>
+    <!-- waveforms -->
+    <rect x="60" y="190" width="740" height="150" class="plot-bg"/>
+    <path data-bkwsw class="bk-wsw"/><path data-bkwil class="bk-wil"/>
+    <line data-bkcur class="fs-cur" y1="190" y2="340"/>
+    <text x="66" y="206" class="cm-lg rp-lgr" style="fill:#8a94a3">v(sw)</text><text x="66" y="284" class="cm-lg fs-lgs">i(L)</text>
+    <text x="800" y="356" class="plot-tick" text-anchor="end">3 T</text><text x="60" y="356" class="plot-tick">0</text>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">V_in <input type="range" min="5" max="28" step="0.5" value="12" data-bkvi></label>
+    <label class="anim-hint oh-slider">V_out <input type="range" min="0.8" max="5" step="0.1" value="3.3" data-bkvos></label>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">L <input type="range" min="1" max="47" step="0.5" value="10" data-bkls2></label>
+    <label class="anim-hint oh-slider">f_sw <input type="range" min="100" max="2000" step="50" value="500" data-bkf></label><span class="anim-hint" data-bkfv></span>
+  </p>
+  <p class="mm-verdict" data-bknote></p>
+</div>

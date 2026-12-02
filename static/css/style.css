@@ -1071,3 +1071,13 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .zc-plane { fill: #6fcf97; opacity: .8; }
 .anim .zc-diel { fill: rgba(200,180,120,.18); }
 .anim .zc-cu { fill: #c87533; stroke: #f2a03d; stroke-width: 1; }
+
+/* lesson 17: power integrity */
+.anim .bk-sw { stroke: #c8d0da; stroke-width: 4; stroke-linecap: round; }
+.anim .bk-coil { fill: none; stroke: #f2a03d; stroke-width: 4; }
+.anim .bk-wsw { fill: none; stroke: #8a94a3; stroke-width: 2; }
+.anim .bk-wil { fill: none; stroke: #f2a03d; stroke-width: 3; }
+.anim .pz-bad { fill: none; stroke: #e5735f; stroke-width: 7; opacity: .45; }
+.anim .pz-target { stroke: #6fcf97; stroke-width: 2; stroke-dasharray: 8 5; }
+.anim .pz-tl { fill: #6fcf97; }
+.anim .pz-pkg { fill: rgba(91,155,213,.08); }
