@@ -1,0 +1,39 @@
+{{- /* An n-channel MOSFET in cross-section: the gate voltage pulls electrons into a channel under the oxide. It switches a 12 V, 2.4 Ω heater (5 A). */ -}}
+<div class="anim" data-anim="mosfet-switch" data-off="{{ i18n "uni_mo_off" }}" data-lin="{{ i18n "uni_mo_lin" }}" data-full="{{ i18n "uni_mo_full" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_mo_aria" }}">
+    <!-- cross-section -->
+    <rect x="40" y="150" width="460" height="150" class="mo-p"/>
+    <text x="270" y="290" class="mo-t" text-anchor="middle">{{ i18n "uni_mo_sub" }}</text>
+    <rect x="60" y="150" width="120" height="60" rx="6" class="mo-n"/><text x="120" y="188" class="mo-t" text-anchor="middle">n+</text>
+    <rect x="360" y="150" width="120" height="60" rx="6" class="mo-n"/><text x="420" y="188" class="mo-t" text-anchor="middle">n+</text>
+    <rect x="170" y="138" width="200" height="12" class="mo-ox"/>
+    <rect x="170" y="110" width="200" height="28" rx="3" class="mo-gate" data-gatebar/>
+    <text x="270" y="129" class="mo-t" text-anchor="middle">{{ i18n "uni_mo_gate" }}</text>
+    <text x="374" y="147" class="mo-ot">{{ i18n "uni_mo_oxide" }}</text>
+    <g data-chan></g>
+    <text x="120" y="232" class="fl-lbl" text-anchor="middle">{{ i18n "uni_mo_src" }}</text>
+    <text x="420" y="232" class="fl-lbl" text-anchor="middle">{{ i18n "uni_mo_drn" }}</text>
+    <!-- wiring -->
+    <path class="w" d="M120,150 V100 H60 V70"/><line x1="40" y1="70" x2="80" y2="70" class="rc-plate"/>
+    <path class="w" data-mow d="M420,150 V90"/>
+    <path class="oh-res" d="M420,90 L420,84 L408,78 L432,70 L408,62 L432,54 L420,48 L420,40"/>
+    <text x="440" y="70" class="fl-lbl">{{ i18n "uni_mo_heater" }} 2.4 Ω</text>
+    <text x="420" y="30" class="oh-v" text-anchor="middle">+12 V</text>
+    <path class="w" data-mog d="M270,110 V90 H230"/>
+    <text x="226" y="94" class="sp-v" text-anchor="end" data-mvg>0.0 V</text>
+    <text x="226" y="74" class="fl-lbl" text-anchor="end">V_GS</text>
+    <!-- readouts -->
+    <g transform="translate(610,40)">
+      <text class="ol">I_D</text><text y="26" class="ov" data-mid></text>
+      <text y="62" class="ol">V_DS</text><text y="88" class="ov" data-mvds></text>
+      <text y="124" class="ol">R_DS</text><text y="150" class="ov" data-mrds></text>
+      <text y="186" class="ol">{{ i18n "uni_bj_heat" }}</text><text y="212" class="ov" data-mp></text>
+      <text y="248" class="ol">{{ i18n "uni_mo_ig" }}</text><text y="274" class="ov mo-zero">0 A</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">V_GS <input type="range" min="0" max="10" step="0.05" value="0" data-mvgs></label>
+    <span class="fl-seg" data-mtypes><button type="button" class="button" data-t="logic">{{ i18n "uni_mo_logic" }}</button><button type="button" class="button secundario" data-t="std">{{ i18n "uni_mo_std" }}</button></span>
+  </p>
+  <p class="mm-verdict" data-mnote></p>
+</div>

@@ -931,6 +931,81 @@
       root.querySelector("[data-baamp]").addEventListener("input", function (e) { amp = +e.target.value; paint(); });
       paint();
     },
+    "mosfet-switch": function (root) {
+      var vgs = 0, type = "logic", T = { logic: { vt: 1.8, kp: 30 }, std: { vt: 3.5, kp: 30 } };
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var chan = root.querySelector("[data-chan]"), dots = [];
+      for (var k = 0; k < 24; k++) dots.push(el("circle", { cx: 178 + k * 8, cy: 156 + (k % 3) * 4, r: 3, class: "mo-e" }, chan));
+      function idOf(m, vds) {
+        var vov = vgs - m.vt; if (vov <= 0) return 0;
+        return vds < vov ? m.kp * (vov * vds - vds * vds / 2) : m.kp / 2 * vov * vov;
+      }
+      function paint() {
+        var m = T[type], lo = 0, hi = 12;
+        for (var i = 0; i < 60; i++) { var vd = (lo + hi) / 2; if ((12 - vd) / 2.4 > idOf(m, vd)) lo = vd; else hi = vd; }
+        var vds = (lo + hi) / 2, id = (12 - vds) / 2.4, P = vds * id;
+        if (vgs <= m.vt) { vds = 12; id = 0; P = 0; }
+        var fill = Math.max(0, Math.min(1, (vgs - m.vt) / 1.5));
+        dots.forEach(function (d, k) { d.style.opacity = vgs > m.vt * 0.7 ? Math.min(1, fill + (vgs > m.vt ? 0.25 : 0.08)) * (k / 24 < fill + 0.3 ? 1 : 0.2) : 0; });
+        root.querySelector("[data-mvg]").textContent = num(vgs, 1) + " V";
+        root.querySelector("[data-mid]").textContent = num(id, 2) + " A";
+        root.querySelector("[data-mvds]").textContent = num(vds, vds < 1 ? 3 : 2) + " V";
+        root.querySelector("[data-mrds]").textContent = id > 0.01 ? (vds / id < 1 ? num(vds / id * 1000, 1) + " mΩ" : num(vds / id, 1) + " Ω") : "∞";
+        root.querySelector("[data-mp]").textContent = num(P, 2) + " W";
+        root.querySelector("[data-gatebar]").style.fill = "rgba(242,160,61," + Math.min(0.9, vgs / 6) + ")";
+        root.querySelectorAll("[data-mow]").forEach(function (w) { w.classList.toggle("on", id > 0.05); });
+        root.querySelectorAll("[data-mog]").forEach(function (w) { w.classList.toggle("on", vgs > 0.05); });
+        var D = root.dataset;
+        root.querySelector("[data-mnote]").textContent = id < 0.01 ? D.off : (P > 1 ? D.lin : D.full);
+        root.querySelectorAll("[data-mtypes] [data-t]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.t !== type); });
+      }
+      root.querySelector("[data-mvgs]").addEventListener("input", function (e) { vgs = +e.target.value; paint(); });
+      root.querySelectorAll("[data-mtypes] [data-t]").forEach(function (b) { b.addEventListener("click", function () { type = b.dataset.t; paint(); }); });
+      paint();
+    },
+    "gate-charge": function (root) {
+      var Rg = 10, Cgs = 2e-9, Cgd = 0.5e-9, RL = 2.4, kp = 30, vt = 1.8;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function id(vg, vd) { var ov = vg - vt; if (ov <= 0 || vd <= 0) return 0; return vd < ov ? kp * (ov * vd - vd * vd / 2) : kp / 2 * ov * ov; }
+      function sim() {
+        var tend = Rg * (Cgs + Cgd) * 6 + Rg * Cgd * 12 * 2 / 3 + 30e-9, dt = tend / 6000, vg = 0, vd = 12, out = [], E = 0, ton = null, toff = null;
+        var steps = Math.ceil(tend / dt), every = Math.max(1, Math.floor(steps / 600));
+        for (var i = 0; i <= steps; i++) {
+          var ig = (5 - vg) / Rg;
+          // implicit step for the drain (the drain node is very fast); the gate follows from charge balance
+          var lo = -vd, hi = 12 - vd, dv = 0, dg = 0;
+          for (var it = 0; it < 40; it++) {
+            dv = (lo + hi) / 2; dg = (ig * dt + Cgd * dv) / (Cgs + Cgd);
+            var f = Cgd * (dv - dg) - ((12 - (vd + dv)) / RL - id(vg + dg, vd + dv)) * dt;
+            if (f > 0) hi = dv; else lo = dv;
+          }
+          vg += dg; vd += dv;
+          var idd = id(vg, vd);
+          E += vd * idd * dt;
+          if (ton === null && vd < 10.8) ton = i * dt; if (toff === null && vd < 1.2) toff = i * dt;
+          if (i % every === 0) out.push([i * dt, vg, vd, vd * idd]);
+        }
+        return { out: out, tend: tend, E: E, tsw: (toff || tend) - (ton || 0) };
+      }
+      function paint() {
+        var r = sim(), o = r.out, T = r.tend;
+        function x(t) { return (t / T * 700).toFixed(1); }
+        root.querySelector("[data-gvg]").setAttribute("d", o.map(function (p, k) { return (k ? "L" : "M") + x(p[0]) + "," + (110 - p[1] / 5 * 100).toFixed(1); }).join(""));
+        root.querySelector("[data-gvd]").setAttribute("d", o.map(function (p, k) { return (k ? "L" : "M") + x(p[0]) + "," + (110 - p[2] / 12 * 100).toFixed(1); }).join(""));
+        root.querySelector("[data-gp]").setAttribute("d", o.map(function (p, k) { return (k ? "L" : "M") + x(p[0]) + "," + (110 - Math.min(1, p[3] / 15) * 100).toFixed(1); }).join(""));
+        var us = T * 1e6;
+        root.querySelector("[data-gtend]").textContent = us < 1 ? num(T * 1e9, 0) + " ns" : num(us, 1) + " µs";
+        var E = r.E, sw = r.tsw;
+        root.querySelector("[data-gread]").textContent = (root.dataset.tsw || "switching") + ": " + (sw < 1e-6 ? num(sw * 1e9, 0) + " ns" : num(sw * 1e6, 2) + " µs") +
+          "  ·  " + (root.dataset.eloss || "energy lost") + ": " + (E < 1e-6 ? num(E * 1e9, 0) + " nJ" : num(E * 1e6, 1) + " µJ") +
+          "  ·  " + (root.dataset.at100 || "at 100 kHz") + ": " + num(E * 2 * 1e5, 2) + " W";
+        root.querySelectorAll("[data-grs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== Rg); });
+      }
+      root.querySelectorAll("[data-grs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { Rg = +b.dataset.r; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

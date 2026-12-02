@@ -1,0 +1,26 @@
+{{- /* Switching a MOSFET on: the gate drive charges the gate capacitance through a resistor. The flat step in the gate voltage is the Miller plateau; while it lasts, the MOSFET is half-on and hot. */ -}}
+<div class="anim" data-anim="gate-charge" data-tsw="{{ i18n "uni_gc_tsw" }}" data-eloss="{{ i18n "uni_gc_eloss" }}" data-at100="{{ i18n "uni_gc_at100" }}">
+  <svg viewBox="0 0 820 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_gc_aria" }}">
+    <g transform="translate(70,20)">
+      <rect width="700" height="110" class="oh-plot"/>
+      <path data-gvg class="br-out" d=""/>
+      <text x="-8" y="10" class="oh-tick" text-anchor="end">5 V</text><text x="-8" y="112" class="oh-tick" text-anchor="end">0</text>
+      <text x="694" y="16" class="oh-tick" text-anchor="end">v(gate)</text>
+      <text data-gplat x="0" y="0" class="sp-i" text-anchor="start"></text>
+    </g>
+    <g transform="translate(70,150)">
+      <rect width="700" height="110" class="oh-plot"/>
+      <path data-gvd class="gc-vd" d=""/>
+      <path data-gp class="gc-p" d=""/>
+      <text x="-8" y="10" class="oh-tick" text-anchor="end">12 V</text><text x="-8" y="112" class="oh-tick" text-anchor="end">0</text>
+      <text x="694" y="16" class="oh-tick" text-anchor="end">v(drain) · {{ i18n "uni_gc_heat" }}</text>
+      <text x="0" y="132" class="oh-tick">0</text><text x="700" y="132" class="oh-tick" text-anchor="end" data-gtend></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">R_G</span>
+    <span class="fl-seg" data-grs><button type="button" class="button" data-r="10">10 Ω</button><button type="button" class="button secundario" data-r="100">100 Ω</button><button type="button" class="button secundario" data-r="1000">1 kΩ</button></span>
+    <span class="anim-hint" data-gread></span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_gc_hint" }}</span></p>
+</div>

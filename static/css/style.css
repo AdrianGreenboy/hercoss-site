@@ -966,3 +966,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .bj-base { stroke: #c8d0da; stroke-width: 5; }
 .anim .bj-arrow { fill: #c8d0da; }
 .anim .bj-mcu { fill: #151a21; stroke: #5b9bd5; stroke-width: 2; }
+/* Electronics lesson 9: MOSFET */
+.anim .mo-p { fill: rgba(91,155,213,.08); stroke: #5b9bd5; stroke-width: 1.5; }
+.anim .mo-n { fill: rgba(229,115,95,.2); stroke: #e5735f; stroke-width: 1.5; }
+.anim .mo-ox { fill: #e6e9ee; opacity: .6; }
+.anim .mo-gate { fill: rgba(242,160,61,0); stroke: #f2a03d; stroke-width: 2; transition: fill .2s; }
+.anim .mo-t { font: 700 13px var(--mono); fill: #c8d0da; }
+.anim .mo-ot { font: 11px var(--mono); fill: #9aa4b2; }
+.anim .mo-e { fill: #6fcf97; transition: opacity .2s; }
+.anim .mo-zero { fill: #6fcf97; }
+.anim .gc-vd { fill: none; stroke: #f2a03d; stroke-width: 2.5; }
+.anim .gc-p { fill: none; stroke: #e5735f; stroke-width: 2; stroke-dasharray: 5 3; }
