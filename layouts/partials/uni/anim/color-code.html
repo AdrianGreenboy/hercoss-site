@@ -1,0 +1,28 @@
+{{- /* Resistor colour code: click a band to change its colour; the value is read off as you go. */ -}}
+<div class="anim" data-anim="color-code">
+  <svg viewBox="0 0 820 260" class="anim-svg" role="img" aria-label="{{ i18n "uni_cc_aria" }}">
+    <line x1="60" y1="110" x2="760" y2="110" class="cc-lead"/>
+    <path d="M220,70 Q220,58 240,58 H300 Q312,58 316,66 H504 Q508,58 520,58 H580 Q600,58 600,70 V150 Q600,162 580,162 H520 Q508,162 504,154 H316 Q312,162 300,162 H240 Q220,162 220,150 Z" class="cc-body"/>
+    {{- range $i, $b := slice (dict "x" 248 "k" "d1") (dict "x" 300 "k" "d2") (dict "x" 352 "k" "m") (dict "x" 548 "k" "t") }}
+    <g class="cc-band" data-band="{{ $b.k }}" tabindex="0" role="button">
+      <rect x="{{ $b.x }}" y="{{ if or (eq $i 0) (eq $i 3) }}60{{ else }}68{{ end }}" width="22" height="{{ if or (eq $i 0) (eq $i 3) }}100{{ else }}84{{ end }}" rx="2"/>
+    </g>
+    {{- end }}
+    <text x="259" y="196" class="cc-lbl" text-anchor="middle">{{ i18n "uni_cc_d1" }}</text>
+    <text x="311" y="214" class="cc-lbl" text-anchor="middle">{{ i18n "uni_cc_d2" }}</text>
+    <text x="363" y="196" class="cc-lbl" text-anchor="middle">{{ i18n "uni_cc_m" }}</text>
+    <text x="559" y="196" class="cc-lbl" text-anchor="middle">{{ i18n "uni_cc_t" }}</text>
+    <text x="410" y="40" class="cc-val" text-anchor="middle" data-ccval>220 Ω ±5 %</text>
+    <text x="410" y="246" class="fl-lbl" text-anchor="middle" data-ccmath>2 2 × 10 = 220 Ω</text>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">{{ i18n "uni_cc_try" }}</span>
+    <span class="fl-seg">
+      <button type="button" class="button secundario" data-preset="2,2,1,gold">220 Ω</button>
+      <button type="button" class="button secundario" data-preset="1,0,2,gold">1 kΩ</button>
+      <button type="button" class="button secundario" data-preset="4,7,3,gold">47 kΩ</button>
+      <button type="button" class="button secundario" data-preset="1,0,5,silver">1 MΩ</button>
+    </span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_cc_hint" }}</span></p>
+</div>

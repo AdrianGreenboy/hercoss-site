@@ -162,13 +162,21 @@
     function render() {
       holder.innerHTML = "";
       var W = Math.max(320, box.clientWidth), LBL = 70, R = 16, PH = 130, GAP = 22, TOP = 10;
-      var H = TOP + d.series.length * (PH + GAP) + 18, pw = W - LBL - R;
+      var panels = [];                          // series with the same "panel" share one frame and one scale
+      d.series.forEach(function (s, k) {
+        var key = s.panel != null ? s.panel : "s" + k, P = null;
+        panels.forEach(function (q) { if (q.key === key) P = q; });
+        if (!P) { P = { key: key, list: [] }; panels.push(P); }
+        P.list.push(s);
+      });
+      var H = TOP + panels.length * (PH + GAP) + 18, pw = W - LBL - R;
       var x0 = xs[0], x1 = xs[n - 1];
       function sx(x) { return LBL + (x - x0) / (x1 - x0) * pw; }
       var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, class: "plot-svg", role: "img" }, holder);
       var xst = niceStep(x1 - x0, pw);
-      d.series.forEach(function (s, k) {
-        var top = TOP + k * (PH + GAP), lo = Math.min.apply(null, s.y), hi = Math.max.apply(null, s.y);
+      panels.forEach(function (P, k) {
+        var top = TOP + k * (PH + GAP), lo = Infinity, hi = -Infinity;
+        P.list.forEach(function (s) { lo = Math.min(lo, Math.min.apply(null, s.y)); hi = Math.max(hi, Math.max.apply(null, s.y)); });
         var rg = niceRange(lo, hi); lo = rg[0]; hi = rg[1];
         function sy(v) { return top + PH - (v - lo) / (hi - lo) * PH; }
         el("rect", { x: LBL, y: top, width: pw, height: PH, class: "plot-bg" }, svg);
@@ -178,13 +186,15 @@
         }
         for (var t = Math.ceil(x0 / xst) * xst; t <= x1 + xst / 1e6; t += xst) {
           el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + PH, class: "plot-grid" }, svg);
-          if (k === d.series.length - 1) el("text", { x: sx(t), y: top + PH + 16, class: "plot-tick", "text-anchor": "middle" }, svg).textContent = fmt(+t.toPrecision(6)) + " " + d.x.unit;
+          if (k === panels.length - 1) el("text", { x: sx(t), y: top + PH + 16, class: "plot-tick", "text-anchor": "middle" }, svg).textContent = fmt(+t.toPrecision(6)) + " " + d.x.unit;
         }
-        el("text", { x: LBL + 8, y: top + 16, class: "plot-name", fill: s.color }, svg).textContent = s.name + " [" + s.unit + "]";
-        var pts = [];
-        for (var i = 0; i < n; i++) pts.push((i ? "L" : "M") + sx(xs[i]).toFixed(1) + "," + sy(s.y[i]).toFixed(1));
-        el("path", { d: pts.join(""), class: "plot-line", stroke: s.color }, svg);
-        s._sy = sy;
+        P.list.forEach(function (s, j) {
+          el("text", { x: LBL + 8, y: top + 16 + j * 16, class: "plot-name", fill: s.color }, svg).textContent = s.name + " [" + s.unit + "]";
+          var pts = [];
+          for (var i = 0; i < n; i++) pts.push((i ? "L" : "M") + sx(xs[i]).toFixed(1) + "," + sy(s.y[i]).toFixed(1));
+          el("path", { d: pts.join(""), class: "plot-line", stroke: s.color }, svg);
+          s._sy = sy;
+        });
       });
       var cur = el("line", { x1: -10, x2: -10, y1: TOP, y2: H - 18, class: "wave-cursor" }, svg);
       var dots = d.series.map(function (s) { return el("circle", { r: 4, cx: -10, cy: -10, fill: s.color }, svg); });
@@ -423,6 +433,72 @@
       });
       root.querySelectorAll("[data-node]").forEach(function (n) {
         n.addEventListener("click", function (e) { pick[e.shiftKey ? "black" : "red"] = n.dataset.node; paint(); });
+      });
+      paint();
+    },
+    "ohm-explorer": function (root) {
+      var R = 100, V = 5, RS = [100, 220, 470, 1000];
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function gx(v) { return v / 12 * 320; }
+      function gy(ma) { return 250 - Math.min(125, ma) * 2; }
+      var lines = root.querySelector("[data-lines]"), L = {};
+      RS.forEach(function (r) {
+        var vmax = Math.min(12, 0.125 * r);              // stay inside the 125 mA frame
+        L[r] = el("line", { x1: 0, y1: 250, x2: gx(vmax), y2: gy(vmax / r * 1000), class: "oh-line" }, lines);
+        var t = el("text", { x: gx(vmax) - 4, y: gy(vmax / r * 1000) - 6, class: "oh-ltag", "text-anchor": "end" }, lines);
+        t.textContent = r >= 1000 ? "1 kΩ" : r + " Ω"; L[r].tag = t;
+      });
+      function paint() {
+        var I = V / R, P = V * I;
+        root.querySelector("[data-ov]").textContent = num(V, 1) + " V";
+        root.querySelector("[data-oi]").textContent = num(I * 1000, I * 1000 < 10 ? 1 : 0) + " mA";
+        root.querySelector("[data-or]").textContent = R >= 1000 ? "1 kΩ" : R + " Ω";
+        root.querySelector("[data-op]").textContent = "P = " + num(P, P < 0.1 ? 3 : 2) + " W";
+        root.querySelector("[data-warn]").style.opacity = P > 0.25 ? 1 : 0;
+        root.querySelector("[data-heat]").style.opacity = Math.min(1, P / 0.5);
+        root.querySelector("[data-resz]").classList.toggle("hot", P > 0.25);
+        root.querySelectorAll("[data-ohmw]").forEach(function (w) { w.classList.toggle("on", V > 0); });
+        RS.forEach(function (r) { L[r].classList.toggle("now", r === R); L[r].tag.classList.toggle("now", r === R); });
+        var d = root.querySelector("[data-dot]");
+        d.setAttribute("cx", gx(V)); d.setAttribute("cy", gy(I * 1000));
+        d.classList.toggle("out", I * 1000 > 125);
+        root.querySelectorAll("[data-rs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== R); });
+      }
+      root.querySelectorAll("[data-rs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { R = +b.dataset.r; paint(); }); });
+      root.querySelector("[data-vin]").addEventListener("input", function (e) { V = +e.target.value; paint(); });
+      paint();
+    },
+    "color-code": function (root) {
+      var COL = [["#111418", "black"], ["#7a4a24", "brown"], ["#d93b2b", "red"], ["#f08a24", "orange"], ["#f2d33d", "yellow"],
+                 ["#3aa655", "green"], ["#3d6fd9", "blue"], ["#8e5bc9", "violet"], ["#8a8f96", "grey"], ["#f4f4f4", "white"]];
+      var TOL = { gold: ["#c9a43a", 5], silver: ["#c4c9cf", 10], brown: ["#7a4a24", 1] }, TK = ["gold", "silver", "brown"];
+      var st = { d1: 2, d2: 2, m: 1, t: "gold" };
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function fmtR(v) {
+        var u = "", x = v;
+        if (v >= 1e6) { x = v / 1e6; u = "M"; } else if (v >= 1e3) { x = v / 1e3; u = "k"; }
+        return String(+x.toPrecision(3)).replace(".", dec) + " " + u + "Ω";
+      }
+      function paint() {
+        ["d1", "d2", "m"].forEach(function (k) { root.querySelector('[data-band="' + k + '"] rect').setAttribute("fill", COL[st[k]][0]); });
+        root.querySelector('[data-band="t"] rect').setAttribute("fill", TOL[st.t][0]);
+        var v = (st.d1 * 10 + st.d2) * Math.pow(10, st.m);
+        root.querySelector("[data-ccval]").textContent = fmtR(v) + "  ±" + TOL[st.t][1] + " %";
+        root.querySelector("[data-ccmath]").textContent = st.d1 + " " + st.d2 + " × 10^" + st.m + " = " + fmtR(v);
+      }
+      function cycle(k) {
+        if (k === "t") st.t = TK[(TK.indexOf(st.t) + 1) % TK.length];
+        else if (k === "d1") st.d1 = st.d1 % 9 + 1;          // the first digit is never black
+        else st[k] = (st[k] + 1) % (k === "m" ? 7 : 10);
+        paint();
+      }
+      root.querySelectorAll("[data-band]").forEach(function (b) {
+        b.addEventListener("click", function () { cycle(b.dataset.band); });
+        b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(b.dataset.band); } });
+      });
+      root.querySelectorAll("[data-preset]").forEach(function (b) {
+        b.addEventListener("click", function () { var p = b.dataset.preset.split(","); st = { d1: +p[0], d2: +p[1], m: +p[2], t: p[3] }; paint(); });
       });
       paint();
     },

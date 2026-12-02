@@ -877,3 +877,33 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .vs-formula { font: 13px var(--mono); fill: #e6e9ee; }
 .vs-red-t { color: #e5735f; }
 .vs-black-t { color: #9aa4b2; }
+/* Electronics lesson 2: Ohm explorer and colour code */
+.anim .oh-v { font: 700 15px var(--mono); fill: #f2a03d; }
+.anim .oh-meter { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .oh-a { font: 700 18px var(--mono); fill: #c8d0da; }
+.anim .oh-read { font: 700 16px var(--mono); fill: #6fcf97; }
+.anim .oh-res { fill: none; stroke: #c8d0da; stroke-width: 4; stroke-linejoin: round; transition: stroke .3s; }
+.anim .oh-res.hot { stroke: #e5735f; }
+.anim .oh-heat { fill: #e5735f; filter: blur(14px); opacity: 0; transition: opacity .3s; }
+.anim .oh-r { font: 700 17px var(--mono); fill: var(--text); }
+.anim .oh-warn { font: 700 12px var(--mono); fill: #e5735f; opacity: 0; transition: opacity .3s; }
+.anim .oh-plot { fill: #0a0d12; stroke: #1f2630; }
+.anim .oh-grid { stroke: #1b222c; }
+.anim .oh-tick { font: 11px var(--mono); fill: #7d8896; }
+.anim .oh-ax { font: 12px var(--mono); fill: #9aa4b2; }
+.anim .oh-line { stroke: #3a4350; stroke-width: 2; }
+.anim .oh-line.now { stroke: #f2a03d; stroke-width: 3; }
+.anim .oh-ltag { font: 11px var(--mono); fill: #59626f; }
+.anim .oh-ltag.now { fill: #f2a03d; }
+.anim .oh-dot { fill: #6fcf97; stroke: #0a0d12; stroke-width: 2; transition: cx .15s, cy .15s; }
+.anim .oh-dot.out { opacity: .3; }
+.oh-slider { display: inline-flex; align-items: center; gap: 8px; }
+.oh-slider input { width: 180px; accent-color: #f2a03d; }
+.anim .cc-lead { stroke: #8a8f96; stroke-width: 5; }
+.anim .cc-body { fill: #d8c7a0; stroke: #a89a78; stroke-width: 2; }
+.anim .cc-band { cursor: pointer; }
+.anim .cc-band rect { stroke: rgba(0,0,0,.35); stroke-width: 1; transition: fill .2s; }
+.anim .cc-band:focus { outline: none; }
+.anim .cc-band:focus rect, .anim .cc-band:hover rect { stroke: #fff; stroke-width: 2; }
+.anim .cc-lbl { font: 12px var(--mono); fill: #9aa4b2; }
+.anim .cc-val { font: 700 24px var(--mono); fill: #f2a03d; }
