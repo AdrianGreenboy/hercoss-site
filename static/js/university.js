@@ -1235,6 +1235,109 @@
       root.querySelectorAll("[data-rbkinds] [data-k]").forEach(function (b) { b.addEventListener("click", function () { kind = b.dataset.k; paint(); }); });
       paint();
     },
+    "adc-sampling": function (root) {
+      var f = 1, N = 3, FS = 10, D = root.dataset;          // kHz
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function X(t) { return 30 + t / 2 * 760; }             // t in ms, window 2 ms
+      function Y(v) { return 130 - v * 85; }
+      var g = root.querySelector("[data-asgrid]");
+      for (var k = 0; k <= 20; k++) el("line", { x1: X(k / 10), x2: X(k / 10), y1: 30, y2: 230, class: "plot-grid" }, g);
+      el("line", { x1: 30, x2: 790, y1: Y(0), y2: Y(0), class: "plot-grid" }, g);
+      function quant(v) {
+        var q = 2 / Math.pow(2, N), lv = (Math.floor(v / q) + 0.5) * q, m = 1 - q / 2;
+        return Math.max(-m, Math.min(m, lv));
+      }
+      function paint() {
+        var fa = f - Math.round(f / FS) * FS, pin = "", pal = "", ph = "", dots = root.querySelector("[data-asdots]");
+        for (var i = 0; i <= 760; i++) {
+          var t = i / 380;
+          pin += (i ? "L" : "M") + X(t).toFixed(1) + "," + Y(Math.sin(2 * Math.PI * f * t)).toFixed(1);
+          pal += (i ? "L" : "M") + X(t).toFixed(1) + "," + Y(Math.sin(2 * Math.PI * fa * t)).toFixed(1);
+        }
+        dots.innerHTML = "";
+        for (var k = 0; k < 20; k++) {
+          var t0 = k / FS, v = Math.sin(2 * Math.PI * f * t0), vq = quant(v);
+          ph += (k ? "L" : "M") + X(t0).toFixed(1) + "," + Y(vq).toFixed(1) + "H" + X(t0 + 1 / FS).toFixed(1);
+          el("circle", { cx: X(t0), cy: Y(v), r: 4, class: "as-dot" }, dots);
+        }
+        var aliasing = f > FS / 2 + 0.05;
+        root.querySelector("[data-asin]").setAttribute("d", pin);
+        root.querySelector("[data-ashold]").setAttribute("d", ph);
+        var al = root.querySelector("[data-asalias]"); al.setAttribute("d", pal); al.style.display = aliasing ? "" : "none";
+        root.querySelector("[data-asalbl]").style.display = aliasing ? "" : "none";
+        root.querySelector("[data-asf]").textContent = num(f, 1) + " kHz";
+        root.querySelector("[data-asfa]").textContent = num(Math.abs(fa), 1) + " kHz";
+        root.querySelector("[data-asn]").textContent = N + " (" + Math.pow(2, N) + ")";
+        var lsb = 2 / Math.pow(2, N);
+        root.querySelector("[data-aslsb]").textContent = lsb >= 0.1 ? num(lsb, 2) + " V" : num(lsb * 1000, 1) + " mV";
+        root.querySelector("[data-assnr]").textContent = num(6.02 * N + 1.76, 1) + " dB";
+        root.querySelector("[data-asnote]").textContent = aliasing ? D.alias.replace("{fa}", num(Math.abs(fa), 1)) : f > FS / 2 - 0.5 ? D.nyq : D.ok;
+      }
+      root.querySelector("[data-asfs]").addEventListener("input", function (e) { f = +e.target.value; paint(); });
+      root.querySelector("[data-asbits]").addEventListener("input", function (e) { N = +e.target.value; paint(); });
+      paint();
+    },
+    "sar-search": function (root) {
+      var vin = 1.8, code = 0, k = 0, hist = [], timer = null, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function X(i) { return 40 + i / 8 * 420; } function Y(v) { return 250 - v / 2.56 * 220; }
+      var g = root.querySelector("[data-sargrid]");
+      [0, 0.64, 1.28, 1.92, 2.56].forEach(function (v) {
+        el("line", { x1: 40, x2: 460, y1: Y(v), y2: Y(v), class: "plot-grid" }, g);
+        el("text", { x: 34, y: Y(v) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = num(v, 2);
+      });
+      for (var i = 1; i <= 8; i++) el("text", { x: X(i), y: 262, class: "plot-tick", "text-anchor": "middle" }, g).textContent = i;
+      var bits = root.querySelector("[data-sarbits]"), boxes = [];
+      for (var b = 7; b >= 0; b--) {
+        var x = 510 + (7 - b) * 36;
+        var r = el("rect", { x: x, y: 60, width: 30, height: 40, rx: 4, class: "sar-bit" }, bits);
+        var t = el("text", { x: x + 15, y: 87, class: "sar-bv", "text-anchor": "middle" }, bits);
+        el("text", { x: x + 15, y: 118, class: "plot-tick", "text-anchor": "middle" }, bits).textContent = "b" + b;
+        boxes.push({ r: r, t: t });
+      }
+      function step() {
+        if (k >= 8) return;
+        var b = 7 - k, trial = code | (1 << b), g = trial * 0.01, keep = g <= vin + 1e-9;
+        if (keep) code = trial;
+        hist.push({ g: g, keep: keep, b: b }); k++;
+        var tpl = keep ? D.keep : D.clear;
+        root.querySelector("[data-sarnote]").textContent = k === 8 ? D.done.replace("{c}", code).replace("{v}", num(code * 0.01, 2) + " V") :
+          tpl.split("{b}").join(b).replace("{g}", num(g, 2) + " V").replace("{w}", num((1 << b) * 0.01, 2) + " V");
+        paint();
+      }
+      function reset() { code = 0; k = 0; hist = []; root.querySelector("[data-sarnote]").textContent = D.start; paint(); }
+      function paint() {
+        var vl = root.querySelector("[data-sarvin]"); vl.setAttribute("x1", 40); vl.setAttribute("x2", 460); vl.setAttribute("y1", Y(vin)); vl.setAttribute("y2", Y(vin));
+        root.querySelector("[data-sarvinl]").textContent = "V_in = " + num(vin, 3) + " V";
+        var d = "", dots = root.querySelector("[data-sardots]"); dots.innerHTML = "";
+        hist.forEach(function (h, i) {
+          d += (i ? "L" : "M") + X(i + 1).toFixed(1) + "," + Y(h.g).toFixed(1);
+          el("circle", { cx: X(i + 1), cy: Y(h.g), r: 6, class: h.keep ? "sar-keep" : "sar-clr" }, dots);
+        });
+        root.querySelector("[data-sarpath]").setAttribute("d", d);
+        boxes.forEach(function (bx, i) {
+          var b = 7 - i, done = 7 - b < k, cur = 7 - b === k - 1;
+          bx.t.textContent = done ? (code >> b) & 1 : "–";
+          bx.r.setAttribute("class", "sar-bit" + (cur ? " cur" : "") + (done && ((code >> b) & 1) ? " one" : ""));
+        });
+        root.querySelector("[data-sarcode]").textContent = k ? code : "–";
+        root.querySelector("[data-sarv]").textContent = k ? num(code * 0.01, 2) + " V" : "–";
+        root.querySelector("[data-sarstep]").disabled = k >= 8;
+      }
+      var auto = root.querySelector("[data-sarauto]");
+      function stopAuto() { if (timer) { clearInterval(timer); timer = null; } auto.textContent = D.run; }
+      root.querySelector("[data-sarstep]").addEventListener("click", function () { stopAuto(); step(); });
+      root.querySelector("[data-sarreset]").addEventListener("click", function () { stopAuto(); reset(); });
+      auto.addEventListener("click", function () {
+        if (timer) { stopAuto(); return; }
+        if (k >= 8) reset();
+        timer = setInterval(function () { step(); if (k >= 8) stopAuto(); }, 700); auto.textContent = D.stop;
+      });
+      root.querySelector("[data-sarvins]").addEventListener("input", function (e) { stopAuto(); vin = +e.target.value; reset(); });
+      reset();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

@@ -1016,3 +1016,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .fs-pha { fill: none; stroke: #5b9bd5; stroke-width: 3; }
 .anim .fs-dot2 { fill: #5b9bd5; }
 .anim .fs-cur { stroke: #f2a03d; stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
+
+/* lesson 13: ADC and DAC */
+.anim .as-alias { fill: none; stroke: #5b9bd5; stroke-width: 2.5; stroke-dasharray: 8 5; }
+.anim .as-dot { fill: #f2a03d; stroke: #0f1318; stroke-width: 1.5; }
+.anim .sar-vin { stroke: #6fcf97; stroke-width: 2.5; stroke-dasharray: 8 5; }
+.anim .sar-lgv { fill: #6fcf97; }
+.anim .sar-keep { fill: #6fcf97; } .anim .sar-clr { fill: #e5735f; }
+.anim .sar-bit { fill: #151a21; stroke: #3a4350; stroke-width: 2; transition: fill .2s, stroke .2s; }
+.anim .sar-bit.one { fill: rgba(242,160,61,.25); }
+.anim .sar-bit.cur { stroke: #f2a03d; }
+.anim .sar-bv { font: 700 18px var(--mono); fill: #e6e9ee; }

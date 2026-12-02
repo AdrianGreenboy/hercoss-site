@@ -1,0 +1,26 @@
+{{- /* An 8-bit successive-approximation ADC (2.56 V reference, 10 mV per step) finding the input voltage by binary search, one bit per comparison. */ -}}
+<div class="anim" data-anim="sar-search" data-start="{{ i18n "uni_sar_start" }}" data-keep="{{ i18n "uni_sar_keep" }}" data-clear="{{ i18n "uni_sar_clear" }}" data-done="{{ i18n "uni_sar_done" }}" data-run="{{ i18n "uni_sar_run" }}" data-stop="{{ i18n "uni_sar_stop" }}">
+  <svg viewBox="0 0 820 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_sar_aria" }}">
+    <rect x="40" y="30" width="420" height="220" class="plot-bg"/>
+    <g data-sargrid></g>
+    <line data-sarvin class="sar-vin"/>
+    <path data-sarpath class="fs-sum"/>
+    <g data-sardots></g>
+    <text x="40" y="20" class="cm-lg sar-lgv" data-sarvinl></text>
+    <text x="240" y="20" class="cm-lg fs-lgs">{{ i18n "uni_sar_guess" }}</text>
+    <text x="250" y="290" class="plot-tick" text-anchor="middle">{{ i18n "uni_sar_steps" }}</text>
+    <!-- register -->
+    <text x="510" y="44" class="ol">{{ i18n "uni_sar_reg" }}</text>
+    <g data-sarbits></g>
+    <text x="510" y="170" class="ol">{{ i18n "uni_sar_code" }}</text><text x="510" y="198" class="ov" data-sarcode></text>
+    <text x="660" y="170" class="ol">DAC</text><text x="660" y="198" class="ov" data-sarv></text>
+    <text x="510" y="240" class="plot-tick">V_ref = 2.56 V · 1 LSB = 10 mV</text>
+  </svg>
+  <p class="anim-bar">
+    <button type="button" class="button" data-sarstep>{{ i18n "uni_sar_step" }}</button>
+    <button type="button" class="button secundario" data-sarauto>{{ i18n "uni_sar_run" }}</button>
+    <button type="button" class="button secundario" data-sarreset>{{ i18n "uni_sar_reset" }}</button>
+    <label class="anim-hint oh-slider">V_in <input type="range" min="0" max="2.55" step="0.005" value="1.8" data-sarvins></label>
+  </p>
+  <p class="mm-verdict" data-sarnote></p>
+</div>

@@ -1,0 +1,28 @@
+{{- /* Sampling and quantization: a sine sampled 10,000 times a second with N bits. Raise the frequency past 5 kHz (half the sample rate) and the samples describe a slower alias. */ -}}
+<div class="anim" data-anim="adc-sampling" data-ok="{{ i18n "uni_as_ok" }}" data-nyq="{{ i18n "uni_as_nyq" }}" data-alias="{{ i18n "uni_as_alias" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_as_aria" }}">
+    <rect x="30" y="30" width="760" height="200" class="plot-bg"/>
+    <g data-asgrid></g>
+    <path data-asin class="fs-target"/>
+    <path data-asalias class="as-alias"/>
+    <path data-ashold class="fs-sum"/>
+    <g data-asdots></g>
+    <text x="30" y="20" class="cm-lg fs-lgt">{{ i18n "uni_as_input" }}</text>
+    <text x="120" y="20" class="cm-lg fs-lgs">{{ i18n "uni_as_held" }}</text>
+    <text x="790" y="20" class="cm-lg fs-lgp" text-anchor="end" data-asalbl>{{ i18n "uni_as_seen" }}</text>
+    <text x="30" y="248" class="plot-tick">0</text><text x="410" y="248" class="plot-tick" text-anchor="middle">1 ms</text><text x="790" y="248" class="plot-tick" text-anchor="end">2 ms</text>
+    <g transform="translate(30,280)">
+      <text class="ol">f</text><text y="26" class="ov" data-asf></text>
+      <text x="130" class="ol">{{ i18n "uni_as_seenas" }}</text><text x="130" y="26" class="ov" data-asfa></text>
+      <text x="330" class="ol">{{ i18n "uni_as_bits" }}</text><text x="330" y="26" class="ov" data-asn></text>
+      <text x="440" class="ol">LSB</text><text x="440" y="26" class="ov" data-aslsb></text>
+      <text x="570" class="ol">SNR</text><text x="570" y="26" class="ov" data-assnr></text>
+      <text x="690" class="ol">f_s</text><text x="690" y="26" class="ov">10 kHz</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">f <input type="range" min="0.2" max="25" step="0.1" value="1" data-asfs></label>
+    <label class="anim-hint oh-slider">{{ i18n "uni_as_bits" }} <input type="range" min="1" max="8" step="1" value="3" data-asbits></label>
+  </p>
+  <p class="mm-verdict" data-asnote></p>
+</div>
