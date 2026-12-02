@@ -1060,3 +1060,14 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .su-lbl { font: 700 13px var(--mono); }
 .anim .su-tsig { fill: #f2a03d; } .anim .su-tgnd { fill: #6fcf97; } .anim .su-tpwr { fill: #e5735f; } .anim .su-tmix { fill: #c8a060; }
 .anim .tw-bar { fill: #c87533; stroke: #f2a03d; stroke-width: 1; }
+
+/* lesson 16: transmission lines */
+.anim .tb-r { fill: #151a21; stroke: #c8d0da; stroke-width: 1.5; }
+.anim .tb-line { fill: #3a4350; }
+.anim .tb-prof { fill: none; stroke: #f2a03d; stroke-width: 3; }
+.anim .tb-vs { fill: none; stroke: #5b9bd5; stroke-width: 2.5; }
+.anim .tb-vl { fill: none; stroke: #f2a03d; stroke-width: 2.5; }
+.anim .tb-lgs { fill: #5b9bd5; }
+.anim .zc-plane { fill: #6fcf97; opacity: .8; }
+.anim .zc-diel { fill: rgba(200,180,120,.18); }
+.anim .zc-cu { fill: #c87533; stroke: #f2a03d; stroke-width: 1; }

@@ -1,0 +1,23 @@
+{{- /* An impedance calculator for a microstrip (trace over one plane) or a stripline (trace between two planes): width, height and dielectric constant give the characteristic impedance and the delay; the rise time gives the length above which the trace is a transmission line. */ -}}
+<div class="anim" data-anim="z0-calc" data-ms="{{ i18n "uni_zc_ms" }}" data-sl="{{ i18n "uni_zc_sl" }}">
+  <svg viewBox="0 0 820 260" class="anim-svg" role="img" aria-label="{{ i18n "uni_zc_aria" }}">
+    <g data-zcx></g>
+    <g transform="translate(470,40)">
+      <text class="ol">Z₀</text><text y="28" class="ov" data-zcz></text>
+      <text x="170" class="ol">ε_eff</text><text x="170" y="28" class="ov" data-zce></text>
+      <text y="80" class="ol">{{ i18n "uni_zc_delay" }}</text><text y="108" class="ov" data-zcd></text>
+      <text x="170" y="80" class="ol">{{ i18n "uni_zc_speed" }}</text><text x="170" y="108" class="ov" data-zcv></text>
+      <text y="160" class="ol">{{ i18n "uni_zc_crit" }}</text><text y="188" class="ov" data-zcl></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-zctypes><button type="button" class="button" data-v="ms">Microstrip</button><button type="button" class="button secundario" data-v="sl">Stripline</button></span>
+    <label class="anim-hint oh-slider">w <input type="range" min="0.05" max="1.5" step="0.01" value="0.3" data-zcw></label><span class="anim-hint" data-zcwv></span>
+    <label class="anim-hint oh-slider">h <input type="range" min="0.05" max="1" step="0.01" value="0.17" data-zch></label><span class="anim-hint" data-zchv></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">ε_r <input type="range" min="2.2" max="5" step="0.05" value="4.3" data-zcer></label><span class="anim-hint" data-zcerv></span>
+    <label class="anim-hint oh-slider">t_r <input type="range" min="0.05" max="5" step="0.05" value="1" data-zctr></label><span class="anim-hint" data-zctrv></span>
+  </p>
+  <p class="mm-verdict" data-zcnote></p>
+</div>

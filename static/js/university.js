@@ -1556,6 +1556,106 @@
       root.querySelectorAll("[data-twlays] [data-v]").forEach(function (b) { b.addEventListener("click", function () { lay = b.dataset.v; paint(); }); });
       paint();
     },
+    "tline-bounce": function (root) {
+      var Rs = 10, RL = 1e9, Z0 = 50, VS = 3.3, t = 0, timer = null, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function gam(R) { return R >= 1e8 ? 1 : (R - Z0) / (R + Z0); }
+      function V(x, tt) {                         // voltage at position x (0 source .. 1 load) at time tt (in units of T)
+        var gs = gam(Rs), gl = gam(RL), f = VS * Z0 / (Rs + Z0), v = 0;
+        for (var k = 0; k < 40; k++) {
+          if (tt >= 2 * k + x) v += f; else break;
+          var b = f * gl; if (tt >= 2 * k + 1 + (1 - x)) v += b;
+          f = b * gs;
+        }
+        return v;
+      }
+      var YL = 7, YH = -2.5;
+      function py(v) { return 150 + (YL - v) / (YL - YH) * 170; }
+      function px(tt) { return 60 + tt / 8 * 740; }
+      var g = root.querySelector("[data-tbgrid]");
+      for (var k = 0; k <= 8; k++) { el("line", { x1: px(k), x2: px(k), y1: 150, y2: 320, class: "plot-grid" }, g); el("text", { x: px(k), y: 338, class: "plot-tick", "text-anchor": "middle" }, g).textContent = k + "T"; }
+      [0, 3.3, 6.6].forEach(function (v) { el("line", { x1: 60, x2: 800, y1: py(v), y2: py(v), class: "plot-grid" }, g); el("text", { x: 54, y: py(v) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = num(v, 1); });
+      function rstr(R) { return R >= 1e8 ? D.open : R + " Ω"; }
+      function curves() {
+        var a = "", b = "";
+        for (var i = 0; i <= 800; i++) { var tt = i / 100; a += (i ? "L" : "M") + px(tt).toFixed(1) + "," + py(V(0, tt)).toFixed(1); b += (i ? "L" : "M") + px(tt).toFixed(1) + "," + py(V(1, tt)).toFixed(1); }
+        root.querySelector("[data-tbvs]").setAttribute("d", a); root.querySelector("[data-tbvl]").setAttribute("d", b);
+      }
+      function frame() {
+        var d = "";
+        for (var i = 0; i <= 250; i++) { var x = i / 250, v = V(x, t); d += (i ? "L" : "M") + (160 + x * 500).toFixed(1) + "," + (80 - Math.max(-2.5, Math.min(7, v)) * 9).toFixed(1); }
+        root.querySelector("[data-tbprof]").setAttribute("d", d);
+        var c = root.querySelector("[data-tbcur]"); c.setAttribute("x1", px(t)); c.setAttribute("x2", px(t));
+        root.querySelector("[data-tbt]").textContent = "t = " + num(t, 2) + " T   ·   V_s = " + num(V(0, t), 2) + " V   ·   V_L = " + num(V(1, t), 2) + " V";
+        root.querySelector("[data-tbtime]").value = t;
+      }
+      function paint() {
+        root.querySelector("[data-tbrs]").textContent = "R_s " + Rs + " Ω";
+        root.querySelector("[data-tbrl]").textContent = "R_L " + rstr(RL);
+        root.querySelector("[data-tbgs]").textContent = "Γ_s = " + num(gam(Rs), 2);
+        root.querySelector("[data-tbgl]").textContent = "Γ_L = " + num(gam(RL), 2);
+        var gl = gam(RL), gs = gam(Rs), note;
+        if (Math.abs(gl) < 1e-9) note = D.match; else if (RL === 0) note = D.short; else if (Math.abs(gs) < 1e-9) note = D.series; else if (gl > 0 && gs < 0) note = D.ring; else note = D.other;
+        root.querySelector("[data-tbnote]").textContent = note.replace("{v1}", num(VS * Z0 / (Rs + Z0), 2));
+        root.querySelectorAll("[data-tbrss] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== Rs); });
+        root.querySelectorAll("[data-tbrls] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== RL); });
+        curves(); frame();
+      }
+      var play = root.querySelector("[data-tbplay]");
+      function stop() { if (timer) { clearInterval(timer); timer = null; } play.textContent = D.play; }
+      play.addEventListener("click", function () {
+        if (timer) { stop(); return; }
+        if (t >= 8) t = 0;
+        timer = setInterval(function () { t = Math.min(8, t + 0.02); frame(); if (t >= 8) stop(); }, 30); play.textContent = D.pause;
+      });
+      root.querySelector("[data-tbtime]").addEventListener("input", function (e) { stop(); t = +e.target.value; frame(); });
+      root.querySelectorAll("[data-tbrss] [data-v]").forEach(function (b) { b.addEventListener("click", function () { Rs = +b.dataset.v; paint(); }); });
+      root.querySelectorAll("[data-tbrls] [data-v]").forEach(function (b) { b.addEventListener("click", function () { RL = +b.dataset.v; paint(); }); });
+      paint();
+    },
+    "z0-calc": function (root) {
+      var type = "ms", w = 0.3, h = 0.17, er = 4.3, tr = 1, T = 0.035, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function calc() {
+        if (type === "sl") {
+          var b = 2 * h + T, z = 60 / Math.sqrt(er) * Math.log(1.9 * b / (0.8 * w + T));
+          return { z: z, e: er };
+        }
+        var u = w / h, e = (er + 1) / 2 + (er - 1) / 2 * (Math.pow(1 + 12 / u, -0.5) + (u < 1 ? 0.04 * (1 - u) * (1 - u) : 0));
+        var z = u <= 1 ? 60 / Math.sqrt(e) * Math.log(8 / u + u / 4) : 120 * Math.PI / (Math.sqrt(e) * (u + 1.393 + 0.667 * Math.log(u + 1.444)));
+        return { z: z, e: e };
+      }
+      function paint() {
+        var r = calc(), dly = Math.sqrt(r.e) / 299.79 * 1000, crit = tr * 1000 / 6 / dly;   // ps/mm, mm
+        var g = root.querySelector("[data-zcx]"); g.innerHTML = "";
+        var S = 150, cx = 180, base = 200, hp = h * S, wp = w * S, tp = Math.max(3, T * S);
+        el("rect", { x: 30, y: base, width: 300, height: 12, class: "zc-plane" }, g);
+        el("rect", { x: 30, y: base - hp - (type === "sl" ? hp + tp : 0), width: 300, height: hp + (type === "sl" ? hp + tp : 0), class: "zc-diel" }, g);
+        el("rect", { x: cx - wp / 2, y: base - hp - tp, width: wp, height: tp, class: "zc-cu" }, g);
+        if (type === "sl") el("rect", { x: 30, y: base - 2 * hp - tp - 12, width: 300, height: 12, class: "zc-plane" }, g);
+        el("text", { x: cx, y: base - hp - tp - 8 - (type === "sl" ? 0 : 0), class: "plot-tick", "text-anchor": "middle" }, g).textContent = "w = " + num(w, 2) + " mm";
+        el("text", { x: 338, y: base - hp / 2 + 4, class: "plot-tick" }, g).textContent = "h = " + num(h, 2) + " mm";
+        el("text", { x: 36, y: base + 30, class: "plot-tick" }, g).textContent = (type === "sl" ? "GND · ε_r " : "GND · ε_r ") + num(er, 2) + " · Cu 35 µm";
+        root.querySelector("[data-zcz]").textContent = num(r.z, 1) + " Ω";
+        root.querySelector("[data-zce]").textContent = num(r.e, 2);
+        root.querySelector("[data-zcd]").textContent = num(dly, 2) + " ps/mm";
+        root.querySelector("[data-zcv]").textContent = num(1000 / dly, 0) + " mm/ns";
+        root.querySelector("[data-zcl]").textContent = num(crit, crit < 10 ? 1 : 0) + " mm";
+        root.querySelector("[data-zcwv]").textContent = num(w, 2) + " mm";
+        root.querySelector("[data-zchv]").textContent = num(h, 2) + " mm";
+        root.querySelector("[data-zcerv]").textContent = num(er, 2);
+        root.querySelector("[data-zctrv]").textContent = num(tr, 2) + " ns";
+        root.querySelector("[data-zcnote]").textContent = D[type];
+        root.querySelectorAll("[data-zctypes] [data-v]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.v !== type); });
+      }
+      [["[data-zcw]", function (v) { w = v; }], ["[data-zch]", function (v) { h = v; }], ["[data-zcer]", function (v) { er = v; }], ["[data-zctr]", function (v) { tr = v; }]].forEach(function (q) {
+        root.querySelector(q[0]).addEventListener("input", function (e) { q[1](+e.target.value); paint(); });
+      });
+      root.querySelectorAll("[data-zctypes] [data-v]").forEach(function (b) { b.addEventListener("click", function () { type = b.dataset.v; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

@@ -1,0 +1,32 @@
+{{- /* A 3.3 V step travels down a 50 ohm line (delay T) and bounces between the two ends. Choose the source and load resistance and watch the reflections; below, the voltage at each end over time. */ -}}
+<div class="anim" data-anim="tline-bounce" data-match="{{ i18n "uni_tl_match" }}" data-series="{{ i18n "uni_tl_series" }}" data-ring="{{ i18n "uni_tl_ring" }}" data-short="{{ i18n "uni_tl_short" }}" data-other="{{ i18n "uni_tl_other" }}" data-play="{{ i18n "uni_tl_play" }}" data-pause="{{ i18n "uni_tl_pause" }}" data-open="{{ i18n "uni_tl_open" }}">
+  <svg viewBox="0 0 820 350" class="anim-svg" role="img" aria-label="{{ i18n "uni_tl_aria" }}">
+    <!-- source, line, load -->
+    <rect x="20" y="78" width="70" height="40" rx="5" class="rp-chip"/><text x="55" y="103" class="fl-lbl" text-anchor="middle">3.3 V</text>
+    <rect x="100" y="86" width="56" height="24" rx="3" class="tb-r"/><text x="128" y="103" class="plot-tick" text-anchor="middle" data-tbrs></text>
+    <rect x="160" y="92" width="500" height="12" rx="2" class="tb-line"/>
+    <text x="410" y="128" class="plot-tick" text-anchor="middle">Z₀ = 50 Ω · {{ i18n "uni_tl_delay" }} T</text>
+    <rect x="666" y="86" width="140" height="24" rx="3" class="tb-r"/><text x="736" y="103" class="plot-tick" text-anchor="middle" data-tbrl></text>
+    <path data-tbprof class="tb-prof"/>
+    <line x1="160" x2="660" y1="80" y2="80" class="plot-grid"/>
+    <text x="806" y="40" class="plot-tick" text-anchor="end" data-tbgl></text><text x="20" y="40" class="plot-tick" data-tbgs></text>
+    <text x="410" y="22" class="cm-lg fs-lgs" text-anchor="middle" data-tbt></text>
+    <!-- end voltages over time -->
+    <rect x="60" y="150" width="740" height="170" class="plot-bg"/>
+    <g data-tbgrid></g>
+    <path data-tbvs class="tb-vs"/><path data-tbvl class="tb-vl"/>
+    <line data-tbcur class="fs-cur" y1="150" y2="320"/>
+    <text x="70" y="168" class="cm-lg tb-lgs">{{ i18n "uni_tl_vsrc" }}</text><text x="440" y="168" class="cm-lg fs-lgs">{{ i18n "uni_tl_vload" }}</text>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">R_s</span>
+    <span class="fl-seg" data-tbrss><button type="button" class="button" data-v="10">10 Ω</button><button type="button" class="button secundario" data-v="50">50 Ω</button><button type="button" class="button secundario" data-v="100">100 Ω</button></span>
+    <span class="anim-hint">R_L</span>
+    <span class="fl-seg" data-tbrls><button type="button" class="button" data-v="1e9">{{ i18n "uni_tl_open" }}</button><button type="button" class="button secundario" data-v="100">100 Ω</button><button type="button" class="button secundario" data-v="50">50 Ω</button><button type="button" class="button secundario" data-v="25">25 Ω</button><button type="button" class="button secundario" data-v="0">0 Ω</button></span>
+  </p>
+  <p class="anim-bar">
+    <button type="button" class="button" data-tbplay>{{ i18n "uni_tl_play" }}</button>
+    <label class="anim-hint oh-slider">t <input type="range" min="0" max="8" step="0.02" value="0" data-tbtime></label>
+  </p>
+  <p class="mm-verdict" data-tbnote></p>
+</div>
