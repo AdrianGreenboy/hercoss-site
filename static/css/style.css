@@ -949,3 +949,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .di-curve { fill: none; stroke-width: 2.5; }
 .anim .di-rays { stroke: #f7d26a; stroke-width: 2.5; stroke-linecap: round; transition: opacity .2s; }
 .anim .lr-x { stroke: #e5735f; stroke-width: 5; stroke-linecap: round; }
+/* Electronics lesson 7: rectifier and regulator */
+.anim .br-sine { fill: none; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .br-leg { stroke: #3a4350; stroke-width: 4; }
+.anim .br-tri { fill: #151a21; stroke: #59626f; stroke-width: 2.5; stroke-linejoin: round; }
+.anim .br-bar { stroke: #59626f; stroke-width: 4; }
+.anim .br-d.on .br-leg { stroke: #f2a03d; }
+.anim .br-d.on .br-tri, .anim .br-d.on .br-bar { stroke: #f2a03d; }
+.anim .br-lbl { font: 700 12px var(--mono); fill: #9aa4b2; }
+.anim .br-in { fill: none; stroke: #59626f; stroke-width: 2; }
+.anim .br-out { fill: none; stroke: #f2a03d; stroke-width: 3; }
+.anim .lg-box { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; }
+.anim .lg-heat { fill: #e5735f; opacity: 0; filter: blur(6px); transition: opacity .2s; }

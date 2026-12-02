@@ -1,0 +1,23 @@
+{{- /* A linear regulator (a 7805): whatever comes in above about 7 V, 5 V come out; the difference becomes heat. */ -}}
+<div class="anim" data-anim="linreg" data-effl="{{ i18n "uni_lg_eff" }}" data-drop="{{ i18n "uni_lg_drop" }}" data-ok="{{ i18n "uni_lg_ok" }}" data-hot="{{ i18n "uni_lg_hot" }}">
+  <svg viewBox="0 0 820 260" class="anim-svg" role="img" aria-label="{{ i18n "uni_lg_aria" }}">
+    <path class="w on" d="M40,90 H300"/><path class="w on" data-lgout d="M460,90 H720"/>
+    <rect x="300" y="50" width="160" height="110" rx="8" class="lg-box"/>
+    <rect x="300" y="50" width="160" height="110" rx="8" class="lg-heat" data-heat/>
+    <text x="380" y="98" class="sp-r" text-anchor="middle">7805</text>
+    <text x="312" y="80" class="fl-lbl">IN</text><text x="448" y="80" class="fl-lbl" text-anchor="end">OUT</text>
+    <text x="380" y="150" class="fl-lbl" text-anchor="middle">GND</text>
+    <path class="w" d="M380,160 V220"/><line x1="360" y1="220" x2="400" y2="220" class="rc-plate"/>
+    <text x="40" y="72" class="sp-v" data-lgin>9.0 V</text>
+    <text x="720" y="72" class="sp-v" text-anchor="end" data-lgvo>5.00 V</text>
+    <text x="720" y="118" class="sp-i" text-anchor="end" data-lgi>0.50 A</text>
+    <text x="380" y="40" class="sp-law" text-anchor="middle" data-lgp></text>
+    <text x="40" y="200" class="fl-lbl" data-lgeff></text>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_lg_in" }} <input type="range" min="0" max="20" step="0.5" value="9" data-lgvin></label>
+    <span class="anim-hint">{{ i18n "uni_lg_load" }}</span>
+    <span class="fl-seg" data-lgis><button type="button" class="button secundario" data-i="0.1">0.1 A</button><button type="button" class="button" data-i="0.5">0.5 A</button><button type="button" class="button secundario" data-i="1">1 A</button></span>
+  </p>
+  <p class="mm-verdict" data-lgnote></p>
+</div>

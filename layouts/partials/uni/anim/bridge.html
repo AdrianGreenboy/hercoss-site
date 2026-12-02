@@ -1,0 +1,41 @@
+{{- /* Rectifier: a transformer winding, a diode bridge (or a single diode), an optional smoothing capacitor and a 100 Ω load. A cursor runs through three cycles of the 50 Hz wave. */ -}}
+<div class="anim" data-anim="bridge" data-ripl="{{ i18n "uni_br_ripple" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_br_aria" }}">
+    <circle cx="40" cy="160" r="22" class="oh-meter"/><path d="M26,160 q7,-14 14,0 q7,14 14,0" class="br-sine"/>
+    <text x="40" y="200" class="fl-lbl" text-anchor="middle">12 V~</text>
+    <path class="w" d="M40,138 V60 H200"/><path class="w" d="M40,182 V260 H200"/>
+    {{- range slice (dict "k" "1" "x" 250 "y" 110 "r" 45) (dict "k" "2" "x" 250 "y" 210 "r" -45) (dict "k" "3" "x" 150 "y" 110 "r" -45) (dict "k" "4" "x" 150 "y" 210 "r" 45) }}
+    <g data-d="{{ .k }}" class="br-d" transform="translate({{ .x }},{{ .y }}) rotate({{ .r }})">
+      <line x1="-71" y1="0" x2="-12" y2="0" class="br-leg"/><line x1="12" y1="0" x2="71" y2="0" class="br-leg"/>
+      <path d="M-12,-12 L12,0 L-12,12 Z" class="br-tri"/><line x1="12" y1="-12" x2="12" y2="12" class="br-bar"/>
+      <text x="0" y="-16" class="br-lbl" text-anchor="middle" transform="rotate({{ mul .r -1 }})">D{{ .k }}</text>
+    </g>
+    {{- end }}
+    <path class="w" data-halfwire d="M200,260 L100,160" style="display:none"/>
+    <circle cx="200" cy="60" r="5" class="mm-pt"/><circle cx="200" cy="260" r="5" class="mm-pt"/>
+    <circle cx="300" cy="160" r="5" class="sp-node"/><circle cx="100" cy="160" r="5" class="mm-pt"/>
+    <text x="308" y="150" class="fl-pm">+</text>
+    <path class="w" data-outw d="M300,160 H420 V180"/>
+    <path class="oh-res" d="M420,180 L420,188 L408,195 L432,205 L408,215 L432,225 L408,235 L420,242 L420,250"/>
+    <text x="436" y="220" class="fl-lbl">100 Ω</text>
+    <g data-cap><path class="w" d="M370,160 V200"/><line x1="350" y1="200" x2="390" y2="200" class="rc-plate"/><line x1="350" y1="212" x2="390" y2="212" class="rc-plate"/><path class="w" d="M370,212 V300"/></g>
+    <path class="w" d="M420,250 V300 H100 V160"/>
+    <!-- plot -->
+    <g transform="translate(490,30)">
+      <rect width="310" height="250" class="oh-plot"/>
+      <line x1="0" x2="310" y1="125" y2="125" class="oh-grid"/>
+      <path data-win class="br-in" d=""/><path data-wout class="br-out" d=""/>
+      <line data-cur x1="0" x2="0" y1="0" y2="250" class="wave-cursor"/>
+      <text x="-6" y="14" class="oh-tick" text-anchor="end">17 V</text><text x="-6" y="129" class="oh-tick" text-anchor="end">0</text><text x="-6" y="250" class="oh-tick" text-anchor="end">−17 V</text>
+      <text x="0" y="268" class="oh-tick">0 ms</text><text x="310" y="268" class="oh-tick" text-anchor="end">60 ms</text>
+      <text x="155" y="268" class="sp-i" text-anchor="middle" data-rip></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-modes><button type="button" class="button secundario" data-m="half">{{ i18n "uni_br_half" }}</button><button type="button" class="button" data-m="full">{{ i18n "uni_br_full" }}</button></span>
+    <span class="anim-hint">C:</span>
+    <span class="fl-seg" data-caps><button type="button" class="button" data-c="0">{{ i18n "uni_dv_none" }}</button><button type="button" class="button secundario" data-c="470">470 µF</button><button type="button" class="button secundario" data-c="2200">2200 µF</button></span>
+    <button type="button" class="button secundario" data-play="▶ {{ i18n "uni_play" }}" data-stop="■ {{ i18n "uni_stop" }}">▶ {{ i18n "uni_play" }}</button>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_br_hint" }}</span></p>
+</div>

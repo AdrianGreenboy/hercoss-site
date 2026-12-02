@@ -814,6 +814,71 @@
       root.querySelectorAll("[data-cols] [data-c]").forEach(function (b) { b.addEventListener("click", function () { col = b.dataset.c; paint(); }); });
       paint();
     },
+    "bridge": function (root) {
+      var mode = "full", C = 0, k = 150, timer = null, N = 300, VP = 17, RL = 100;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var vin = [], vout = [], on = [];
+      function compute() {
+        vin = []; vout = []; on = []; var v = 0, dt = 0.06 / N;
+        for (var i = 0; i <= N; i++) {
+          var t = i * dt, a = VP * Math.sin(2 * Math.PI * 50 * t);
+          var vr = mode === "full" ? Math.max(0, Math.abs(a) - 1.6) : Math.max(0, a - 0.8);
+          var charging;
+          if (C) { var dec2 = v * Math.exp(-dt / (RL * C * 1e-6)); charging = vr > dec2; v = Math.max(vr, dec2); }
+          else { v = vr; charging = vr > 0; }
+          vin.push(a); vout.push(v); on.push(charging ? (a > 0 ? 1 : -1) : 0);
+        }
+      }
+      function gy(v) { return 125 - v / VP * 120; }
+      function path(a) { return a.map(function (v, i) { return (i ? "L" : "M") + (i / N * 310).toFixed(1) + "," + gy(v).toFixed(1); }).join(""); }
+      function paint() {
+        root.querySelector("[data-win]").setAttribute("d", path(vin));
+        root.querySelector("[data-wout]").setAttribute("d", path(vout));
+        var x = k / N * 310, cur = root.querySelector("[data-cur]"); cur.setAttribute("x1", x); cur.setAttribute("x2", x);
+        var st = on[k], full = mode === "full";
+        var lit = { 1: st === 1, 4: full && st === 1, 2: full && st === -1, 3: full && st === -1 };
+        root.querySelectorAll("[data-d]").forEach(function (d) {
+          var n = d.dataset.d; d.style.display = full || n === "1" ? "" : "none"; d.classList.toggle("on", !!lit[n]);
+        });
+        root.querySelector("[data-halfwire]").style.display = full ? "none" : "";
+        root.querySelector("[data-cap]").style.display = C ? "" : "none";
+        root.querySelectorAll("[data-outw]").forEach(function (w) { w.classList.toggle("on", vout[k] > 0.1); });
+        var last = vout.slice(Math.floor(N * 2 / 3)), mx = Math.max.apply(null, last), mn = Math.min.apply(null, last);
+        root.querySelector("[data-rip]").textContent = (root.dataset.ripl || "ripple") + " " + num(mx - mn, 2) + " V";
+        root.querySelectorAll("[data-modes] [data-m]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.m !== mode); });
+        root.querySelectorAll("[data-caps] [data-c]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.c !== C); });
+      }
+      root.querySelectorAll("[data-modes] [data-m]").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; compute(); paint(); }); });
+      root.querySelectorAll("[data-caps] [data-c]").forEach(function (b) { b.addEventListener("click", function () { C = +b.dataset.c; compute(); paint(); }); });
+      var play = root.querySelector("[data-play]");
+      play.addEventListener("click", function () {
+        if (timer) { clearInterval(timer); timer = null; play.textContent = play.dataset.play; return; }
+        timer = setInterval(function () { k = (k + 1) % (N + 1); paint(); }, 20); play.textContent = play.dataset.stop;
+      });
+      compute(); paint();
+    },
+    "linreg": function (root) {
+      var vin = 9, I = 0.5;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function paint() {
+        var vo = vin >= 7 ? 5 : Math.max(0, vin - 2), il = vo / 5 * I, P = (vin - vo) * il;
+        root.querySelector("[data-lgin]").textContent = num(vin, 1) + " V";
+        root.querySelector("[data-lgvo]").textContent = num(vo, 2) + " V";
+        root.querySelector("[data-lgi]").textContent = num(il, 2) + " A";
+        root.querySelector("[data-lgp]").textContent = "P = (" + num(vin, 1) + " − " + num(vo, 1) + ") × " + num(il, 2) + " = " + num(P, 2) + " W";
+        root.querySelector("[data-lgeff]").textContent = (root.dataset.effl || "efficiency") + ": " + (vin > 0 ? Math.round(vo / vin * 100) : 0) + " %";
+        root.querySelector("[data-heat]").style.opacity = Math.min(1, P / 6);
+        root.querySelector("[data-lgout]").classList.toggle("on", vo > 0.1);
+        var T = root.dataset;
+        root.querySelector("[data-lgnote]").textContent = vin < 7 ? T.drop : (P > 2 ? T.hot : T.ok);
+        root.querySelectorAll("[data-lgis] [data-i]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.i !== I); });
+      }
+      root.querySelector("[data-lgvin]").addEventListener("input", function (e) { vin = +e.target.value; paint(); });
+      root.querySelectorAll("[data-lgis] [data-i]").forEach(function (b) { b.addEventListener("click", function () { I = +b.dataset.i; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");
