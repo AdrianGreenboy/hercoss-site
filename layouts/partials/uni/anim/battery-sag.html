@@ -1,0 +1,39 @@
+{{- /* A real battery: an ideal 9 V source with a resistance inside. Change the load and the battery's age; watch the terminal voltage and the power. */ -}}
+<div class="anim" data-anim="battery-sag">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_bs_aria" }}">
+    <rect x="24" y="40" width="190" height="260" rx="10" class="bs-box"/>
+    <text x="119" y="30" class="fl-lbl" text-anchor="middle">{{ i18n "uni_bs_inside" }}</text>
+    <circle cx="80" cy="170" r="30" class="oh-meter"/><text x="80" y="164" class="fl-pm" text-anchor="middle">+</text><text x="80" y="190" class="fl-pm" text-anchor="middle">−</text>
+    <text x="122" y="176" class="oh-v">9 V</text>
+    <path class="w on" d="M80,140 V70 H150"/>
+    <path class="oh-res" d="M150,70 L156,70 L162,58 L174,82 L186,58 L198,82 L204,70 L214,70"/>
+    <text x="182" y="108" class="sp-r" text-anchor="middle" data-rint>2 Ω</text>
+    <path class="w on" d="M80,200 V270 H214"/>
+    <circle cx="214" cy="70" r="6" class="sp-node"/><circle cx="214" cy="270" r="6" class="sp-node"/>
+    <path class="w on" d="M214,70 H330 V120"/><path class="w on" d="M330,220 V270 H214"/>
+    <path class="oh-res" d="M330,120 L330,132 L314,142 L346,156 L314,170 L346,184 L314,198 L330,208 L330,220"/>
+    <text x="356" y="172" class="sp-r" data-rl>R = 10 Ω</text>
+    <text x="232" y="306" class="sp-v" data-vt>7.50 V</text>
+    <text x="300" y="306" class="fl-lbl">{{ i18n "uni_bs_term" }}</text>
+    <!-- P vs R curve -->
+    <g transform="translate(470,40)">
+      <rect width="320" height="200" class="oh-plot"/>
+      <path class="bs-curve" data-curve d=""/>
+      <line class="bs-mark" data-mark x1="0" x2="0" y1="0" y2="200"/>
+      <circle r="6" class="oh-dot" data-pdot/>
+      <text x="0" y="218" class="oh-tick">0.5 Ω</text><text x="160" y="218" class="oh-tick" text-anchor="middle">7 Ω</text><text x="320" y="218" class="oh-tick" text-anchor="end">100 Ω</text>
+      <text x="160" y="240" class="oh-ax" text-anchor="middle">{{ i18n "uni_bs_rload" }}</text>
+      <text x="0" y="-8" class="oh-ax">{{ i18n "uni_bs_pload" }}</text>
+      <text x="316" y="20" class="sp-i" text-anchor="end" data-pread></text>
+      <text x="316" y="40" class="fl-lbl" text-anchor="end" data-iread></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_bs_load" }} <input type="range" min="0" max="100" step="1" value="57" data-rs></label>
+    <span class="fl-seg" data-ages>
+      <button type="button" class="button" data-ri="2">{{ i18n "uni_bs_new" }}</button>
+      <button type="button" class="button secundario" data-ri="15">{{ i18n "uni_bs_old" }}</button>
+    </span>
+  </p>
+  <p class="anim-bar"><span class="anim-hint">{{ i18n "uni_bs_hint" }}</span></p>
+</div>

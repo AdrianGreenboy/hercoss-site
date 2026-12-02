@@ -918,3 +918,15 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .dv-arrow { stroke: #f2a03d; stroke-width: 4; }
 .anim .dv-head { fill: #f2a03d; }
 .anim .dv-loss { font: 700 13px var(--mono); fill: #e5735f; }
+/* Electronics lesson 4: multimeter and battery */
+.anim .mm-pt { fill: #e6e9ee; }
+.anim .mm-knob { fill: #2a313b; stroke: #59626f; stroke-width: 3; }
+.anim .mm-ptr { stroke: #f2a03d; stroke-width: 5; stroke-linecap: round; transition: all .2s; }
+.anim .mm-pos { font: 700 13px var(--mono); fill: #c8d0da; }
+.anim .vs-meter.bad { stroke: #e5735f; }
+.mm-verdict { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--line); color: var(--muted); font-size: 15px; min-height: 3em; }
+.mm-verdict.good { border-color: #6fcf97; color: var(--text); }
+.mm-verdict.wrong { border-color: #e5735f; color: var(--text); }
+.anim .bs-box { fill: rgba(91,155,213,.05); stroke: #5b9bd5; stroke-width: 2; stroke-dasharray: 7 5; }
+.anim .bs-curve { fill: none; stroke: #e5735f; stroke-width: 2.5; }
+.anim .bs-mark { stroke: #9aa4b2; stroke-dasharray: 4 4; }

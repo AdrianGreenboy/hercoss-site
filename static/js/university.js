@@ -570,6 +570,89 @@
       root.querySelectorAll("[data-loads] [data-l]").forEach(function (b) { b.addEventListener("click", function () { RL = +b.dataset.l; paint(); }); });
       paint();
     },
+    "multimeter": function (root) {
+      var mode = "V", where = "r2", power = 1;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var P = { r2: [[420, 112], [420, 240]], series: [[300, 290], [240, 290]], bat: [[150, 60], [150, 290]] };
+      var J = { hi: [650, 250], a: [740, 250], com: [695, 250] };
+      var T = root.dataset, txt = {};
+      ["vr2", "vseries", "vbat", "ar2", "aseries", "abat", "ron", "rr2", "rseries", "rbat"].forEach(function (k) { txt[k] = root.dataset["t" + k] || k; });
+      function outcome() {
+        if (mode === "R" && power) return ["Err", "Ω", 0, "ron"];
+        if (!power && mode !== "R") return ["0" + dec + "00", mode === "V" ? "V" : "mA", 0, "off"];
+        if (mode === "V") {
+          if (where === "r2") return [num(9 * (2000 * 1e7 / (2000 + 1e7)) / (1000 + 2000 * 1e7 / (2000 + 1e7)), 2), "V", 1, "vr2"];
+          if (where === "series") return [num(9 - 9 / (3000 + 1e7) * 3000, 2), "V", 0, "vseries"];
+          return ["9" + dec + "00", "V", 1, "vbat"];
+        }
+        if (mode === "A") {
+          if (where === "r2") return [num(9 / 1001 * 1000, 2), "mA", 0, "ar2"];
+          if (where === "series") return [num(9 / 3001 * 1000, 2), "mA", 1, "aseries"];
+          return ["FUSE", "", 0, "abat"];
+        }
+        if (where === "r2") return ["2" + dec + "000", "kΩ", 1, "rr2"];
+        if (where === "series") return ["OL", "", 1, "rseries"];
+        return ["3" + dec + "000", "kΩ", 1, "rbat"];
+      }
+      function paint() {
+        var o = outcome();
+        var pts = P[where], jr = mode === "A" ? J.a : J.hi;
+        [["red", pts[0], jr], ["black", pts[1], J.com]].forEach(function (c) {
+          var pr = root.querySelector('[data-probe="' + c[0] + '"]'); pr.setAttribute("cx", c[1][0]); pr.setAttribute("cy", c[1][1]);
+          var x = c[1][0], y = c[1][1], jx = c[2][0], jy = c[2][1];
+          root.querySelector('[data-cable="' + c[0] + '"]').setAttribute("d", "M" + x + "," + y + " C" + (x + 120) + "," + (y + 60) + " " + (jx - 30) + "," + (jy + 40) + " " + jx + "," + jy);
+        });
+        var series = where === "series";
+        root.querySelector("[data-gapwire]").style.display = series ? "none" : "";
+        root.querySelectorAll("[data-gap]").forEach(function (g) { g.style.display = series ? "" : "none"; });
+        root.querySelectorAll("[data-off]").forEach(function (g) { g.style.display = power ? "none" : ""; });
+        var flowing = power && !(mode === "V" && series) && !(mode === "R");
+        root.querySelectorAll("[data-mw]").forEach(function (w) { w.classList.toggle("on", !!flowing); });
+        root.querySelector("[data-batv]").textContent = power ? "9 V" : "—";
+        root.querySelector("[data-mread]").textContent = o[0];
+        root.querySelector("[data-munit]").textContent = o[1];
+        var ptr = root.querySelector("[data-ptr]"), pp = { V: [70, 118], A: [95, 108], R: [120, 118] }[mode];
+        ptr.setAttribute("x2", pp[0]); ptr.setAttribute("y2", pp[1]);
+        root.querySelector("[data-meterbox]").classList.toggle("bad", !o[2] && o[3] !== "off");
+        var v = root.querySelector("[data-verdict]");
+        v.textContent = o[3] === "off" ? (T.toff || "") : ((o[2] ? T.ok : T.bad) + " " + txt[o[3]]);
+        v.classList.toggle("good", !!o[2]); v.classList.toggle("wrong", !o[2] && o[3] !== "off");
+        root.querySelectorAll("[data-modes] [data-m]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.m !== mode); });
+        root.querySelectorAll("[data-wheres] [data-w]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.w !== where); });
+        var pb = root.querySelector("[data-power]"); pb.textContent = power ? pb.dataset.pon : pb.dataset.poff;
+        pb.classList.toggle("secundario", !!power);
+      }
+      root.querySelectorAll("[data-modes] [data-m]").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; paint(); }); });
+      root.querySelectorAll("[data-wheres] [data-w]").forEach(function (b) { b.addEventListener("click", function () { where = b.dataset.w; paint(); }); });
+      root.querySelector("[data-power]").addEventListener("click", function () { power ^= 1; paint(); });
+      paint();
+    },
+    "battery-sag": function (root) {
+      var Ri = 2, sl = 57, E = 9;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      function rOf(t) { return 0.5 * Math.pow(200, t / 100); }
+      function xOf(r) { return Math.log(r / 0.5) / Math.log(200) * 320; }
+      function paint() {
+        var R = rOf(sl), I = E / (Ri + R), V = I * R, Pw = V * I, Pmax = E * E / (4 * Ri), top = Pmax * 1.15;
+        function yOf(p) { return 200 - p / top * 200; }
+        var d = [];
+        for (var k = 0; k <= 120; k++) { var r = rOf(k / 1.2), i = E / (Ri + r); d.push((k ? "L" : "M") + xOf(r).toFixed(1) + "," + yOf(i * i * r).toFixed(1)); }
+        root.querySelector("[data-curve]").setAttribute("d", d.join(""));
+        var m = root.querySelector("[data-mark]"); m.setAttribute("x1", xOf(Ri)); m.setAttribute("x2", xOf(Ri));
+        var dot = root.querySelector("[data-pdot]"); dot.setAttribute("cx", xOf(R)); dot.setAttribute("cy", yOf(Pw));
+        root.querySelector("[data-rint]").textContent = Ri + " Ω";
+        root.querySelector("[data-rl]").textContent = "R = " + num(R, R < 10 ? 1 : 0) + " Ω";
+        root.querySelector("[data-vt]").textContent = num(V, 2) + " V";
+        root.querySelector("[data-pread]").textContent = "P = " + num(Pw, Pw < 1 ? 2 : 1) + " W";
+        root.querySelector("[data-iread]").textContent = "I = " + num(I * 1000, 0) + " mA";
+        root.querySelectorAll("[data-ages] [data-ri]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.ri !== Ri); });
+      }
+      root.querySelector("[data-rs]").addEventListener("input", function (e) { sl = +e.target.value; paint(); });
+      root.querySelectorAll("[data-ages] [data-ri]").forEach(function (b) { b.addEventListener("click", function () { Ri = +b.dataset.ri; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

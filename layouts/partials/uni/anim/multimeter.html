@@ -1,0 +1,49 @@
+{{- /* Multimeter: three modes (V, A, Ω) and three ways to connect it to a 9 V, 1 kΩ + 2 kΩ circuit. Some combinations measure, others break things. */ -}}
+<div class="anim" data-anim="multimeter" data-ok="{{ i18n "uni_mm_ok" }}" data-bad="{{ i18n "uni_mm_bad" }}" data-toff="{{ i18n "uni_mm_toff" }}" data-tvr2="{{ i18n "uni_mm_tvr2" }}" data-tvseries="{{ i18n "uni_mm_tvseries" }}" data-tvbat="{{ i18n "uni_mm_tvbat" }}" data-tar2="{{ i18n "uni_mm_tar2" }}" data-taseries="{{ i18n "uni_mm_taseries" }}" data-tabat="{{ i18n "uni_mm_tabat" }}" data-tron="{{ i18n "uni_mm_tron" }}" data-trr2="{{ i18n "uni_mm_trr2" }}" data-trseries="{{ i18n "uni_mm_trseries" }}" data-trbat="{{ i18n "uni_mm_trbat" }}">
+  <svg viewBox="0 0 820 340" class="anim-svg" role="img" aria-label="{{ i18n "uni_mm_aria" }}">
+    <g class="fl-bat"><rect x="34" y="110" width="72" height="120" rx="8"/>
+      <text x="70" y="134" class="fl-pm" text-anchor="middle">+</text><text x="70" y="222" class="fl-pm" text-anchor="middle">−</text>
+      <text x="70" y="178" class="oh-v" text-anchor="middle" data-batv>9 V</text></g>
+    <path class="w" data-mw d="M70,110 V60 H200"/>
+    <path class="oh-res" d="M200,60 L210,60 L218,46 L234,74 L250,46 L266,74 L282,46 L290,60 L300,60"/>
+    <text x="250" y="34" class="sp-r" text-anchor="middle">R1 = 1 kΩ</text>
+    <path class="w" data-mw d="M300,60 H420 V120"/>
+    <path class="oh-res" d="M420,120 L420,130 L406,138 L434,150 L406,162 L434,174 L406,186 L420,194 L420,200"/>
+    <text x="446" y="166" class="sp-r">R2 = 2 kΩ</text>
+    <path class="w" data-mw d="M420,200 V290 H300"/>
+    <path class="w" data-mw data-gapwire d="M300,290 H240"/>
+    <path class="w" data-mw d="M240,290 H70 V230"/>
+    <circle cx="300" cy="290" r="5" class="mm-pt" data-gap/><circle cx="240" cy="290" r="5" class="mm-pt" data-gap/>
+    <text x="270" y="318" class="fl-lbl" text-anchor="middle" data-gap>{{ i18n "uni_mm_break" }}</text>
+    <text x="70" y="318" class="fl-lbl" text-anchor="middle" data-off>{{ i18n "uni_mm_offtxt" }}</text>
+    <!-- meter -->
+    <g transform="translate(600,40)">
+      <rect width="190" height="240" rx="14" class="vs-meter" data-meterbox/>
+      <rect x="18" y="20" width="154" height="64" rx="4" class="vs-lcd"/>
+      <text x="160" y="66" text-anchor="end" class="vs-read" data-mread>0.00</text>
+      <text x="164" y="80" text-anchor="end" class="vs-unit" data-munit>V</text>
+      <circle cx="95" cy="140" r="34" class="mm-knob"/>
+      <line x1="95" y1="140" x2="95" y2="112" class="mm-ptr" data-ptr/>
+      <text x="48" y="112" class="mm-pos" text-anchor="middle">V</text><text x="95" y="98" class="mm-pos" text-anchor="middle">A</text><text x="142" y="112" class="mm-pos" text-anchor="middle">Ω</text>
+      <circle cx="50" cy="210" r="11" class="vs-jack vs-red" data-jack="hi"/><circle cx="95" cy="210" r="11" class="vs-jack vs-black"/><circle cx="140" cy="210" r="11" class="vs-jack vs-red" data-jack="a"/>
+      <text x="50" y="234" text-anchor="middle" class="vs-jl">VΩ</text><text x="95" y="234" text-anchor="middle" class="vs-jl">COM</text><text x="140" y="234" text-anchor="middle" class="vs-jl">A</text>
+    </g>
+    <!-- probes -->
+    <path class="vs-cable vs-red" data-cable="red" d=""/>
+    <path class="vs-cable vs-black" data-cable="black" d=""/>
+    <circle class="vs-probe vs-red" data-probe="red" r="7"/>
+    <circle class="vs-probe vs-black" data-probe="black" r="7"/>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">{{ i18n "uni_mm_mode" }}</span>
+    <span class="fl-seg" data-modes><button type="button" class="button" data-m="V">V</button><button type="button" class="button secundario" data-m="A">A</button><button type="button" class="button secundario" data-m="R">Ω</button></span>
+    <span class="anim-hint">{{ i18n "uni_mm_where" }}</span>
+    <span class="fl-seg" data-wheres>
+      <button type="button" class="button" data-w="r2">{{ i18n "uni_mm_r2" }}</button>
+      <button type="button" class="button secundario" data-w="series">{{ i18n "uni_mm_series" }}</button>
+      <button type="button" class="button secundario" data-w="bat">{{ i18n "uni_mm_bat" }}</button>
+    </span>
+    <button type="button" class="button secundario" data-power data-pon="{{ i18n "uni_mm_poweron" }}" data-poff="{{ i18n "uni_mm_poweroff" }}">{{ i18n "uni_mm_poweron" }}</button>
+  </p>
+  <p class="mm-verdict" data-verdict></p>
+</div>
