@@ -25,7 +25,7 @@
   };
   var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
   function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
-  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db linearize gt uic ic trig targ val rise fall cross deriv fourier cph ph mag";
+  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db linearize gt uic ic trig targ val rise fall cross deriv fourier cph ph mag while le floor sw";
   var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog), spice: set(KW.spice) };
   var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {}, spice: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1337,6 +1337,127 @@
       });
       root.querySelector("[data-sarvins]").addEventListener("input", function (e) { stopAuto(); vin = +e.target.value; reset(); });
       reset();
+    },
+    "uart-frame": function (root) {
+      var ch = "H", err = 0, D = root.dataset, X0 = 60, BW = 720 / 11, YH = 80, YL = 170;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function hex(v) { return "0x" + (v < 16 ? "0" : "") + v.toString(16).toUpperCase(); }
+      function show(v) { return v >= 32 && v < 127 ? "'" + String.fromCharCode(v) + "'" : "—"; }
+      function paint() {
+        var code = ch.length ? ch.charCodeAt(0) & 255 : 0, bits = [0];
+        for (var i = 0; i < 8; i++) bits.push((code >> i) & 1);
+        bits.push(1);
+        function lvl(t) {                                // t in bit times from the start-bit edge; idle 1 outside
+          if (t < 0 || t >= 10) return 1; return bits[Math.floor(t)];
+        }
+        var cells = root.querySelector("[data-ufcells]"); cells.innerHTML = "";
+        var names = ["S", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "P"];
+        for (var k = 0; k < 10; k++) {
+          var x = X0 + (k + 0.5) * BW;
+          el("line", { x1: x, x2: x, y1: 40, y2: 210, class: "plot-grid" }, cells);
+          el("text", { x: x + BW / 2, y: 32, class: "plot-tick", "text-anchor": "middle" }, cells).textContent = k === 9 ? "stop" : names[k] === "S" ? "start" : names[k];
+          el("text", { x: x + BW / 2, y: 62, class: "uf-bit", "text-anchor": "middle" }, cells).textContent = bits[k];
+        }
+        el("line", { x1: X0 + 10.5 * BW, x2: X0 + 10.5 * BW, y1: 40, y2: 210, class: "plot-grid" }, cells);
+        var d = "M" + X0 + "," + YH, prev = 1;
+        for (var k = 0; k <= 10; k++) {
+          var x = X0 + (k + 0.5) * BW, v = k < 10 ? bits[k] : 1;
+          if (v !== prev) d += "H" + x.toFixed(1) + "V" + (v ? YH : YL);
+          prev = v;
+        }
+        d += "H" + (X0 + 720);
+        root.querySelector("[data-ufwave]").setAttribute("d", d);
+        var sm = root.querySelector("[data-ufsamples]"); sm.innerHTML = "";
+        var got = 0, wrong = 0, r = 1 + err / 100, stopok = true;
+        for (var k = 1; k <= 9; k++) {
+          var t = (k + 0.5) * r, v = lvl(t), x = X0 + (0.5 + t) * BW, want = bits[k], bad = v !== want;
+          if (k <= 8) { got |= v << (k - 1); if (bad) wrong++; } else stopok = v === 1;
+          el("line", { x1: x, x2: x, y1: 40, y2: 210, class: bad ? "uf-smp bad" : "uf-smp" }, sm);
+          el("circle", { cx: x, cy: v ? YH : YL, r: 6, class: bad ? "uf-dot bad" : "uf-dot" }, sm);
+          el("text", { x: x, y: 228, class: bad ? "uf-rx bad" : "uf-rx", "text-anchor": "middle" }, sm).textContent = v;
+        }
+        root.querySelector("[data-ufsent]").textContent = D.sent + " " + show(code) + " = " + hex(code);
+        root.querySelector("[data-ufgot]").textContent = D.got + " " + show(got) + " = " + hex(got);
+        root.querySelector("[data-ufgot]").setAttribute("class", wrong || !stopok ? "sp-v uf-badtxt" : "sp-v");
+        root.querySelector("[data-uferrv]").textContent = (err > 0 ? "+" : err < 0 ? "−" : "") + Math.abs(err).toFixed(1).replace(".", dec) + " %";
+        root.querySelector("[data-ufnote]").textContent = wrong || !stopok ? D.bad : D.ok;
+      }
+      var inp = root.querySelector("[data-ufchar]");
+      inp.addEventListener("input", function () { ch = inp.value || ""; paint(); });
+      root.querySelector("[data-uferr]").addEventListener("input", function (e) { err = +e.target.value; paint(); });
+      paint();
+    },
+    "bus-compare": function (root) {
+      var kind = "spi", step = -1, timer = null, D = root.dataset, X0 = 110, W = 690;
+      function bitsOf(v, n) { var a = []; for (var i = n - 1; i >= 0; i--) a.push((v >> i) & 1); return a; }
+      function build() {                         // returns {rows:[{name,y}], slots:[{v:[...], who, ph}], nph}
+        var S = [];
+        if (kind === "i2c") {
+          function sl(scl, sda, who, ph, bit) { S.push({ v: [scl, sda], who: who, ph: ph, bit: bit }); }
+          sl(1, 1, "", -1); sl(1, 1, "", -1);
+          sl(1, 0, "m", 0);
+          var seq = [];
+          bitsOf(0x48, 7).forEach(function (b) { seq.push([b, "m", 1]); });
+          seq.push([0, "m", 2]); seq.push([0, "s", 3]);
+          bitsOf(0x2A, 8).forEach(function (b) { seq.push([b, "m", 4]); });
+          seq.push([0, "s", 5]);
+          seq.forEach(function (q) { sl(0, q[0], q[1], q[2], null); sl(1, q[0], q[1], q[2], q[0]); });
+          sl(0, 0, "m", 6); sl(1, 0, "m", 6); sl(1, 1, "", 6); sl(1, 1, "", -1);
+          return { rows: [["SCL", 90], ["SDA", 180]], slots: S, nph: 7 };
+        }
+        var mo = bitsOf(0xA5, 8), mi = bitsOf(0x3C, 8);
+        S.push({ v: [1, 0, 0, 0.5], ph: -1 }); S.push({ v: [1, 0, 0, 0.5], ph: -1 });
+        S.push({ v: [0, 0, mo[0], mi[0]], ph: 0 });
+        for (var i = 0; i < 8; i++) { S.push({ v: [0, 0, mo[i], mi[i]], ph: i + 1 }); S.push({ v: [0, 1, mo[i], mi[i]], ph: i + 1, bit: [mo[i], mi[i]] }); }
+        S.push({ v: [0, 0, mo[7], mi[7]], ph: 9 }); S.push({ v: [1, 0, 0, 0.5], ph: 9 }); S.push({ v: [1, 0, 0, 0.5], ph: -1 });
+        return { rows: [["CS", 50], ["SCLK", 105], ["MOSI", 160], ["MISO", 215]], slots: S, nph: 10 };
+      }
+      function paint() {
+        var B = build(), n = B.slots.length, sw = W / n, g = root.querySelector("[data-bcwaves]"); g.innerHTML = "";
+        B.rows.forEach(function (r, ri) {
+          el("text", { x: 100, y: r[1] + 4, class: "bc-name", "text-anchor": "end" }, g).textContent = r[0];
+          var hiY = r[1] - 18, loY = r[1] + 18;
+          // split each row into runs by colour: master orange, slave green, idle grey
+          for (var k = 0; k < n; k++) {
+            var s = B.slots[k], v = s.v[ri], y = v === 0.5 ? r[1] : v ? hiY : loY, x = X0 + k * sw;
+            var who = kind === "i2c" ? (ri === 1 ? s.who : (s.ph >= 0 ? "m" : "")) : (ri === 3 ? (v === 0.5 ? "" : "s") : (s.ph >= 0 ? "m" : ""));
+            var cls = "bc-w" + (who === "m" ? " m" : who === "s" ? " s" : "");
+            var d = "M" + x.toFixed(1) + "," + y + "H" + (x + sw).toFixed(1);
+            if (k + 1 < n) { var nv = B.slots[k + 1].v[ri], ny = nv === 0.5 ? r[1] : nv ? hiY : loY; if (ny !== y) d += "V" + ny; }
+            el("path", { d: d, class: cls }, g);
+          }
+        });
+        B.slots.forEach(function (s, k) {
+          if (s.bit === undefined || s.bit === null) return;
+          var x = X0 + (k + 0.5) * sw;
+          if (kind === "i2c") el("text", { x: x - sw / 2, y: 225, class: "bc-bit", "text-anchor": "middle" }, g).textContent = s.bit;
+          else { el("text", { x: x - sw / 2, y: 145, class: "bc-bit", "text-anchor": "middle" }, g).textContent = s.bit[0]; el("text", { x: x - sw / 2, y: 252, class: "bc-bit", "text-anchor": "middle" }, g).textContent = s.bit[1]; }
+        });
+        var hl = root.querySelector("[data-bchl]"), first = -1, last = -1;
+        B.slots.forEach(function (s, k) { if (s.ph === step) { if (first < 0) first = k; last = k; } });
+        if (first >= 0) { hl.setAttribute("x", X0 + first * sw); hl.setAttribute("width", (last - first + 1) * sw); hl.style.display = ""; } else hl.style.display = "none";
+        var note;
+        if (step < 0) note = D.start;
+        else if (kind === "i2c") note = D["i" + step];
+        else note = step === 0 ? D.s0 : step === 9 ? D.s9 : D.sb.replace("{n}", step);
+        root.querySelector("[data-bcnote]").textContent = note;
+        root.querySelector("[data-bcwires]").textContent = kind === "i2c" ? D.wi2c : D.wspi;
+        root.querySelectorAll("[data-bckinds] [data-k]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.k !== kind); });
+        root.querySelector("[data-bcstep]").disabled = step >= B.nph - 1;
+        root._nph = B.nph;
+      }
+      var auto = root.querySelector("[data-bcauto]");
+      function stopAuto() { if (timer) { clearInterval(timer); timer = null; } auto.textContent = D.run; }
+      function next() { if (step < root._nph - 1) { step++; paint(); } }
+      root.querySelector("[data-bcstep]").addEventListener("click", function () { stopAuto(); next(); });
+      root.querySelector("[data-bcreset]").addEventListener("click", function () { stopAuto(); step = -1; paint(); });
+      auto.addEventListener("click", function () {
+        if (timer) { stopAuto(); return; }
+        if (step >= root._nph - 1) step = -1;
+        timer = setInterval(function () { next(); if (step >= root._nph - 1) stopAuto(); }, 1100); auto.textContent = D.stop;
+      });
+      root.querySelectorAll("[data-bckinds] [data-k]").forEach(function (b) { b.addEventListener("click", function () { stopAuto(); kind = b.dataset.k; step = -1; paint(); }); });
+      paint();
     },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;

@@ -1027,3 +1027,19 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .sar-bit.one { fill: rgba(242,160,61,.25); }
 .anim .sar-bit.cur { stroke: #f2a03d; }
 .anim .sar-bv { font: 700 18px var(--mono); fill: #e6e9ee; }
+
+/* lesson 14: buses */
+.anim .uf-bit { font: 700 15px var(--mono); fill: #c8d0da; }
+.anim .uf-smp { stroke: #6fcf97; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.anim .uf-smp.bad, .anim .uf-dot.bad { stroke: #e5735f; }
+.anim .uf-dot { fill: #6fcf97; stroke: #6fcf97; }
+.anim .uf-dot.bad { fill: #e5735f; }
+.anim .uf-rx { font: 700 15px var(--mono); fill: #6fcf97; }
+.anim .uf-rx.bad, .anim .uf-badtxt { fill: #e5735f; }
+.uf-in { width: 2.5em; font: 700 16px var(--mono); text-align: center; background: #0a0d12; color: var(--text); border: 1px solid #3a4350; border-radius: 4px; padding: .15em; }
+.anim .bc-hl { fill: rgba(242,160,61,.12); stroke: rgba(242,160,61,.5); stroke-width: 1; }
+.anim .bc-name { font: 700 14px var(--mono); fill: #c8d0da; }
+.anim .bc-w { fill: none; stroke: #59626f; stroke-width: 2.5; }
+.anim .bc-w.m { stroke: #f2a03d; }
+.anim .bc-w.s { stroke: #6fcf97; }
+.anim .bc-bit { font: 12px var(--mono); fill: #9aa4b2; }

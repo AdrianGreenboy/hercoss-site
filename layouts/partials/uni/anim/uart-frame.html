@@ -1,0 +1,19 @@
+{{- /* One UART frame (8N1) for a character you choose, and a receiver that samples in the middle of each bit. Make the receiver's clock wrong and watch the sample points drift. */ -}}
+<div class="anim" data-anim="uart-frame" data-ok="{{ i18n "uni_uf_ok" }}" data-bad="{{ i18n "uni_uf_bad" }}" data-sent="{{ i18n "uni_uf_sent" }}" data-got="{{ i18n "uni_uf_got" }}">
+  <svg viewBox="0 0 820 290" class="anim-svg" role="img" aria-label="{{ i18n "uni_uf_aria" }}">
+    <rect x="60" y="40" width="720" height="170" class="plot-bg"/>
+    <g data-ufcells></g>
+    <path data-ufwave class="fs-sum"/>
+    <g data-ufsamples></g>
+    <text x="52" y="84" class="plot-tick" text-anchor="end">1</text><text x="52" y="174" class="plot-tick" text-anchor="end">0</text>
+    <text x="60" y="250" class="sp-v" data-ufsent></text>
+    <text x="440" y="250" class="sp-v" data-ufgot></text>
+    <text x="60" y="276" class="plot-tick">115200 baud · 8N1 · 1 bit = 8.68 µs</text>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint">{{ i18n "uni_uf_char" }} <input type="text" maxlength="1" value="H" size="2" class="uf-in" data-ufchar></label>
+    <label class="anim-hint oh-slider">{{ i18n "uni_uf_err" }} <input type="range" min="-8" max="8" step="0.5" value="0" data-uferr></label>
+    <span class="anim-hint" data-uferrv></span>
+  </p>
+  <p class="mm-verdict" data-ufnote></p>
+</div>

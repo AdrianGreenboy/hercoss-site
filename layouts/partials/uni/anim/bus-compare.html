@@ -1,0 +1,21 @@
+{{- /* SPI and I2C side by side: step through one transfer and see which wire does what. SPI: 0xA5 out, 0x3C back, mode 0. I2C: write 0x2A to the device at address 0x48. */ -}}
+<div class="anim" data-anim="bus-compare"
+  data-i0="{{ i18n "uni_bc_i0" }}" data-i1="{{ i18n "uni_bc_i1" }}" data-i2="{{ i18n "uni_bc_i2" }}" data-i3="{{ i18n "uni_bc_i3" }}" data-i4="{{ i18n "uni_bc_i4" }}" data-i5="{{ i18n "uni_bc_i5" }}" data-i6="{{ i18n "uni_bc_i6" }}"
+  data-wi2c="{{ i18n "uni_bc_wi2c" }}" data-wspi="{{ i18n "uni_bc_wspi" }}" data-s0="{{ i18n "uni_bc_s0" }}" data-sb="{{ i18n "uni_bc_sb" }}" data-s9="{{ i18n "uni_bc_s9" }}" data-start="{{ i18n "uni_bc_start" }}"
+  data-run="{{ i18n "uni_sar_run" }}" data-stop="{{ i18n "uni_sar_stop" }}">
+  <svg viewBox="0 0 820 290" class="anim-svg" role="img" aria-label="{{ i18n "uni_bc_aria" }}">
+    <rect x="110" y="20" width="690" height="230" class="plot-bg"/>
+    <rect data-bchl class="bc-hl" y="20" height="230"/>
+    <g data-bcwaves></g>
+    <text x="110" y="276" class="cm-lg fs-lgs">{{ i18n "uni_bc_master" }}</text>
+    <text x="280" y="276" class="cm-lg sar-lgv">{{ i18n "uni_bc_slave" }}</text>
+    <text x="800" y="13" class="plot-tick" text-anchor="end" data-bcwires></text>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-bckinds><button type="button" class="button" data-k="spi">SPI</button><button type="button" class="button secundario" data-k="i2c">I²C</button></span>
+    <button type="button" class="button" data-bcstep>{{ i18n "uni_sar_step" }}</button>
+    <button type="button" class="button secundario" data-bcauto>{{ i18n "uni_sar_run" }}</button>
+    <button type="button" class="button secundario" data-bcreset>{{ i18n "uni_sar_reset" }}</button>
+  </p>
+  <p class="mm-verdict" data-bcnote></p>
+</div>
