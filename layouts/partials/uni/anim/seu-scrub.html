@@ -1,0 +1,24 @@
+{{- /* A small memory under particle hits: 32 words of 16 data bits + 6 check bits. Single and multiple bit upsets, EDAC (SECDED), bit interleaving and scrubbing. Hits are shown far more often than in orbit, so the statistics can be seen in seconds. */ -}}
+<div class="anim" data-anim="seu-scrub" data-ok="{{ i18n "uni_sc_ok" }}" data-bad="{{ i18n "uni_sc_bad" }}" data-none="{{ i18n "uni_sc_none" }}" data-day="{{ i18n "uni_sc_day" }}" data-days="{{ i18n "uni_sc_days" }}" data-hour="{{ i18n "uni_sc_hour" }}" data-hours="{{ i18n "uni_sc_hours" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_sc_aria" }}">
+    <g data-scgrid></g>
+    <text x="20" y="322" class="plot-tick">{{ i18n "uni_sc_legend" }}</text>
+    <g transform="translate(560,34)">
+      <text class="ol">{{ i18n "uni_sc_time" }}</text><text y="24" class="ov" data-sctime></text>
+      <text y="56" class="ol">{{ i18n "uni_sc_hits" }}</text><text y="80" class="ov" data-schits></text>
+      <text y="112" class="ol">{{ i18n "uni_sc_fixed" }}</text><text y="136" class="ov" data-scfixed></text>
+      <text y="168" class="ol">{{ i18n "uni_sc_lost" }}</text><text y="192" class="ov" data-sclost></text>
+      <text y="224" class="ol">{{ i18n "uni_sc_year" }}</text><text y="248" class="ov" data-scyear></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-scmode><button type="button" class="button secundario" data-v="0">{{ i18n "uni_sc_m0" }}</button><button type="button" class="button" data-v="1">EDAC</button><button type="button" class="button secundario" data-v="2">{{ i18n "uni_sc_m2" }}</button></span>
+    <button type="button" class="button secundario" data-screset>↺ {{ i18n "uni_sc_reset" }}</button>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_sc_rate" }} <input type="range" min="-1" max="2" step="0.05" value="1" data-scrate></label><span class="anim-hint" data-scratev></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_sc_mbu" }} <input type="range" min="0" max="30" step="1" value="10" data-scmbu></label><span class="anim-hint" data-scmbuv></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_sc_scrub" }} <input type="range" min="0" max="2.86" step="0.02" value="2.38" data-scscrub></label><span class="anim-hint" data-scscrubv></span>
+  </p>
+  <p class="mm-verdict" data-scnote></p>
+</div>

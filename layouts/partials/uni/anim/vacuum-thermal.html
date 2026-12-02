@@ -1,0 +1,31 @@
+{{- /* Temperatures from the baseplate to the junction of a hot part on a board, in vacuum and in lab air with a fan. In vacuum heat leaves only by conduction and radiation. */ -}}
+<div class="anim" data-anim="vacuum-thermal" data-n0="{{ i18n "uni_th_n0" }}" data-n1="{{ i18n "uni_th_n1" }}" data-n2="{{ i18n "uni_th_n2" }}" data-n3="{{ i18n "uni_th_n3" }}" data-ok="{{ i18n "uni_th_ok" }}" data-lab="{{ i18n "uni_th_lab" }}" data-bad="{{ i18n "uni_th_bad" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_th_aria" }}">
+    <rect x="70" y="20" width="440" height="260" class="plot-bg"/>
+    <g data-thgrid></g>
+    <line class="th-lim" data-thlim/>
+    <text class="th-limt" data-thlimt>{{ i18n "uni_th_limit" }}</text>
+    <path class="th-vac" data-thvac/><g data-thvacp></g>
+    <path class="th-air" data-thair/><g data-thairp></g>
+    <g transform="translate(540,34)">
+      <text class="ol">T_j, {{ i18n "uni_th_vac" }}</text><text y="24" class="ov" data-thtjv></text>
+      <text y="56" class="ol">T_j, {{ i18n "uni_th_air" }}</text><text y="80" class="ov" data-thtja></text>
+      <text y="112" class="ol">{{ i18n "uni_th_board" }}</text><text y="136" class="ov" data-thtb></text>
+      <text y="168" class="ol">R_th {{ i18n "uni_th_rth" }}</text><text y="192" class="ov" data-thrth></text>
+      <text y="224" class="th-legv">— {{ i18n "uni_th_vac" }}</text><text y="244" class="th-lega">— {{ i18n "uni_th_air" }}</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_th_p" }} <input type="range" min="0.2" max="5" step="0.1" value="2" data-thp></label><span class="anim-hint" data-thpv></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_th_rest" }} <input type="range" min="0" max="15" step="0.5" value="6" data-threst></label><span class="anim-hint" data-threstv></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_th_vias" }} <input type="range" min="0" max="36" step="1" value="9" data-thvias></label><span class="anim-hint" data-thviasv></span>
+    <span class="fl-seg" data-thplanes><button type="button" class="button" data-v="2">2 × 35 µm</button><button type="button" class="button secundario" data-v="4">4 × 35 µm</button></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">{{ i18n "uni_th_base" }} <input type="range" min="-20" max="70" step="1" value="50" data-thbase></label><span class="anim-hint" data-thbasev></span>
+    <label class="anim-hint oh-slider">ε <input type="range" min="0.05" max="0.9" step="0.05" value="0.8" data-theps></label><span class="anim-hint" data-thepsv></span>
+  </p>
+  <p class="mm-verdict" data-thnote></p>
+</div>

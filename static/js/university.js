@@ -2011,6 +2011,122 @@
       root.querySelectorAll("[data-bhfec] [data-v]").forEach(function (b) { b.addEventListener("click", function () { fec = +b.dataset.v; paint(); }); });
       paint();
     },
+    "seu-scrub": function (root) {
+      var W = 32, NB = 22, ND = 16, D = root.dataset, mode = 1, lr = 1, mbu = 10, ls = 2.38, hour = 0, timer = null;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return x.toFixed(d).replace(".", dec); }
+      var g = root.querySelector("[data-scgrid]"), cells = [], st, cnt;
+      for (var w = 0; w < W; w++) { cells.push([]); for (var b = 0; b < NB; b++) cells[w].push(el("rect", { x: 20 + b * 23 + (b >= ND ? 6 : 0), y: 20 + w * 8.5, width: 21, height: 7, rx: 1.5, class: b >= ND ? "sc-c sc-ck" : "sc-c" }, g)); }
+      function reset() { st = []; for (var w = 0; w < W; w++) { st.push([]); for (var b = 0; b < NB; b++) st[w].push(0); } cnt = { hits: 0, fixed: 0, lost: 0 }; hour = 0; draw(); }
+      function poisson(m) { var L = Math.exp(-m), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
+      function flip(w, b) {                                          // 0 ok, 1 flipped, 2 lost (uncorrectable or silent)
+        if (b >= NB) return;
+        cnt.hits++;
+        if (mode === 0) { if (st[w][b] !== 2) { st[w][b] = 2; cnt.lost++; } return; }
+        if (st[w][b] === 2) return;
+        st[w][b] = 1;
+        var n = 0; for (var k = 0; k < NB; k++) if (st[w][k] === 1) n++;
+        if (n >= 2) { for (var k2 = 0; k2 < NB; k2++) if (st[w][k2] === 1) st[w][k2] = 2; cnt.lost++; }   // SECDED detects, cannot correct
+      }
+      function scrub() {
+        if (mode === 0) return;                                      // without a code there is nothing to check against
+        for (var w = 0; w < W; w++) for (var b = 0; b < NB; b++) {
+          if (st[w][b] === 1) { cnt.fixed++; st[w][b] = 0; }
+          else if (st[w][b] === 2) st[w][b] = 0;                     // the word was reported and reloaded by software
+        }
+      }
+      function tick() {
+        var n = poisson(Math.pow(10, lr) / 24);
+        for (var i = 0; i < n; i++) {
+          var w = Math.floor(Math.random() * W), b = Math.floor(Math.random() * NB);
+          if (Math.random() < mbu / 100) {                          // two neighbouring cells hit by one ion
+            if (mode === 2) { flip(w, b); flip((w + 1) % W, b); }     // interleaved: the neighbour belongs to another word
+            else { flip(w, b); flip(w, b + 1 < NB ? b + 1 : b - 1); }
+          } else flip(w, b);
+        }
+        hour++;
+        var T = Math.max(1, Math.round(Math.pow(10, ls)));
+        if (hour % T === 0) scrub();
+        if (hour >= 24 * 3650) { clearInterval(timer); timer = null; }
+        draw();
+      }
+      function fmtT(h) { return h < 48 ? num(h, 0) + " " + (h === 1 ? D.hour : D.hours) : num(h / 24, h < 240 ? 1 : 0) + " " + D.days; }
+      function expected() {                                          // per year, independent random hits
+        var lam = Math.pow(10, lr) * 365, m = mbu / 100, Ty = Math.max(1, Math.round(Math.pow(10, ls))) / 8760;
+        if (mode === 0) return lam * (1 + m);
+        var ls1 = mode === 2 ? lam * (1 + m) : lam * (1 - m), x = ls1 * Ty / W;
+        var dbl = W / Ty * (1 - Math.exp(-x) * (1 + x));
+        return dbl + (mode === 2 ? 0 : lam * m);
+      }
+      function draw() {
+        for (var w = 0; w < W; w++) for (var b = 0; b < NB; b++) cells[w][b].setAttribute("class", (b >= ND ? "sc-c sc-ck" : "sc-c") + (st[w][b] === 1 ? " sc-f" : st[w][b] === 2 ? " sc-l" : ""));
+        var dd = Math.floor(hour / 24); root.querySelector("[data-sctime]").textContent = dd + " " + (dd === 1 ? D.day : D.days);
+        root.querySelector("[data-schits]").textContent = cnt.hits;
+        root.querySelector("[data-scfixed]").textContent = mode ? cnt.fixed : "—";
+        var lo = root.querySelector("[data-sclost]"); lo.textContent = cnt.lost; lo.setAttribute("class", cnt.lost ? "ov uf-badtxt" : "ov");
+        var e = expected();
+        root.querySelector("[data-scyear]").textContent = e >= 10 ? num(e, 0) : e >= 0.01 ? num(e, 2) : e > 0 ? e.toExponential(1).replace(".", dec) : "0";
+        root.querySelector("[data-scratev]").textContent = num(Math.pow(10, lr), Math.pow(10, lr) < 10 ? 1 : 0) + " / " + D.day;
+        root.querySelector("[data-scmbuv]").textContent = mbu + " %";
+        root.querySelector("[data-scscrubv]").textContent = mode ? fmtT(Math.max(1, Math.round(Math.pow(10, ls)))) : D.none;
+        root.querySelector("[data-scnote]").textContent = e < 0.1 ? D.ok : D.bad;
+        root.querySelectorAll("[data-scmode] [data-v]").forEach(function (bt) { bt.classList.toggle("secundario", +bt.dataset.v !== mode); });
+      }
+      function start() { if (!timer) timer = setInterval(tick, 50); }
+      root.querySelectorAll("[data-scmode] [data-v]").forEach(function (bt) { bt.addEventListener("click", function () { mode = +bt.dataset.v; reset(); start(); }); });
+      root.querySelector("[data-screset]").addEventListener("click", function () { reset(); start(); });
+      root.querySelector("[data-scrate]").addEventListener("input", function (e) { lr = +e.target.value; draw(); });
+      root.querySelector("[data-scmbu]").addEventListener("input", function (e) { mbu = +e.target.value; draw(); });
+      root.querySelector("[data-scscrub]").addEventListener("input", function (e) { ls = +e.target.value; draw(); });
+      reset(); start();
+    },
+    "vacuum-thermal": function (root) {
+      var P = 2, rest = 6, vias = 9, planes = 2, base = 50, eps = 0.8, D = root.dataset, LIM = 110, SIG = 5.67e-8, A = 0.02;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      var T0 = -20, T1 = 180, XS = [120, 240, 360, 470];
+      function Y(t) { return 280 - (Math.max(T0, Math.min(T1, t)) - T0) / (T1 - T0) * 260; }
+      var g = root.querySelector("[data-thgrid]");
+      for (var t = -20; t <= 180; t += 40) { el("line", { x1: 70, x2: 510, y1: Y(t), y2: Y(t), class: "plot-grid" }, g); el("text", { x: 64, y: Y(t) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = t + " °C"; }
+      [0, 1, 2, 3].forEach(function (i) { el("text", { x: XS[i], y: 296, class: "plot-tick", "text-anchor": "middle" }, g).textContent = root.dataset["n" + i]; });
+      function solve(air) {
+        var Rth = 1 / (1 / 213 + vias / 174), Rcond = 36.6 / planes + 1.5, Rconv = 2, Tb0 = base + 273.15, Q = P + rest, lo = 0, hi = 400;
+        for (var i = 0; i < 60; i++) {
+          var x = (lo + hi) / 2, Tb = Tb0 + x;
+          var q = x / Rcond + eps * SIG * A * (Math.pow(Tb, 4) - Math.pow(Tb0, 4)) + (air ? x / Rconv : 0);
+          if (q > Q) hi = x; else lo = x;
+        }
+        var tb = base + lo, tc = tb + P * Rth, tj = tc + P * 3;
+        return { t: [base, tb, tc, tj], rth: (tj - base) / P };
+      }
+      function line(sel, ptsSel, r, cls) {
+        root.querySelector(sel).setAttribute("d", r.t.map(function (t, i) { return (i ? "L" : "M") + XS[i] + "," + Y(t).toFixed(1); }).join(""));
+        var pg = root.querySelector(ptsSel); pg.innerHTML = "";
+        r.t.forEach(function (t, i) { el("circle", { cx: XS[i], cy: Y(t), r: 4.5, class: cls }, pg); });
+      }
+      function paint() {
+        var v = solve(false), a = solve(true);
+        line("[data-thvac]", "[data-thvacp]", v, "th-vacp"); line("[data-thair]", "[data-thairp]", a, "th-airp");
+        var l = root.querySelector("[data-thlim]"); l.setAttribute("x1", 70); l.setAttribute("x2", 510); l.setAttribute("y1", Y(LIM)); l.setAttribute("y2", Y(LIM));
+        var lt = root.querySelector("[data-thlimt]"); lt.setAttribute("x", 76); lt.setAttribute("y", Y(LIM) - 6);
+        var tv = root.querySelector("[data-thtjv]"); tv.textContent = num(v.t[3], 0) + " °C"; tv.setAttribute("class", v.t[3] > LIM ? "ov uf-badtxt" : "ov");
+        var ta = root.querySelector("[data-thtja]"); ta.textContent = num(a.t[3], 0) + " °C"; ta.setAttribute("class", a.t[3] > LIM ? "ov uf-badtxt" : "ov");
+        root.querySelector("[data-thtb]").textContent = num(v.t[1], 0) + " / " + num(a.t[1], 0) + " °C";
+        root.querySelector("[data-thrth]").textContent = num(1 / (1 / 213 + vias / 174), 1) + " K/W";
+        root.querySelector("[data-thpv]").textContent = num(P, 1) + " W";
+        root.querySelector("[data-threstv]").textContent = num(rest, 1) + " W";
+        root.querySelector("[data-thviasv]").textContent = vias;
+        root.querySelector("[data-thbasev]").textContent = num(base, 0) + " °C";
+        root.querySelector("[data-thepsv]").textContent = num(eps, 2);
+        root.querySelector("[data-thnote]").textContent = v.t[3] <= LIM ? D.ok : a.t[3] <= LIM ? D.lab : D.bad;
+        root.querySelectorAll("[data-thplanes] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== planes); });
+      }
+      [["[data-thp]", function (x) { P = x; }], ["[data-threst]", function (x) { rest = x; }], ["[data-thvias]", function (x) { vias = x; }], ["[data-thbase]", function (x) { base = x; }], ["[data-theps]", function (x) { eps = x; }]].forEach(function (q) {
+        root.querySelector(q[0]).addEventListener("input", function (e) { q[1](+e.target.value); paint(); });
+      });
+      root.querySelectorAll("[data-thplanes] [data-v]").forEach(function (b) { b.addEventListener("click", function () { planes = +b.dataset.v; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");
