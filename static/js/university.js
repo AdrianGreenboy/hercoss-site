@@ -1750,6 +1750,106 @@
       root.querySelector("[data-pztg]").addEventListener("input", function (e) { tgt = +e.target.value / 1000; paint(); });
       paint();
     },
+    "smith-chart": function (root) {
+      var R = 10, X = 0, f = 435e6, Z0 = 50, CX = 215, CY = 215, RAD = 190, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function gam(r, x) { var dr = (r + 1) * (r + 1) + x * x; return [((r * r - 1) + x * x) / dr, (2 * x) / dr]; }   // z = r + jx normalized
+      function P(g) { return [CX + g[0] * RAD, CY - g[1] * RAD]; }
+      var g = root.querySelector("[data-smgrid]");
+      [0.2, 0.5, 1, 2, 5].forEach(function (r) {                               // constant-R circles
+        el("circle", { cx: CX + r / (1 + r) * RAD, cy: CY, r: RAD / (1 + r), class: r === 1 ? "sm-g1" : "sm-g" }, g);
+      });
+      [0.2, 0.5, 1, 2, 5].forEach(function (x) {                               // constant-X arcs
+        [x, -x].forEach(function (xx) { el("circle", { cx: CX + RAD, cy: CY - RAD / xx, r: Math.abs(RAD / xx), class: "sm-g" }, g); });
+      });
+      // labels on the real axis
+      [0.2, 0.5, 1, 2, 5].forEach(function (r) { var q = P(gam(r, 0)); el("text", { x: q[0] + 3, y: q[1] - 4, class: "sm-lab" }, g).textContent = Math.round(r * Z0); });
+      function path(pts) { return pts.map(function (z, i) { var q = P(gam(z[0], z[1])); return (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(""); }
+      function elem(isSeries, val) {                                            // val: normalized X (series) or B (shunt)
+        var w = 2 * Math.PI * f;
+        if (Math.abs(val) < 1e-6) return null;
+        if (isSeries) return val > 0 ? [D.ind, val * Z0 / w * 1e9, "nH"] : [D.cap, 1 / (w * -val * Z0) * 1e12, "pF"];
+        return val > 0 ? [D.cap, val / (Z0 * w) * 1e12, "pF"] : [D.ind, Z0 / (w * -val) * 1e9, "nH"];
+      }
+      function fmtEl(kind, e) { return e ? kind + ": " + e[0] + " " + num(e[1], e[1] < 10 ? 2 : 1) + " " + e[2] : kind + ": " + D.none; }
+      function paint() {
+        var r = R / Z0, x = X / Z0, G = gam(r, x), m = Math.hypot(G[0], G[1]), ang = Math.atan2(G[1], G[0]) * 180 / Math.PI;
+        var q = P(G), pt = root.querySelector("[data-smpt]"); pt.setAttribute("cx", q[0]); pt.setAttribute("cy", q[1]);
+        root.querySelector("[data-smz]").textContent = num(R, 0) + (X < 0 ? " − j" : " + j") + num(Math.abs(X), 0) + " Ω";
+        root.querySelector("[data-smg]").textContent = num(m, 3) + " ∠ " + num(ang, 0) + "°";
+        root.querySelector("[data-smv]").textContent = m > 0.999 ? "∞" : num((1 + m) / (1 - m), 2);
+        root.querySelector("[data-smrl]").textContent = m < 1e-4 ? "∞" : num(-20 * Math.log10(m), 1) + " dB";
+        root.querySelector("[data-smml]").textContent = num(-10 * Math.log10(1 - m * m), 2) + " dB";
+        var p1 = [], p2 = [], s1, s2, N = 60;
+        if (m < 0.005) { s1 = s2 = null; root.querySelector("[data-sms1]").textContent = D.matched; root.querySelector("[data-sms2]").textContent = ""; }
+        else if (r <= 1) {                                                      // series first, then shunt
+          var xt = Math.sqrt(r - r * r);
+          for (var i = 0; i <= N; i++) p1.push([r, x + (xt - x) * i / N]);
+          var y1r = r / (r * r + xt * xt), y1i = -xt / (r * r + xt * xt);       // admittance after the series element (g = 1)
+          for (var i = 0; i <= N; i++) { var b = y1i * (1 - i / N), d = 1 + b * b; p2.push([1 / d, -b / d]); }
+          s1 = fmtEl(D.ser, elem(true, xt - x)); s2 = fmtEl(D.sh, elem(false, -y1i));
+        } else {                                                                // shunt first, then series
+          var yd = r * r + x * x, gl = r / yd, bl = -x / yd, bp = Math.sqrt(gl - gl * gl);
+          for (var i = 0; i <= N; i++) { var b = bl + (bp - bl) * i / N, d = gl * gl + b * b; p1.push([gl / d, -b / d]); }
+          var dd = gl * gl + bp * bp, xp = -bp / dd;
+          for (var i = 0; i <= N; i++) p2.push([1, xp * (1 - i / N)]);
+          s1 = fmtEl(D.sh, elem(false, bp - bl)); s2 = fmtEl(D.ser, elem(true, -xp));
+        }
+        root.querySelector("[data-smpath1]").setAttribute("d", p1.length ? path(p1) : "");
+        root.querySelector("[data-smpath2]").setAttribute("d", p2.length ? path(p2) : "");
+        if (s1) { root.querySelector("[data-sms1]").textContent = "1. " + s1; root.querySelector("[data-sms2]").textContent = "2. " + s2; }
+        root.querySelector("[data-smrv]").textContent = R + " Ω";
+        root.querySelector("[data-smxv]").textContent = (X < 0 ? "−" : "+") + Math.abs(X) + " Ω";
+        root.querySelector("[data-smfv]").textContent = f >= 1e9 ? num(f / 1e9, 2) + " GHz" : num(f / 1e6, 0) + " MHz";
+        root.querySelector("[data-smnote]").textContent = D.note;
+      }
+      root.querySelector("[data-smr]").addEventListener("input", function (e) { R = +e.target.value; paint(); });
+      root.querySelector("[data-smx]").addEventListener("input", function (e) { X = +e.target.value; paint(); });
+      root.querySelector("[data-smf]").addEventListener("input", function (e) { f = +e.target.value * 1e6; paint(); });
+      paint();
+    },
+    "link-budget": function (root) {
+      var fr = 435e6, d = 1500, pt = 30, gt = 2, gr = 14, lrb = 4, MISC = 4, D = root.dataset;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, k) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(k).replace(".", dec); }
+      var TOP = 60, BOT = -160;
+      function Y(v) { return 20 + (TOP - v) / (TOP - BOT) * 260; }
+      var g = root.querySelector("[data-lbgrid]");
+      for (var v = 40; v >= -160; v -= 40) { el("line", { x1: 60, x2: 520, y1: Y(v), y2: Y(v), class: "plot-grid" }, g); el("text", { x: 54, y: Y(v) + 4, class: "plot-tick", "text-anchor": "end" }, g).textContent = v + " dBm"; }
+      function paint() {
+        var fspl = 20 * Math.log10(d * 1e3) + 20 * Math.log10(fr) - 147.55, pr = pt + gt - fspl - MISC + gr;
+        var n0 = -198.6 + 10 * Math.log10(500), rb = Math.pow(10, lrb), eb = pr - n0 - 10 * Math.log10(rb), mg = eb - 10;
+        var steps = [[D.lpt, pt], [D.lgt, gt], [D.lfs, -fspl], [D.lmisc, -MISC], [D.lgr, gr]], lvl = 0, x = 70, w = 62, bars = root.querySelector("[data-lbbars]");
+        bars.innerHTML = "";
+        steps.forEach(function (s, i) {
+          var a = lvl, b = lvl + s[1]; lvl = b;
+          el("rect", { x: x, y: Math.min(Y(a), Y(b)), width: w, height: Math.max(1, Math.abs(Y(a) - Y(b))), class: s[1] >= 0 ? "lb-up" : "lb-dn" }, bars);
+          el("text", { x: x + w / 2, y: 296, class: "plot-tick", "text-anchor": "middle" }, bars).textContent = s[0];
+          el("text", { x: x + w / 2, y: Math.min(Y(a), Y(b)) - 4, class: "plot-tick", "text-anchor": "middle" }, bars).textContent = (s[1] >= 0 ? "+" : "") + num(s[1], 1);
+          x += w + 12;
+        });
+        el("rect", { x: x, y: Y(pr), width: w, height: 3, class: "lb-pr" }, bars);
+        el("text", { x: x + w / 2, y: 296, class: "plot-tick", "text-anchor": "middle" }, bars).textContent = D.lpr;
+        el("text", { x: x + w / 2, y: Y(pr) - 6, class: "plot-tick", "text-anchor": "middle" }, bars).textContent = num(pr, 1);
+        root.querySelector("[data-lbfs]").textContent = num(fspl, 1) + " dB";
+        root.querySelector("[data-lbpr]").textContent = num(pr, 1) + " dBm";
+        root.querySelector("[data-lbeb]").textContent = num(eb, 1) + " dB";
+        var me = root.querySelector("[data-lbm]"); me.textContent = (mg >= 0 ? "+" : "") + num(mg, 1) + " dB"; me.setAttribute("class", mg < 0 ? "ov uf-badtxt" : "ov");
+        root.querySelector("[data-lbdv]").textContent = d + " km";
+        root.querySelector("[data-lbptv]").textContent = pt + " dBm (" + (Math.pow(10, pt / 10) >= 1000 ? num(Math.pow(10, pt / 10) / 1000, 1) + " W" : num(Math.pow(10, pt / 10), 0) + " mW") + ")";
+        root.querySelector("[data-lbgtv]").textContent = num(gt, 1) + " dBi";
+        root.querySelector("[data-lbgrv]").textContent = num(gr, 1) + " dBi";
+        root.querySelector("[data-lbrbv]").textContent = rb >= 1e6 ? num(rb / 1e6, rb < 1e7 ? 1 : 0) + " Mbit/s" : num(rb / 1e3, rb < 1e4 ? 1 : 0) + " kbit/s";
+        root.querySelector("[data-lbnote]").textContent = mg >= 3 ? D.ok : mg >= 0 ? D.thin : D.bad;
+        root.querySelectorAll("[data-lbbands] [data-v]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.v !== fr); });
+      }
+      [["[data-lbd]", function (v) { d = v; }], ["[data-lbpt]", function (v) { pt = v; }], ["[data-lbgt]", function (v) { gt = v; }], ["[data-lbgr]", function (v) { gr = v; }], ["[data-lbrb]", function (v) { lrb = v; }]].forEach(function (q) {
+        root.querySelector(q[0]).addEventListener("input", function (e) { q[1](+e.target.value); paint(); });
+      });
+      root.querySelectorAll("[data-lbbands] [data-v]").forEach(function (b) { b.addEventListener("click", function () { fr = +b.dataset.v; paint(); }); });
+      paint();
+    },
     "pushbutton-lamp": function (root) {
       var btn = 0, prev = 0, lamp = 0, t = 0, hist = [], timer = null;
       var auto = root.querySelector("[data-auto]");

@@ -1,0 +1,31 @@
+{{- /* An interactive Smith chart for a 50 ohm system: set a load impedance, read its reflection coefficient, VSWR and return loss, and see the two-element L-network that matches it. */ -}}
+<div class="anim" data-anim="smith-chart" data-ser="{{ i18n "uni_sm_ser" }}" data-sh="{{ i18n "uni_sm_sh" }}" data-ind="{{ i18n "uni_sm_ind" }}" data-cap="{{ i18n "uni_sm_cap" }}" data-none="{{ i18n "uni_sm_none" }}" data-note="{{ i18n "uni_sm_note" }}" data-matched="{{ i18n "uni_sm_matched" }}">
+  <svg viewBox="0 0 820 430" class="anim-svg" role="img" aria-label="{{ i18n "uni_sm_aria" }}">
+    <defs><clipPath id="smclip"><circle cx="215" cy="215" r="190"/></clipPath></defs>
+    <circle cx="215" cy="215" r="190" class="sm-bg"/>
+    <g data-smgrid clip-path="url(#smclip)"></g>
+    <line x1="25" x2="405" y1="215" y2="215" class="sm-axis"/>
+    <path data-smpath1 class="sm-p1"/><path data-smpath2 class="sm-p2"/>
+    <circle r="7" data-smpt class="sm-pt"/>
+    <circle cx="215" cy="215" r="4" class="sm-ctr"/>
+    <text x="215" y="58" class="sm-zone" text-anchor="middle">{{ i18n "uni_sm_indh" }}</text><text x="215" y="384" class="sm-zone" text-anchor="middle">{{ i18n "uni_sm_caph" }}</text><text x="20" y="420" class="plot-tick">{{ i18n "uni_sm_short" }}</text><text x="410" y="420" class="plot-tick" text-anchor="end">{{ i18n "uni_sm_open" }}</text>
+    <g transform="translate(450,30)">
+      <text class="ol">Z_L</text><text y="26" class="ov" data-smz></text>
+      <text y="64" class="ol">Γ</text><text y="90" class="ov" data-smg></text>
+      <text y="128" class="ol">VSWR</text><text y="154" class="ov" data-smv></text>
+      <text x="170" y="128" class="ol">{{ i18n "uni_sm_rl" }}</text><text x="170" y="154" class="ov" data-smrl></text>
+      <text y="192" class="ol">{{ i18n "uni_sm_ml" }}</text><text y="218" class="ov" data-smml></text>
+      <text y="256" class="ol">{{ i18n "uni_sm_lnet" }}</text>
+      <text y="282" class="sm-step1" data-sms1></text>
+      <text y="306" class="sm-step2" data-sms2></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">R <input type="range" min="2" max="250" step="1" value="10" data-smr></label><span class="anim-hint" data-smrv></span>
+    <label class="anim-hint oh-slider">X <input type="range" min="-200" max="200" step="1" value="0" data-smx></label><span class="anim-hint" data-smxv></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">f <input type="range" min="100" max="3000" step="5" value="435" data-smf></label><span class="anim-hint" data-smfv></span>
+  </p>
+  <p class="mm-verdict" data-smnote></p>
+</div>

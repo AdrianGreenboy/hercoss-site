@@ -1081,3 +1081,20 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .pz-target { stroke: #6fcf97; stroke-width: 2; stroke-dasharray: 8 5; }
 .anim .pz-tl { fill: #6fcf97; }
 .anim .pz-pkg { fill: rgba(91,155,213,.08); }
+
+/* lesson 18: RF */
+.anim .sm-bg { fill: #0a0d12; stroke: #c8d0da; stroke-width: 2; }
+.anim .sm-g { fill: none; stroke: #2a313b; stroke-width: 1; }
+.anim .sm-g1 { fill: none; stroke: #3d4a5a; stroke-width: 1.6; }
+.anim .sm-axis { stroke: #3d4a5a; stroke-width: 1.2; }
+.anim .sm-lab { font: 10px var(--mono); fill: #8a94a3; }
+.anim .sm-pt { fill: #f2a03d; stroke: #0f1318; stroke-width: 2; }
+.anim .sm-ctr { fill: #6fcf97; }
+.anim .sm-p1 { fill: none; stroke: #5b9bd5; stroke-width: 3; }
+.anim .sm-p2 { fill: none; stroke: #6fcf97; stroke-width: 3; }
+.anim .sm-step1 { font: 700 14px var(--mono); fill: #5b9bd5; }
+.anim .sm-step2 { font: 700 14px var(--mono); fill: #6fcf97; }
+.anim .lb-up { fill: rgba(111,207,151,.55); stroke: #6fcf97; }
+.anim .lb-dn { fill: rgba(229,115,95,.45); stroke: #e5735f; }
+.anim .lb-pr { fill: #f2a03d; }
+.anim .sm-zone { font: 12px var(--mono); fill: #8a94a3; }

@@ -1,0 +1,27 @@
+{{- /* A satellite downlink budget: transmitter power, antenna gains, free-space path loss and losses give the received power; with the noise and the data rate they give Eb/N0 and the link margin. */ -}}
+<div class="anim" data-anim="link-budget" data-ok="{{ i18n "uni_lb_ok" }}" data-thin="{{ i18n "uni_lb_thin" }}" data-bad="{{ i18n "uni_lb_bad" }}"
+  data-lpt="{{ i18n "uni_lb_pt" }}" data-lgt="{{ i18n "uni_lb_gt" }}" data-lfs="{{ i18n "uni_lb_fs" }}" data-lmisc="{{ i18n "uni_lb_misc" }}" data-lgr="{{ i18n "uni_lb_gr" }}" data-lpr="{{ i18n "uni_lb_pr" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_lb_aria" }}">
+    <rect x="60" y="20" width="460" height="260" class="plot-bg"/>
+    <g data-lbgrid></g>
+    <g data-lbbars></g>
+    <g transform="translate(550,40)">
+      <text class="ol">{{ i18n "uni_lb_fspl" }}</text><text y="26" class="ov" data-lbfs></text>
+      <text y="62" class="ol">P_r</text><text y="88" class="ov" data-lbpr></text>
+      <text y="124" class="ol">E_b/N₀</text><text y="150" class="ov" data-lbeb></text>
+      <text y="186" class="ol">{{ i18n "uni_lb_margin" }}</text><text y="212" class="ov" data-lbm></text>
+      <text y="244" class="plot-tick">T_sys = 500 K · E_b/N₀ req. = 10 dB</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-lbbands><button type="button" class="button" data-v="435e6">UHF 435 MHz</button><button type="button" class="button secundario" data-v="2.2e9">S 2.2 GHz</button><button type="button" class="button secundario" data-v="8.4e9">X 8.4 GHz</button></span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_lb_dist" }} <input type="range" min="400" max="3000" step="10" value="1500" data-lbd></label><span class="anim-hint" data-lbdv></span>
+  </p>
+  <p class="anim-bar">
+    <label class="anim-hint oh-slider">P_t <input type="range" min="0" max="40" step="1" value="30" data-lbpt></label><span class="anim-hint" data-lbptv></span>
+    <label class="anim-hint oh-slider">G_t <input type="range" min="0" max="20" step="0.5" value="2" data-lbgt></label><span class="anim-hint" data-lbgtv></span>
+    <label class="anim-hint oh-slider">G_r <input type="range" min="0" max="50" step="0.5" value="14" data-lbgr></label><span class="anim-hint" data-lbgrv></span>
+    <label class="anim-hint oh-slider">R_b <input type="range" min="3" max="8" step="0.05" value="4" data-lbrb></label><span class="anim-hint" data-lbrbv></span>
+  </p>
+  <p class="mm-verdict" data-lbnote></p>
+</div>
