@@ -1,0 +1,39 @@
+{{- /* Diode explorer: a source, a 100 Ω resistor and a diode. Pick the diode, move the source, and watch the operating point on its current-voltage curve. */ -}}
+<div class="anim" data-anim="diode-iv" data-fwd="{{ i18n "uni_di_fwd" }}" data-rev="{{ i18n "uni_di_rev" }}" data-knee="{{ i18n "uni_di_knee" }}">
+  <svg viewBox="0 0 820 330" class="anim-svg" role="img" aria-label="{{ i18n "uni_di_aria" }}">
+    <g class="fl-bat"><rect x="24" y="110" width="64" height="110" rx="8"/>
+      <text x="56" y="132" class="fl-pm" text-anchor="middle" data-top>+</text><text x="56" y="212" class="fl-pm" text-anchor="middle" data-bot>−</text>
+      <text x="56" y="172" class="oh-v" text-anchor="middle" data-vs>2.0 V</text></g>
+    <path class="w" data-dw d="M56,110 V50 H120"/>
+    <path class="oh-res" d="M120,50 L128,50 L135,38 L149,62 L163,38 L177,62 L191,38 L198,50 L206,50"/>
+    <text x="163" y="30" class="sp-r" text-anchor="middle">100 Ω</text>
+    <path class="w" data-dw d="M206,50 H300 V110"/>
+    <circle cx="300" cy="160" r="46" class="di-glow" data-glow/>
+    <path d="M280,130 H320 L300,170 Z" class="di-tri"/><line x1="278" y1="172" x2="322" y2="172" class="di-bar"/>
+    <path class="w" data-dw d="M300,172 V290 H56 V220"/>
+    <text x="336" y="146" class="sp-r" data-dname>1N4148</text>
+    <text x="336" y="168" class="sp-v" data-vd>0.00 V</text>
+    <text x="336" y="190" class="sp-i" data-id>0 mA</text>
+    <!-- I-V curve -->
+    <g transform="translate(470,30)">
+      <rect width="320" height="240" class="oh-plot"/>
+      <line x1="64" y1="0" x2="64" y2="240" class="oh-grid"/>
+      <path class="di-curve" data-curve d=""/>
+      <circle r="7" class="oh-dot" data-pt/>
+      <text x="0" y="258" class="oh-tick">−1 V</text><text x="64" y="258" class="oh-tick" text-anchor="middle">0</text>
+      <text x="320" y="258" class="oh-tick" text-anchor="end">4 V</text>
+      <text x="-6" y="244" class="oh-tick" text-anchor="end">0</text><text x="-6" y="14" class="oh-tick" text-anchor="end">40 mA</text>
+      <text x="160" y="280" class="oh-ax" text-anchor="middle">{{ i18n "uni_di_vd" }}</text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="fl-seg" data-types>
+      <button type="button" class="button" data-t="si">{{ i18n "uni_di_si" }}</button>
+      <button type="button" class="button secundario" data-t="sch">Schottky</button>
+      <button type="button" class="button secundario" data-t="red">{{ i18n "uni_di_red" }}</button>
+      <button type="button" class="button secundario" data-t="blue">{{ i18n "uni_di_blue" }}</button>
+    </span>
+    <label class="anim-hint oh-slider">{{ i18n "uni_di_src" }} <input type="range" min="-3" max="5" step="0.1" value="2" data-vin></label>
+  </p>
+  <p class="mm-verdict" data-dnote></p>
+</div>

@@ -1,0 +1,32 @@
+{{- /* LED and its series resistor: pick the supply, the resistor and the colour. Too little resistance and the LED burns out. */ -}}
+<div class="anim" data-anim="led-resistor" data-ok="{{ i18n "uni_lr_ok" }}" data-dim="{{ i18n "uni_lr_dim" }}" data-hot="{{ i18n "uni_lr_hot" }}" data-dead="{{ i18n "uni_lr_dead" }}" data-off="{{ i18n "uni_lr_off" }}">
+  <svg viewBox="0 0 820 300" class="anim-svg" role="img" aria-label="{{ i18n "uni_lr_aria" }}">
+    <g class="fl-bat"><rect x="24" y="100" width="64" height="110" rx="8"/>
+      <text x="56" y="122" class="fl-pm" text-anchor="middle">+</text><text x="56" y="202" class="fl-pm" text-anchor="middle">−</text>
+      <text x="56" y="162" class="oh-v" text-anchor="middle" data-vs>5 V</text></g>
+    <path class="w" data-lw d="M56,100 V50 H150"/>
+    <g data-rbody><path class="oh-res" d="M150,50 L158,50 L165,38 L179,62 L193,38 L207,62 L221,38 L228,50 L236,50"/></g>
+    <path class="w" data-lw data-rwire d="M150,50 H236" style="display:none"/>
+    <text x="193" y="30" class="sp-r" text-anchor="middle" data-rname>150 Ω</text>
+    <path class="w" data-lw d="M236,50 H330 V100"/>
+    <circle cx="330" cy="140" r="56" class="di-glow" data-glow/>
+    <path d="M310,110 H350 L330,150 Z" class="di-tri" data-ledbody/><line x1="308" y1="152" x2="352" y2="152" class="di-bar"/>
+    <path d="M356,118 l16,-12 M362,130 l16,-12" class="di-rays" data-rays/>
+    <g data-burnt><path d="M308,112 L352,150 M352,112 L308,150" class="lr-x"/></g>
+    <path class="w" data-lw d="M330,152 V260 H56 V210"/>
+    <g transform="translate(450,40)">
+      <text class="ol">{{ i18n "uni_fl_current" }}</text><text y="26" class="ov" data-li>20 mA</text>
+      <text y="66" class="ol">{{ i18n "uni_lr_vled" }}</text><text y="92" class="ov" data-lv>1.94 V</text>
+      <text y="132" class="ol">{{ i18n "uni_lr_pr" }}</text><text y="158" class="ov" data-lp>0.06 W</text>
+      <text y="198" class="ol">{{ i18n "uni_lr_formula" }}</text><text y="222" class="sp-law" data-lf></text>
+    </g>
+  </svg>
+  <p class="anim-bar">
+    <span class="anim-hint">{{ i18n "uni_lr_supply" }}</span>
+    <span class="fl-seg" data-vss><button type="button" class="button secundario" data-v="3.3">3.3 V</button><button type="button" class="button" data-v="5">5 V</button><button type="button" class="button secundario" data-v="9">9 V</button></span>
+    <span class="anim-hint">R</span>
+    <span class="fl-seg" data-rss>{{ range slice "0" "47" "100" "150" "220" "470" "1000" }}<button type="button" class="button secundario" data-r="{{ . }}">{{ if eq . "0" }}0{{ else if eq . "1000" }}1k{{ else }}{{ . }}{{ end }}</button>{{ end }}</span>
+    <span class="fl-seg" data-cols><button type="button" class="button" data-c="red">{{ i18n "uni_di_red" }}</button><button type="button" class="button secundario" data-c="blue">{{ i18n "uni_di_blue" }}</button></span>
+  </p>
+  <p class="mm-verdict" data-lnote></p>
+</div>
