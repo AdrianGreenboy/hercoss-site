@@ -977,3 +977,6 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 .anim .mo-zero { fill: #6fcf97; }
 .anim .gc-vd { fill: none; stroke: #f2a03d; stroke-width: 2.5; }
 .anim .gc-p { fill: none; stroke: #e5735f; stroke-width: 2; stroke-dasharray: 5 3; }
+/* Electronics lesson 10: op-amps */
+.anim .oa-tri { fill: #151a21; stroke: #c8d0da; stroke-width: 2.5; stroke-linejoin: round; }
+.anim .oa-pm { font: 700 20px var(--mono); fill: #c8d0da; }

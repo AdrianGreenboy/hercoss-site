@@ -1,0 +1,33 @@
+{{- /* The loading trap of lesson 3 and its cure: a 10 kΩ / 10 kΩ divider on 10 V feeding a 10 kΩ load, directly or through a voltage follower. */ -}}
+<div class="anim" data-anim="buffer-fix" data-direct="{{ i18n "uni_bf_direct" }}" data-buf="{{ i18n "uni_bf_buf" }}">
+  <svg viewBox="0 0 820 280" class="anim-svg" role="img" aria-label="{{ i18n "uni_bf_aria" }}">
+    <g class="fl-bat"><rect x="24" y="90" width="64" height="110" rx="8"/>
+      <text x="56" y="112" class="fl-pm" text-anchor="middle">+</text><text x="56" y="192" class="fl-pm" text-anchor="middle">−</text>
+      <text x="56" y="152" class="oh-v" text-anchor="middle">10 V</text></g>
+    <path class="w on" d="M56,90 V30 H200 V50"/>
+    <path class="oh-res" d="M200,50 L200,58 L188,65 L212,75 L188,85 L212,95 L188,105 L200,112 L200,120"/>
+    <text x="222" y="90" class="sp-r">10 kΩ</text>
+    <path class="w on" d="M200,120 V150"/><circle cx="200" cy="150" r="5" class="sp-node"/>
+    <path class="oh-res" d="M200,150 L200,170 L188,177 L212,187 L188,197 L212,207 L188,217 L200,224 L200,232"/>
+    <text x="222" y="200" class="sp-r">10 kΩ</text>
+    <path class="w on" d="M200,232 V250 H56 V200"/>
+    <g data-bfdirect><path class="w on" d="M200,150 H560 V170"/></g>
+    <g data-bfbuf>
+      <path class="w on" d="M200,150 H300 V165 H330"/>
+      <path d="M330,110 L330,190 L410,150 Z" class="oa-tri"/>
+      <text x="338" y="140" class="oa-pm">−</text><text x="338" y="171" class="oa-pm">+</text>
+      <path class="w on" d="M330,135 H316 V90 H430 V150"/>
+      <path class="w on" d="M410,150 H560 V170"/>
+    </g>
+    <path class="oh-res" d="M560,170 L560,178 L548,185 L572,195 L548,205 L572,215 L548,225 L560,232 L560,240"/>
+    <text x="582" y="210" class="sp-r">{{ i18n "uni_bf_load" }} 10 kΩ</text>
+    <path class="w on" d="M560,240 V250 H200"/>
+    <g transform="translate(640,40)">
+      <rect width="150" height="80" rx="10" class="vs-meter"/><rect x="14" y="14" width="122" height="44" rx="4" class="vs-lcd"/>
+      <text x="128" y="48" text-anchor="end" class="vs-read" font-size="30" data-bfv>3.33</text>
+      <text x="75" y="74" text-anchor="middle" class="vs-jl">V (out)</text>
+    </g>
+  </svg>
+  <p class="anim-bar"><span class="fl-seg" data-bfm><button type="button" class="button" data-m="direct">{{ i18n "uni_bf_bdirect" }}</button><button type="button" class="button secundario" data-m="buf">{{ i18n "uni_bf_bbuf" }}</button></span></p>
+  <p class="mm-verdict" data-bfnote></p>
+</div>

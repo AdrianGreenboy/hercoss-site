@@ -25,7 +25,7 @@
   };
   var TYPES = { vhdl: "std_logic std_logic_vector std_ulogic unsigned signed natural integer boolean time string bit_vector bit" };
   function set(s) { var o = {}; (s || "").split(" ").forEach(function (w) { if (w) o[w] = 1; }); return o; }
-  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include";
+  KW.spice = "tran op ac dc meas print let wrdata find at integ from to pulse sin pwl sw model control endc end title param include subckt ends foreach alter echo when max min avg pp tanh db";
   var KWS = { vhdl: set(KW.vhdl), verilog: set(KW.verilog), systemverilog: set(KW.systemverilog), spice: set(KW.spice) };
   var TYS = { vhdl: set(TYPES.vhdl), verilog: {}, systemverilog: {}, spice: {} };
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -170,8 +170,9 @@
         P.list.push(s);
       });
       var H = TOP + panels.length * (PH + GAP) + 18, pw = W - LBL - R;
-      var x0 = xs[0], x1 = xs[n - 1];
-      function sx(x) { return LBL + (x - x0) / (x1 - x0) * pw; }
+      var x0 = xs[0], x1 = xs[n - 1], LOG = !!d.x.log;
+      function lx(x) { return LOG ? Math.log10(x) : x; }
+      function sx(x) { return LBL + (lx(x) - lx(x0)) / (lx(x1) - lx(x0)) * pw; }
       var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, class: "plot-svg", role: "img" }, holder);
       var xst = niceStep(x1 - x0, pw);
       panels.forEach(function (P, k) {
@@ -184,12 +185,16 @@
           el("line", { x1: LBL, x2: LBL + pw, y1: sy(v), y2: sy(v), class: "plot-grid" }, svg);
           el("text", { x: LBL - 6, y: sy(v) + 4, class: "plot-tick", "text-anchor": "end" }, svg).textContent = fmt(+v.toPrecision(6));
         }
-        for (var t = Math.ceil(x0 / xst) * xst; t <= x1 + xst / 1e6; t += xst) {
+        var ticks = [];
+        if (LOG) { for (var e = Math.ceil(Math.log10(x0) - 1e-9); e <= Math.log10(x1) + 1e-9; e++) ticks.push(Math.pow(10, e)); }
+        else { for (var t = Math.ceil(x0 / xst) * xst; t <= x1 + xst / 1e6; t += xst) ticks.push(t); }
+        ticks.forEach(function (t) {
           el("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + PH, class: "plot-grid" }, svg);
-          if (k === panels.length - 1) el("text", { x: sx(t), y: top + PH + 16, class: "plot-tick", "text-anchor": "middle" }, svg).textContent = fmt(+t.toPrecision(6)) + " " + d.x.unit;
-        }
+          var lab = LOG ? (t >= 1e6 ? t / 1e6 + " M" : t >= 1e3 ? t / 1e3 + " k" : t + " ") + d.x.unit : fmt(+t.toPrecision(6)) + " " + d.x.unit;
+          if (k === panels.length - 1) el("text", { x: sx(t), y: top + PH + 16, class: "plot-tick", "text-anchor": "middle" }, svg).textContent = lab;
+        });
         P.list.forEach(function (s, j) {
-          el("text", { x: LBL + 8, y: top + 16 + j * 16, class: "plot-name", fill: s.color }, svg).textContent = s.name + " [" + s.unit + "]";
+          el("text", { x: LBL + 8, y: d.legend === "bottom" ? top + PH - 8 - (P.list.length - 1 - j) * 16 : top + 16 + j * 16, class: "plot-name", fill: s.color }, svg).textContent = s.name + " [" + s.unit + "]";
           var pts = [];
           for (var i = 0; i < n; i++) pts.push((i ? "L" : "M") + sx(xs[i]).toFixed(1) + "," + sy(s.y[i]).toFixed(1));
           el("path", { d: pts.join(""), class: "plot-line", stroke: s.color }, svg);
@@ -199,7 +204,7 @@
       var cur = el("line", { x1: -10, x2: -10, y1: TOP, y2: H - 18, class: "wave-cursor" }, svg);
       var dots = d.series.map(function (s) { return el("circle", { r: 4, cx: -10, cy: -10, fill: s.color }, svg); });
       function show(px) {
-        var x = x0 + (px - LBL) / pw * (x1 - x0);
+        var x = LOG ? Math.pow(10, lx(x0) + (px - LBL) / pw * (lx(x1) - lx(x0))) : x0 + (px - LBL) / pw * (x1 - x0);
         var i = 0, a = 0, b = n - 1;
         while (b - a > 1) { var m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
         i = (x - xs[a] < xs[b] - x) ? a : b;
@@ -1004,6 +1009,52 @@
         root.querySelectorAll("[data-grs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== Rg); });
       }
       root.querySelectorAll("[data-grs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { Rg = +b.dataset.r; paint(); }); });
+      paint();
+    },
+    "opamp-config": function (root) {
+      var cfg = "fol", rf = 10, vin = 0.5, RAIL = 10.5;
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function num(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", dec); }
+      function paint() {
+        var g, vp, vn, vo, sat = false, D = root.dataset, note;
+        if (cfg === "cmp") { vp = vin; vn = 1; vo = vin > 1 ? RAIL : -RAIL; g = null; note = D.comp; }
+        else {
+          g = cfg === "fol" ? 1 : cfg === "non" ? 1 + rf / 10 : -rf / 10;
+          var ideal = g * vin; vo = Math.max(-RAIL, Math.min(RAIL, ideal)); sat = Math.abs(ideal) > RAIL;
+          if (cfg === "inv") { vp = 0; vn = sat ? (vin * rf + vo * 10) / (rf + 10) : 0; }
+          else { vp = vin; vn = sat ? (cfg === "fol" ? vo : vo * 10 / (rf + 10)) : vin; }
+          note = sat ? D.sat : D.rule;
+        }
+        root.querySelectorAll("[data-cfg]").forEach(function (e) { e.style.display = e.dataset.cfg === cfg ? "" : "none"; });
+        root.querySelector("[data-oin]").textContent = num(vin, 2) + " V";
+        root.querySelector("[data-oout]").textContent = num(vo, 2) + " V";
+        root.querySelector("[data-ovp]").textContent = num(vp, 3) + " V";
+        root.querySelector("[data-ovn]").textContent = num(vn, 3) + " V";
+        root.querySelector("[data-ovo]").textContent = num(vo, 2) + " V";
+        root.querySelector("[data-orf]").textContent = "R_F " + rf + " kΩ";
+        root.querySelector("[data-orf2]").textContent = "R_F " + rf + " kΩ";
+        root.querySelector("[data-ogain]").textContent = g === null ? "—" : (cfg === "fol" ? "1" : cfg === "non" ? "1 + " + rf + "/10 = " + num(g, 2) : "−" + rf + "/10 = " + num(g, 2));
+        root.querySelector("[data-onote]").textContent = note;
+        root.querySelector("[data-orfs]").style.visibility = cfg === "non" || cfg === "inv" ? "" : "hidden";
+        root.querySelectorAll("[data-ocfgs] [data-c]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.c !== cfg); });
+        root.querySelectorAll("[data-orfs] [data-r]").forEach(function (b) { b.classList.toggle("secundario", +b.dataset.r !== rf); });
+      }
+      root.querySelectorAll("[data-ocfgs] [data-c]").forEach(function (b) { b.addEventListener("click", function () { cfg = b.dataset.c; paint(); }); });
+      root.querySelectorAll("[data-orfs] [data-r]").forEach(function (b) { b.addEventListener("click", function () { rf = +b.dataset.r; paint(); }); });
+      root.querySelector("[data-ovin]").addEventListener("input", function (e) { vin = +e.target.value; paint(); });
+      paint();
+    },
+    "buffer-fix": function (root) {
+      var mode = "direct";
+      var dec = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "," : ".";
+      function paint() {
+        root.querySelector("[data-bfdirect]").style.display = mode === "direct" ? "" : "none";
+        root.querySelector("[data-bfbuf]").style.display = mode === "buf" ? "" : "none";
+        root.querySelector("[data-bfv]").textContent = (mode === "direct" ? "3.33" : "5.00").replace(".", dec);
+        root.querySelector("[data-bfnote]").textContent = root.dataset[mode];
+        root.querySelectorAll("[data-bfm] [data-m]").forEach(function (b) { b.classList.toggle("secundario", b.dataset.m !== mode); });
+      }
+      root.querySelectorAll("[data-bfm] [data-m]").forEach(function (b) { b.addEventListener("click", function () { mode = b.dataset.m; paint(); }); });
       paint();
     },
     "pushbutton-lamp": function (root) {
