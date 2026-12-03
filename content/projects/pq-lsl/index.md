@@ -2,25 +2,26 @@
 title: "PQ_LSL: post-quantum security for the HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Version 0.7 runs on an AMD Versal FPGA at 250 MHz · protected secret × public polynomial on the board · one-hour soaks passed (1 Dec 2026) · implementation techniques under patent analysis"
+estado: "Version 0.13 runs on an AMD Versal FPGA at 250 MHz · the arithmetic of an ML-KEM-1024 decryption, up to the message, on protected data · on-chip random source for the masks · one-hour soaks passed (3 Dec 2026) · implementation techniques under patent analysis"
 hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM and ML-DSA — Hercoss"
-summary: "The post-quantum arithmetic core of the HERCOSS Exxo A1 security node, built on the NIST standards ML-KEM and ML-DSA. Each secret value is held in four separate lanes with an error-correcting code, so one structure serves two purposes: protecting secrets and tolerating radiation upsets. It now runs on an AMD Versal FPGA at 250 MHz: in a one-hour soak per core, more than 1.7 million damaged lanes were found and rebuilt and not a single wrong value was read back."
+summary: "The post-quantum arithmetic core of the HERCOSS Exxo A1 security node, built on the NIST standards ML-KEM and ML-DSA. Each secret value is held in four separate lanes with an error-correcting code, so one structure serves two purposes: protecting secrets and tolerating radiation upsets. On an AMD Versal FPGA at 250 MHz it now carries the arithmetic of an ML-KEM-1024 decryption from a protected secret all the way to the 256-bit message, and draws its masks from its own on-chip random source. In every completed one-hour soak on the board, not a single wrong value was read back."
 datos:
   - "ML-KEM-1024 · ML-DSA-87 · SLH-DSA"
   - "Runs on AMD Versal FPGA, 250 MHz"
-  - "5.3 M commands, 0 wrong data"
-  - "Constant time: scrub 567 cycles"
-  - "Secret × public polynomial on the board"
+  - "Decryption arithmetic up to the message, on the board"
+  - "256 / 256 message bits matched"
+  - "On-chip random source: 0.87 bit/sample measured"
+  - "No first-order leakage found in simulation"
   - "4 lanes instead of 6 datapaths"
   - "Under patent analysis"
 ---
 
 {{< stats >}}
-{{< stat "250 MHz" "two cores in one bitstream on an AMD Versal FPGA, one for ML-KEM and one for ML-DSA" >}}
-{{< stat "0" "wrong data read back in 5.3 million commands, one hour on each core" >}}
-{{< stat "47,000" "products of a protected secret and a public polynomial per core in one hour (version 0.7), no wrong data read back" >}}
-{{< stat "567" "clock cycles for a scrub, always: clean, repaired or refused, on the board as in simulation" >}}
+{{< stat "256 / 256" "message bits recovered on the board from protected data: the arithmetic of an ML-KEM-1024 decryption, up to the message" >}}
+{{< stat "0" "wrong data read back, in every completed one-hour soak on the board since 30 November" >}}
+{{< stat "0.87" "bit of min-entropy per raw bit from the on-chip random source, measured with the NIST SP 800-90B tool (the design assumes 0.5)" >}}
+{{< stat "4 days" "from the first run on the FPGA to decryption arithmetic and an on-chip random source, each version soaked for an hour on the board" >}}
 {{< /stats >}}
 
 {{< aviso "Under patent analysis" >}}
@@ -29,7 +30,89 @@ analysis and are not described on this page. The diagrams show the idea, never
 the mechanism. Details will follow once that analysis is complete.
 {{< /aviso >}}
 
-## New on 1 December: version 0.7 multiplies a protected secret
+## New on 3 December: from a protected secret to the message
+
+**PQ_LSL now carries the arithmetic of an ML-KEM-1024 decryption from a
+protected secret all the way to the message, on the board.** The secret is never
+assembled: it stays split over four lanes from the first product to the last
+message bit. Faults on the way are caught: a damaged lane is rebuilt, a
+disturbed decoding is detected and repeated.
+
+{{< fig "pq-chain.svg" "On the AMD Versal FPGA at 250 MHz: the arithmetic of an ML-KEM-1024 decryption, up to the message, on protected data. Clock cycles per step, constant." >}}
+
+- **Eight protected polynomials side by side, with sums and products between
+  them** (version 0.10). A product takes 5,516 clock cycles (ML-KEM) and 3,340
+  (ML-DSA), a sum 1,036 and 1,292, **always the same number.**
+- **On the board, the ML-KEM core computed v − sᵀu for a protected secret
+  vector s of four polynomials,** which is the secret part of an ML-KEM-1024
+  decryption before the message is decoded, and matched a long-hand reference.
+- **The first non-linear operation: decoding the message on protected data,**
+  with a built-in consistency check (version 0.11.1). **The 256 message bits it
+  produced, still in protected form, matched the message chosen by the test.**
+- **The message leaves the decoding in two protected forms** (version 0.12): the
+  one used for arithmetic, and the one a hash function needs for the steps that
+  follow.
+- **Each protected share is processed in its own clock cycle** (version
+  0.12.1). A decoding takes 49,164 clock cycles, 0.2 ms at 250 MHz, constant.
+
+**One-hour soak passed:** 2.70 million commands on the ML-KEM core, 75,500
+decodings, 17,100 of them disturbed on purpose, detected by the check and
+repeated; **no wrong data read back.**
+
+This is the arithmetic of the decryption, up to the message, not a complete
+ML-KEM decapsulation: the secret is not yet sampled as the standard prescribes,
+ciphertexts are not compressed, and hashing and re-encryption are not
+implemented.
+
+## New on 3 December: an on-chip random source for the masks
+
+Masking is only as good as its random numbers. **Version 0.13 brings its own
+random source onto the chip,** built from ring oscillators, with the continuous
+health tests of NIST SP 800-90B on every raw bit and a fast generator seeded
+from it. **The cores do not operate while the source is unhealthy.**
+
+{{< fig "pq-trng.svg" "Version 0.13 on the AMD Versal FPGA: on-chip random source with SP 800-90B health tests; 0.87 bit/sample measured with the NIST tool on the FPGA prototype." >}}
+
+- **0.87 bit of min-entropy per raw bit,** measured on the TE0950 with the NIST
+  SP 800-90B entropy assessment tool. The design assumes 0.5.
+- **One-hour soak passed with every mask taken from this source:** 2.70 million
+  commands per core, no health alarm, **no wrong data read back.**
+- **Size (version 0.13, with the random source):** 12,149 LUTs for the ML-KEM
+  core, 13,837 for the ML-DSA core. Timing met at 250 MHz.
+
+Only the health tests follow SP 800-90B. The source has not been validated or
+certified, the measurement was made at one temperature, and it is meant for
+masks, not for keys.
+
+## Leakage tests in simulation
+
+Before any measurement on hardware, the design is checked in simulation: the
+register activity of the whole core is recorded
+for a fixed secret and for random secrets, and compared with a t-test, as
+evaluation labs do with measured traces.
+
+{{< fig "pq-leak.svg" "Fixed-against-random test on the register activity of the design in simulation, 1,000 traces per half. Not a measurement on hardware." >}}
+
+- **Arithmetic (version 0.9):** largest first-order t value 3.68 on the ML-KEM
+  core and 3.91 on the ML-DSA core, below the usual limit of 4.5. The control,
+  with the protection switched off, reaches 9 to 16: the test does find leakage
+  where there is some.
+- **Message decoding (version 0.12.1), with each share processed in its own
+  clock cycle:** largest first-order t value 2.98.
+
+**No first-order leakage found in simulation of register activity; not a
+measurement on hardware.**
+
+## Four days on the board
+
+{{< fig "pq-progress.svg" "Every version from 30 November to 3 December, built at 250 MHz and run on the AMD Versal FPGA with a one-hour soak." >}}
+
+From the first run on the FPGA on 30 November to the decryption arithmetic and
+the on-chip random source on 3 December, **every version shown here was built
+at 250 MHz, run on the board and soaked for an hour,** with every command read back and
+checked against a reference.
+
+## 1 December: version 0.7 multiplies a protected secret
 
 **Version 0.7 adds the multiplication of a protected secret polynomial by a
 public polynomial,** the operation that ML-KEM decapsulation and ML-DSA signing
@@ -50,7 +133,7 @@ damaged lanes found and rebuilt per core, 47,000 products per core, **no wrong
 data read back.** Complete ML-KEM and ML-DSA operations are still not
 implemented.
 
-## New on 30 November: running on the FPGA
+## 30 November: running on the FPGA
 
 **PQ_LSL now runs on hardware.** One bitstream on an AMD Versal VE2302 (Trenz
 TE0950 board) holds two cores, one for the ML-KEM modulus (q = 3329) and one
@@ -96,12 +179,13 @@ A scrub takes **567 clock cycles, the same whether the data is clean, a lane
 is repaired, or the repair is refused.** The transforms also run in a fixed
 number of cycles: ML-KEM forward NTT 11,660 and inverse 14,220; ML-DSA forward
 NTT 13,324 and inverse 15,884. **The figures are identical in simulation and on
-the board.**
+the board.** Since version 0.5, with a stronger check for the ML-KEM modulus,
+the ML-KEM scrub takes 569 cycles, again whatever the data.
 
 ### Build
 
 - **Timing met at 250 MHz:** +0.119 ns setup margin, +0.018 ns hold margin.
-- **Size (version 0.6):** 7,900 LUTs for the ML-KEM core, 16,882 LUTs for the ML-DSA core.
+- **Size (version 0.4):** 7,900 LUTs for the ML-KEM core, 16,882 LUTs for the ML-DSA core.
 - **11 of 11 simulation tests** passed before the build. Earlier, more than
   77,000 test words were compared one by one against a reference model in
   simulation, with every single-lane error located and repaired.
@@ -166,7 +250,7 @@ its own [IP core family](/projects/ip-core-family/). The
 
 ## Where it stands
 
-{{< fig "pq-status.svg" "Every part of PQ_LSL and its state on 1 December 2026." >}}
+{{< fig "pq-status.svg" "Every part of PQ_LSL and its state on 3 December 2026." >}}
 
 ## What is not shown yet
 
@@ -175,12 +259,15 @@ HERCOSS reports what is measured.
 - **The faults were injected by the test program.** This is not a radiation
   test; no beam test has been done.
 - **Resistance to side-channel analysis (power, electromagnetic) is a design
-  goal.** It has not been measured or proven.
-- **The random numbers in this test bitstream come from a simple test
-  generator,** not from a secure source.
-- **The core covers storage, checking, repair and the transform of secret
-  polynomials.** Complete ML-KEM and ML-DSA operations (key generation,
-  encapsulation, signing) are not implemented yet.
+  goal.** No first-order leakage was found in simulation of register activity;
+  nothing has been measured on hardware yet, and nothing is proven.
+- **The random source is a first version:** only its health tests follow SP
+  800-90B, it is neither validated nor certified, it was measured at one
+  temperature, and it supplies masks, not keys.
+- **Complete ML-KEM and ML-DSA operations are not implemented yet.** The core
+  carries the arithmetic of an ML-KEM decryption up to the message; sampling of
+  the secret as the standard prescribes, ciphertext compression, hashing,
+  re-encryption, key generation, encapsulation and signing are still to come.
 - **This is an FPGA prototype.** The A1 chip itself does not exist in silicon.
 - **A first soak run was stopped by the test program after 47 minutes** on an
   event that could not be identified afterwards. Its likely cause was a wrong
@@ -189,12 +276,14 @@ HERCOSS reports what is measured.
 
 ## What comes next
 
-1. **A stronger check for the ML-KEM modulus** and more timing margin.
-2. **Done, 1 December: multiplication of a protected secret by a public
-   polynomial** (version 0.7). Next: the complete ML-KEM decapsulation and
-   ML-DSA signing built on it.
-3. **Protected hashing (Keccak) and a protected random source.**
-4. **Side-channel measurements on the board.**
+1. **The rest of ML-KEM-1024 decapsulation:** sampling, compression, and
+   protected hashing (Keccak) with re-encryption, on top of the protected
+   arithmetic now running on the board.
+2. **ML-DSA signing** on the same protected arithmetic.
+3. **Formal verification of the protection claims** on the synthesized netlist.
+4. **Side-channel measurements on real hardware.**
+5. **Integration into the A1 network on chip** as its security node, with the
+   RV128IMAC cores as its control plane.
 
 ## Intellectual property
 

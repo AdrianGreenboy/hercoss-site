@@ -167,5 +167,5 @@
 - nombre: PQ_LSL
   cat: Seguridad
   estado: validado
-  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. Corre en una FPGA AMD Versal a 250 MHz, núcleos ML-KEM y ML-DSA: una hora de prueba cada uno, más de 1.7 millones de fallos de carril inyectados reconstruidos, 0 datos equivocados; barrido y NTT de tiempo constante. La versión 0.7 multiplica en la placa un secreto protegido por un polinomio público. En análisis de patente."
+  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. Corre en una FPGA AMD Versal a 250 MHz: la versión 0.13 lleva la aritmética de un descifrado ML-KEM-1024 desde un secreto protegido hasta el mensaje (256 de 256 bits coincidieron en la placa) y toma sus máscaras de una fuente aleatoria en el chip con pruebas de salud SP 800-90B (0.87 bit/muestra medidos). Ningún dato equivocado en cada prueba de una hora completada; sin fuga de primer orden en la simulación de la actividad de registros. En análisis de patente."
   a1: Nodo de seguridad
