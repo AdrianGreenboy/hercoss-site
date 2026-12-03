@@ -2,7 +2,7 @@
 title: "PQ_LSL: post-quantum security for the HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Version 0.13 runs on an AMD Versal FPGA at 250 MHz · the arithmetic of an ML-KEM-1024 decryption, up to the message, on protected data · on-chip random source for the masks · one-hour soaks passed (3 Dec 2026) · implementation techniques under patent analysis"
+estado: "Version 0.13.1 runs on an AMD Versal FPGA at 250 MHz · the arithmetic of an ML-KEM-1024 decryption, up to the message, on protected data · on-chip random source for the masks · one-hour soaks passed (3 Dec 2026) · implementation techniques under patent analysis"
 hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM and ML-DSA — Hercoss"
 summary: "The post-quantum arithmetic core of the HERCOSS Exxo A1 security node, built on the NIST standards ML-KEM and ML-DSA. Each secret value is held in four separate lanes with an error-correcting code, so one structure serves two purposes: protecting secrets and tolerating radiation upsets. On an AMD Versal FPGA at 250 MHz it now carries the arithmetic of an ML-KEM-1024 decryption from a protected secret all the way to the 256-bit message, and draws its masks from its own on-chip random source. In every completed one-hour soak on the board, not a single wrong value was read back."
@@ -11,7 +11,7 @@ datos:
   - "Runs on AMD Versal FPGA, 250 MHz"
   - "Decryption arithmetic up to the message, on the board"
   - "256 / 256 message bits matched"
-  - "On-chip random source: 0.87 bit/sample measured"
+  - "On-chip random source: 0.82 – 0.91 bit/sample measured"
   - "No first-order leakage found in simulation"
   - "4 lanes instead of 6 datapaths"
   - "Under patent analysis"
@@ -20,7 +20,7 @@ datos:
 {{< stats >}}
 {{< stat "256 / 256" "message bits recovered on the board from protected data: the arithmetic of an ML-KEM-1024 decryption, up to the message" >}}
 {{< stat "0" "wrong data read back, in every completed one-hour soak on the board since 30 November" >}}
-{{< stat "0.87" "bit of min-entropy per raw bit from the on-chip random source, measured with the NIST SP 800-90B tool (the design assumes 0.5)" >}}
+{{< stat "0.82–0.91" "bit of min-entropy per raw bit from the on-chip random source, measured with the NIST SP 800-90B tool after a cold start and after an hour of load (the design assumes 0.5)" >}}
 {{< stat "4 days" "from the first run on the FPGA to decryption arithmetic and an on-chip random source, each version soaked for an hour on the board" >}}
 {{< /stats >}}
 
@@ -54,10 +54,11 @@ disturbed decoding is detected and repeated.
   follow.
 - **Each protected share is processed in its own clock cycle** (version
   0.12.1). A decoding takes 49,164 clock cycles, 0.2 ms at 250 MHz, constant.
+  Version 0.13.1 gives the decoding more timing margin: +0.157 ns at 250 MHz.
 
-**One-hour soak passed:** 2.70 million commands on the ML-KEM core, 75,500
-decodings, 17,100 of them disturbed on purpose, detected by the check and
-repeated; **no wrong data read back.**
+**One-hour soak passed (version 0.13.1):** 2.73 million commands on the ML-KEM
+core, 76,250 decodings, 17,244 of them disturbed on purpose, detected by the
+check and repeated; **no wrong data read back.**
 
 This is the arithmetic of the decryption, up to the message, not a complete
 ML-KEM decapsulation: the secret is not yet sampled as the standard prescribes,
@@ -71,18 +72,22 @@ random source onto the chip,** built from ring oscillators, with the continuous
 health tests of NIST SP 800-90B on every raw bit and a fast generator seeded
 from it. **The cores do not operate while the source is unhealthy.**
 
-{{< fig "pq-trng.svg" "Version 0.13 on the AMD Versal FPGA: on-chip random source with SP 800-90B health tests; 0.87 bit/sample measured with the NIST tool on the FPGA prototype." >}}
+{{< fig "pq-trng.svg" "Versions 0.13 and 0.13.1 on the AMD Versal FPGA: on-chip random source with SP 800-90B health tests; 0.82 to 0.91 bit/sample measured with the NIST tool on the FPGA prototype, after a cold start and after an hour of load." >}}
 
-- **0.87 bit of min-entropy per raw bit,** measured on the TE0950 with the NIST
-  SP 800-90B entropy assessment tool. The design assumes 0.5.
-- **One-hour soak passed with every mask taken from this source:** 2.70 million
-  commands per core, no health alarm, **no wrong data read back.**
-- **Size (version 0.13, with the random source):** 12,149 LUTs for the ML-KEM
-  core, 13,837 for the ML-DSA core. Timing met at 250 MHz.
+- **0.82 to 0.91 bit of min-entropy per raw bit,** measured on the TE0950 with
+  the NIST SP 800-90B entropy assessment tool: 0.87 after a cold start, and 0.91
+  (ML-KEM core) and 0.82 (ML-DSA core) right after an hour of full load. The
+  design assumes 0.5, so even the lowest value leaves a wide margin.
+- **One-hour soak passed with every mask taken from this source** (version
+  0.13.1): **the source reseeded the generators about 44 million times per core
+  without a single health alarm,** and **no wrong data was read back.**
+- **Size (version 0.13.1, with the random source):** 12,150 LUTs for the ML-KEM
+  core, 13,996 for the ML-DSA core. Timing met at 250 MHz with +0.157 ns setup
+  margin.
 
 Only the health tests follow SP 800-90B. The source has not been validated or
-certified, the measurement was made at one temperature, and it is meant for
-masks, not for keys.
+certified, the temperature during the measurements was neither controlled nor
+measured, and it is meant for masks, not for keys.
 
 ## Leakage tests in simulation
 
@@ -262,8 +267,9 @@ HERCOSS reports what is measured.
   goal.** No first-order leakage was found in simulation of register activity;
   nothing has been measured on hardware yet, and nothing is proven.
 - **The random source is a first version:** only its health tests follow SP
-  800-90B, it is neither validated nor certified, it was measured at one
-  temperature, and it supplies masks, not keys.
+  800-90B, it is neither validated nor certified, the temperature during its
+  measurements was neither controlled nor measured, and it supplies masks, not
+  keys.
 - **Complete ML-KEM and ML-DSA operations are not implemented yet.** The core
   carries the arithmetic of an ML-KEM decryption up to the message; sampling of
   the secret as the standard prescribes, ciphertext compression, hashing,

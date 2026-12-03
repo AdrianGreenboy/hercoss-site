@@ -2,7 +2,7 @@
 title: "PQ_LSL: Post-Quanten-Sicherheit für den HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "Version 0.13 läuft auf einem AMD-Versal-FPGA mit 250 MHz · die Arithmetik einer ML-KEM-1024-Entschlüsselung, bis zur Nachricht, auf geschützten Daten · Zufallsquelle auf dem Chip für die Masken · einstündige Dauertests bestanden (3. Dez. 2026) · Implementierungstechniken in Patentprüfung"
+estado: "Version 0.13.1 läuft auf einem AMD-Versal-FPGA mit 250 MHz · die Arithmetik einer ML-KEM-1024-Entschlüsselung, bis zur Nachricht, auf geschützten Daten · Zufallsquelle auf dem Chip für die Masken · einstündige Dauertests bestanden (3. Dez. 2026) · Implementierungstechniken in Patentprüfung"
 hidecover: true
 seotitle: "PQ_LSL: Post-Quanten-Sicherheitsknoten für Raumfahrthardware, ML-KEM und ML-DSA — Hercoss"
 summary: "Der Post-Quanten-Rechenkern des Sicherheitsknotens des HERCOSS Exxo A1, aufgebaut auf den NIST-Standards ML-KEM und ML-DSA. Jeder geheime Wert liegt in vier getrennten Lanes mit einem fehlerkorrigierenden Code, sodass eine Struktur zwei Zwecken dient: Geheimnisse schützen und Strahlungsstörungen tolerieren. Auf einem AMD-Versal-FPGA mit 250 MHz trägt er jetzt die Arithmetik einer ML-KEM-1024-Entschlüsselung von einem geschützten Geheimnis bis zur 256-Bit-Nachricht und bezieht seine Masken aus einer eigenen Zufallsquelle auf dem Chip. In jedem abgeschlossenen einstündigen Dauertest auf dem Board wurde kein einziger falscher Wert zurückgelesen."
@@ -11,7 +11,7 @@ datos:
   - "Läuft auf AMD-Versal-FPGA, 250 MHz"
   - "Entschlüsselungsarithmetik bis zur Nachricht, auf dem Board"
   - "256 / 256 Nachrichtenbits stimmten"
-  - "Zufallsquelle auf dem Chip: 0,87 Bit/Sample gemessen"
+  - "Zufallsquelle auf dem Chip: 0,82 – 0,91 Bit/Sample gemessen"
   - "Keine Leckage erster Ordnung in der Simulation"
   - "4 Lanes statt 6 Datenpfade"
   - "In Patentprüfung"
@@ -20,7 +20,7 @@ datos:
 {{< stats >}}
 {{< stat "256 / 256" "Nachrichtenbits auf dem Board aus geschützten Daten gewonnen: die Arithmetik einer ML-KEM-1024-Entschlüsselung, bis zur Nachricht" >}}
 {{< stat "0" "falsch zurückgelesene Daten, in jedem abgeschlossenen einstündigen Dauertest auf dem Board seit dem 30. November" >}}
-{{< stat "0,87" "Bit Min-Entropie pro Rohbit aus der Zufallsquelle auf dem Chip, gemessen mit dem NIST-SP-800-90B-Werkzeug (der Entwurf nimmt 0,5 an)" >}}
+{{< stat "0,82–0,91" "Bit Min-Entropie pro Rohbit aus der Zufallsquelle auf dem Chip, gemessen mit dem NIST-SP-800-90B-Werkzeug nach einem Kaltstart und nach einer Stunde Last (der Entwurf nimmt 0,5 an)" >}}
 {{< stat "4 Tage" "vom ersten Lauf auf dem FPGA bis zur Entschlüsselungsarithmetik und einer Zufallsquelle auf dem Chip, jede Version eine Stunde Dauertest auf dem Board" >}}
 {{< /stats >}}
 
@@ -58,10 +58,12 @@ Decodierung erkannt und wiederholt.
   Schritte braucht.
 - **Jeder geschützte Anteil wird in seinem eigenen Takt verarbeitet** (Version
   0.12.1). Eine Decodierung dauert 49.164 Takte, 0,2 ms bei 250 MHz, konstant.
+  Version 0.13.1 gibt der Decodierung mehr Timing-Reserve: +0,157 ns bei
+  250 MHz.
 
-**Einstündiger Dauertest bestanden:** 2,70 Millionen Befehle auf dem
-ML-KEM-Core, 75.500 Decodierungen, davon 17.100 absichtlich gestört, von der
-Prüfung erkannt und wiederholt; **keine falsch zurückgelesenen Daten.**
+**Einstündiger Dauertest bestanden (Version 0.13.1):** 2,73 Millionen Befehle
+auf dem ML-KEM-Core, 76.250 Decodierungen, davon 17.244 absichtlich gestört, von
+der Prüfung erkannt und wiederholt; **keine falsch zurückgelesenen Daten.**
 
 Das ist die Arithmetik der Entschlüsselung, bis zur Nachricht, keine
 vollständige ML-KEM-Entkapselung: Das Geheimnis wird noch nicht so gezogen, wie
@@ -76,19 +78,24 @@ kontinuierlichen Gesundheitstests nach NIST SP 800-90B an jedem Rohbit und einem
 daraus geseedeten schnellen Generator. **Die Cores arbeiten nicht, solange die
 Quelle nicht gesund ist.**
 
-{{< fig "pq-trng.de.svg" "Version 0.13 auf dem AMD-Versal-FPGA: Zufallsquelle auf dem Chip mit Gesundheitstests nach SP 800-90B; 0,87 Bit/Sample mit dem NIST-Werkzeug auf dem FPGA-Prototyp gemessen." >}}
+{{< fig "pq-trng.de.svg" "Versionen 0.13 und 0.13.1 auf dem AMD-Versal-FPGA: Zufallsquelle auf dem Chip mit Gesundheitstests nach SP 800-90B; 0,82 bis 0,91 Bit/Sample mit dem NIST-Werkzeug auf dem FPGA-Prototyp gemessen, nach einem Kaltstart und nach einer Stunde Last." >}}
 
-- **0,87 Bit Min-Entropie pro Rohbit,** gemessen auf dem TE0950 mit dem
-  NIST-SP-800-90B-Werkzeug zur Entropiebewertung. Der Entwurf nimmt 0,5 an.
-- **Einstündiger Dauertest bestanden, jede Maske aus dieser Quelle:** 2,70
-  Millionen Befehle pro Core, kein Gesundheitsalarm, **keine falsch
-  zurückgelesenen Daten.**
-- **Größe (Version 0.13, mit Zufallsquelle):** 12.149 LUTs für den
-  ML-KEM-Core, 13.837 für den ML-DSA-Core. Timing bei 250 MHz erfüllt.
+- **0,82 bis 0,91 Bit Min-Entropie pro Rohbit,** gemessen auf dem TE0950 mit dem
+  NIST-SP-800-90B-Werkzeug zur Entropiebewertung: 0,87 nach einem Kaltstart,
+  sowie 0,91 (ML-KEM-Core) und 0,82 (ML-DSA-Core) direkt nach einer Stunde
+  Volllast. Der Entwurf nimmt 0,5 an, selbst der niedrigste Wert lässt also
+  reichlich Reserve.
+- **Einstündiger Dauertest bestanden, jede Maske aus dieser Quelle** (Version
+  0.13.1): **Die Quelle hat die Generatoren rund 44 Millionen Mal pro Core neu
+  geseedet, ohne einen einzigen Gesundheitsalarm,** und **es wurden keine
+  falschen Daten zurückgelesen.**
+- **Größe (Version 0.13.1, mit Zufallsquelle):** 12.150 LUTs für den
+  ML-KEM-Core, 13.996 für den ML-DSA-Core. Timing bei 250 MHz mit +0,157 ns
+  Setup-Reserve erfüllt.
 
 Nur die Gesundheitstests folgen SP 800-90B. Die Quelle ist weder validiert noch
-zertifiziert, die Messung erfolgte bei einer Temperatur, und sie ist für Masken
-gedacht, nicht für Schlüssel.
+zertifiziert, die Temperatur während der Messungen wurde weder geregelt noch
+gemessen, und sie ist für Masken gedacht, nicht für Schlüssel.
 
 ## Leckagetests in der Simulation
 
@@ -281,8 +288,9 @@ HERCOSS berichtet, was gemessen ist.
   erster Ordnung gefunden; an Hardware ist noch nichts gemessen, und nichts ist
   bewiesen.
 - **Die Zufallsquelle ist eine erste Version:** Nur ihre Gesundheitstests
-  folgen SP 800-90B, sie ist weder validiert noch zertifiziert, wurde bei einer
-  Temperatur gemessen und liefert Masken, keine Schlüssel.
+  folgen SP 800-90B, sie ist weder validiert noch zertifiziert, die Temperatur
+  während ihrer Messungen wurde weder geregelt noch gemessen, und sie liefert
+  Masken, keine Schlüssel.
 - **Vollständige ML-KEM- und ML-DSA-Operationen sind noch nicht
   implementiert.** Der Core trägt die Arithmetik einer ML-KEM-Entschlüsselung bis
   zur Nachricht; das Ziehen des Geheimnisses nach dem Standard, die Kompression

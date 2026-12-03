@@ -2,7 +2,7 @@
 title: "PQ_LSL: seguridad post-cuántica para el HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "La versión 0.13 corre en una FPGA AMD Versal a 250 MHz · la aritmética de un descifrado ML-KEM-1024, hasta el mensaje, sobre datos protegidos · fuente aleatoria en el chip para las máscaras · pruebas de una hora superadas (3 dic 2026) · técnicas de implementación en análisis de patente"
+estado: "La versión 0.13.1 corre en una FPGA AMD Versal a 250 MHz · la aritmética de un descifrado ML-KEM-1024, hasta el mensaje, sobre datos protegidos · fuente aleatoria en el chip para las máscaras · pruebas de una hora superadas (3 dic 2026) · técnicas de implementación en análisis de patente"
 hidecover: true
 seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM y ML-DSA — Hercoss"
 summary: "El núcleo aritmético post-cuántico del nodo de seguridad del HERCOSS Exxo A1, construido sobre los estándares del NIST ML-KEM y ML-DSA. Cada valor secreto se guarda en cuatro carriles separados con un código corrector de errores, así que una sola estructura sirve para dos cosas: proteger los secretos y tolerar las perturbaciones por radiación. En una FPGA AMD Versal a 250 MHz ya lleva la aritmética de un descifrado ML-KEM-1024 desde un secreto protegido hasta el mensaje de 256 bits, y toma sus máscaras de su propia fuente aleatoria en el chip. En cada prueba de una hora completada en la placa no se leyó ni un solo valor equivocado."
@@ -11,7 +11,7 @@ datos:
   - "Corre en FPGA AMD Versal, 250 MHz"
   - "Aritmética del descifrado hasta el mensaje, en la placa"
   - "256 / 256 bits del mensaje coincidieron"
-  - "Fuente aleatoria en el chip: 0.87 bit/muestra medidos"
+  - "Fuente aleatoria en el chip: 0.82 – 0.91 bit/muestra medidos"
   - "Sin fuga de primer orden en simulación"
   - "4 carriles en lugar de 6 rutas de datos"
   - "En análisis de patente"
@@ -20,7 +20,7 @@ datos:
 {{< stats >}}
 {{< stat "256 / 256" "bits del mensaje recuperados en la placa a partir de datos protegidos: la aritmética de un descifrado ML-KEM-1024, hasta el mensaje" >}}
 {{< stat "0" "datos equivocados leídos, en cada prueba de una hora completada en la placa desde el 30 de noviembre" >}}
-{{< stat "0.87" "bit de min-entropía por bit en bruto de la fuente aleatoria en el chip, medido con la herramienta NIST SP 800-90B (el diseño supone 0.5)" >}}
+{{< stat "0.82–0.91" "bit de min-entropía por bit en bruto de la fuente aleatoria en el chip, medido con la herramienta NIST SP 800-90B tras un arranque en frío y tras una hora de carga (el diseño supone 0.5)" >}}
 {{< stat "4 días" "desde la primera corrida en la FPGA hasta la aritmética del descifrado y una fuente aleatoria en el chip, cada versión con su prueba de una hora en la placa" >}}
 {{< /stats >}}
 
@@ -56,11 +56,13 @@ una decodificación perturbada se detecta y se repite.
   para los pasos siguientes.
 - **Cada parte protegida se procesa en su propio ciclo de reloj** (versión
   0.12.1). Una decodificación toma 49,164 ciclos de reloj, 0.2 ms a 250 MHz,
-  constantes.
+  constantes. La versión 0.13.1 le da más margen de timing a la decodificación:
+  +0.157 ns a 250 MHz.
 
-**Prueba de una hora superada:** 2.70 millones de comandos en el núcleo de
-ML-KEM, 75,500 decodificaciones, 17,100 de ellas perturbadas a propósito,
-detectadas por la revisión y repetidas; **ningún dato equivocado leído.**
+**Prueba de una hora superada (versión 0.13.1):** 2.73 millones de comandos en
+el núcleo de ML-KEM, 76,250 decodificaciones, 17,244 de ellas perturbadas a
+propósito, detectadas por la revisión y repetidas; **ningún dato equivocado
+leído.**
 
 Esto es la aritmética del descifrado, hasta el mensaje, no un desencapsulado
 ML-KEM completo: el secreto aún no se muestrea como indica el estándar, los
@@ -75,19 +77,24 @@ anillo, con las pruebas de salud continuas de NIST SP 800-90B en cada bit en
 bruto y un generador rápido sembrado por ella. **Los núcleos no operan mientras
 la fuente no esté sana.**
 
-{{< fig "pq-trng.es.svg" "Versión 0.13 en la FPGA AMD Versal: fuente aleatoria en el chip con pruebas de salud SP 800-90B; 0.87 bit/muestra medidos con la herramienta del NIST en el prototipo FPGA." >}}
+{{< fig "pq-trng.es.svg" "Versiones 0.13 y 0.13.1 en la FPGA AMD Versal: fuente aleatoria en el chip con pruebas de salud SP 800-90B; 0.82 a 0.91 bit/muestra medidos con la herramienta del NIST en el prototipo FPGA, tras un arranque en frío y tras una hora de carga." >}}
 
-- **0.87 bit de min-entropía por bit en bruto,** medido en la TE0950 con la
-  herramienta de evaluación de entropía NIST SP 800-90B. El diseño supone 0.5.
-- **Prueba de una hora superada con cada máscara tomada de esta fuente:** 2.70
-  millones de comandos por núcleo, ninguna alarma de salud, **ningún dato
-  equivocado leído.**
-- **Tamaño (versión 0.13, con la fuente aleatoria):** 12,149 LUT el núcleo de
-  ML-KEM, 13,837 el de ML-DSA. Timing cumplido a 250 MHz.
+- **0.82 a 0.91 bit de min-entropía por bit en bruto,** medido en la TE0950 con
+  la herramienta de evaluación de entropía NIST SP 800-90B: 0.87 tras un
+  arranque en frío, y 0.91 (núcleo de ML-KEM) y 0.82 (núcleo de ML-DSA) justo
+  después de una hora a plena carga. El diseño supone 0.5, así que incluso el
+  valor más bajo deja un margen amplio.
+- **Prueba de una hora superada con cada máscara tomada de esta fuente**
+  (versión 0.13.1): **la fuente resembró los generadores unas 44 millones de
+  veces por núcleo sin una sola alarma de salud,** y **no se leyó ningún dato
+  equivocado.**
+- **Tamaño (versión 0.13.1, con la fuente aleatoria):** 12,150 LUT el núcleo de
+  ML-KEM, 13,996 el de ML-DSA. Timing cumplido a 250 MHz con +0.157 ns de margen
+  de setup.
 
 Solo las pruebas de salud siguen SP 800-90B. La fuente no está validada ni
-certificada, la medición se hizo a una sola temperatura, y está pensada para
-máscaras, no para claves.
+certificada, la temperatura durante las mediciones no se controló ni se midió,
+y está pensada para máscaras, no para claves.
 
 ## Pruebas de fuga en simulación
 
@@ -278,8 +285,8 @@ HERCOSS reporta lo que se mide.
   orden en la simulación de la actividad de registros; aún no se ha medido nada
   en hardware, y nada está demostrado.
 - **La fuente aleatoria es una primera versión:** solo sus pruebas de salud
-  siguen SP 800-90B, no está validada ni certificada, se midió a una sola
-  temperatura y suministra máscaras, no claves.
+  siguen SP 800-90B, no está validada ni certificada, la temperatura durante sus
+  mediciones no se controló ni se midió, y suministra máscaras, no claves.
 - **Las operaciones completas de ML-KEM y ML-DSA aún no están implementadas.**
   El núcleo lleva la aritmética de un descifrado ML-KEM hasta el mensaje; faltan
   el muestreo del secreto como indica el estándar, la compresión del texto
