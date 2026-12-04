@@ -237,7 +237,7 @@ is in design, and what is still pending.
 | Network IP | 25G and 40G Ethernet MAC/PCS against a commercial NIC, 1-hour soak with zero errors; 103 Gb/s SerDes link | Validated on FPGA |
 | NPU | INT8 CNN inference: 0.333 ms per image, ~3,000 inferences/s | Validated on FPGA |
 | AOCS accelerator | Model-predictive attitude control in hardware, 70 × 70 float32, bit-identical to simulation | Validated on FPGA |
-| PCIe controller, whole stack (PCIE_G5) | Silicon: x4 at 16 GT/s, physical, data link and transaction layers, configuration space enumerated over its own link, MSI interrupts; 94 billion words read back and checked, 0 wrong, BER < 7.8 × 10⁻¹⁴; self-healing configuration. Simulation: Gen1 to Gen5 speed negotiation and equalization | Whole stack on FPGA (x4, Gen4 rate, loopback); Gen5 by design |
+| PCIe controller (PCIE_G5) | Silicon, 4 × 16 Gb/s: a working PCIe function, found and configured by a host over the real link; 98.5 billion words checked in ten minutes, 0 wrong; 1,508,975 MSI interrupts, 0 wrong; six reliability functions measured on silicon. Simulation: Gen1 to Gen5 speed negotiation and equalization | Working PCIe function on FPGA (4 lanes, Gen4 speed, internal loopback); Gen5 and 16 lanes in simulation and timing |
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |
@@ -272,7 +272,7 @@ An honest list of what has to happen before the A1 is a chip:
   silicon; connection to real transceivers is next.
 - **AI Engine and DSP cores:** architecture defined, RTL pending; the NPU
   and the AOCS accelerator are already validated as building blocks.
-- **PCIe controller ([PCIE_G5](/projects/pcie-g5/)):** started on 27 November 2026. Eight days later the whole stack runs on silicon: x4 at 16 GT/s per lane, physical, data link and transaction layers, enumerated over its own link with MSI interrupts, 94 billion words checked with zero errors. Next: Gen5 rate, x8 and x16 links, operation against a real host PC and formal PCI-SIG compliance checking.
+- **PCIe controller ([PCIE_G5](/projects/pcie-g5/)):** started on 27 November 2026. Eight days later it runs on silicon as a working PCI Express function at 4 × 16 Gb/s: found and configured by a host over the real link, 98.5 billion words checked in ten minutes with zero wrong, and six reliability functions measured on the board. Designed for PCI Express Gen1 to Gen5; compatibility testing against commercial devices is a later milestone.
 - **Remaining peripherals:** MIPI controller in development.
 - **Scale the FPGA fabric** from the 130 nm test-chip tile to 500,000 LUTs.
 - **Chip implementation flow:** memory macros, test logic (DFT), timing and

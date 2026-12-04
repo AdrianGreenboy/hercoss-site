@@ -1,119 +1,278 @@
 ---
-title: "PCIE_G5: PCIe Gen4/Gen5 for space, a link that repairs itself"
+title: "PCIE_G5: PCIe Gen5 for space, a link that repairs itself, a device that heals itself"
 layout: article
 weight: 8
-estado: "Complete PCIe stack on silicon · x4 at 16 GT/s (Gen4 rate) · enumerates itself over its own link, MSI interrupts · 94 billion words, 0 errors · 627 MB/s checked (4 Dec 2026)"
+estado: "In development — complete PCIe function on silicon at 4 × 16 Gb/s: 98.5 billion words checked, 0 wrong (4 Dec 2026)"
 hidecover: true
-seotitle: "PCIE_G5: European PCI Express Gen4/Gen5 controller IP for space — Hercoss"
-summary: "Hercoss's own PCI Express controller for the HERCOSS Exxo A1, written from scratch in VHDL-2008 without vendor PCIe hard blocks or licensed IP. Eight days after the first line of code, the whole stack runs on real silicon: a x4 link at 16 GT/s per lane, reliable delivery with retries, reads, writes and completions, a configuration space that is enumerated over the link like an operating system would, and MSI interrupts. 94 billion data words written, read back and checked with zero errors, and a configuration that repairs itself every clock cycle."
+seotitle: "PCIE_G5: European PCI Express Gen1–Gen5 controller IP for space — Hercoss"
+summary: "Hercoss's own PCI Express controller for the HERCOSS Exxo A1, written from scratch in VHDL-2008: all five rates from 2.5 to 32 GT/s, 1 to 16 lanes, COTS and radiation-hardened from one source. Eight days after the first line of code, the whole stack runs on real silicon as a working PCI Express function: a host finds it, configures it, walks its capability list, writes and reads its memory and takes its interrupts. In ten minutes it checked 98.5 billion data words without one wrong, with six reliability functions that standard PCIe does not have, every one measured on the board."
 datos:
-  - "Gen4 on silicon · Gen5 (32 GT/s) designed"
-  - "Whole stack: physical, data link, transaction, configuration"
-  - "Silicon: x4 at 16 GT/s, 94 bn words, 0 errors"
-  - "BER < 7.8 × 10⁻¹⁴ on all four lanes"
-  - "Enumerated over its own link · MSI"
-  - "Self-healing configuration, on silicon"
-  - "~200 simulation runs per release"
-  - "No licensed IP, no vendor PCIe block"
+  - "Designed for PCIe Gen1 to Gen5 · 2.5 to 32 GT/s"
+  - "1 to 16 lanes · COTS and rad-hard"
+  - "Working PCIe function on silicon, 4 × 16 Gb/s"
+  - "98.5 billion words checked, 0 wrong"
+  - "1,508,975 MSI interrupts, 0 wrong"
+  - "6 reliability functions, measured on silicon"
+  - "206 / 206 simulation runs pass"
+  - "8 days from first line to working device"
 ---
 
 {{< stats >}}
-{{< stat "94 bn" "data words written, read back and checked over the real link in 10 minutes: zero wrong, no retries, no timeouts" >}}
-{{< stat "< 10⁻¹³" "bit error rate on all four lanes at 16 GT/s per lane: below 7.8 × 10⁻¹⁴" >}}
-{{< stat "627 MB/s" "of checked, read-back traffic, 2.4× the previous release" >}}
-{{< stat "8 days" "from the first line of code to a PCIe device that enumerates itself over the real link, with interrupts" >}}
+{{< stat "8 days" "from the first line of code to a working PCI Express function on real silicon" >}}
+{{< stat "98.5 bn" "32-bit words written, read back and checked in ten minutes: zero wrong" >}}
+{{< stat "1,508,975" "MSI interrupts sent and checked in the same ten minutes: zero wrong" >}}
+{{< stat "6" "reliability functions that standard PCIe does not have, every one measured on the board" >}}
 {{< /stats >}}
 
-{{< aviso "Patent process in progress" >}}
-The reliability functions of PCIE_G5 are part of a patent process in progress.
-This page says what they do and what was measured, never how they work.
+{{< aviso "Patent analysis in progress" >}}
+The reliability functions of PCIE_G5 are under patent analysis. This page says
+what they do and what was measured, never how they work.
 {{< /aviso >}}
 
-## New on 4 December: a complete PCIe device, on silicon
+## New on 4 December: a working PCI Express function
 
-**PCIE_G5 is no longer only a physical layer. The whole stack now runs on real
-silicon:** link training and lane alignment, a data link layer that delivers
-reliably with retries, a transaction layer with reads, writes, completions and
-flow control, and a configuration space that a host operating system
-enumerates. All of it is written from scratch, **without vendor PCIe hard
-blocks or licensed IP**, and every release passes a regression of about 200
-simulation runs before it goes to the board.
+**Eight days after the first line of code, the whole PCIE_G5 stack runs on the
+board as a working PCI Express function.**
 
-### It finds itself, as an operating system would
+- **A host side found it, configured it and walked its capability list.**
+- **It wrote and read its memory and took its interrupts.**
+- **In ten minutes it checked 98.5 billion data words without one wrong.**
 
-{{< fig "pcie-enum.svg" "Version 0.3.7.5 on the AMD Versal FPGA: the core's requester enumerates the core's own completer over the real x4 link at 16 GT/s per lane." >}}
+Along the way the core gained reliability functions that standard PCIe does
+not have: **configuration registers that heal their own bit flips, a device
+that is set up again by itself when its configuration is lost, flow-control
+counters that a lost bit cannot freeze, and completions that never wait for
+credits.**
 
-One function talks to itself over the real link. **The core's requester
-enumerates the core's own completer, step by step, as an operating system
-would:** it reads the device IDs, sizes and places its memory window, walks its
-capability list (power management, MSI interrupts, the PCI Express capability)
-and checks the link speed and width the device reports. Then the traffic
-starts.
+{{< fig "pcie-enum.svg" "On silicon, 4 December 2026: a test host inside the FPGA finds, configures and uses the PCIE_G5 function over the real x4 link, as a computer's driver would." >}}
 
-### Ten minutes, 94 billion words, zero wrong
+A test host inside the FPGA does what a computer's driver does: **it finds the
+device, sizes and places its memory window, walks the capability list (power
+management, MSI, PCI Express), checks the reported link speed and width (x4,
+16 GT/s) against the real link, programs the MSI interrupt, and then writes and
+reads the device's memory without end, checking every word.**
 
-{{< fig "pcie-endure.svg" "The endurance run on silicon: continuous writes and reads over the x4 link at 16 GT/s per lane, every word read back and checked." >}}
+## From first line to working device in eight days
 
-- **94 billion data words written, read back and checked: zero wrong.** No
-  retries, no timeouts.
-- **Bit error rate below 7.8 × 10⁻¹⁴ on all four lanes.**
-- **MSI interrupts proven end to end:** about 12,000 interrupt round trips with
-  zero errors, while the data traffic kept running.
-- **x4 link at 16 GT/s per lane (Gen4 rate),** trained by the core and stable.
+{{< fig "pcie-timeline.svg" "Every step measured on the board, from the physical layer on 27 November to a working PCI Express function on 4 December." >}}
 
-### 2.4× faster, found by the chip itself
+Every step on this timeline was **measured on real silicon,** on the same
+board, before the next one started. **Eight days from the first line of code
+to a working PCI Express device, with six reliability functions that standard
+PCIe does not have.**
 
-{{< fig "pcie-thru.svg" "Throughput of checked, read-back traffic on silicon: 627 MB/s, 2.4× the previous release." >}}
+## Built for upsets
 
-**627 MB/s of checked, read-back traffic, 2.4× the previous release.** The gain
-was found with the core's own hardware counters, which show where the data
-path waits. **The next release targets the next bottleneck, which those
-counters have already identified,** and measures the real ceiling of the x4
-link.
+In space, a particle hit can flip a bit anywhere: on the line, in a buffer, in
+a counter, in a configuration register. A standard PCIe device covers the line
+well. For the rest it relies on software noticing a timeout or a vanished
+device and resetting it, which takes milliseconds to seconds. **PCIE_G5 is
+designed so that each of these upsets is repaired or contained inside the core,
+usually within a few clocks, and the link keeps running.**
 
-## Built to survive
+{{< fig "pcie-survive.svg" "Six reliability functions, each with its result on silicon. Patent analysis in progress." >}}
 
-Most PCIe controllers assume the silicon never flips a bit. **PCIE_G5 is built
-for chips that must keep working in space and in harsh environments.** The core
-can deliberately inject the faults it is designed to survive, and then proves
-on real hardware that each one is detected and handled exactly once, every
-run.
+1. **Configuration that heals itself.** Everything software writes into the
+   device's configuration, its address on the bus, its command bits, its
+   interrupt settings and its error status, is protected and checked
+   continuously. **One flipped bit is corrected in the next clock and never
+   becomes visible outside.** With two flipped bits the device does not answer
+   at a wrong address: it goes to a safe state that software recognises.
+   *On silicon: 2 of 2 injected single upsets healed; a double upset put the
+   device in its safe state.* Patent analysis in progress.
+2. **A device that is set up again without a reboot.** When the configuration
+   could not be healed, the test host saw "unsupported request", let the
+   requests in flight finish, enumerated the device again and resumed traffic.
+   *On silicon: traffic came back with 0 wrong words (52.4 million words
+   checked after the event in one run).* This is what a well-written driver
+   should do; **Hercoss makes the device side of it safe: the device is never
+   found at a wrong address.** Patent analysis in progress.
+3. **A completer that answers for a hung application.** Normally a read that
+   the application behind the port never answers becomes a timeout at the far
+   end after tens of milliseconds, and then a matter for software. **PCIE_G5
+   answers it itself with a clean error after a set time and discards the late
+   data.** *On silicon: exactly one error completion sent and seen per injected
+   hang.* Patent analysis in progress.
+4. **Poison instead of silence.** When the device's own memory detects a bad
+   byte while answering a read, the answer is sent marked "poisoned", so the
+   receiver knows the data is bad. **Wrong data is never delivered as good.**
+   *On silicon: 1 injected memory error, 1 poisoned answer, sent and
+   recognised.* Patent analysis in progress.
+5. **Flow-control counters that repair themselves.** The counters are checked
+   against each other while the link runs, and now the check also repairs them.
+   *On silicon, with the worst-case bit upset in a counter:* **with the repair,
+   one check failed, one repair was made and traffic went on; without it, that
+   class of traffic stopped for good and nothing in the standard reported it.**
+   In 600 seconds of full traffic, 214,575 checks passed. Patent analysis in
+   progress.
+6. **Completions that never wait.** Before it sends a read request, the
+   requester makes sure the answer will have room, so the answers never have to
+   wait for permission from the other end and can never be left without room.
+   *On silicon:* **the clocks in which answers waited for credits fell from
+   219 million to 43,092 in the same test.** Throughput went up, and in ten
+   minutes not one answer was lost, dropped or late. Patent analysis in
+   progress.
 
-{{< fig "pcie-survive.svg" "Faults the core injects into itself on silicon, and the outcome of each." >}}
+Each reliability function was also checked the other way round: **the tests
+were run against a deliberately broken copy of the function and had to fail.**
+And **a deadlock found in simulation never reached silicon.**
 
-- **Self-healing configuration.** Everything the operating system programs into
-  the device, the address window, the enables, the interrupt settings, is
-  checked and corrected every clock cycle. **A single radiation upset is gone in
-  the next clock and never visible outside.** A double upset puts the device
-  into a defined safe state; the driver side re-enumerates it automatically and
-  carries on. **On the board: an injected double upset, automatic recovery, zero
-  corrupted data.**
-- **A watchdog that answers for a stuck application.** If the logic behind the
-  PCIe link hangs, the host gets a clean, standard error at once instead of a
-  long timeout.
-- **Poison instead of silence.** Data that cannot be trusted is marked as such,
-  never delivered as if it were good.
-- **Self-checking flow control.** The credit bookkeeping between the two ends of
-  the link is audited in operation and repaired if an upset corrupts it.
-- **A deadlock caught before it reached hardware.** A rare protocol-level
-  deadlock was found by the verification environment and removed from the
-  design before it could appear on the board.
+## Ten minutes, 98.5 billion words, zero wrong
 
-## Eight days, from the first line to an enumerated device
+{{< fig "pcie-endure.svg" "The ten-minute run of the full PCIe function on silicon: Trenz TE0950 board, AMD Versal xcve2302, four lanes at 16.0000 Gb/s, transceivers in internal loopback." >}}
 
-{{< fig "pcie-timeline.svg" "From the first line of code on 27 November to a device that enumerates itself on 4 December. Every step on silicon, except the Gen1-to-Gen5 speed negotiation, which is in simulation." >}}
+Board: Trenz TE0950 with an AMD Versal xcve2302. Four lanes at 16.0000 Gb/s,
+the transceivers in internal loopback, so the core talks to itself. **All
+figures on silicon:**
 
-Each version goes **simulation → synthesis → board → published result.** That
-is how PCIE_G5 went from a link that trained itself on 27 November to a
-complete PCIe device on 4 December: **weeks, not years.**
+- **98,505,917,612 words of 32 bits written, read back and checked: 0 wrong.**
+- 5,985,123,457 writes and 1,505,334,326 reads, **every read answered right.**
+- **1,508,975 MSI interrupts sent and checked, 0 wrong.**
+- No error answer, no timeout, no answer lost.
+- 214,575 flow-control counter checks passed.
+- **Bit error rate below 7.81 × 10⁻¹⁴** (95 % confidence).
 
-## 30 November: it holds, and it scales to 16 lanes
+**Self-test with injected faults, each seen exactly once:** 1 bad memory byte →
+1 poisoned answer; 1 hung read → 1 clean error answer from the watchdog;
+2 single configuration upsets → 2 healed; 1 double configuration upset → safe
+state → the host set the device up again → traffic on with 0 wrong words.
 
-**Day four of PCIE_G5 brought two results that matter more than a new
-feature: the silicon figures hold for today's code, and the complete physical
-layer closes FPGA timing at the full 16-lane width.**
+## Throughput, and the next limit
 
-### Same board, same tests, three days later: still zero errors
+{{< fig "pcie-thru.svg" "Data written, read back and checked by the test host on silicon, 4 December 2026. A test-design figure, not the link rate: see the text." >}}
+
+**Full PCIe function on silicon, every word checked; throughput 2.5× in one
+day, next limit measured and being removed.** The data written, read back and
+checked by the test host went from **262 MB/s** in the first version on
+4 December to **624 MB/s** the same day and **656.6 MB/s** in the latest one.
+
+This is **not the link rate of the core.** The figure counts each word once,
+although it crosses the link twice (written, then read back), and every word is
+also checked. The test design is built at Gen4 speed and four lanes with
+deliberately small buffers. **On the same board the link itself carried
+55.4 Gb/s of checked payload.**
+
+**The board also told us what limits the rate.** The send path is busy in 36 %
+of the clock cycles; the rest of the time requests wait for buffer room at the
+other end. The next step measures how much buffer buys how much rate, on
+silicon. **For a chip that is an area decision, and Hercoss makes it from
+measurements.**
+
+## Why we build our own
+
+**PCIe is how a chip talks to storage, accelerators, network cards and other
+processors.** A Gen5 x16 port carries about **504 Gb/s of payload in each
+direction.**
+
+- **No licence fee per chip.** Every Exxo A1 carries three of these ports
+  without paying for them again.
+- **Full control of the radiation-hardened version.** A bought controller is a
+  black box; ours can be hardened where space needs it.
+- **A European source** for a block that is normally bought from a handful of
+  IP vendors.
+- **The pace is itself evidence:** eight days from the first line to a full
+  PCIe function on silicon, with every step measured on the board.
+
+## What it is
+
+**PCIE_G5 is Hercoss's own PCI Express controller core** for the
+[HERCOSS Exxo A1](/projects/hercoss-exxo-a1/) FPGA SoC, written from scratch in
+VHDL-2008. One core covers **all five rates, from 2.5 GT/s (Gen1) to 32 GT/s
+(Gen5), on 1 to 16 lanes**, and it is being built in two versions from the same
+source: a commercial (COTS) one and a radiation-hardened one for space. The
+Exxo A1 plan has **three PCIe Gen5 x16 ports.**
+
+Development started on 27 November 2026. **On day one the physical layer ran
+error-free for an hour on real transceivers. By day five the data link layer
+was complete on silicon. On day eight the whole stack ran on the board as a
+working PCI Express function.** The climb from 2.5 GT/s to 32 GT/s, with speed
+negotiation and equalization, is proven in simulation.
+
+{{< fig "pcie-a1.svg" "Where PCIE_G5 sits in the HERCOSS Exxo A1: three Gen5 x16 ports between the chip's 512-bit network and the outside world. Plan." >}}
+
+## Earlier silicon and the physical-layer innovations
+
+All of this still holds for the current code.
+
+- **Physical layer, 27 and 30 November:** two one-hour runs, about 390 billion
+  words each, zero errors, bit error rate below 1.3 × 10⁻¹⁴.
+- **Data link layer:** 170,227,843,570 packets in one hour, none lost, repeated
+  or out of order.
+- **Flow control:** 41,770,552,938 packets in one hour.
+- **Transaction layer with real headers, 3 December:** 9,267,403,958 packets in
+  600 s, all in order. With the end-to-end checksum: 9,232,883,646 packets,
+  none wrong. One deliberately damaged packet: exactly 1 flagged.
+
+### What is new in the physical and data link layers
+
+7. **Zero words lost on a single-lane upset.** Between two PCIE_G5 ports the
+   link can spend one lane's capacity on redundancy. Damage on one lane is then
+   repaired at the receiver: nothing is sent again and the link does not
+   retrain. *On silicon, 21 runs each: a descrambler upset that otherwise
+   damages about 600 words, 0 bad and 0 lost words; one flipped bit, 0 bad and
+   0 lost words.* The cost, also measured: payload at four lanes falls from
+   55.4 to 41.5 Gb/s. This is a Hercoss mode between Hercoss ports, outside the
+   standard. Patent analysis in progress.
+8. **Two layers of protection, measured against each other.** The standard's
+   retransmission works on silicon. With the Hercoss repair below it, the same
+   faults cause no retransmission at all. Patent analysis in progress.
+9. **A lane that repairs itself.** Two kinds of receiver upset that normally
+   force the whole link to retrain are repaired by the lane itself. *On
+   silicon: about 4 and 7 µs of outage on that lane only, and the link never
+   left data mode.* Patent analysis in progress.
+10. **A link that survives a dead lane.** One of four lanes switched off under
+    traffic: the link came back on two lanes after 25 ms without restarting
+    link training. *On silicon.* Patent analysis in progress.
+11. **One clock from 2.5 to 32 GT/s; equalization that fits any transceiver;
+    lanes that fall back into line by themselves.** *In simulation.* Patent
+    analysis in progress.
+12. **COTS and radiation-hardened from one source.** The hardening functions
+    are switches in the same code, not a second design.
+
+*Planned, not written yet:* retiring a damaged lane without any interruption,
+per-lane health monitoring, and reads that the core repeats by itself when an
+answer is lost.
+
+{{< fig "pcie-upset.svg" "The intention, side by side. Left: a standard link stops on every lane. Right: PCIE_G5 repairs the hit lane locally while the others keep going, as measured on silicon. Concept, not to scale." >}}
+
+### First silicon, 27 November: one hour, zero errors
+
+On 27 November 2026, the day development started, PCIE_G5 ran on a Trenz
+TE0950 board with an AMD Versal device: **four lanes at 16.0000 Gb/s each
+(measured)**, the transceivers in internal loopback. All figures in this
+section are **on silicon.**
+
+{{< fig "pcie-hour.svg" "The one-hour run of the bare datapath: 389,812,475,855 test words sent and the same number received correct, on all four lanes." >}}
+
+- **One-hour run on the link the core trained itself:** 389,812,506,472 test
+  words sent and the same number received correct. **Zero errors of any kind on
+  any lane, zero link recoveries.** 2.3 × 10¹⁴ bits on the line: a **bit error
+  rate below 1.3 × 10⁻¹⁴** (95 % confidence). Payload checked at 55.4 Gb/s.
+- An earlier one-hour run of the bare datapath the same day: 389,812,475,855
+  words, same result.
+- **Repeated on 30 November with the current code:** a second one-hour run,
+  389,812,477,510 words, zero errors, zero link recoveries.
+
+#### Then we hit it on purpose
+
+{{< fig "pcie-inject.svg" "Faults injected on silicon while the link carried data. In every injection only the affected lane reported anything; the other three stayed at zero." >}}
+
+| Fault injected on silicon | Result |
+|---|---|
+| One flipped bit | Detected, attributed to the right lane, link stays up |
+| Upset in a receiver's descrambler state | **Repaired by the receiver itself**; 438 words affected (about 4 µs); the link never left data mode |
+| Bit slip in one lane's clock recovery | **Repaired by the receiver itself**; 724 words lost (about 7 µs); the link never left data mode |
+| Retrain under traffic | 54 million words, none bad or lost |
+
+{{< fig "pcie-train.svg" "A lane switched off under a running link: the link comes back on two lanes after 25 ms with one recovery, then returns to four lanes when the lane is switched on again. Which lane is drawn as switched off is illustrative." >}}
+
+- **One lane switched off under a running link:** back on two lanes after
+  25 ms, one recovery, no restart of link training. Traffic on two lanes: zero
+  errors at 27.7 Gb/s.
+- **Lane switched on again** and link restarted: four lanes, zero errors at
+  55.4 Gb/s.
+
+### 30 November: same board, same tests, three days later
 
 The silicon tests of the first day were run again on 30 November with the code
 as it stands after three days, including two blocks of the receive path
@@ -141,108 +300,7 @@ FPGA timing at 16 lanes at 250 MHz with no failing path.** Gen5 needs about 246 
 The first 16-lane run reached 181 MHz with 13,456 failing paths; **three rounds
 of work on 29 and 30 November brought it to zero.**
 
-## What it is
-
-**PCIE_G5 is Hercoss's own PCI Express controller core** for the
-[HERCOSS Exxo A1](/projects/hercoss-exxo-a1/) FPGA SoC, written from scratch in
-VHDL-2008. One core covers **all five rates, from 2.5 GT/s (Gen1) to 32 GT/s
-(Gen5), on 1 to 16 lanes**, and it is being built in two versions from the same
-source: a commercial (COTS) one and a radiation-hardened one for space. The
-Exxo A1 plan has **three PCIe Gen5 x16 ports.**
-
-Development started on 27 November 2026. **On the first day the physical layer
-ran on real transceivers:** four lanes at 16 Gb/s each on an AMD Versal board,
-link trained by the core itself, one hour with zero errors. **Two days in, the
-complete physical layer exists:** the link starts at 2.5 GT/s, negotiates width
-and speed, equalizes and climbs to the highest rate both sides support, up to
-32 GT/s. That climb is proven in simulation.
-
-{{< fig "pcie-a1.svg" "Where PCIE_G5 sits in the HERCOSS Exxo A1: three Gen5 x16 ports between the chip's 512-bit network and the outside world. Plan." >}}
-
-## Why we build our own
-
-**PCIe is how a chip talks to the rest of the computer:** storage,
-accelerators, network cards and other processors. A Gen5 x16 port carries
-about **504 Gb/s of payload in each direction.**
-
-- **No licence fee per chip.** Every Exxo A1 carries three of these ports
-  without paying for them again.
-- **Full control of the radiation-hardened version.** A bought controller is a
-  black box; ours can be hardened where space needs it.
-- **A European source** for a block that is normally bought from a handful of
-  IP vendors.
-- **Built for space.** A particle hit can knock a high-speed link out of step. A
-  standard link then stops and retrains, which takes milliseconds. PCIE_G5 is
-  designed so that the most common of these upsets are **repaired locally in
-  microseconds**, while data keeps flowing on the other lanes.
-
-## What is new in this core
-
-1. **A lane that repairs itself.** Two kinds of receiver upset that normally
-   force the whole link to retrain are repaired by the lane on its own.
-   *On silicon:* about 4 and about 7 µs of outage, on the affected lane only,
-   the link never left data mode. Repeated on the self-trained link: zero link
-   recoveries.
-2. **A link that survives a dead lane.** With one of four lanes switched off
-   under traffic, the link came back on two lanes after 25 ms without starting
-   link training from the beginning. *On silicon.*
-3. **Lanes that fall back into line by themselves.** At the lower rates, when
-   one lane loses a marker, the receiver re-aligns all lanes inside the running
-   data stream. *In simulation, 1 to 16 lanes.*
-4. **One clock from 2.5 to 32 GT/s.** Both line codings run on the same core
-   clock, so a speed change does not switch clocks inside the core. *In
-   simulation; timing closed on the FPGA.*
-5. **Equalization that fits any transceiver.** The core runs the whole
-   negotiation and only asks the receiver for one number: how good is it now.
-   The same core can therefore sit on an FPGA transceiver or on Hercoss's own
-   analogue front end in the chip. *In simulation.*
-6. **COTS and radiation-hardened from one source.** The hardening functions are
-   switches of the same code, not a second design.
-
-*Planned, not written yet:* retiring a damaged lane without any interruption,
-per-lane health monitoring, and a radiation-tolerant replay buffer in the data
-link layer.
-
-{{< fig "pcie-upset.svg" "The intention, side by side. Left: a standard link stops on every lane. Right: PCIE_G5 repairs the hit lane locally while the others keep going, as measured on silicon. Concept, not to scale." >}}
-
-## First silicon: one hour, zero errors
-
-On 27 November 2026, the day development started, PCIE_G5 ran on a Trenz
-TE0950 board with an AMD Versal device: **four lanes at 16.0000 Gb/s each
-(measured)**, the transceivers in internal loopback. All figures in this
-section are **on silicon.**
-
-{{< fig "pcie-hour.svg" "The one-hour run of the bare datapath: 389,812,475,855 test words sent and the same number received correct, on all four lanes." >}}
-
-- **One-hour run on the link the core trained itself:** 389,812,506,472 test
-  words sent and the same number received correct. **Zero errors of any kind on
-  any lane, zero link recoveries.** 2.3 × 10¹⁴ bits on the line: a **bit error
-  rate below 1.3 × 10⁻¹⁴** (95 % confidence). Payload checked at 55.4 Gb/s.
-- An earlier one-hour run of the bare datapath the same day: 389,812,475,855
-  words, same result.
-- **Repeated on 30 November with the current code:** a second one-hour run,
-  389,812,477,510 words, zero errors, zero link recoveries.
-
-### Then we hit it on purpose
-
-{{< fig "pcie-inject.svg" "Faults injected on silicon while the link carried data. In every injection only the affected lane reported anything; the other three stayed at zero." >}}
-
-| Fault injected on silicon | Result |
-|---|---|
-| One flipped bit | Detected, attributed to the right lane, link stays up |
-| Upset in a receiver's descrambler state | **Repaired by the receiver itself**; 438 words affected (about 4 µs); the link never left data mode |
-| Bit slip in one lane's clock recovery | **Repaired by the receiver itself**; 724 words lost (about 7 µs); the link never left data mode |
-| Retrain under traffic | 54 million words, none bad or lost |
-
-{{< fig "pcie-train.svg" "A lane switched off under a running link: the link comes back on two lanes after 25 ms with one recovery, then returns to four lanes when the lane is switched on again. Which lane is drawn as switched off is illustrative." >}}
-
-- **One lane switched off under a running link:** back on two lanes after
-  25 ms, one recovery, no restart of link training. Traffic on two lanes: zero
-  errors at 27.7 Gb/s.
-- **Lane switched on again** and link restarted: four lanes, zero errors at
-  55.4 Gb/s.
-
-## From 2.5 to 32 GT/s
+### From 2.5 to 32 GT/s, in simulation
 
 All results in this section are **in simulation**, 28 November 2026.
 
@@ -266,66 +324,82 @@ All results in this section are **in simulation**, 28 November 2026.
 
 | Part | State on 4 Dec 2026 | Evidence |
 |---|---|---|
-| Physical layer, 128b/130b, link training, lane alignment | Written | **On silicon** at x4, 16 GT/s per lane; all rates and 1–16 lanes in simulation |
-| Data link layer: reliable delivery with retries, flow control | Written | **On silicon**: 94 billion words, no retries needed, zero errors |
-| Transaction layer: reads, writes, completions | Written | **On silicon** |
-| Configuration space, enumerated over the link | Written | **On silicon**: IDs, memory window, capability list, link status |
-| MSI interrupts | Written | **On silicon**: about 12,000 round trips, zero errors, with traffic |
-| Self-healing configuration, watchdog, poison, credit audit | Written | **On silicon**, with faults the core injects into itself |
-| Gen1 to Gen5 speed negotiation, equalization | Written | In simulation |
-| Gen5 rate (32 GT/s), x8 and x16 links, MSI-X, 64-bit BARs, advanced error reporting | Planned | |
-| Against a real host PC or a third-party device; PCI-SIG compliance | Later milestone | Needs a different board |
+| Physical layer 8 / 16 / 32 GT/s, 1–16 lanes | Written | **On silicon** at 4 × 16 Gb/s; all rates and widths in simulation |
+| Physical layer 2.5 / 5 GT/s; speed negotiation; equalization | Written | In simulation |
+| Link training (comes up by itself, width, recovery) | Written | **On silicon** |
+| Data link layer: framing, checksum, acknowledge, retransmission, flow control | Written | **On silicon**: one hour, 170 billion packets, none lost or repeated |
+| Single-lane repair without retransmission (Hercoss mode) | Written | **On silicon** |
+| Transaction layer: real packet headers, receive buffers per traffic class, ordering rules, end-to-end checksum (ECRC) | Written | **On silicon**: 9.27 billion packets in 600 s, all in order; 9.23 billion with end-to-end checksum, none wrong |
+| Self-repairing flow-control counters (Hercoss) | Written | **On silicon** |
+| Configuration space with capability list (power management, MSI, PCI Express) and self-healing registers | Written | **On silicon** |
+| Completer (answers reads and writes for the application, watchdog, poison) | Written | **On silicon** |
+| Requester (sends reads and writes, checks every answer, never waits for completion credits) | Written | **On silicon** |
+| MSI interrupts | Written | **On silicon**: 1,508,975 round trips in 600 s, none wrong |
+| Verification | 206 automated simulation runs | All passing |
+| More functions, 64-bit address space, extended error reporting, MSI-X | Not started | |
+| Test against a commercial PCIe device | Later milestone | Needs a different board |
 
-**Pace:** started on 27 November 2026; eight days later the whole stack runs on
-silicon. Every release is first checked by a regression of about 200
-simulation runs.
+**Size and pace:** started on 27 November 2026. On 4 December: about 11,300
+lines of VHDL-2008 in 47 design files, about 9,100 lines of testbenches, and
+about 2,800 lines of on-board test design. **206 automated simulation runs, all
+passing.** They cover 1 to 16 lanes and all five rates, and inject faults into
+every layer: bit errors and dropped words on the line; upsets in counters,
+ledgers and configuration registers; a hung application; bad memory.
 
 ## Timing
 
-{{< fig "pcie-timing.svg" "FPGA timing on the AMD Versal xcve2302-1LP, out of context. Gen5 needs about 246 MHz in this architecture, Gen4 about 123 MHz." >}}
+{{< fig "pcie-timing.svg" "FPGA timing of the physical layer on the AMD Versal xcve2302-1LP, out of context. In this architecture Gen5 needs about 246 MHz and Gen4 about 123 MHz." >}}
 
-- **128b/130b layer, 4 lanes:** 286 MHz. The first version reached 138 MHz;
-  one redesign round later, 286 MHz.
-- **8b/10b layer:** 270 MHz at 16 lanes, after three rounds of work.
-- **Whole physical layer with link training and equalization:** 4 lanes close
-  at 265 MHz; **16 lanes close at 250 MHz with no failing path.**
+On the AMD Versal xcve2302-1LP; **Gen5 needs about 246 MHz in this
+architecture.**
+
+- **Physical layer:** 4 lanes at 265 MHz, **16 lanes at 250 MHz.**
+- **Data link layer:** 4 lanes at 261 MHz, **16 lanes at 255 MHz.**
+- **Transaction layer,** send and receive with end-to-end checksum: both above
+  250 MHz.
+- **Requester with its answer reservation:** 250.5 MHz.
 
 ## Honest limits
 
-- **Validated so far in a loopback on one board:** the core talks to itself
-  over the physical link. Not yet against a third-party host or device.
-- **32 GT/s (Gen5) is the design target. The rate demonstrated today is 16 GT/s
-  (Gen4),** on four lanes: the board available today is limited to four lanes
-  and Gen4 speed.
-- **Start-up at 2.5 GT/s, speed change and equalization are proven in
-  simulation only.**
-- **Several protocol details are implemented from the specification** and are
-  scheduled for formal verification against the official PCI-SIG documents
-  before tape-out.
-- **627 MB/s is not yet the ceiling of the link.** It is the checked,
-  read-back traffic today; the next release works on the next bottleneck.
+- **On silicon so far: 4 lanes at 16 Gb/s, the core against itself** through
+  the transceivers' internal loopback. No connector, no cable, no device from
+  another vendor. Both ends of every test are PCIE_G5.
+- **Designed for PCI Express Gen1 to Gen5; compatibility testing against
+  commercial devices is a later milestone.** Between two PCIE_G5 ports it is
+  proven.
+- **One function, one memory window of 32-bit addresses, one MSI vector,** no
+  MSI-X and no extended error reporting yet.
+- **The throughput on the board is that of a test design,** not the product
+  rate. **Gen5 and 16 lanes are proven in simulation and in timing only.** The
+  board available today is limited to four lanes at Gen4 speed.
+- **On silicon, all faults were injected by the test design;** no radiation
+  test has been done.
+- **Start-up at 2.5 GT/s, speed change and equalization: simulation only.**
+- **The Hercoss-only functions** (single-lane repair, the counter check) work
+  between Hercoss ports and are off towards other devices.
 - **Retimers** in the path are not supported yet.
 
 ## Roadmap
 
-1. **Done, 27 Nov 2026:** first silicon, x4 at 16 Gb/s, link trained by the
-   core, one hour with zero errors, self-repair measured.
-2. **Done, 28–30 Nov 2026:** complete physical layer, Gen1 to Gen5 speed
-   negotiation and equalization in simulation; 16 lanes close timing.
-3. **Done, 3–4 Dec 2026, on silicon:** data link layer, transaction layer,
-   configuration space, enumeration over the link, MSI interrupts,
-   self-healing configuration; throughput × 2.4.
-4. **Next, in progress:** the next throughput step, 64-bit hardware statistics
-   for long endurance runs, and measuring the real ceiling of the x4 link.
-5. **Then:** Gen5 rate (32 GT/s per lane), x8 and x16 links for the A1, MSI-X
-   and 64-bit BARs, advanced error reporting.
-6. **Operation against a real host PC,** and formal compliance checking against
-   the PCI-SIG specification.
-7. **Integration into the [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/)**
-   alongside the [NOC_512](/projects/noc-512/) network on chip, the
-   [RV128IMAC](/projects/rv128imac/) processor fabric, the
-   [DDRC_72](/projects/ddrc-72/) memory controller and the
-   [PQ_LSL](/projects/pq-lsl/) post-quantum security core.
+1. **Done, 27–30 Nov 2026:** physical layer on silicon, complete in simulation
+   (all five rates), timing closed at 16 lanes.
+2. **Done, 30 Nov – 2 Dec 2026:** data link layer on silicon: single-lane
+   repair, retransmission, flow control, counter check.
+3. **Done, 2–4 Dec 2026:** transaction layer on silicon: real packets,
+   ordering, end-to-end checksum, self-repairing counters, configuration space
+   with capability list and self-healing registers, requester, completer, MSI.
+   **A working PCIe function, 98.5 billion words checked without error.**
+4. **Next:** throughput measured against buffer size on silicon, and the limit
+   removed; reads repeated by the core when an answer is lost.
+5. **Transaction layer on the chip's 512-bit network
+   ([NOC_512](/projects/noc-512/));** Root Complex and Endpoint in one core;
+   64-bit addressing, MSI-X, extended error reporting.
+6. **More radiation functions:** retiring a damaged lane without dropping the
+   link, per-lane health monitoring, fast re-link after an upset.
+7. **PCI-SIG membership and specification;** test against commercial devices
+   on a board with a PCIe connector.
+8. **Gen5 and 16 lanes on a larger FPGA board,** then
+   [Exxo A1](/projects/hercoss-exxo-a1/) silicon.
 
 ## Part of the Hercoss IP family
 
