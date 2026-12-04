@@ -247,7 +247,7 @@ ist, was im Design ist und was noch aussteht.
 | Netzwerk-IP | 25G- und 40G-Ethernet-MAC/PCS gegen eine kommerzielle NIC, einstündiger Dauertest mit null Fehlern; 103-Gbit/s-SerDes-Verbindung | Auf FPGA validiert |
 | NPU | INT8-CNN-Inferenz: 0,333 ms pro Bild, ~3.000 Inferenzen/s | Auf FPGA validiert |
 | AOCS-Beschleuniger | Modellprädiktive Lageregelung in Hardware, 70 × 70 float32, bitgenau zur Simulation | Auf FPGA validiert |
-| PCIe-Controller, Physical Layer (PCIE_G5) | Silizium: 4 Lanes mit 16,0 Gbit/s, eine Stunde, 0 Fehler; Empfängerstörungen in ~4 und ~7 µs repariert, ohne den Datenmodus zu verlassen; die Verbindung trainiert sich selbst. Simulation: vollständiger Physical Layer von 2,5 bis 32 GT/s mit Geschwindigkeitsaushandlung und Equalization, 82 / 82 Läufe; Timing bei 16 Lanes mit 250 MHz geschlossen | Physical Layer auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interne Schleife); Gen1–Gen5 in der Simulation |
+| PCIe-Controller, ganzer Stack (PCIE_G5) | Silizium: x4 mit 16 GT/s, Physical, Data Link und Transaction Layer, über den eigenen Link enumerierter Konfigurationsraum, MSI-Interrupts; 94 Milliarden Wörter zurückgelesen und geprüft, 0 falsch, BER < 7,8 × 10⁻¹⁴; selbstheilende Konfiguration. Simulation: Geschwindigkeitsaushandlung Gen1 bis Gen5 und Equalization | Ganzer Stack auf FPGA (x4, Gen4-Rate, Loopback); Gen5 ausgelegt |
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
@@ -285,7 +285,7 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   Anbindung an echte Transceiver ist der nächste Schritt.
 - **AI Engine und DSP-Kerne:** Architektur festgelegt, RTL ausstehend; die NPU
   und der AOCS-Beschleuniger sind bereits als Bausteine validiert.
-- **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026. Der Physical Layer läuft auf Silizium (4 Lanes mit 16 Gbit/s, eine Stunde, null Fehler), und der vollständige Physical Layer für alle fünf Raten, 2,5 bis 32 GT/s, mit Geschwindigkeitsaushandlung und Equalization besteht die Simulation (82 / 82 Läufe). Data Link und Transaction Layer fehlen noch; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein.
+- **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026. Acht Tage später läuft der ganze Stack auf Silizium: x4 mit 16 GT/s pro Lane, Physical, Data Link und Transaction Layer, über den eigenen Link enumeriert, mit MSI-Interrupts, 94 Milliarden Wörter mit null Fehlern geprüft. Als Nächstes: Gen5-Rate, x8- und x16-Links, Betrieb gegen einen echten Host-PC und formale PCI-SIG-Konformitätsprüfung.
 - **Übrige Peripherie:** MIPI-Controller in Entwicklung.
 - **Die FPGA-Fabric skalieren**, von der Kachel des 130-nm-Testchips auf 500.000
   LUTs.

@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: 'Controlador PCI Express propio, diseñado para Gen1 a Gen5 (2.5 a 32 GT/s), de 1 a 16 carriles, COTS y rad-hard del mismo código, diseñado para reparar en el lugar las perturbaciones comunes por partículas mientras los datos siguen fluyendo. Capa física en silicio: 4 × 16 Gb/s, una hora, 389.8 mil millones de palabras, cero errores; perturbaciones del receptor reparadas en microsegundos sin salir del modo de datos; el enlace se entrena solo en silicio y vuelve en dos carriles cuando se apaga uno.' 
+  que: 'Controlador PCI Express propio, Gen4 en silicio y Gen5 (32 GT/s) por diseño, escrito desde cero sin bloques PCIe del fabricante ni IP con licencia, COTS y rad-hard del mismo código. Toda la pila corre en silicio: x4 a 16 GT/s por carril, enlace de datos fiable con reintentos, capa de transacciones, espacio de configuración enumerado por su propio enlace, interrupciones MSI. Prueba de resistencia de 10 minutos: 94 mil millones de palabras escritas, leídas y comprobadas, cero erróneas; BER menor a 7.8 × 10⁻¹⁴; 627 MB/s comprobados. Configuración que se autorrepara: una perturbación doble inyectada se recuperó sola con cero datos corruptos.'
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces

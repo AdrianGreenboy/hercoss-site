@@ -245,7 +245,7 @@ diseño y qué sigue pendiente.
 | IP de red | MAC/PCS Ethernet de 25G y 40G contra una NIC comercial, prueba de 1 hora con cero errores; enlace SerDes de 103 Gb/s | Validado en FPGA |
 | NPU | Inferencia CNN INT8: 0.333 ms por imagen, ~3,000 inferencias/s | Validado en FPGA |
 | Acelerador AOCS | Control de actitud predictivo por modelo en hardware, 70 × 70 float32, idéntico bit a bit a la simulación | Validado en FPGA |
-| Controlador PCIe, capa física (PCIE_G5) | Silicio: 4 carriles a 16.0 Gb/s, una hora, 0 errores; perturbaciones del receptor reparadas en ~4 y ~7 µs sin salir del modo de datos; el enlace se entrena solo. Simulación: capa física completa de 2.5 a 32 GT/s con negociación de velocidad y ecualización, 82 / 82 corridas; timing cerrado con 16 carriles a 250 MHz | Capa física en FPGA (4 carriles, velocidad Gen4, lazo interno); Gen1–Gen5 en simulación |
+| Controlador PCIe, pila completa (PCIE_G5) | Silicio: x4 a 16 GT/s, capas física, de enlace de datos y de transacciones, espacio de configuración enumerado por su propio enlace, interrupciones MSI; 94 mil millones de palabras leídas y comprobadas, 0 erróneas, BER < 7.8 × 10⁻¹⁴; configuración que se autorrepara. Simulación: negociación de velocidad de Gen1 a Gen5 y ecualización | Pila completa en FPGA (x4, velocidad Gen4, loopback); Gen5 por diseño |
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
@@ -281,7 +281,7 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
   llegar a silicio; la conexión a transceptores reales es lo siguiente.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
   acelerador AOCS ya están validados como bloques base.
-- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. La capa física corre en silicio (4 carriles a 16 Gb/s, una hora, cero errores), y la capa física completa para las cinco velocidades, de 2.5 a 32 GT/s, con negociación de velocidad y ecualización pasa la simulación (82 / 82 corridas). Faltan las capas de enlace de datos y de transacciones; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior.
+- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. Ocho días después toda la pila corre en silicio: x4 a 16 GT/s por carril, capas física, de enlace de datos y de transacciones, enumerado por su propio enlace con interrupciones MSI, 94 mil millones de palabras comprobadas con cero errores. Siguiente: velocidad Gen5, enlaces x8 y x16, operación contra un PC host real y verificación formal de conformidad con PCI-SIG.
 - **Periféricos restantes:** controlador MIPI en desarrollo.
 - **Escalar el tejido FPGA** del bloque del chip de prueba en 130 nm a 500,000
   LUT.
