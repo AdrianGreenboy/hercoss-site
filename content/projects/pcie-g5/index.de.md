@@ -1,174 +1,55 @@
 ---
-title: "PCIE_G5: PCIe Gen5 für die Raumfahrt, eine Verbindung, die sich selbst repariert, ein Gerät, das sich selbst heilt"
+title: "PCIE_G5: PCIe Gen5 für die Raumfahrt, ein Link, der sich selbst repariert, ein Gerät, das sich selbst heilt"
 layout: article
 weight: 8
-estado: "In Entwicklung — vollständige PCIe-Funktion auf Silizium mit 4 × 16 Gbit/s: 98,5 Milliarden Wörter geprüft, 0 falsch (4. Dez. 2026)"
+estado: "In Entwicklung — vollständige PCIe-Funktion auf Silizium mit 4 × 16 Gbit/s, auf dem Chip profiliert und abgestimmt: 137,9 Milliarden Wörter geprüft, 0 falsch (6. Dez. 2026)"
 hidecover: true
-seotitle: "PCIE_G5: europäische PCI-Express-Gen1–Gen5-Controller-IP für die Raumfahrt — Hercoss"
-summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben: alle fünf Raten von 2,5 bis 32 GT/s, 1 bis 16 Lanes, COTS und strahlungsgehärtet aus einer Quelle. Acht Tage nach der ersten Codezeile läuft der ganze Stack auf echtem Silizium als funktionierende PCI-Express-Funktion: Ein Host findet sie, richtet sie ein, durchläuft ihre Capability-Liste, schreibt und liest ihren Speicher und empfängt ihre Interrupts. In zehn Minuten prüfte sie 98,5 Milliarden Datenwörter ohne ein einziges falsches, mit sechs Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat, jede auf dem Board gemessen."
+seotitle: "PCIE_G5: Europäische PCI-Express-Gen1–Gen5-Controller-IP für die Raumfahrt — Hercoss"
+summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben: alle fünf Raten von 2,5 bis 32 GT/s, 1 bis 16 Lanes, COTS und strahlungsgehärtet aus einer Quelle. Acht Tage nach der ersten Codezeile lief der ganze Stack auf echtem Silizium als funktionierende PCI-Express-Funktion. Am zehnten Tag vermaß der Core seine eigene Pipeline auf dem Chip, Hercoss beseitigte den gefundenen Engpass, und der Durchsatz stieg um 40 %. In zehn Minuten prüfte er danach 137,9 Milliarden Datenwörter ohne ein einziges falsches, mit sechs Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat, jede auf dem Board gemessen."
 datos:
   - "Ausgelegt für PCIe Gen1 bis Gen5 · 2,5 bis 32 GT/s"
-  - "1 bis 16 Lanes · COTS und Rad-hard"
+  - "1 bis 16 Lanes · COTS und strahlungsgehärtet"
   - "Funktionierende PCIe-Funktion auf Silizium, 4 × 16 Gbit/s"
-  - "98,5 Milliarden Wörter geprüft, 0 falsch"
-  - "1.508.975 MSI-Interrupts, 0 falsch"
+  - "+40 % durch Profiling der eigenen Pipeline auf Silizium"
+  - "137,9 Milliarden Wörter geprüft, 0 falsch"
+  - "2.111.789 MSI-Interrupts, 0 falsch"
   - "6 Zuverlässigkeitsfunktionen, auf Silizium gemessen"
-  - "206 / 206 Simulationsläufe bestanden"
-  - "8 Tage von der ersten Zeile zum Gerät"
+  - "214 / 214 Simulationsläufe bestanden"
 ---
 
 {{< stats >}}
 {{< stat "8 Tage" "von der ersten Codezeile zu einer funktionierenden PCI-Express-Funktion auf echtem Silizium" >}}
-{{< stat "98,5 Mrd." "32-Bit-Wörter in zehn Minuten geschrieben, zurückgelesen und geprüft: null falsch" >}}
-{{< stat "1.508.975" "MSI-Interrupts in denselben zehn Minuten gesendet und geprüft: null falsch" >}}
+{{< stat "+40 %" "Durchsatz am zehnten Tag, nachdem der Core seine eigene Pipeline auf dem Chip vermessen hat: 656,6 → 918,9 MB/s vom Test-Host geschriebene, zurückgelesene und geprüfte Daten (Testdesign-Wert, nicht die Link-Rate)" >}}
+{{< stat "137,9 Mrd." "32-Bit-Wörter in zehn Minuten geschrieben, zurückgelesen und geprüft: null falsch" >}}
 {{< stat "6" "Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat, jede auf dem Board gemessen" >}}
 {{< /stats >}}
 
 {{< aviso "Patentprüfung läuft" >}}
-Die Zuverlässigkeitsfunktionen von PCIE_G5 befinden sich in der Patentprüfung.
-Diese Seite sagt, was sie tun und was gemessen wurde, nie wie sie funktionieren.
+Die innovativen Funktionen von PCIE_G5 sind in der Patentprüfung. Diese Seite
+sagt, was sie tun und was gemessen wurde, nie wie sie funktionieren.
 {{< /aviso >}}
 
-## Neu am 4. Dezember: eine funktionierende PCI-Express-Funktion
+## Neu am 6. Dezember: Der Core hat sich selbst vermessen und ist 40 % schneller
 
-**Acht Tage nach der ersten Codezeile läuft der ganze PCIE_G5-Stack auf dem
-Board als funktionierende PCI-Express-Funktion.**
+**Acht Tage von der ersten Codezeile zu einem funktionierenden PCI-Express-Gerät
+auf echtem Silizium, mit sechs Zuverlässigkeitsfunktionen, die Standard-PCIe
+nicht hat, jede auf dem Board gemessen. Zwei Tage später profilierte der Core
+seine eigene Pipeline auf dem Chip, und diese Messung brachte 40 % mehr
+Durchsatz.**
 
-- **Eine Host-Seite fand sie, richtete sie ein und durchlief ihre
-  Capability-Liste.**
-- **Sie schrieb und las ihren Speicher und empfing ihre Interrupts.**
-- **In zehn Minuten prüfte sie 98,5 Milliarden Datenwörter ohne ein einziges
-  falsches.**
+- **Ein im Testdesign eingebauter Profiler** zeigt Takt für Takt, welche Stufe
+  der Transaktions-Pipeline arbeitet, wartet oder leer läuft.
+- **Er fand den echten Engpass, und ein Umbau der Empfangsseite beseitigte
+  ihn:** 656,6 → 918,9 MB/s geprüfte Daten, jeder Schritt auf Silizium
+  gemessen.
+- **Jeden Puffer zu verdoppeln wurde auf Silizium probiert, gemessen, als
+  nutzlos befunden und zurückgenommen.** Siliziumfläche wird aus Daten
+  entschieden.
+- **Ein neuer Zehn-Minuten-Lauf prüfte 137,9 Milliarden Wörter ohne einen
+  einzigen Fehler.**
 
-Unterwegs bekam der Core Zuverlässigkeitsfunktionen, die Standard-PCIe nicht
-hat: **Konfigurationsregister, die ihre eigenen gekippten Bits heilen, ein
-Gerät, das sich selbst neu einrichten lässt, wenn seine Konfiguration verloren
-ist, Flusskontroll-Zähler, die ein verlorenes Bit nicht einfrieren kann, und
-Completions, die nie auf Credits warten.**
-
-{{< fig "pcie-enum.de.svg" "Auf Silizium, 4. Dezember 2026: Ein Test-Host im FPGA findet, richtet ein und nutzt die PCIE_G5-Funktion über den echten x4-Link, wie es der Treiber eines Computers tun würde." >}}
-
-Ein Test-Host im FPGA tut, was der Treiber eines Computers tut: **Er findet das
-Gerät, bemisst und platziert sein Speicherfenster, durchläuft die
-Capability-Liste (Power-Management, MSI, PCI Express), vergleicht gemeldete
-Geschwindigkeit und Breite (x4, 16 GT/s) mit dem echten Link, programmiert den
-MSI-Interrupt und schreibt und liest dann den Speicher des Geräts ohne Ende,
-wobei er jedes Wort prüft.**
-
-## Von der ersten Zeile zum funktionierenden Gerät in acht Tagen
-
-{{< fig "pcie-timeline.de.svg" "Jeder Schritt auf dem Board gemessen, vom Physical Layer am 27. November bis zur funktionierenden PCI-Express-Funktion am 4. Dezember." >}}
-
-Jeder Schritt auf dieser Zeitachse wurde **auf echtem Silizium gemessen,** auf
-demselben Board, bevor der nächste begann. **Acht Tage von der ersten Codezeile
-zu einem funktionierenden PCI-Express-Gerät auf echtem Silizium, mit sechs
-Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat.**
-
-## Gebaut für Störungen
-
-Im Weltraum kann ein Teilchen überall ein Bit kippen: auf der Leitung, in einem
-Puffer, in einem Zähler, in einem Konfigurationsregister. Ein Standard-PCIe-Gerät
-deckt die Leitung gut ab. Für den Rest verlässt es sich darauf, dass die
-Software einen Timeout oder ein verschwundenes Gerät bemerkt und es zurücksetzt,
-was Millisekunden bis Sekunden dauert. **PCIE_G5 ist so ausgelegt, dass jede
-dieser Störungen im Core repariert oder eingedämmt wird, meist innerhalb weniger
-Takte, und der Link weiterläuft.**
-
-{{< fig "pcie-survive.de.svg" "Sechs Zuverlässigkeitsfunktionen, jede mit ihrem Ergebnis auf Silizium. Patentprüfung läuft." >}}
-
-1. **Konfiguration, die sich selbst heilt.** Alles, was Software in die
-   Konfiguration des Geräts schreibt, seine Adresse auf dem Bus, seine
-   Command-Bits, seine Interrupt-Einstellungen und seinen Fehlerstatus, ist
-   geschützt und wird fortlaufend geprüft. **Ein gekipptes Bit wird im nächsten
-   Takt korrigiert und ist von außen nie sichtbar.** Bei zwei gekippten Bits
-   antwortet das Gerät nicht unter einer falschen Adresse: Es geht in einen
-   sicheren Zustand, den die Software erkennt. *Auf Silizium: 2 von 2
-   injizierten Einzelstörungen geheilt; eine Doppelstörung brachte das Gerät in
-   seinen sicheren Zustand.* Patentprüfung läuft.
-2. **Ein Gerät, das ohne Neustart neu eingerichtet wird.** Als die Konfiguration
-   nicht geheilt werden konnte, sah der Test-Host "unsupported request", ließ
-   die laufenden Anfragen zu Ende gehen, enumerierte das Gerät neu und nahm den
-   Verkehr wieder auf. *Auf Silizium: Der Verkehr kam mit 0 falschen Wörtern
-   zurück (52,4 Millionen Wörter nach dem Ereignis in einem Lauf geprüft).* Das
-   sollte ein gut geschriebener Treiber tun; **Hercoss macht die Geräteseite
-   davon sicher: Das Gerät wird nie unter einer falschen Adresse gefunden.**
-   Patentprüfung läuft.
-3. **Ein Completer, der für eine hängende Anwendung antwortet.** Normalerweise
-   wird ein Lesezugriff, den die Anwendung hinter dem Port nie beantwortet, am
-   anderen Ende nach Dutzenden Millisekunden zum Timeout und dann zur Sache der
-   Software. **PCIE_G5 beantwortet ihn selbst nach einer festen Zeit mit einem
-   sauberen Fehler und verwirft die späten Daten.** *Auf Silizium: genau eine
-   Fehler-Completion pro injiziertem Hänger gesendet und gesehen.*
-   Patentprüfung läuft.
-4. **Poison statt Schweigen.** Erkennt der eigene Speicher des Geräts beim
-   Beantworten eines Lesezugriffs ein fehlerhaftes Byte, wird die Antwort als
-   "vergiftet" markiert gesendet, damit der Empfänger weiß, dass die Daten
-   schlecht sind. **Falsche Daten werden nie als gut ausgeliefert.** *Auf
-   Silizium: 1 injizierter Speicherfehler, 1 vergiftete Antwort, gesendet und
-   erkannt.* Patentprüfung läuft.
-5. **Flusskontroll-Zähler, die sich selbst reparieren.** Die Zähler werden im
-   laufenden Betrieb gegeneinander geprüft, und jetzt repariert die Prüfung sie
-   auch. *Auf Silizium, mit der schlimmsten Bitstörung in einem Zähler:* **mit
-   der Reparatur schlug eine Prüfung fehl, eine Reparatur wurde ausgeführt und
-   der Verkehr lief weiter; ohne sie stoppte diese Verkehrsklasse für immer,
-   und nichts im Standard meldete es.** In 600 Sekunden vollem Verkehr wurden
-   214.575 Prüfungen bestanden. Patentprüfung läuft.
-6. **Completions, die nie warten.** Bevor er einen Lesezugriff sendet, stellt
-   der Requester sicher, dass die Antwort Platz haben wird. So müssen die
-   Antworten nie auf die Erlaubnis des anderen Endes warten und können nie ohne
-   Platz bleiben. *Auf Silizium:* **Die Takte, in denen Antworten auf Credits
-   warteten, fielen im selben Test von 219 Millionen auf 43.092.** Der Durchsatz
-   stieg, und in zehn Minuten ging keine Antwort verloren, wurde verworfen oder
-   kam zu spät. Patentprüfung läuft.
-
-Jede Zuverlässigkeitsfunktion wurde auch umgekehrt geprüft: **Die Tests liefen
-gegen eine absichtlich kaputte Kopie der Funktion und mussten fehlschlagen.**
-Und **ein in der Simulation gefundener Deadlock hat das Silizium nie erreicht.**
-
-## Zehn Minuten, 98,5 Milliarden Wörter, null falsch
-
-{{< fig "pcie-endure.de.svg" "Der Zehn-Minuten-Lauf der vollständigen PCIe-Funktion auf Silizium: Trenz-TE0950-Board, AMD Versal xcve2302, vier Lanes mit 16,0000 Gbit/s, Transceiver im internen Loopback." >}}
-
-Board: Trenz TE0950 mit einem AMD Versal xcve2302. Vier Lanes mit
-16,0000 Gbit/s, die Transceiver im internen Loopback, der Core spricht also mit
-sich selbst. **Alle Werte auf Silizium:**
-
-- **98.505.917.612 Wörter zu 32 Bit geschrieben, zurückgelesen und geprüft:
-  0 falsch.**
-- 5.985.123.457 Schreib- und 1.505.334.326 Lesezugriffe, **jeder Lesezugriff
-  richtig beantwortet.**
-- **1.508.975 MSI-Interrupts gesendet und geprüft, 0 falsch.**
-- Keine Fehlerantwort, kein Timeout, keine verlorene Antwort.
-- 214.575 Prüfungen der Flusskontroll-Zähler bestanden.
-- **Bitfehlerrate unter 7,81 × 10⁻¹⁴** (95 % Konfidenz).
-
-**Selbsttest mit injizierten Fehlern, jeder genau einmal gesehen:**
-1 fehlerhaftes Speicherbyte → 1 vergiftete Antwort; 1 hängender Lesezugriff →
-1 saubere Fehlerantwort vom Watchdog; 2 einfache Konfigurationsstörungen →
-2 geheilt; 1 doppelte Konfigurationsstörung → sicherer Zustand → der Host
-richtete das Gerät neu ein → Verkehr weiter mit 0 falschen Wörtern.
-
-## Durchsatz, und die nächste Grenze
-
-{{< fig "pcie-thru.de.svg" "Vom Test-Host auf Silizium geschriebene, zurückgelesene und geprüfte Daten, 4. Dezember 2026. Ein Wert des Testdesigns, nicht die Link-Rate: siehe Text." >}}
-
-**Vollständige PCIe-Funktion auf Silizium, jedes Wort geprüft; Durchsatz an
-einem Tag × 2,5, nächste Grenze gemessen und in Arbeit.** Die vom Test-Host
-geschriebenen, zurückgelesenen und geprüften Daten stiegen von **262 MB/s** in
-der ersten Version am 4. Dezember auf **624 MB/s** am selben Tag und
-**656,6 MB/s** in der neuesten.
-
-Das ist **nicht die Link-Rate des Cores.** Der Wert zählt jedes Wort einmal,
-obwohl es den Link zweimal überquert (geschrieben, dann zurückgelesen), und
-jedes Wort wird zusätzlich geprüft. Das Testdesign ist mit Gen4-Geschwindigkeit
-und vier Lanes mit absichtlich kleinen Puffern gebaut. **Auf demselben Board
-trug der Link selbst 55,4 Gbit/s geprüfte Nutzdaten.**
-
-**Das Board hat uns auch gesagt, was die Rate begrenzt.** Der Sendepfad ist in
-36 % der Takte beschäftigt; den Rest der Zeit warten Anfragen auf Pufferplatz am
-anderen Ende. Der nächste Schritt misst auf Silizium, wie viel Puffer wie viel
-Rate bringt. **Für einen Chip ist das eine Flächenentscheidung, und Hercoss
-trifft sie anhand von Messungen.**
+> Jeder Schritt auf Silizium gemessen: **3,5× Durchsatz in zwei Tagen, mit
+> 137,9 Milliarden geprüften Wörtern und null Fehlern.**
 
 ## Warum wir unseren eigenen bauen
 
@@ -199,11 +80,179 @@ die Raumfahrt. Der Plan des Exxo A1 sieht **drei PCIe-Gen5-x16-Ports** vor.
 Die Entwicklung begann am 27. November 2026. **Am ersten Tag lief der Physical
 Layer eine Stunde fehlerfrei auf echten Transceivern. Am fünften Tag war der
 Data Link Layer auf Silizium komplett. Am achten Tag lief der ganze Stack auf
-dem Board als funktionierende PCI-Express-Funktion.** Der Aufstieg von 2,5 GT/s
+dem Board als funktionierende PCI-Express-Funktion. Am zehnten Tag hatte er seine eigene Pipeline auf
+Silizium profiliert, und der Durchsatz stieg um 40 %.** Der Aufstieg von 2,5 GT/s
 auf 32 GT/s mit Geschwindigkeitsaushandlung und Equalization ist in der
 Simulation bewiesen.
 
 {{< fig "pcie-a1.de.svg" "Wo PCIE_G5 im HERCOSS Exxo A1 sitzt: drei Gen5-x16-Ports zwischen dem 512-Bit-Netz des Chips und der Außenwelt. Plan." >}}
+
+## Von der ersten Zeile zum funktionierenden Gerät in acht Tagen, +40 % am zehnten Tag
+
+{{< fig "pcie-timeline.de.svg" "Jeder Schritt auf dem Board gemessen, vom Physical Layer am 27. November zur funktionierenden PCI-Express-Funktion am 4. Dezember, profiliert und umgebaut am 6. Dezember." >}}
+
+Jeder Schritt auf dieser Zeitachse wurde **auf echtem Silizium gemessen,** auf
+demselben Board, bevor der nächste begann: **27. Nov.** Physical Layer →
+**1. Dez.** Data Link Layer → **2. Dez.** Flusskontrolle → **3. Dez.**
+Transaction Layer → **4. Dez.** vollständige PCIe-Funktion → **6. Dez.**
+profiliert und umgebaut, **918,9 MB/s.**
+
+## Ein Chip, der sich selbst vermisst
+
+{{< fig "pcie-profile.de.svg" "Die Ingenieursmethode, auf Silizium: die echte Grenze finden, messen, was nicht hilft, die Grenze beseitigen und neu messen. Testdesign-Werte. Patentprüfung läuft." >}}
+
+1. **Ein PCIe-Core, der sich selbst vermisst.** Das Testdesign hat einen
+   eingebauten Profiler für die Transaktions-Pipeline. Bei jeder Übergabe
+   zwischen den Blöcken der Pipeline zählt er auf Silizium, wie oft Daten
+   flossen, warteten oder ausblieben, und er misst, wie lange ein Lesezugriff
+   unterwegs ist. **Er läuft bei voller Geschwindigkeit, während weiterhin jedes
+   Datenwort geprüft wird.** Die Grenzen des Designs werden auf dem Chip
+   gemessen, nicht in der Simulation geraten: **Das erste Profil widerlegte zwei
+   plausible Annahmen, dass mehr Puffer und ein schnellerer Completer helfen
+   würden, und zeigte auf die echte Grenze.** *Auf Silizium, 5. Dezember 2026.*
+   Patentprüfung läuft.
+2. **Empfangsseite aus der Messung neu gebaut: +40 %.** Die Empfangsseite
+   bedient die Anfragen und die Antworten der Geräteseite jetzt nebeneinander
+   und hält dabei jede Reihenfolgeregel von PCI Express ein. *Auf Silizium,
+   gleiches Board, gleicher Test:* **Der Durchsatz stieg von 656,6 auf
+   918,9 MB/s; die mittlere Lesezeit wurde um 41 % kürzer (566 → 336 Takte); in
+   zehn Minuten wurden 137,9 Milliarden Wörter mit 0 falschen geprüft.**
+   *6. Dezember 2026.* Patentprüfung läuft.
+3. **Siliziumfläche durch Messung entschieden.** Jeder Puffer des Transaction
+   Layer wurde verdoppelt und der Durchsatz auf Silizium Puffer für Puffer
+   gemessen: **38 Messpunkte, jedes Datenwort geprüft. Verdoppeln brachte
+   nichts (639 gegenüber 656,6 MB/s), also bleiben die kleineren Puffer.** Die
+   Entscheidung spart Blockspeicher auf dem Chip und damit Fläche und Leistung.
+   Dieselbe Messung zeigt den einen Puffer, der größer vielleicht noch etwas
+   bringt, und der wird als Nächstes gemessen. *Auf Silizium, 5. Dezember 2026.*
+   Patentprüfung läuft.
+
+**Wir haben jeden Puffer verdoppelt, auf Silizium gemessen, festgestellt, dass
+es nichts bringt, und ihn wieder herausgenommen. Fläche wird aus Daten
+entschieden.**
+
+## Gebaut für Störungen
+
+Im Weltraum kann ein Teilchen überall ein Bit kippen: auf der Leitung, in einem
+Puffer, in einem Zähler, in einem Konfigurationsregister. Ein Standard-PCIe-Gerät
+deckt die Leitung gut ab. Für den Rest verlässt es sich darauf, dass die
+Software einen Timeout oder ein verschwundenes Gerät bemerkt und es zurücksetzt,
+was Millisekunden bis Sekunden dauert. **PCIE_G5 ist so ausgelegt, dass jede
+dieser Störungen im Core repariert oder eingedämmt wird, meist innerhalb weniger
+Takte, und der Link weiterläuft.**
+
+{{< fig "pcie-survive.de.svg" "Sechs Zuverlässigkeitsfunktionen, jede mit ihrem Ergebnis auf Silizium. Patentprüfung läuft." >}}
+
+4. **Konfiguration, die sich selbst heilt.** Alles, was Software in die
+   Konfiguration des Geräts schreibt, seine Adresse auf dem Bus, seine
+   Command-Bits, seine Interrupt-Einstellungen und seinen Fehlerstatus, ist
+   geschützt und wird fortlaufend geprüft. **Ein gekipptes Bit wird im nächsten
+   Takt korrigiert und ist von außen nie sichtbar.** Bei zwei gekippten Bits
+   antwortet das Gerät nicht unter einer falschen Adresse: Es geht in einen
+   sicheren Zustand, den die Software erkennt. *Auf Silizium: 2 von 2
+   injizierten Einzelstörungen geheilt; eine Doppelstörung brachte das Gerät in
+   seinen sicheren Zustand.* Patentprüfung läuft.
+5. **Ein Gerät, das ohne Neustart neu eingerichtet wird.** Als die Konfiguration
+   nicht geheilt werden konnte, sah der Test-Host "unsupported request", ließ
+   die laufenden Anfragen zu Ende gehen, enumerierte das Gerät neu und nahm den
+   Verkehr wieder auf. *Auf Silizium: Der Verkehr kam mit 0 falschen Wörtern
+   zurück (52,4 Millionen Wörter nach dem Ereignis in einem Lauf geprüft).* Das
+   sollte ein gut geschriebener Treiber tun; **Hercoss macht die Geräteseite
+   davon sicher: Das Gerät wird nie unter einer falschen Adresse gefunden.**
+   Patentprüfung läuft.
+6. **Ein Completer, der für eine hängende Anwendung antwortet.** Normalerweise
+   wird ein Lesezugriff, den die Anwendung hinter dem Port nie beantwortet, am
+   anderen Ende nach Dutzenden Millisekunden zum Timeout und dann zur Sache der
+   Software. **PCIE_G5 beantwortet ihn selbst nach einer festen Zeit mit einem
+   sauberen Fehler und verwirft die späten Daten.** *Auf Silizium: genau eine
+   Fehler-Completion pro injiziertem Hänger gesendet und gesehen.*
+   Patentprüfung läuft.
+7. **Poison statt Schweigen.** Erkennt der eigene Speicher des Geräts beim
+   Beantworten eines Lesezugriffs ein fehlerhaftes Byte, wird die Antwort als
+   "vergiftet" markiert gesendet, damit der Empfänger weiß, dass die Daten
+   schlecht sind. **Falsche Daten werden nie als gut ausgeliefert.** *Auf
+   Silizium: 1 injizierter Speicherfehler, 1 vergiftete Antwort, gesendet und
+   erkannt.* Patentprüfung läuft.
+8. **Flusskontroll-Zähler, die sich selbst reparieren.** Die Zähler werden im
+   laufenden Betrieb gegeneinander geprüft, und jetzt repariert die Prüfung sie
+   auch. *Auf Silizium, mit der schlimmsten Bitstörung in einem Zähler:* **mit
+   der Reparatur schlug eine Prüfung fehl, eine Reparatur wurde ausgeführt und
+   der Verkehr lief weiter; ohne sie stoppte diese Verkehrsklasse für immer,
+   und nichts im Standard meldete es.** In 600 Sekunden vollem Verkehr wurden
+   214.575 Prüfungen bestanden. Patentprüfung läuft.
+9. **Completions, die nie warten.** Bevor er einen Lesezugriff sendet, stellt
+   der Requester sicher, dass die Antwort Platz haben wird. So müssen die
+   Antworten nie auf die Erlaubnis des anderen Endes warten und können nie ohne
+   Platz bleiben. *Auf Silizium:* **Die Takte, in denen Antworten auf Credits
+   warteten, fielen im selben Test von 219 Millionen auf 43.092.** Der Durchsatz
+   stieg, und in zehn Minuten ging keine Antwort verloren, wurde verworfen oder
+   kam zu spät. Patentprüfung läuft.
+
+Jede Zuverlässigkeitsfunktion wurde auch umgekehrt geprüft: **Die Tests liefen
+gegen eine absichtlich kaputte Kopie der Funktion und mussten fehlschlagen.**
+Und **ein in der Simulation gefundener Deadlock hat das Silizium nie erreicht.**
+
+## Zehn Minuten, 137,9 Milliarden Wörter, null falsch
+
+{{< fig "pcie-enum.de.svg" "Auf Silizium: Ein Test-Host im FPGA findet, konfiguriert und nutzt die PCIE_G5-Funktion über den echten x4-Link, wie es der Treiber eines Computers täte." >}}
+
+Board: Trenz TE0950 mit einem AMD Versal xcve2302. Vier Lanes mit
+16,0000 Gbit/s, die Transceiver im internen Loopback, der Core spricht also mit
+sich selbst. Ein Test-Host im FPGA tut, was der Treiber eines Computers tut:
+**Er findet das Gerät, bemisst und platziert sein Speicherfenster, durchläuft
+die Capability-Liste, vergleicht gemeldete Geschwindigkeit und Breite (x4,
+16 GT/s) mit dem echten Link, programmiert den MSI-Interrupt und schreibt und
+liest dann den Speicher des Geräts ohne Ende, wobei er jedes Wort prüft.**
+
+{{< fig "pcie-endure.de.svg" "Der Zehn-Minuten-Lauf der vollständigen PCIe-Funktion auf Silizium, neueste Version, 6. Dezember 2026." >}}
+
+**Zehn-Minuten-Lauf, 6. Dezember 2026, neueste Version. Alle Werte auf
+Silizium:**
+
+- **137.857.622.131 Wörter zu 32 Bit geschrieben, zurückgelesen und geprüft:
+  0 falsch.**
+- 8.376.159.019 Schreib- und 2.106.709.136 Lesezugriffe, **jeder Lesezugriff
+  richtig beantwortet.**
+- **2.111.789 MSI-Interrupts gesendet und geprüft, 0 falsch.**
+- Keine Fehlerantwort, kein Timeout, keine verlorene Antwort.
+- 214.575 Prüfungen der Flusskontroll-Zähler bestanden.
+- **Bitfehlerrate unter 7,81 × 10⁻¹⁴** (95 % Konfidenz).
+
+Derselbe Lauf am 4. Dezember, vor dem Umbau, prüfte 98,5 Milliarden Wörter,
+ebenfalls mit 0 falschen.
+
+**Selbsttest mit injizierten Fehlern, jeder genau einmal gesehen:** 1 fehlerhaftes
+Speicherbyte → 1 vergiftete Antwort; 1 hängender Lesezugriff → 1 saubere
+Fehlerantwort vom Watchdog; 2 einfache Konfigurationsstörungen → 2 geheilt;
+1 doppelte Konfigurationsstörung → sicherer Zustand → der Host richtete das
+Gerät neu ein → Verkehr weiter mit 0 falschen Wörtern.
+
+## Durchsatz, mit seinem Kontext
+
+{{< fig "pcie-thru.de.svg" "Vom Test-Host auf Silizium geschriebene, zurückgelesene und geprüfte Daten, 4. bis 6. Dezember 2026. Ein Testdesign-Wert, nicht die Link-Rate: siehe Text." >}}
+
+| Wann | MB/s | Was sich änderte |
+|---|---|---|
+| 4. Dez. | 262 | Erster vollständiger Stack |
+| 4. Dez. | 624 | Am selben Tag |
+| 4. Dez. | 656,6 | Antworten warten nie auf Credits |
+| 6. Dez. | **918,9** | **Empfangsseite aus dem Silizium-Profil neu gebaut** |
+
+**Das ist 3,5× in zwei Tagen, jeder Schritt auf dem Board gemessen.**
+
+Das ist **nicht die Link-Rate des Cores.** Der Wert zählt jedes Wort einmal,
+obwohl es den Link zweimal überquert (geschrieben, dann zurückgelesen); jedes
+Wort wird geprüft; und das Testdesign läuft mit Gen4-Geschwindigkeit auf vier
+Lanes mit einem absichtlich einfachen Test-Host. **Auf demselben Board trug der
+Link selbst 55,4 Gbit/s geprüfte Nutzdaten.**
+
+**Wie die 40 % gefunden wurden:** Der Profiler zeigte eine Stufe der
+Empfangsseite zu etwa 92 % der Zeit belegt, während alles um sie herum wartete.
+Eine lange Lesezeit (8 µs in einer Messung) war das sichtbare Symptom. **Nach
+dem Umbau dauert ein Lesezugriff unter Volllast im Mittel 2,7 µs.**
+
+**Auch die nächsten Grenzen sind gemessen:** ein Puffer, der größer noch einen
+Test wert ist, die Anfrageannahme der Geräteseite und der Test-Host selbst.
 
 ## Früheres Silizium und die Neuerungen im Physical Layer
 
@@ -220,30 +269,30 @@ All das gilt weiterhin für den aktuellen Code.
 
 ### Was im Physical und Data Link Layer neu ist
 
-7. **Null verlorene Wörter bei der Störung einer Lane.** Zwischen zwei
-   PCIE_G5-Ports kann der Link die Kapazität einer Lane für Redundanz
-   verwenden. Ein Schaden auf einer Lane wird dann beim Empfänger repariert:
-   Nichts wird neu gesendet, und der Link trainiert nicht neu. *Auf Silizium, je
-   21 Läufe: eine Descrambler-Störung, die sonst etwa 600 Wörter beschädigt,
-   0 falsche und 0 verlorene Wörter; ein gekipptes Bit, 0 falsche und 0
-   verlorene Wörter.* Die Kosten, ebenfalls gemessen: Die Nutzlast mit vier
-   Lanes fällt von 55,4 auf 41,5 Gbit/s. Das ist ein Hercoss-Modus zwischen
-   Hercoss-Ports, außerhalb des Standards. Patentprüfung läuft.
-8. **Zwei Schutzschichten, gegeneinander gemessen.** Die Wiederholung des
-   Standards funktioniert auf Silizium. Mit der Hercoss-Reparatur darunter
-   verursachen dieselben Fehler überhaupt keine Wiederholung. Patentprüfung
-   läuft.
-9. **Eine Lane, die sich selbst repariert.** Zwei Arten von Empfängerstörungen,
-   die normalerweise den ganzen Link zum Neutraining zwingen, repariert die Lane
-   selbst. *Auf Silizium: etwa 4 und 7 µs Ausfall nur auf dieser Lane, und der
-   Link verließ nie den Datenmodus.* Patentprüfung läuft.
-10. **Ein Link, der eine tote Lane überlebt.** Eine von vier Lanes unter Verkehr
+10. **Null verlorene Wörter bei der Störung einer Lane.** Zwischen zwei
+    PCIE_G5-Ports kann der Link die Kapazität einer Lane für Redundanz
+    verwenden. Ein Schaden auf einer Lane wird dann beim Empfänger repariert:
+    Nichts wird neu gesendet, und der Link trainiert nicht neu. *Auf Silizium, je
+    21 Läufe: eine Descrambler-Störung, die sonst etwa 600 Wörter beschädigt,
+    0 falsche und 0 verlorene Wörter; ein gekipptes Bit, 0 falsche und 0
+    verlorene Wörter.* Die Kosten, ebenfalls gemessen: Die Nutzlast mit vier
+    Lanes fällt von 55,4 auf 41,5 Gbit/s. Das ist ein Hercoss-Modus zwischen
+    Hercoss-Ports, außerhalb des Standards. Patentprüfung läuft.
+11. **Zwei Schutzschichten, gegeneinander gemessen.** Die Wiederholung des
+    Standards funktioniert auf Silizium. Mit der Hercoss-Reparatur darunter
+    verursachen dieselben Fehler überhaupt keine Wiederholung. Patentprüfung
+    läuft.
+12. **Eine Lane, die sich selbst repariert.** Zwei Arten von Empfängerstörungen,
+    die normalerweise den ganzen Link zum Neutraining zwingen, repariert die Lane
+    selbst. *Auf Silizium: etwa 4 und 7 µs Ausfall nur auf dieser Lane, und der
+    Link verließ nie den Datenmodus.* Patentprüfung läuft.
+13. **Ein Link, der eine tote Lane überlebt.** Eine von vier Lanes unter Verkehr
     abgeschaltet: Der Link kam nach 25 ms auf zwei Lanes zurück, ohne das
     Link-Training neu zu starten. *Auf Silizium.* Patentprüfung läuft.
-11. **Ein Takt von 2,5 bis 32 GT/s; Equalization, die zu jedem Transceiver
+14. **Ein Takt von 2,5 bis 32 GT/s; Equalization, die zu jedem Transceiver
     passt; Lanes, die sich selbst wieder ausrichten.** *In der Simulation.*
     Patentprüfung läuft.
-12. **COTS und strahlungsgehärtet aus einer Quelle.** Die Härtungsfunktionen
+15. **COTS und strahlungsgehärtet aus einer Quelle.** Die Härtungsfunktionen
     sind Schalter im selben Code, kein zweites Design.
 
 *Geplant, noch nicht geschrieben:* eine beschädigte Lane ohne jede
@@ -345,9 +394,9 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 4. Dezember 2026, mit der Art des Belegs für jeden." >}}
+{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 6. Dez. 2026, mit der Art des Belegs für jeden." >}}
 
-| Teil | Stand am 4. Dez. 2026 | Beleg |
+| Teil | Stand am 6. Dez. 2026 | Beleg |
 |---|---|---|
 | Physical Layer 8 / 16 / 32 GT/s, 1–16 Lanes | Geschrieben | **Auf Silizium** mit 4 × 16 Gbit/s; alle Raten und Breiten in der Simulation |
 | Physical Layer 2,5 / 5 GT/s; Geschwindigkeitsaushandlung; Equalization | Geschrieben | In der Simulation |
@@ -359,18 +408,21 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 | Konfigurationsraum mit Capability-Liste (Power-Management, MSI, PCI Express) und selbstheilenden Registern | Geschrieben | **Auf Silizium** |
 | Completer (beantwortet Lese- und Schreibzugriffe für die Anwendung, Watchdog, Poison) | Geschrieben | **Auf Silizium** |
 | Requester (sendet Lese- und Schreibzugriffe, prüft jede Antwort, wartet nie auf Completion-Credits) | Geschrieben | **Auf Silizium** |
-| MSI-Interrupts | Geschrieben | **Auf Silizium**: 1.508.975 Umläufe in 600 s, keiner falsch |
-| Verifikation | 206 automatisierte Simulationsläufe | Alle bestanden |
+| MSI-Interrupts | Geschrieben | **Auf Silizium**: 2.111.789 Umläufe in 600 s, keiner falsch |
+| Pipeline-Profiler und Puffer-Sweep (Testdesign) | Geschrieben | **Auf Silizium** |
+| Empfangsseite bedient Anfragen und Antworten nebeneinander | Geschrieben | **Auf Silizium**: +40 % Durchsatz |
+| Verifikation | 214 automatisierte Simulationsläufe | Alle bestanden |
 | Weitere Funktionen, 64-Bit-Adressraum, erweiterte Fehlermeldung, MSI-X | Nicht begonnen | |
 | Test gegen ein kommerzielles PCIe-Gerät | Späterer Meilenstein | Braucht ein anderes Board |
 
-**Umfang und Tempo:** begonnen am 27. November 2026. Am 4. Dezember: etwa
-11.300 Zeilen VHDL-2008 in 47 Designdateien, etwa 9.100 Zeilen Testbenches und
-etwa 2.800 Zeilen Board-Testdesign. **206 automatisierte Simulationsläufe, alle
+**Umfang und Tempo:** Begonnen am 27. November 2026. Am 6. Dezember: etwa
+11.400 Zeilen VHDL-2008 in 47 Designdateien, etwa 9.300 Zeilen Testbenches,
+etwa 3.300 Zeilen On-Board-Testdesign und ein Testprogramm mit 1.700 Zeilen
+für den Prozessor des Boards. **214 automatisierte Simulationsläufe, alle
 bestanden.** Sie decken 1 bis 16 Lanes und alle fünf Raten ab und injizieren
 Fehler in jede Schicht: Bitfehler und verlorene Wörter auf der Leitung;
-Störungen in Zählern, Buchhaltungen und Konfigurationsregistern; eine
-hängende Anwendung; fehlerhaften Speicher.
+Störungen in Zählern, Buchführung und Konfigurationsregistern; eine hängende
+Anwendung; fehlerhaften Speicher.
 
 ## Timing
 
@@ -384,6 +436,8 @@ Auf dem AMD Versal xcve2302-1LP; **Gen5 braucht in dieser Architektur etwa
 - **Transaction Layer,** Senden und Empfangen mit End-to-End-Prüfsumme: beide
   über 250 MHz.
 - **Requester mit seiner Antwortreservierung:** 250,5 MHz.
+- **Empfangsseite nach dem Umbau,** mit End-to-End-Prüfsumme und den Puffern
+  des Produkts: **250,9 MHz.**
 
 ## Ehrliche Grenzen
 
@@ -419,18 +473,21 @@ Auf dem AMD Versal xcve2302-1LP; **Gen5 braucht in dieser Architektur etwa
    Konfigurationsraum mit Capability-Liste und selbstheilenden Registern,
    Requester, Completer, MSI. **Eine funktionierende PCIe-Funktion,
    98,5 Milliarden Wörter fehlerfrei geprüft.**
-4. **Als Nächstes:** Durchsatz gegen Puffergröße auf Silizium gemessen und die
-   Grenze beseitigt; Lesezugriffe, die der Core selbst wiederholt, wenn eine
+4. **Erledigt, 5.–6. Dez. 2026:** die Pipeline auf Silizium profiliert, Fläche
+   durch Messung festgelegt, die Empfangsseite neu gebaut: **+40 %.**
+5. **Als Nächstes:** Serienhärtung des Sendepfads, die Anfrageannahme der
+   Geräteseite, Leistung (ungenutzte Logik abschalten und Energie pro Byte auf
+   dem Board messen) und Lesezugriffe, die der Core selbst wiederholt, wenn eine
    Antwort verloren geht.
-5. **Transaction Layer auf dem 512-Bit-Netz des Chips
+6. **Transaction Layer auf dem 512-Bit-Netz des Chips
    ([NOC_512](/de/projects/noc-512/));** Root Complex und Endpoint in einem
-   Core; 64-Bit-Adressen, MSI-X, erweiterte Fehlermeldung.
-6. **Weitere Strahlungsfunktionen:** eine beschädigte Lane stilllegen, ohne den
-   Link zu verlieren, Zustandsüberwachung pro Lane, schnelles Wiederverbinden
-   nach einer Störung.
-7. **PCI-SIG-Mitgliedschaft und Spezifikation;** Tests gegen kommerzielle Geräte
-   auf einem Board mit PCIe-Steckplatz.
-8. **Gen5 und 16 Lanes auf einem größeren FPGA-Board,** dann das Silizium des
+   Core; 64-Bit-Adressierung, MSI-X, erweiterte Fehlermeldung.
+7. **Weitere Strahlungsfunktionen:** eine beschädigte Lane stilllegen, ohne den
+   Link zu verlieren, Zustandsüberwachung pro Lane, schnelles Neuverbinden nach
+   einer Störung.
+8. **PCI-SIG-Mitgliedschaft und Spezifikation;** Tests gegen kommerzielle Geräte
+   auf einem Board mit PCIe-Steckverbinder.
+9. **Gen5 und 16 Lanes auf einem größeren FPGA-Board,** dann Silizium des
    [Exxo A1](/de/projects/hercoss-exxo-a1/).
 
 ## Teil der Hercoss-IP-Familie

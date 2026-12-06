@@ -19,7 +19,7 @@ defaultContentLanguageInSubdir = false
   weight = 1
   [languages.en.params]
     seotitle = "Hercoss — Radiation-hardened RISC-V chips and FPGA SoCs for space"
-    tagline = "The New Way of Doing Engineering"
+    tagline = "The New Way of Doing Silicon Engineering"
     description = "Hercoss designs chips and IP cores for space and high-performance systems: RISC-V processors, its own FPGA fabric and high-speed links. Its flagship is the HERCOSS Exxo A1, a 128-bit RISC-V FPGA SoC for space, open to investors and partners."
   [[languages.en.menus.main]]
     name = "Exxo A1"
@@ -61,7 +61,7 @@ defaultContentLanguageInSubdir = false
   weight = 2
   [languages.es.params]
     seotitle = "Hercoss — Chips RISC-V y FPGA SoC resistentes a la radiación para el espacio"
-    tagline = "La nueva forma de hacer ingeniería"
+    tagline = "La nueva forma de hacer ingeniería de silicio"
     description = "Hercoss diseña chips y núcleos IP para el espacio y para sistemas de alto rendimiento: procesadores RISC-V, su propio tejido FPGA y enlaces de alta velocidad. Su buque insignia es el HERCOSS Exxo A1, un FPGA SoC RISC-V de 128 bits para el espacio, abierto a inversionistas y socios."
   [[languages.es.menus.main]]
     name = "Exxo A1"
@@ -103,7 +103,7 @@ defaultContentLanguageInSubdir = false
   weight = 3
   [languages.de.params]
     seotitle = "Hercoss — Strahlungsfeste RISC-V-Chips und FPGA-SoCs für die Raumfahrt"
-    tagline = "Ingenieurwesen, neu gedacht"
+    tagline = "Silizium-Engineering, neu gedacht"
     description = "Hercoss entwickelt Chips und IP-Cores für die Raumfahrt und für Hochleistungssysteme: RISC-V-Prozessoren, eine eigene FPGA-Fabric und Hochgeschwindigkeitsverbindungen. Das Flaggschiff ist der HERCOSS Exxo A1, ein 128-Bit-RISC-V-FPGA-SoC für die Raumfahrt, offen für Investoren und Partner."
   [[languages.de.menus.main]]
     name = "Exxo A1"

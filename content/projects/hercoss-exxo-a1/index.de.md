@@ -247,7 +247,7 @@ ist, was im Design ist und was noch aussteht.
 | Netzwerk-IP | 25G- und 40G-Ethernet-MAC/PCS gegen eine kommerzielle NIC, einstündiger Dauertest mit null Fehlern; 103-Gbit/s-SerDes-Verbindung | Auf FPGA validiert |
 | NPU | INT8-CNN-Inferenz: 0,333 ms pro Bild, ~3.000 Inferenzen/s | Auf FPGA validiert |
 | AOCS-Beschleuniger | Modellprädiktive Lageregelung in Hardware, 70 × 70 float32, bitgenau zur Simulation | Auf FPGA validiert |
-| PCIe-Controller (PCIE_G5) | Silizium, 4 × 16 Gbit/s: eine funktionierende PCIe-Funktion, von einem Host über den echten Link gefunden und eingerichtet; 98,5 Milliarden Wörter in zehn Minuten geprüft, 0 falsch; 1.508.975 MSI-Interrupts, 0 falsch; sechs Zuverlässigkeitsfunktionen auf Silizium gemessen. Simulation: Geschwindigkeitsaushandlung Gen1 bis Gen5 und Equalization | Funktionierende PCIe-Funktion auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interner Loopback); Gen5 und 16 Lanes in Simulation und Timing |
+| PCIe-Controller (PCIE_G5) | Silizium, 4 × 16 Gbit/s: eine funktionierende PCIe-Funktion, von einem Host über den echten Link gefunden und eingerichtet; 137,9 Milliarden Wörter in zehn Minuten geprüft, 0 falsch; +40 % Durchsatz nach dem Profiling der eigenen Pipeline auf Silizium; 2.111.789 MSI-Interrupts, 0 falsch; sechs Zuverlässigkeitsfunktionen auf Silizium gemessen. Simulation: Geschwindigkeitsaushandlung Gen1 bis Gen5 und Equalization | Funktionierende PCIe-Funktion auf FPGA (4 Lanes, Gen4-Geschwindigkeit, interner Loopback); Gen5 und 16 Lanes in Simulation und Timing |
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
@@ -288,7 +288,7 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   Anbindung an echte Transceiver ist der nächste Schritt.
 - **AI Engine und DSP-Kerne:** Architektur festgelegt, RTL ausstehend; die NPU
   und der AOCS-Beschleuniger sind bereits als Bausteine validiert.
-- **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026. Acht Tage später läuft er auf Silizium als funktionierende PCI-Express-Funktion mit 4 × 16 Gbit/s: von einem Host über den echten Link gefunden und eingerichtet, 98,5 Milliarden Wörter in zehn Minuten ohne ein falsches geprüft, und sechs Zuverlässigkeitsfunktionen auf dem Board gemessen. Ausgelegt für PCI Express Gen1 bis Gen5; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein.
+- **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** begonnen am 27. November 2026. Acht Tage später läuft er auf Silizium als funktionierende PCI-Express-Funktion mit 4 × 16 Gbit/s: von einem Host über den echten Link gefunden und eingerichtet, 137,9 Milliarden Wörter in zehn Minuten ohne ein falsches geprüft, und sechs Zuverlässigkeitsfunktionen auf dem Board gemessen. Ausgelegt für PCI Express Gen1 bis Gen5; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein.
 - **Übrige Peripherie:** MIPI-Controller in Entwicklung.
 - **Die FPGA-Fabric skalieren**, von der Kachel des 130-nm-Testchips auf 500.000
   LUTs.

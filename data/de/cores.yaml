@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Verbindungen
   estado: validado
-  que: 'Eigener PCI-Express-Controller, ausgelegt für Gen1 bis Gen5 (2,5 bis 32 GT/s), 1 bis 16 Lanes, COTS und Rad-hard aus einer Quelle, von Grund auf geschrieben. Acht Tage nach der ersten Zeile eine funktionierende PCIe-Funktion auf Silizium mit 4 × 16 Gbit/s: von einem Host über den echten Link gefunden, eingerichtet und genutzt; zehn Minuten, 98,5 Milliarden Wörter geprüft, 0 falsch; 1.508.975 MSI-Interrupts, 0 falsch. Sechs Zuverlässigkeitsfunktionen auf Silizium gemessen, darunter Konfigurationsregister, die ihre eigenen gekippten Bits heilen, und selbstreparierende Flusskontroll-Zähler (Patentprüfung läuft).'
+  que: 'Eigener PCI-Express-Controller, ausgelegt für Gen1 bis Gen5 (2,5 bis 32 GT/s), 1 bis 16 Lanes, COTS und Rad-hard aus einer Quelle, von Grund auf geschrieben. Acht Tage nach der ersten Zeile eine funktionierende PCIe-Funktion auf Silizium mit 4 × 16 Gbit/s: von einem Host über den echten Link gefunden, eingerichtet und genutzt; zehn Minuten, 137,9 Milliarden Wörter geprüft, 0 falsch; +40 % Durchsatz nach dem Profiling der eigenen Pipeline auf Silizium; 2.111.789 MSI-Interrupts, 0 falsch. Sechs Zuverlässigkeitsfunktionen auf Silizium gemessen, darunter Konfigurationsregister, die ihre eigenen gekippten Bits heilen, und selbstreparierende Flusskontroll-Zähler (Patentprüfung läuft).'
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Verbindungen

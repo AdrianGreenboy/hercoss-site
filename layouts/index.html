@@ -15,6 +15,30 @@
   <p class="hud" aria-hidden="true">{{ i18n "hud" }}</p>
 </section>
 
+<section class="speed">
+  <p class="eyebrow">{{ i18n "sp_eyebrow" }}</p>
+  <h2>{{ i18n "sp_title" }}</h2>
+  <div class="sp-grid">
+    <a class="sp-main" href="{{ "projects/pcie-g5/" | relLangURL }}">
+      <span class="sp-src">PCIE_G5 · PCI Express</span>
+      <span class="sp-num">{{ i18n "sp1_n" }} <small>MB/s</small></span>
+      <span class="sp-lbl">{{ i18n "sp1" }}</span>
+      <span class="sp-bars" aria-hidden="true">
+        <span style="--w:28.5%"><i>262</i></span>
+        <span style="--w:67.9%"><i>624</i></span>
+        <span style="--w:71.5%"><i>{{ i18n "sp_b3" }}</i></span>
+        <span class="sp-now" style="--w:100%"><i>{{ i18n "sp1_n" }}</i></span>
+      </span>
+      <span class="sp-tag">{{ i18n "sp1_tag" }}</span>
+    </a>
+    <a href="{{ "projects/eth-1t6/" | relLangURL }}"><span class="sp-src">ETH_1T6 · 1.6T Ethernet</span><span class="sp-num">{{ i18n "sp2_n" }} <small>{{ i18n "sp_gbs" }}</small></span><span class="sp-lbl">{{ i18n "sp2" }}</span></a>
+    <a href="{{ "projects/eth-1t6/" | relLangURL }}"><span class="sp-src">ETH_1T6 · 1.6T Ethernet</span><span class="sp-num">129 <small>{{ i18n "sp_gbs" }}</small></span><span class="sp-lbl">{{ i18n "sp3" }}</span></a>
+    <a href="{{ "projects/pcie-g5/" | relLangURL }}"><span class="sp-src">PCIE_G5 · PCI Express</span><span class="sp-num">{{ i18n "sp4_n" }} <small>{{ i18n "sp_gbs" }}</small></span><span class="sp-lbl">{{ i18n "sp4" }}</span></a>
+    <a href="{{ "projects/eth-1t6/" | relLangURL }}"><span class="sp-src">ETH_1T6 · 1.6T Ethernet</span><span class="sp-num">{{ i18n "sp5_n" }} <small>{{ i18n "sp_gbs" }}</small></span><span class="sp-lbl">{{ i18n "sp5" }}</span></a>
+  </div>
+  <p class="hl-note">{{ i18n "sp_note" }}</p>
+</section>
+
 {{ with site.GetPage "/projects/hercoss-exxo-a1" }}
 {{ $a1 := .RelPermalink }}
 <section class="destacado">
