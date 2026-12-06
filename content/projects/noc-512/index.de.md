@@ -1,270 +1,217 @@
 ---
-title: "NOC_512: das selbstheilende Network-on-Chip des Exxo A1"
+title: "NOC_512 — das selbstheilende Network-on-Chip des Exxo A1"
 layout: article
 weight: 3
-estado: "Selbstheilung auf Silizium mit zwei Builds validiert · gesamtes Netz formal verifiziert (2 × 2, beschränkt) · vollständig dreifach redundante Selbstheilungslogik in Simulation und Synthese"
+estado: "Eine Stunde auf Silizium mit allen Schutzfunktionen: ≈ 294 Milliarden AXI4-Bursts, 0 Fehler (255 MHz) · AXI4 ohne Hänger in der Simulation · Router-Steuerung formal bewiesen"
 hidecover: true
-seotitle: "NOC_512: selbstheilendes 512-Bit-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
-summary: "Ein 512-Bit-Network-on-Chip, das garantierte Datenströme mit hoher Bandbreite trägt und sich in etwa 0,6 µs selbst um einen ausgefallenen Switch herum repariert, ohne Software und ohne Datenverlust. Auf Silizium mit zwei Builds validiert: mehr als 810.000 Switch-Ausfälle, null Datenwörter verloren. Die Selbstheilungslogik gibt es jetzt auch vollständig dreifach redundant, ohne Geschwindigkeitsverlust."
+seotitle: "NOC_512 — selbstheilendes 512-Bit-AXI4-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
+summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.478-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–158 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und jetzt bekommt jede AXI4-Anfrage eine Antwort, was auch immer schiefgeht."
 datos:
-  - "Selbstheilung in ≈0,6 µs, auf Silizium"
-  - "> 810.000 Ausfälle, 0 Wörter verloren"
-  - "Zwei Builds, identisches Verhalten"
-  - "Vollständig dreifach redundant: 344 MHz"
-  - "Gesamtes Netz formal verifiziert (beschränkt)"
-  - "Chipplan mit 7,7 Tbit/s"
+  - "≈ 294 Mrd. AXI4-Bursts in 1 h, 0 Fehler"
+  - "405.478 getötete Knoten in dieser Stunde"
+  - "Heilt in 150–158 Takten, 0 Wörter verloren"
+  - "Router: 4 Eigenschaften formal bewiesen"
+  - "Jede AXI4-Anfrage beantwortet (Simulation)"
+  - "Timing bei 255 MHz geschlossen"
 ---
 
 {{< stats >}}
-{{< stat "≈0,6 µs" "bis sich das Netz um einen ausgefallenen Switch herum repariert hat, auf Silizium gemessen" >}}
-{{< stat "> 810.000" "Switch-Ausfälle auf Silizium mit zwei Builds, jeder einzelne bewältigt" >}}
-{{< stat "0" "Datenwörter verloren oder beschädigt, in keinem der beiden Builds" >}}
-{{< stat "344 MHz" "für die vollständig dreifach redundante Selbstheilungslogik, schneller als die einfache Kopie (Synthese)" >}}
+{{< stat "≈ 294 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
+{{< stat "405.478" "Mal wurde in derselben Stunde ein Knoten getötet und wiederbelebt" >}}
+{{< stat "0" "Wörter beim Heilen verloren: jede Heilung in 150–158 Takten, vom Netz selbst gefunden" >}}
+{{< stat "4 / 4" "Eigenschaften der Router-Steuerung formal bewiesen, ohne Tiefenbegrenzung" >}}
 {{< /stats >}}
 
 {{< aviso "Patentprüfung läuft" >}}
-Diese Seite berichtet, was NOC_512 erreicht. Wie seine Schutz- und
-Selbstheilungsmechanismen funktionieren, wird nicht veröffentlicht, solange das
-Patent geprüft wird.
+Diese Seite berichtet, was NOC_512 leistet. Wie seine Schutz-, Routensuch- und
+Selbstheilungsmechanismen funktionieren, wird nicht veröffentlicht, solange
+eine Patentprüfung läuft.
 {{< /aviso >}}
 
 ## Die Kurzfassung
 
 Jeder große Chip ist eine Stadt aus Blöcken: Prozessorcluster, Ethernet, PCIe,
-KI-Engines, Funkwandler, Speicher. Das Network-on-Chip ist ihr Straßennetz.
+KI-Einheiten, Funkwandler, Speicher. Das Network-on-Chip ist ihr Straßennetz.
 **Wird eine Straße gesperrt, steht die Stadt still.**
 
 **NOC_512** ist das Network-on-Chip des
-[HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/). Es bewegt Daten in Schritten
-von 512 Bit, trägt gewöhnlichen Speicherverkehr und garantierte Datenströme mit
-hoher Bandbreite nebeneinander und schützt beide auf jeder Ebene vor Fehlern.
+[HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/): **512-Bit-Daten, volles AXI4
+an jedem Port** und ein 5 × 5-Gitter, das CPU-Cluster, FPGA-Fabric, PCIe Gen5,
+Terabit-Ethernet, KI-Arrays, Wandler und Speicher verbindet. Es hat zwei
+Ebenen: eine **Paketebene** für AXI4-Transaktionen und eine **Schaltkreisebene**
+mit Stream-Lanes fester Latenz. Jede Schicht ist darauf gebaut, weiterzuarbeiten,
+wenn Teile des Chips ausfallen: **End-to-End-ECC, dreifacher Steuerzustand,
+Streams über disjunkte Pfade, automatisches Umleiten und eine Routensuche, die
+das Netz selbst in Hardware erledigt, ohne Tabelle und ohne Software.**
 
-In diesem Monat hat es seinen bisher härtesten Test bestanden, **auf Silizium**.
-Ein Switch des Netzes wurde **in einer Stunde unter Volllast mehr als 400.000-mal
-ab- und wieder eingeschaltet**. Jedes Mal hat das Netz die betroffene Daten-Lane
-**selbstständig in etwa 0,6 Mikrosekunden** wiederhergestellt, ohne Software,
-ohne Routing-Tabellen und ohne zentralen Controller, und ist zur ursprünglichen
-Konfiguration zurückgekehrt, als der Switch wieder da war. **Nicht eines von mehr
-als 160 Milliarden Datenwörtern ging verloren oder wurde beschädigt.**
+Es läuft heute auf echtem Silizium und hat stundenlange Tests mit
+Fehlerinjektion ohne einen Fehler bestanden.
 
-## Neu am 29. November: ein zweiter Build und eine Selbstheilung, die sich selbst schützt
+## Neu am 6. Dezember: eine Stunde, alles an, null Fehler
 
-**Die Selbstheilungslogik wurde umstrukturiert, neu gebaut und zurück aufs
-Board gebracht. Sie verhält sich genau wie der erste Build:** gleiche
-Reparaturzeit, gleiche Statistik, null Verlust. Zwei unabhängige einstündige
-Läufe mit zwei verschiedenen Builds ergeben jetzt **mehr als 810.000
-Switch-Ausfälle auf Silizium, ohne ein einziges Datenwort zu verlieren.**
+Der neueste Build trägt **alle Schutzfunktionen gleichzeitig, dazu die
+AXI4-Reihenfolge und die Routensuche in Hardware**, und schließt das Timing bei
+255 MHz. Auf dem Board lief er eine Stunde unter voller Last, während einer
+seiner Stream-Switches zufällig getötet und wiederbelebt wurde, von direkt
+hintereinander bis 20 ms Abstand.
 
-{{< fig "noc-builds.de.svg" "Zwei einstündige Läufe auf Silizium bei 255 MHz mit zwei verschiedenen Builds der Selbstheilungslogik. Auf Silizium." >}}
+{{< fig "noc-soak6.de.svg" "Eine Stunde auf Silizium mit allen Schutzfunktionen, 255 MHz, TE0950-Board. Der neueste Build." >}}
 
-Reparaturzeiten im zweiten Build: 311.836 Reparaturen in 0–150 Takten,
-12.846 in 151–200, **keine über 200.** Kein langer Ausläufer: Die
-Reparaturzeit ist praktisch deterministisch.
-
-### Selbstheilungslogik, die selbst dreifach redundant ist
-
-Bisher wurde nur der gespeicherte Zustand der Selbstheilungslogik in drei
-gevoteten Kopien gehalten. **Die neue Version verdreifacht alles:**
-Entscheidungslogik, interne Register, Voter und Ausgänge. Ein Fehler irgendwo
-in einer Kopie, transient oder permanent, wird überstimmt. Sie ist in der
-Simulation auf dem vollständigen 25-Knoten-Chip verifiziert, synthetisiert und
-formal darauf geprüft, sich genau wie die einfache Version zu verhalten
-(16 Takte tief, mit beliebig in ihren gespeicherten Zustand injizierten
-Fehlern). In der Gesamtchip-Simulation **waren die Ergebnisse mit einer in
-jedem Takt in allen 25 Switches verfälschten Kopie Wort für Wort identisch.**
-
-{{< fig "noc-tmrcost.de.svg" "FPGA-Kosten und Geschwindigkeit eines 8-Lane-Switches für jede Version der Selbstheilungslogik. Synthese. Im A1 ist das dediziertes Silizium." >}}
-
-| Version der Selbstheilungslogik | LUTs | Max. Takt |
-|---|---|---|
-| Eine Kopie | 16.400 | 301 MHz |
-| Gespeicherter Zustand in drei gevoteten Kopien, Steuerung mit halber Rate | 28.000 | 314 MHz |
-| **Vollständig dreifach redundant, Steuerung mit halber Rate** | **75.500** | **344 MHz** |
-
-- **Steuerung mit halber Rate:** Die Selbstheilungslogik entscheidet jeden
-  zweiten Takt, während die Daten mit voller Geschwindigkeit weiterlaufen. Das
-  kostet ein paar Takte Reparaturzeit und bringt Timing-Reserve.
-- **Etwa 4,6-mal die Logik der einfachen Kopie, und keine Geschwindigkeit
-  verloren.** Sie ist für die strahlungsgehärtete Variante des A1 gedacht; die
-  kommerzielle Variante kann die einfache Kopie verwenden. Ein Design, pro
-  Variante wählbar.
-- **Der Datenpfad bleibt in jeder Version unberührt:** Datenwörter laufen nie
-  durch die Selbstheilungslogik.
-- Die dreifach redundanten Versionen passen zusammen mit allem anderen nicht
-  auf unser kleines Evaluierungs-FPGA, deshalb **verwenden die Läufe auf
-  Silizium die einfache Kopie.**
-
-### Drei Belege, die übereinstimmen
-
-1. **Die Simulation sagte 149 Takte voraus.**
-2. **Das Silizium maß 149 Takte**, dann 148–156 über mehr als 810.000
-   Reparaturen mit zwei Builds.
-3. **Die formale Prüfung fand keine Verletzung:** ein Switch (neun
-   Sicherheitsregeln, 32 Takte tief mit allen erreichbaren Wartezeiten, 24 mit
-   den echten) und ein gesamtes 2 × 2-Netz (keine Schleife in 20 Takten, 44 im
-   langen Lauf; vollständige Rückkehr nach Hause in 44 Takten, nach 27 h 41 min
-   Solverzeit). Die Erreichbarkeit jedes Verhaltens wurde separat gezeigt, die
-   Prüfungen sind also nicht leer.
-
-## Neu am 28. November: das gesamte Netz, formal verifiziert
-
-Tests zeigen, was in den Fällen passiert, die man ausprobiert. **Ein formaler
-Beweis deckt jeden Fall ab.** Am 28. November hat der Prüfer das gesamte Netz
-abgeschlossen: ein 2 × 2-Netz aus vier Switches, mit **jeder Konfiguration und
-jedem Muster ausgefallener Switches** für ihn offen.
-
-{{< stats >}}
-{{< stat "0" "Wege, auf denen die Switches eine Schleife bilden, in jeder Konfiguration und jedem Ausfallmuster" >}}
-{{< stat "0" "Wege, die Daten einer Verbindung an das Ziel einer anderen zu liefern" >}}
-{{< stat "20–44" "Takte tief, die begrenzten Prüfungen, mit bewiesener vollständiger Rückkehr nach Hause" >}}
-{{< stat "27 h" "dauerte die längste dieser Prüfungen" >}}
-{{< /stats >}}
-
-{{< fig "noc-formal-net.de.svg" "Formale Verifikation des gesamten 2 × 2-Netzes, abgeschlossen am 28. November 2026. Begrenzte Prüfungen von 20 bis 44 Takten." >}}
-
-Bewiesen wurde, dass das Netz **nie eine Schleife bildet**, **die Daten einer
-Verbindung nie an das Ziel einer anderen liefert** und, sobald die Ausfälle
-enden, **vollständig zu seiner ursprünglichen Konfiguration zurückkehrt.** Es
-sind begrenzte Prüfungen von 20 bis 44 Takten; Beweise für beliebig lange
-Zeit sind der nächste Schritt.
-
-## Was sich am 26. November 2026 geändert hat
-
-**An einem Tag ging das selbstheilende Netz von der Simulation aufs Silizium und
-in die formale Verifikation.**
-
-{{< fig "noc-day.svg" "Ein Tag: Die Simulation sagte 149 Takte voraus, das Silizium maß 149 Takte, ein einstündiger Dauertest bestätigte es 405.522-mal, und ein Model Checker fand keinen Weg, es zu brechen." >}}
-
-- **Erster Lauf auf Silizium.** Ein Switch wurde auf dem Testboard unter
-  Volllast deaktiviert. Das Netz stellte die betroffene Lane selbstständig in
-  **149 Takten (0,58 µs)** wieder her, exakt dem von der Simulation
-  vorhergesagten Wert, und kehrte zur ursprünglichen Konfiguration zurück, als
-  der Switch wieder da war. Keine Daten verloren.
-- **Einstündiger Dauertest auf Silizium.** **405.522 Switch-Ausfälle** mit
-  zufälligem Timing, jede Reparatur in **148 bis 156 Takten**. Mehr als **160
-  Milliarden Datenwörter, keines verloren oder beschädigt.**
-- **Formale Verifikation.** Ein mathematischer Model Checker untersuchte *jede
-  mögliche Eingabefolge* an einen Switch und fand **keinen Weg, eine seiner neun
-  Sicherheitsregeln zu verletzen**, innerhalb der geprüften Tiefe.
-- **Regression des Gesamtchips.** Das A1-Netz mit 25 Knoten liefert in der
-  Simulation dieselben Ergebnisse wie zuvor: null verlorene Wörter bei einem
-  ausgefallenen Switch.
-- **Ehrliche Grenzen.** Die gehärtete Version der Selbstheilungslogik passt nicht
-  zusammen mit allem anderen in das kleine Test-FPGA, daher lief auf Silizium die
-  Basisversion. Die gehärtete Version ist in der Simulation und formal
-  verifiziert.
-
-## Das zentrale Ergebnis: Selbstheilung, auf Silizium
-
-### Der Test
-
-Eine 2 × 2-Version von NOC_512 läuft auf einem AMD-Versal-FPGA (Trenz TE0950,
-VE2302) mit **255 MHz**, mit Speicherverkehr auf der Paketebene und zwei
-Stream-Verbindungen auf der Stream-Ebene, eine davon geschützt. Ein Test-Hook
-**schaltet den Stream-Switch eines Knotens tot**: Er sendet nichts mehr, genau
-wie ein ausgefallener Switch.
-
-Niemand sagt dem Netz, welcher Switch ausgefallen ist. Keine Software reagiert.
-Keine Ersatzroute ist vorbereitet.
-
-{{< fig "noc-heal-concept.svg" "Selbstheilung in drei Schritten: normale Route, vom Gitter selbst gefundener Umweg, automatische Rückkehr. Konzeptzeichnung." >}}
-
-### Was passiert
-
-{{< fig "noc-heal-withwithout.svg" "Ohne Selbstheilung überlebt der Strom, läuft aber ohne Sicherheitsnetz. Mit ihr ist das Sicherheitsnetz in weniger als einer Mikrosekunde zurück." >}}
-
-| | Ohne Selbstheilung | Mit Selbstheilung |
-|---|---|---|
-| Die Lane durch den ausgefallenen Switch | Bleibt tot, solange der Switch tot ist | **Nach 148–156 Takten (≈ 0,6 µs) wieder aktiv** |
-| Datenwörter, die der Schutz rekonstruieren muss | **191 Millionen pro Sekunde** | **Keine**, sobald die Lane zurück ist |
-| Verlorene Wörter | 0 (der Schutz fängt es ab) | **0** |
-| Wenn der Switch zurückkommt | – | Das Netz kehrt selbstständig zur ursprünglichen Konfiguration zurück |
-
-Ohne Selbstheilung überlebt der Strom nur, weil sein Schutz jedes Wort
-rekonstruiert. Das funktioniert, aber der Strom läuft ohne Sicherheitsnetz: noch
-ein Fehler, und Daten gehen verloren. **Mit Selbstheilung ist das Sicherheitsnetz
-in weniger als einer Mikrosekunde wiederhergestellt.**
-
-### Eine Stunde, 405.522 Ausfälle (erster Build)
-
-Ein einzelner Erfolg beweist, dass die Idee funktioniert. Um zu zeigen, dass sie
-zuverlässig ist, wurde der Switch eine Stunde lang immer wieder abgeschaltet und
-wiederbelebt, mit zufälligem Timing von Mikrosekunden bis zu zehn Millisekunden,
-einschließlich Ausfällen, die eintreten, während das Netz noch den vorherigen
-repariert.
-
-{{< fig "noc-heal-soak.svg" "Der einstündige Dauertest auf Silizium bei 255 MHz, jeder Zähler am Ende geprüft." >}}
-
-| Einstündiger Dauertest auf Silizium | |
+| In dieser Stunde, auf Silizium | |
 |---|---|
-| Switch-Ausfälle | **405.522** |
-| Gemessene Reparaturen | 324.687, **alle zwischen 148 und 156 Takten** (Mittel 148,8) |
-| Ausfälle, die eintraten, während die Reparatur noch aktiv war | 80.835: Die Lane fiel gar nicht erst aus |
-| Rückkehr zur ursprünglichen Konfiguration geprüft | 6.336-mal, 6.336-mal korrekt |
-| Datenwörter des Stroms | Mehr als **160 Milliarden**, **keines verloren, keines beschädigt** |
-| Speicherverkehr parallel | **24,8 Milliarden** Transaktionsbündel, **null Fehler** |
+| AXI4-Bursts | **≈ 294 Milliarden, null Fehler** (24,49 Milliarden Testpakete × 12 Bursts) |
+| Stream-Pakete | **161 Milliarden, null Fehler** |
+| Knoten getötet und wiederbelebt | **405.478-mal** |
+| Zeit bis zur Heilung, jedes Mal | **150–158 Takte (0,59–0,62 µs)**, den Umweg findet das Netz selbst |
+| Beim Heilen verlorene Wörter | **0**: Inzwischen baut der Wächter jedes Wort neu auf |
 
-### Praktisch deterministisch
+### Der neueste Build, Test für Test
 
-{{< fig "noc-heal-time.svg" "Wie lange eine Lane ausfällt, nachdem ihr Switch ausgefallen ist. Selbstheilung auf Silizium gemessen; vorbereitete Ersatzrouten aus der Simulation des Gesamtchips." >}}
+Board: Trenz TE0950 mit einem AMD Versal AI Edge VE2302. Der Selbsttest ist ein
+2 × 2-Netz mit vier AXI4-Mastern, drei Stream-Verbindungen und einem
+geschützten Stream über zwei disjunkte Pfade, gesteuert von einem
+Linux-Werkzeug auf dem Board.
 
-| Reparaturzeit (Takte) | Reparaturen |
+| Was dem Chip angetan wird | Ergebnis auf Silizium |
 |---|---|
-| 0 – 150 | 311.774 |
-| 151 – 200 | 12.913 |
-| Mehr als 200 | **0** |
+| Volle AXI4-Last auf vier Mastern und drei Streams | **96 Millionen Bursts, 0 Fehler** |
+| Ein-Bit-Fehler auf den Dateneinheiten, dann Zwei-Bit-Fehler | **10,5 Millionen korrigiert; jeder Doppelfehler erkannt** |
+| Eine von drei Kopien des Steuerzustands in jedem Takt falsch | **160 Millionen Takte mit falscher Kopie, 0 Fehler** |
+| Ein Pfad tot, dann gekippte Bits, dann Wörter im Empfänger beschädigt | **191 Millionen Wörter neu aufgebaut, 0 verloren.** Mit totem Pfad *und* gekippten Bits gehen Wörter verloren, und **jedes wird gezählt** |
+| Ein Stream-Switch unter Last getötet | Lane nach 150 Takten zurück, vom Netz gefunden, danach alles zurückgegeben, **0 Wörter verloren** |
+| Der Switch eine Stunde lang zufällig getötet und wiederbelebt | **405.478 Ausfälle, jede Heilung 150–158 Takte, 0 Wörter verloren, 0 AXI4-Fehler** |
 
-Eine Streuung von acht Takten über Hunderttausende Ereignisse, ohne lange
-Ausläufer. Dieselben 149 Takte wurden vor dem ersten Lauf auf Silizium in der
-RTL-Simulation gemessen: **Die Hardware tut genau, was das Modell vorhergesagt
-hat.**
+## Ein Master wartet nie vergeblich
 
-### Warum das anders ist
+Ein Serien-Interconnect muss **jeder Anfrage eine Antwort geben, was auch
+immer schiefgeht.** NOC_512 tut das jetzt, in beiden Brücken, und hält dabei
+die AXI4-Reihenfolge pro ID ein.
 
-Die meisten fehlertoleranten Netze reparieren sich mit Hilfe: Software, die den
-Ausfall bemerkt, vorab vorbereitete Tabellen, ein Controller, der entscheidet.
-**NOC_512 braucht nichts davon.**
+{{< fig "noc-neverhang.de.svg" "Jede AXI4-Anfrage bekommt genau eine Antwort, in AXI4-Reihenfolge, auch wenn ein Knoten, ein Slave oder eine Adresse falsch ist. In der Simulation gemessen; der Silizium-Build folgt." >}}
 
-{{< fig "noc-ideas.svg" "Vier Dinge, die das Netz nicht braucht, um sich selbst zu heilen." >}}
+| Situation | Was NOC_512 tut | Gemessen (Simulation) |
+|---|---|---|
+| Adresse ohne Knoten | Die Master-Einheit antwortet selbst mit DECERR, mit der richtigen Zahl von Beats | 4-Beat-Lesen: 4 DECERR-Beats, der letzte als letzter markiert |
+| Gleiche AXI4-ID an zwei verschiedene Knoten | Die zweite wartet auf die erste: Die AXI4-Reihenfolge bleibt erhalten | **16 Reihenfolgefehler ohne, 0 mit** |
+| Ein Knoten antwortet nicht mehr | Nach einem Timeout kommt der Knoten in Quarantäne: offene Anfragen bekommen SLVERR, späte Antworten werden verworfen, neue sofort beantwortet; er kehrt selbst zurück, wenn er gesund ist | SLVERR nach dem Timeout; **nächste Anfrage in 7 Takten beantwortet**; wieder normal nach Rückkehr des Knotens |
+| Ein Slave stoppt mitten in einem Lese-Burst | Seine Slave-Einheit schließt das Paket sofort; die Master-Einheit vervollständigt den Burst | 2 gute + 2 SLVERR-Beats; der Rückweg frei für andere Knoten |
+| Ein Slave nimmt keine Anfragen mehr an | Seine Slave-Einheit schottet ihn ab und beantwortet jede Anfrage | **SLVERR in unter 60 Takten**; andere Knoten ungestört |
 
-- **Keine Software in der Schleife.** Die Reparatur ist vorbei, bevor ein
-  Prozessor überhaupt einen Interrupt bemerkt hätte.
-- **Keine Routing-Tabellen.** Für keinen möglichen Ausfall muss vorab etwas
-  vorbereitet werden.
-- **Kein zentraler Controller.** Es gibt keinen einzelnen Block, dessen Ausfall
-  die Reparatur selbst stoppen würde.
-- **Kein Wissen darüber, was ausgefallen ist.** Dem Netz muss niemand sagen,
-  welcher Switch fehlt.
+Jeder Pfad hat seinen eigenen Test, zehn Phasen, dazu die volle Regression. Die
+AXI4-Reihenfolge pro ID läuft bereits **auf Silizium**; die Schutzfunktionen
+gegen Hänger sind in der Simulation fertig, ihr Silizium-Build folgt.
 
-### Formal verifiziert, nicht nur getestet
+## Formal bewiesen, nicht nur getestet
 
-Tests zeigen, was in den Fällen passiert, die man ausprobiert. **Formale
-Verifikation prüft jeden möglichen Fall, bis zu einer angegebenen Tiefe.** Ein
-Model Checker untersuchte jede mögliche Eingabefolge an die Selbstheilungslogik
-eines Switches (beliebiger Verkehr, beliebiges Verhalten der Nachbarn, beliebige
-Konfiguration) und fand innerhalb dieser Tiefe keinen Weg, eine seiner neun
-Sicherheitsregeln zu verletzen.
+Ein Test zeigt, was in den Fällen passiert, die man ausprobiert. **Ein formaler
+Beweis deckt jeden Fall ab.** Wir sagen *formal bewiesen* nur, wo der Beweis
+keine Tiefenbegrenzung hat, und sonst *formal verifiziert bis N Takte*.
 
-{{< fig "noc-formal.svg" "Formale Verifikation der Selbstheilungslogik eines Switches, per Model Checking innerhalb der angegebenen Tiefen." >}}
+| Block | Eigenschaft | Ergebnis |
+|---|---|---|
+| Paket-Router | Sendet nie ohne Credit; gibt nie mehr Credit zurück, als Flits angenommen wurden; Pakete verlassen ihn ganz und nie verschachtelt; sendet nie mehr Flits, als er hält | **Formal bewiesen, ohne Tiefenbegrenzung.** Alle vier zusammen in **77 Sekunden** neu bewiesen |
+| 2 × 2-Stream-Gitter | Keine Schaltkreisschleifen, keine Lieferung an den falschen Schaltkreis, jede Lane kehrt heim | Formal verifiziert bis 20 und 44 Takte |
+| Routensuche in Hardware | Korrektes Verhalten der Suchlogik eines Knotens | Formal verifiziert bis 32 Takte |
+| Ihre dreifache Version | Eine ganze Scheibe beliebig zerstört: weiterhin korrekt | Formal verifiziert bis 16 Takte |
 
-- **Neun Sicherheitsregeln, alle erfüllt** für jede Eingabefolge: 32 Takte tief
-  mit jeder erreichbaren Wartezeit, 24 mit den realen.
-- **Die gehärtete Version verhält sich exakt wie die Basisversion**, mit beliebig
-  injizierten Fehlern, geprüft bis 16 Takte Tiefe.
-- **Das gesamte Netz, erledigt am 28. November:** In einem 2 × 2-Netz, mit
-  jeder Konfiguration und jedem Muster ausgefallener Switches für den Prüfer
-  offen, bilden die Switches nie eine Schleife, liefern die Daten einer
-  Verbindung nie ans falsche Ziel und kehren immer nach Hause zurück
-  (begrenzte Prüfungen von 20 bis 44 Takten).
-
-{{< detalle "Takte, nicht Mikrosekunden: Was bedeutet das für den Chip?" >}}
-Die Reparatur dauert unabhängig vom Takt etwa 149 Takte. Bei 255 MHz auf dem FPGA
-sind das 0,58 µs; bei den Gigahertz-Takten eines dedizierten Chips wäre es ein
-Bruchteil davon. Im 2 × 2-Testsystem belegt die Selbstheilungslogik aller vier
-Knoten etwa 10.300 LUTs, rund 9 % des Testsystems. Ihre gehärtete Version ist in
-der Simulation verifiziert; sie passt nicht zusammen mit allem anderen in diesen
-kleinen Baustein und wartet auf einen größeren.
+{{< detalle "Umfang des Router-Beweises" >}}
+Ein Router, mit Nachbarn, die dem Credit-Protokoll folgen. Die Nutzlast ist im
+Beweis auf 4 Bit reduziert; das deckt die vollen 512 Bit ab, weil der Router die
+Nutzlast nie liest. Dieser letzte Schritt ist ein Designargument, kein
+Werkzeugergebnis.
 {{< /detalle >}}
+
+## Jede Schutzstufe, auf Silizium gemessen
+
+Jede Schutzfunktion kam einzeln hinzu, ging aufs Board und **lief eine Stunde
+unter Volllast**, bevor die nächste dazukam. **Jede Stufe: null Fehler.**
+
+{{< fig "noc-protclock.de.svg" "Auf Silizium bewiesener Takt jeder Schutzstufe, von 375 MHz ungeschützt bis 255 MHz mit allen Schutzfunktionen. Je eine Stunde, null Fehler." >}}
+
+| Konfiguration | Takt | AXI4-Bursts in der Stunde |
+|---|---|---|
+| Ungeschützt | 375 MHz | 491.570 Millionen |
+| + End-to-End-ECC | 375 MHz | 437.630 Millionen |
+| + dreifacher Router- und Link-Zustand | 300 MHz | 350.107 Millionen |
+| + dreifache Brücken und Stream-Konfiguration | 285 MHz | 332.598 Millionen |
+| + Schaltkreis-Wächter über disjunkte Pfade | 275 MHz | 320.931 Millionen |
+| + geschützte FIFOs, dreifache Brückenspeicher | 275 MHz | 320.928 Millionen |
+| + automatisches Umleiten mit Probe-Rückkehr | 265 MHz | 309.260 Millionen |
+| 794-Bit-Dateneinheit für den 5 × 5-Chip | 265 MHz | 309.261 Millionen |
+| **+ Routensuche in Hardware, AXI4-Reihenfolge** | **255 MHz** | **≈ 294.000 Millionen, mit 405.478 getöteten Knoten** |
+
+**Schutz kostet auf einem FPGA Takt. Jeder Schritt wurde gemessen, nicht
+geschätzt, und keiner kostete einen einzigen Fehler.** Im A1-Chip ist diese
+Logik eigenes Silizium, kein FPGA-Fabric.
+
+{{< detalle "Was bedeuten die FPGA-Taktwerte für den Chip?" >}}
+Sie sind auf einem FPGA gemessen, nicht auf dem Exxo A1. Der Takt des Chips
+hängt vom Fertigungsknoten ab; der A1 zielt auf etwa 1,5 GHz für das Netz. Auf
+dem FPGA bräuchten 1,6 Tbit/s über eine einzige 512-Bit-Verbindung 3,1 GHz,
+deshalb wird Massenverkehr auf mehrere Stream-Verbindungen parallel verteilt.
+{{< /detalle >}}
+
+{{< fig "noc-why.svg" "Benötigter Takt für 1,6 Tbit/s auf einer 512-Bit-Verbindung, gegenüber den auf dem FPGA gemessenen Obergrenzen." >}}
+
+## Die Ingenieursgeschichte dieser Woche: von −2,6 ns auf +0,066 ns
+
+Die AXI4-Reihenfolge ließ den 255-MHz-Build **das Timing um 2,6 ns verfehlen.**
+Fünf Builds später schließt er mit Reserve: Die Reihenfolgeentscheidung wanderte
+in Register, die Suche wurde gepipelinet, die Empfängerzähler ebenfalls, und
+zuletzt kam die 544-Bit-Integritätsprüfung des Stream-Empfängers durch eine
+algebraische Vorausberechnung aus ihrer kritischen Schleife, **für jeden Fall
+gegen die volle Berechnung geprüft.**
+
+{{< fig "noc-closure.de.svg" "Schlechtester Slack von fünf aufeinanderfolgenden Builds bei 255 MHz auf dem AMD Versal VE2302. Der letzte erfüllt das Timing." >}}
+
+**Gleiches Verhalten, Bit für Bit:** Die Ergebnisse des Stundenlaufs blieben
+unverändert, und das Design erfüllt 255 MHz. Der Takt wurde dafür nicht
+gesenkt.
+
+## Das volle A1-Netz, in der Simulation (5 × 5)
+
+Das Netz des Chips ist ein 5 × 5-Gitter aus 25 Knoten mit **8 Stream-Lanes pro
+Verbindung und 92 geschützten Lanes in 35 Gruppen.** Die Dateneinheiten sind
+794 Bit breit: 512 Bit Daten plus Header und Prüfungen.
+
+| Szenario | Ergebnis |
+|---|---|
+| Sauberer Verkehr, 35 geschützte Stream-Gruppen gleichzeitig | Kein Wort neu aufgebaut, keines verloren |
+| Sechs Transitknoten nacheinander abgeschaltet | 227.768 Wörter, 14.039 neu aufgebaut, **0 verloren** |
+| Dasselbe mit ECC und voller Verdreifachung | 231.216 Wörter, 14.279 neu aufgebaut, **0 verloren** |
+| Zwei Knoten gleichzeitig tot, alle 25 schlimmsten Paare | **54 / 54 Läufe bestanden.** Wörter gehen nur verloren, wo kein Pfad bleibt, **jedes gezählt, keines falsch**; mit Suchpriorität **68 % weniger verlorene Wörter** |
+
+{{< fig "noc-a1plan.svg" "Verkehrsplan des Exxo A1 auf dem 5 × 5-Gitter, in der Simulation mit dem vollständigen Netz ausgeführt." >}}
+
+Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
+
+- **19 Stream-Verbindungen gleichzeitig**, 57 Daten-Lanes, **7,73 Tbit/s**
+  garantierte Bandbreite bei 265 MHz, neben der Paketebene.
+- **Jeweils ein toter Switch** (sechs verschiedene Switches, jeder für 800 Takte
+  tot): **65 von 66 betroffenen Lanes wieder in Betrieb**, während der Switch
+  noch tot ist. Für die verbleibende gibt es im ganzen Gitter keinen freien Pfad.
+  **Null Wörter verloren**, und jede Verbindung kehrt nach Hause zurück, sobald
+  sich der Switch erholt.
+- Mit gehärteter Selbstheilungslogik und in **jedem Takt in allen 25 Switches**
+  verfälschtem internem Zustand sind die Ergebnisse **Wort für Wort identisch**
+  mit dem Lauf ohne Verfälschung.
+
+{{< fig "noc-chipfail.svg" "Auf dem vollständigen 5 × 5-Gitter in der Simulation durchgespielte Ausfälle." >}}
+
+## Roadmap zum Serien-Network-on-Chip
+
+| Schritt | Was | Status |
+|---|---|---|
+| P1a | AXI4-Reihenfolge pro ID | **Fertig, auf Silizium** |
+| P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | In der Simulation fertig; Silizium-Build als Nächstes |
+| P1c | Firewall: Bereiche und Rechte pro Master | Als Nächstes |
+| P2 | Atomare Operationen im Netz, Multicast, Interrupts als Nachrichten, zwei QoS-Klassen | Geplant |
+| P3 | Management im Band: jeder Zähler über das Netz lesbar, Topologie-Erkennung, Befehle zu einer globalen Zeit | Geplant |
+| P4 | Paketrouten um tote Router herum | Geplant |
+
+Außerdem vor uns: Prüfungen für beliebig lange Zeit, wo sie heute begrenzt
+sind, ein größerer Baustein für das volle 25-Knoten-Netz in Hardware und eine
+Kampagne mit Strahlungstests.
 
 ## Warum ein Network-on-Chip zählt
 
@@ -313,8 +260,10 @@ den Knoten für Boot, Krypto und langsame Peripherie verbindet.
   Daten.
 - **Automatisches Umrouten** auf vorbereitete Ersatzrouten, mit automatischer
   Rückkehr, wenn der ursprüngliche Pfad wieder funktioniert.
-- **Neu: Selbstheilung.** Das Gitter findet selbst den Weg um einen
-  ausgefallenen Switch herum.
+- **Selbstheilung mit Routensuche in Hardware.** Das Gitter findet selbst
+  den Weg um einen ausgefallenen Switch herum: keine Tabelle, keine Software.
+- **Neu: AXI4-Reihenfolge pro ID,** und **ein Master wartet nie vergeblich:**
+  Jede Anfrage bekommt genau eine Antwort, was auch immer schiefgeht.
 - **Es sagt die Wahrheit, wenn es nicht mehr kann:** Jedes verlorene Wort wird
   gezählt, und keines wird je falsch ausgeliefert.
 
@@ -322,50 +271,228 @@ den Knoten für Boot, Krypto und langsame Peripherie verbindet.
 
 {{< fig "noc-faults.svg" "Frühere Läufe mit Fehlerinjektion auf dem FPGA-Board, während das Netz Verkehr trug." >}}
 
-## Der Preis des Schutzes, veröffentlicht
+## Wie die Selbstheilung auf Silizium kam (26.–29. November)
 
-Jede Schutzschicht wurde einzeln aufs Board gebracht und eine Stunde unter
-Volllast betrieben, bevor die nächste hinzukam. Jeder Lauf: **null Fehler.**
+Das erste Kapitel der Silizium-Geschichte von NOC_512, hier vollständig.
 
-{{< fig "noc-ladder.svg" "Einstündige Läufe auf einem AMD Versal VE2302 (Trenz TE0950). Takt und AXI4-Transfers pro Stunde." >}}
+### 29. November: ein zweiter Build und eine Selbstheilung, die sich selbst schützt
 
-Jedes Silizium-Ergebnis wurde auf demselben kleinen Board gemessen, dem einzigen,
-das heute verfügbar ist. Jede neue Schutzschicht bedeutete mehr Logik im selben
-Baustein, und deshalb sank der Takt von 375 MHz für das reine Netz auf 255 MHz
-mit allen Schutzschichten und der Selbstheilungslogik an Bord. **Im A1-Chip ist
-diese Logik dediziertes Silizium, keine FPGA-Fabric.**
+**Die Selbstheilungslogik wurde umstrukturiert, neu gebaut und zurück aufs
+Board gebracht. Sie verhält sich genau wie der erste Build:** gleiche
+Reparaturzeit, gleiche Statistik, null Verlust. Zwei unabhängige einstündige
+Läufe mit zwei verschiedenen Builds ergeben jetzt **mehr als 810.000
+Switch-Ausfälle auf Silizium, ohne ein einziges Datenwort zu verlieren.**
 
-{{< detalle "Was bedeuten die FPGA-Taktwerte für den Chip?" >}}
-Sie wurden auf einem FPGA gemessen, nicht auf dem Exxo A1. Der Takt des Chips
-hängt vom Serienknoten ab; der A1 zielt für das Netz auf etwa 1,5 GHz. Auf dem
-FPGA bräuchten 1,6 Tbit/s auf einer einzigen 512-Bit-Verbindung 3,1 GHz, daher
-wird Massenverkehr auf mehrere parallele Stream-Verbindungen verteilt.
+{{< fig "noc-builds.de.svg" "Zwei einstündige Läufe auf Silizium bei 255 MHz mit zwei verschiedenen Builds der Selbstheilungslogik. Auf Silizium." >}}
+
+Reparaturzeiten im zweiten Build: 311.836 Reparaturen in 0–150 Takten,
+12.846 in 151–200, **keine über 200.** Kein langer Ausläufer: Die
+Reparaturzeit ist praktisch deterministisch.
+
+#### Selbstheilungslogik, die selbst dreifach redundant ist
+
+Bisher wurde nur der gespeicherte Zustand der Selbstheilungslogik in drei
+gevoteten Kopien gehalten. **Die neue Version verdreifacht alles:**
+Entscheidungslogik, interne Register, Voter und Ausgänge. Ein Fehler irgendwo
+in einer Kopie, transient oder permanent, wird überstimmt. Sie ist in der
+Simulation auf dem vollständigen 25-Knoten-Chip verifiziert, synthetisiert und
+formal darauf geprüft, sich genau wie die einfache Version zu verhalten
+(16 Takte tief, mit beliebig in ihren gespeicherten Zustand injizierten
+Fehlern). In der Gesamtchip-Simulation **waren die Ergebnisse mit einer in
+jedem Takt in allen 25 Switches verfälschten Kopie Wort für Wort identisch.**
+
+{{< fig "noc-tmrcost.de.svg" "FPGA-Kosten und Geschwindigkeit eines 8-Lane-Switches für jede Version der Selbstheilungslogik. Synthese. Im A1 ist das dediziertes Silizium." >}}
+
+| Version der Selbstheilungslogik | LUTs | Max. Takt |
+|---|---|---|
+| Eine Kopie | 16.400 | 301 MHz |
+| Gespeicherter Zustand in drei gevoteten Kopien, Steuerung mit halber Rate | 28.000 | 314 MHz |
+| **Vollständig dreifach redundant, Steuerung mit halber Rate** | **75.500** | **344 MHz** |
+
+- **Steuerung mit halber Rate:** Die Selbstheilungslogik entscheidet jeden
+  zweiten Takt, während die Daten mit voller Geschwindigkeit weiterlaufen. Das
+  kostet ein paar Takte Reparaturzeit und bringt Timing-Reserve.
+- **Etwa 4,6-mal die Logik der einfachen Kopie, und keine Geschwindigkeit
+  verloren.** Sie ist für die strahlungsgehärtete Variante des A1 gedacht; die
+  kommerzielle Variante kann die einfache Kopie verwenden. Ein Design, pro
+  Variante wählbar.
+- **Der Datenpfad bleibt in jeder Version unberührt:** Datenwörter laufen nie
+  durch die Selbstheilungslogik.
+- Die dreifach redundanten Versionen passen zusammen mit allem anderen nicht
+  auf unser kleines Evaluierungs-FPGA, deshalb **verwenden die Läufe auf
+  Silizium die einfache Kopie.**
+
+#### Drei Belege, die übereinstimmen
+
+1. **Die Simulation sagte 149 Takte voraus.**
+2. **Das Silizium maß 149 Takte**, dann 148–156 über mehr als 810.000
+   Reparaturen mit zwei Builds.
+3. **Die formale Prüfung fand keine Verletzung:** ein Switch (neun
+   Sicherheitsregeln, 32 Takte tief mit allen erreichbaren Wartezeiten, 24 mit
+   den echten) und ein gesamtes 2 × 2-Netz (keine Schleife in 20 Takten, 44 im
+   langen Lauf; vollständige Rückkehr nach Hause in 44 Takten, nach 27 h 41 min
+   Solverzeit). Die Erreichbarkeit jedes Verhaltens wurde separat gezeigt, die
+   Prüfungen sind also nicht leer.
+
+### 28. November: das gesamte Netz, formal verifiziert
+
+Tests zeigen, was in den Fällen passiert, die man ausprobiert. **Eine formale
+Prüfung deckt jeden Fall ab, bis zu ihrer Tiefe.** Am 28. November hat der Prüfer das gesamte Netz
+abgeschlossen: ein 2 × 2-Netz aus vier Switches, mit **jeder Konfiguration und
+jedem Muster ausgefallener Switches** für ihn offen.
+
+{{< stats >}}
+{{< stat "0" "Wege, auf denen die Switches eine Schleife bilden, in jeder Konfiguration und jedem Ausfallmuster" >}}
+{{< stat "0" "Wege, die Daten einer Verbindung an das Ziel einer anderen zu liefern" >}}
+{{< stat "20–44" "Takte tief, die begrenzten Prüfungen, mit verifizierter vollständiger Rückkehr nach Hause" >}}
+{{< stat "27 h" "dauerte die längste dieser Prüfungen" >}}
+{{< /stats >}}
+
+{{< fig "noc-formal-net.de.svg" "Formale Verifikation des gesamten 2 × 2-Netzes, abgeschlossen am 28. November 2026. Begrenzte Prüfungen von 20 bis 44 Takten." >}}
+
+Formal verifiziert wurde, dass das Netz **nie eine Schleife bildet**, **die Daten einer
+Verbindung nie an das Ziel einer anderen liefert** und, sobald die Ausfälle
+enden, **vollständig zu seiner ursprünglichen Konfiguration zurückkehrt.** Es
+sind begrenzte Prüfungen von 20 bis 44 Takten; Prüfungen für beliebig lange
+Zeit sind der nächste Schritt.
+
+### Was sich am 26. November 2026 geändert hat
+
+**An einem Tag ging das selbstheilende Netz von der Simulation aufs Silizium und
+in die formale Verifikation.**
+
+{{< fig "noc-day.svg" "Ein Tag: Die Simulation sagte 149 Takte voraus, das Silizium maß 149 Takte, ein einstündiger Dauertest bestätigte es 405.522-mal, und ein Model Checker fand keinen Weg, es zu brechen." >}}
+
+- **Erster Lauf auf Silizium.** Ein Switch wurde auf dem Testboard unter
+  Volllast deaktiviert. Das Netz stellte die betroffene Lane selbstständig in
+  **149 Takten (0,58 µs)** wieder her, exakt dem von der Simulation
+  vorhergesagten Wert, und kehrte zur ursprünglichen Konfiguration zurück, als
+  der Switch wieder da war. Keine Daten verloren.
+- **Einstündiger Dauertest auf Silizium.** **405.522 Switch-Ausfälle** mit
+  zufälligem Timing, jede Reparatur in **148 bis 156 Takten**. Mehr als **160
+  Milliarden Datenwörter, keines verloren oder beschädigt.**
+- **Formale Verifikation.** Ein mathematischer Model Checker untersuchte *jede
+  mögliche Eingabefolge* an einen Switch und fand **keinen Weg, eine seiner neun
+  Sicherheitsregeln zu verletzen**, innerhalb der geprüften Tiefe.
+- **Regression des Gesamtchips.** Das A1-Netz mit 25 Knoten liefert in der
+  Simulation dieselben Ergebnisse wie zuvor: null verlorene Wörter bei einem
+  ausgefallenen Switch.
+- **Ehrliche Grenzen.** Die gehärtete Version der Selbstheilungslogik passt nicht
+  zusammen mit allem anderen in das kleine Test-FPGA, daher lief auf Silizium die
+  Basisversion. Die gehärtete Version ist in der Simulation und formal
+  verifiziert.
+
+### Das zentrale Ergebnis: Selbstheilung, auf Silizium
+
+#### Der Test
+
+Eine 2 × 2-Version von NOC_512 läuft auf einem AMD-Versal-FPGA (Trenz TE0950,
+VE2302) mit **255 MHz**, mit Speicherverkehr auf der Paketebene und zwei
+Stream-Verbindungen auf der Stream-Ebene, eine davon geschützt. Ein Test-Hook
+**schaltet den Stream-Switch eines Knotens tot**: Er sendet nichts mehr, genau
+wie ein ausgefallener Switch.
+
+Niemand sagt dem Netz, welcher Switch ausgefallen ist. Keine Software reagiert.
+Keine Ersatzroute ist vorbereitet.
+
+{{< fig "noc-heal-concept.svg" "Selbstheilung in drei Schritten: normale Route, vom Gitter selbst gefundener Umweg, automatische Rückkehr. Konzeptzeichnung." >}}
+
+#### Was passiert
+
+{{< fig "noc-heal-withwithout.svg" "Ohne Selbstheilung überlebt der Strom, läuft aber ohne Sicherheitsnetz. Mit ihr ist das Sicherheitsnetz in weniger als einer Mikrosekunde zurück." >}}
+
+| | Ohne Selbstheilung | Mit Selbstheilung |
+|---|---|---|
+| Die Lane durch den ausgefallenen Switch | Bleibt tot, solange der Switch tot ist | **Nach 148–156 Takten (≈ 0,6 µs) wieder aktiv** |
+| Datenwörter, die der Schutz rekonstruieren muss | **191 Millionen pro Sekunde** | **Keine**, sobald die Lane zurück ist |
+| Verlorene Wörter | 0 (der Schutz fängt es ab) | **0** |
+| Wenn der Switch zurückkommt | – | Das Netz kehrt selbstständig zur ursprünglichen Konfiguration zurück |
+
+Ohne Selbstheilung überlebt der Strom nur, weil sein Schutz jedes Wort
+rekonstruiert. Das funktioniert, aber der Strom läuft ohne Sicherheitsnetz: noch
+ein Fehler, und Daten gehen verloren. **Mit Selbstheilung ist das Sicherheitsnetz
+in weniger als einer Mikrosekunde wiederhergestellt.**
+
+#### Eine Stunde, 405.522 Ausfälle (erster Build)
+
+Ein einzelner Erfolg beweist, dass die Idee funktioniert. Um zu zeigen, dass sie
+zuverlässig ist, wurde der Switch eine Stunde lang immer wieder abgeschaltet und
+wiederbelebt, mit zufälligem Timing von Mikrosekunden bis zu zehn Millisekunden,
+einschließlich Ausfällen, die eintreten, während das Netz noch den vorherigen
+repariert.
+
+{{< fig "noc-heal-soak.svg" "Der einstündige Dauertest auf Silizium bei 255 MHz, jeder Zähler am Ende geprüft." >}}
+
+| Einstündiger Dauertest auf Silizium | |
+|---|---|
+| Switch-Ausfälle | **405.522** |
+| Gemessene Reparaturen | 324.687, **alle zwischen 148 und 156 Takten** (Mittel 148,8) |
+| Ausfälle, die eintraten, während die Reparatur noch aktiv war | 80.835: Die Lane fiel gar nicht erst aus |
+| Rückkehr zur ursprünglichen Konfiguration geprüft | 6.336-mal, 6.336-mal korrekt |
+| Datenwörter des Stroms | Mehr als **160 Milliarden**, **keines verloren, keines beschädigt** |
+| Speicherverkehr parallel | **24,8 Milliarden** Transaktionsbündel, **null Fehler** |
+
+#### Praktisch deterministisch
+
+{{< fig "noc-heal-time.svg" "Wie lange eine Lane ausfällt, nachdem ihr Switch ausgefallen ist. Selbstheilung auf Silizium gemessen; vorbereitete Ersatzrouten aus der Simulation des Gesamtchips." >}}
+
+| Reparaturzeit (Takte) | Reparaturen |
+|---|---|
+| 0 – 150 | 311.774 |
+| 151 – 200 | 12.913 |
+| Mehr als 200 | **0** |
+
+Eine Streuung von acht Takten über Hunderttausende Ereignisse, ohne lange
+Ausläufer. Dieselben 149 Takte wurden vor dem ersten Lauf auf Silizium in der
+RTL-Simulation gemessen: **Die Hardware tut genau, was das Modell vorhergesagt
+hat.**
+
+#### Warum das anders ist
+
+Die meisten fehlertoleranten Netze reparieren sich mit Hilfe: Software, die den
+Ausfall bemerkt, vorab vorbereitete Tabellen, ein Controller, der entscheidet.
+**NOC_512 braucht nichts davon.**
+
+{{< fig "noc-ideas.svg" "Vier Dinge, die das Netz nicht braucht, um sich selbst zu heilen." >}}
+
+- **Keine Software in der Schleife.** Die Reparatur ist vorbei, bevor ein
+  Prozessor überhaupt einen Interrupt bemerkt hätte.
+- **Keine Routing-Tabellen.** Für keinen möglichen Ausfall muss vorab etwas
+  vorbereitet werden.
+- **Kein zentraler Controller.** Es gibt keinen einzelnen Block, dessen Ausfall
+  die Reparatur selbst stoppen würde.
+- **Kein Wissen darüber, was ausgefallen ist.** Dem Netz muss niemand sagen,
+  welcher Switch fehlt.
+
+#### Formal verifiziert, nicht nur getestet
+
+Tests zeigen, was in den Fällen passiert, die man ausprobiert. **Formale
+Verifikation prüft jeden möglichen Fall, bis zu einer angegebenen Tiefe.** Ein
+Model Checker untersuchte jede mögliche Eingabefolge an die Selbstheilungslogik
+eines Switches (beliebiger Verkehr, beliebiges Verhalten der Nachbarn, beliebige
+Konfiguration) und fand innerhalb dieser Tiefe keinen Weg, eine seiner neun
+Sicherheitsregeln zu verletzen.
+
+{{< fig "noc-formal.svg" "Formale Verifikation der Selbstheilungslogik eines Switches, per Model Checking innerhalb der angegebenen Tiefen." >}}
+
+- **Neun Sicherheitsregeln, alle erfüllt** für jede Eingabefolge: 32 Takte tief
+  mit jeder erreichbaren Wartezeit, 24 mit den realen.
+- **Die gehärtete Version verhält sich exakt wie die Basisversion**, mit beliebig
+  injizierten Fehlern, geprüft bis 16 Takte Tiefe.
+- **Das gesamte Netz, erledigt am 28. November:** In einem 2 × 2-Netz, mit
+  jeder Konfiguration und jedem Muster ausgefallener Switches für den Prüfer
+  offen, bilden die Switches nie eine Schleife, liefern die Daten einer
+  Verbindung nie ans falsche Ziel und kehren immer nach Hause zurück
+  (begrenzte Prüfungen von 20 bis 44 Takten).
+
+{{< detalle "Takte, nicht Mikrosekunden: Was bedeutet das für den Chip?" >}}
+Die Reparatur dauert unabhängig vom Takt etwa 149 Takte. Bei 255 MHz auf dem FPGA
+sind das 0,58 µs; bei den Gigahertz-Takten eines dedizierten Chips wäre es ein
+Bruchteil davon. Im 2 × 2-Testsystem belegt die Selbstheilungslogik aller vier
+Knoten etwa 10.300 LUTs, rund 9 % des Testsystems. Ihre gehärtete Version ist in
+der Simulation verifiziert; sie passt nicht zusammen mit allem anderen in diesen
+kleinen Baustein und wartet auf einen größeren.
 {{< /detalle >}}
-
-{{< fig "noc-why.svg" "Takt, der für 1,6 Tbit/s auf einer 512-Bit-Verbindung nötig ist, im Vergleich zu den auf dem FPGA gemessenen Obergrenzen." >}}
-
-## Der Gesamtchip, in der Simulation
-
-{{< fig "noc-a1plan.svg" "Verkehrsplan des Exxo A1 auf dem 5 × 5-Gitter, in der Simulation mit dem vollständigen Netz ausgeführt." >}}
-
-Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
-
-- **19 Stream-Verbindungen gleichzeitig**, 57 Daten-Lanes, **7,73 Tbit/s**
-  garantierte Bandbreite bei 265 MHz, neben der Paketebene.
-- **Jeweils ein toter Switch** (sechs verschiedene Switches, jeder für 800 Takte
-  tot): **65 von 66 betroffenen Lanes wieder in Betrieb**, während der Switch
-  noch tot ist. Für die verbleibende gibt es im ganzen Gitter keinen freien Pfad.
-  **Null Wörter verloren**, und jede Verbindung kehrt nach Hause zurück, sobald
-  sich der Switch erholt.
-- **Zwei Switches gleichzeitig tot**, beim ungünstigsten Paar des Chips: **72 %
-  weniger verlorene Wörter** als ganz ohne Reparatur, und nur eine der acht
-  betroffenen Verbindungsgruppen bleibt getrennt, diejenige, für die kein freier
-  Pfad übrig ist.
-- Mit gehärteter Selbstheilungslogik und in **jedem Takt in allen 25 Switches**
-  verfälschtem internem Zustand sind die Ergebnisse **Wort für Wort identisch**
-  mit dem Lauf ohne Verfälschung.
-
-{{< fig "noc-chipfail.svg" "Auf dem vollständigen 5 × 5-Gitter in der Simulation durchgespielte Ausfälle." >}}
 
 ## Wie wir hierher gekommen sind
 
@@ -384,6 +511,9 @@ Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
 | **Selbstheilung** | Simulation auf dem Gesamtchip, dann **Silizium bei 255 MHz mit zwei Builds: mehr als 810.000 Ausfälle in ≈ 0,6 µs repariert, keine Daten verloren** |
 | **Formale Verifikation** | Selbstheilungslogik eines Switches: neun Sicherheitsregeln gelten für jede Eingabefolge innerhalb der geprüften Tiefe; gehärtete Version unter Fehlerinjektion äquivalent; **gesamtes 2 × 2-Netz: keine Schleifen, keine Fehlzustellung, vollständige Rückkehr nach Hause** |
 | **Vollständig dreifach redundante Selbstheilungslogik** | Simulation auf dem vollständigen 25-Knoten-Chip, Synthese bei **344 MHz**, formale Äquivalenz zur einfachen Kopie |
+| **Alle Schutzfunktionen plus Routensuche in Hardware und AXI4-Reihenfolge** | Silizium bei **255 MHz** nach fünf Builds Timing-Arbeit: **≈ 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde, 405.478 getötete Knoten, null Fehler** |
+| **Router-Steuerung formal bewiesen** | Vier Eigenschaften, ohne Tiefenbegrenzung, in 77 s neu bewiesen |
+| **Nie hängen** | DECERR, Timeouts, Quarantäne und abgeschottete Slaves in der Simulation; Silizium-Build als Nächstes |
 
 Jeder Schritt folgte derselben Regel: **simulieren, aufs Silizium bringen, eine
 Stunde laufen lassen, die Zahl veröffentlichen.** Was noch nicht auf unser Board
@@ -393,6 +523,9 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 
 | | Status |
 |---|---|
+| Alle Schutzfunktionen mit Routensuche in Hardware und AXI4-Reihenfolge, 2 × 2, 255 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler) |
+| Steuerung des Paket-Routers (vier Eigenschaften) | **Formal bewiesen, ohne Tiefenbegrenzung** |
+| Schutz gegen Hänger (DECERR, Timeouts, Quarantäne, abgeschottete Slaves) | Simulation; Silizium-Build als Nächstes |
 | Paketebene mit allen Schutzschichten, Stream-Schutz, automatisches Umrouten | **Auf Silizium gemessen** |
 | Selbstheilung der Stream-Ebene, 2 × 2-Netz mit einem möglichen Umweg | **Auf Silizium gemessen** |
 | Selbstheilungslogik eines Switches, Basis- und gehärtete Version | **Formal verifiziert** innerhalb der geprüften Tiefe (32 / 24 Takte; gehärtete Version 16 Takte unter beliebiger Fehlerinjektion) |
@@ -401,15 +534,6 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 | Vollständig dreifach redundante Selbstheilungslogik | Simulation auf dem Gesamtchip, Synthese (344 MHz), **formal geprüft** äquivalent zur einfachen Kopie (16 Takte) |
 | Strahlungstests | Noch nicht durchgeführt. Die Fehlerinjektion zeigt Toleranz gegenüber den Fehlern, die wir injizieren, nicht mehr. **Es wird keine Strahlungsqualifikation behauptet** |
 | ASIC-Implementierung | Teil des Chipprogramms HERCOSS Exxo A1 |
-
-## Nächste Schritte
-
-1. Unbegrenzte Beweise: für beliebig lange Zeit, nicht nur innerhalb der
-   geprüften Tiefe.
-2. Ein größerer Versal-Baustein, um das vollständige Netz mit 25 Knoten und die
-   gehärtete Selbstheilungslogik von der Simulation auf Hardware zu bringen.
-3. Schnellere Erholung, wenn zwei Switches gleichzeitig ausfallen.
-4. Eine Strahlungstestkampagne.
 
 ## Im Exxo A1
 

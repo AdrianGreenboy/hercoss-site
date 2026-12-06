@@ -29,7 +29,7 @@ Verfahren es erlaubt.
 {{< stat "129 MB/s" "SHA-3 in Hardware aus Linux, ohne Treiber, auf unserem eigenen 128-Bit-RISC-V-Kern" >}}
 {{< stat "≈0,6 µs" "bis sich das Network-on-Chip um einen ausgefallenen Switch herum repariert, mehr als 810.000-mal auf Silizium" >}}
 {{< stat "780 Mio.+" "Codewörter durch unseren eigenen vollständigen 1.6T-Empfänger in der Emulation, null stille Fehler" >}}
-{{< stat "1 Chip" "Speicher kann ausfallen, und die Daten kommen trotzdem korrekt zurück (DDRC_72, Simulation)" >}}
+{{< stat "0" "JEDEC-Timing-Verletzungen in jeder DDR4- und DDR5-Regression des Speichercontrollers (DDRC_72, Simulation)" >}}
 {{< /stats >}}
 
 Jedes Ergebnis hat seine eigene Seite: [RV128IMAC](/de/projects/rv128imac/) ·
@@ -231,11 +231,11 @@ ist, was im Design ist und was noch aussteht.
 | Aufrufe zwischen Kernen | 1,35 µs hin und zurück aus einem Linux-Programm (ein leerer Systemaufruf: 6,6 µs) | Auf FPGA validiert |
 | Kern-Ring für 16 Kerne | Ring mit 17 Stationen unter Volllast auf Silizium (ein echter Kern, der SHA-3-Beschleuniger, 15 Verkehrsstationen): ~9 Mio. Nachrichten pro Lauf, 0 Fehler, 0 verloren, 0 doppelt; Dienstpriorität per Software zur Laufzeit, kritische Aufgabe 36 % früher auf gesättigtem Ring; Ring adressiert 64 Hardware-Threads | Auf FPGA validiert (17 Stationen); 16 echte Kerne ausstehend |
 | Selbstheilender Lockstep | 24 / 24 injizierte Fehler korrigiert, 0 verfälschte Ergebnisse | Auf FPGA validiert (früherer 64-Bit-Kern) |
-| Network-on-Chip NOC_512 | Neun einstündige Läufe unter Volllast: 3,19 Billionen AXI4-Transfers, 0 Fehler; 375 MHz ungeschützt, 265 MHz mit allen Schutzschichten | Auf FPGA validiert |
+| Network-on-Chip NOC_512 | Einstündige Läufe unter Volllast auf jeder Schutzstufe, null Fehler; 375 MHz ungeschützt, 255 MHz mit allen Schutzfunktionen, der Routensuche in Hardware und der AXI4-Reihenfolge | Auf FPGA validiert |
 | Fehlertoleranz von NOC_512 | 10,5 Mio. Fehler live korrigiert; Zustand 159 Mio. Takte lang in jedem Takt verfälscht, mit einem Ergebnis identisch zu einem fehlerfreien Lauf; 199 Mio. Wörter/s rekonstruiert, keines verloren; 14 Selbstreparaturen in ~10 µs, 0 Wörter verloren | Auf FPGA validiert (Fehlerinjektion, kein Strahltest) |
 | NOC_512, 5 × 5-Chipplan | 7,73 Tbit/s auf 19 geschützten Verbindungen; 6 Einzelknotenausfälle unter Volllast mit 0 verlorenen Wörtern | Simulation |
-| Selbstheilung von NOC_512 | Auf Silizium, zwei Builds: mehr als 810.000 Switch-Ausfälle unter Volllast, jede Reparatur in 148–156 Takten (≈0,6 µs), 0 Wörter verloren; vollständig dreifach redundante Selbstheilungslogik in Simulation und Synthese (344 MHz) | Auf FPGA validiert (2 × 2) |
-| Speichercontroller DDRC_72 | 240 / 240 Simulationsläufe mit injizierten Bitkippern, einem toten Speicherchip und einer fehlerhaften Zeile: 0 Datenfehler, 0 JEDEC-Timing-Verletzungen; DDR4 jetzt, DDR5 als Nächstes | Simulation |
+| Selbstheilung von NOC_512 | Auf Silizium, neuester Build, alle Schutzfunktionen: ≈ 294 Mrd. AXI4-Bursts und 161 Mrd. Stream-Pakete in einer Stunde, ein Knoten 405.478-mal getötet, jede Heilung in 150–158 Takten (0,59–0,62 µs) vom Netz selbst gefunden, 0 Wörter verloren, 0 Fehler; Router-Steuerung formal bewiesen (ohne Tiefenbegrenzung); jede AXI4-Anfrage beantwortet, in Reihenfolge (Simulation) | Auf FPGA validiert (2 × 2) |
+| Speichercontroller DDRC_72 | DDR4 und DDR5 in einem Core, zwei unabhängige DDR5-Lanes, Spiegelung und Reparatur im Feld; 139,3 MHz auf 58 % des FPGA (3,5× die erste Version); 0 JEDEC-Timing-Verletzungen; 2.995 Fehler korrigiert mit 0 falschen Antworten in einem DDR5-Rad-hard-Lauf | Simulation und FPGA-Synthese |
 | A1-SoC-Infrastruktur | Cluster, Crossbar, Kohärenz, Mailbox, Interrupt-Controller, IOPMP; zwei isolierte Linux-Domänen | Auf FPGA validiert |
 | Cache- und Prefetch-Tuning | 64-KiB-I-Cache: −69 % Fehlzugriffe unter Linux; Prefetcher: kaltes Kopieren −32 %, kaltes Lesen −39 % | Auf FPGA gemessen (früherer 64-Bit-Kern) |
 | Eigene eFPGA-Fabric | Läuft in einem AMD Versal; Selbsttest der Laufzeit-Rekonfiguration bestanden | Auf FPGA validiert |
@@ -268,11 +268,12 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   Erholung bei zwei gleichzeitig ausgefallenen Switches und Integration mit den
   RV128IMAC-Kernen und echter Peripherie.
 - **L2-Caches:** RTL muss noch geschrieben werden.
-- **DDR4-/DDR5-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** 240 / 240
-  Simulationsläufe mit 0 Datenfehlern und 0 JEDEC-Timing-Verletzungen,
-  einschließlich eines toten Speicherchips und einer fehlerhaften Zeile, die
-  automatisch repariert werden; ein gehärteter Build für das FPGA-Timing ist in
-  Arbeit. DDR5-Unterstützung ist der nächste Schritt desselben Controllers.
+- **DDR4-/DDR5-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** v0.7.0
+  ist für DDR4 und DDR5 funktional vollständig und in der Simulation mit 0
+  JEDEC-Timing-Verletzungen validiert: zwei unabhängige DDR5-Lanes, Chip-ECC,
+  Spiegelung, Reparatur im Feld und ein selbstheilender Rad-hard-Build.
+  139,3 MHz auf 58 % des FPGA in der Synthese. Die Silizium-Validierung braucht
+  ein Board mit DDR-Speicher auf der programmierbaren Seite oder den A1-Testchip.
 - **Analoge und Mixed-Signal-Blöcke:** die 224G-PAM4- und 32G-NRZ-SerDes, die
   physikalischen Schichten für PCIe Gen5 und DDR, PLLs und die Frontends der
   Sigma-Delta-ADCs, selbst zu entwickeln oder zu lizenzieren.

@@ -29,7 +29,7 @@ process allows it.
 {{< stat "129 MB/s" "hardware SHA-3 from Linux, no driver, on our own 128-bit RISC-V core" >}}
 {{< stat "≈0.6 µs" "for the network on chip to heal itself around a dead switch, more than 810,000 times in silicon" >}}
 {{< stat "780 M+" "codewords through our own complete 1.6T receiver in emulation, zero silent errors" >}}
-{{< stat "1 chip" "of memory can die and the data still comes back correct (DDRC_72, simulation)" >}}
+{{< stat "0" "JEDEC timing violations in every DDR4 and DDR5 regression of the memory controller (DDRC_72, simulation)" >}}
 {{< /stats >}}
 
 Each result has its own page: [RV128IMAC](/projects/rv128imac/) ·
@@ -221,11 +221,11 @@ is in design, and what is still pending.
 | Core-to-core calls | 1.35 µs round trip from a Linux program (an empty system call: 6.6 µs) | Validated on FPGA |
 | Core fabric for 16 cores | 17-station ring at full load on silicon (one real core, the SHA-3 accelerator, 15 traffic stations): ~9 M messages per run, 0 errors, 0 lost, 0 duplicated; service priority set by software at run time, critical job 36 % sooner on a saturated ring; ring addresses 64 hardware threads | Validated on FPGA (17 stations); 16 real cores pending |
 | Self-healing lockstep | 24 / 24 injected faults corrected, 0 corrupted results | Validated on FPGA (earlier 64-bit core) |
-| NOC_512 network-on-chip | Nine one-hour runs at full load: 3.19 trillion AXI4 transfers, 0 errors; 375 MHz unprotected, 265 MHz with every protection layer | Validated on FPGA |
+| NOC_512 network-on-chip | One-hour runs at full load at every protection level, zero errors; 375 MHz unprotected, 255 MHz with every protection, the hardware route search and AXI4 ordering | Validated on FPGA |
 | NOC_512 fault tolerance | 10.5 M errors corrected live; state corrupted every cycle for 159 M cycles with a result identical to a fault-free run; 199 M words/s rebuilt with none lost; 14 self-repairs in ~10 µs, 0 words lost | Validated on FPGA (fault injection, not beam-tested) |
 | NOC_512, 5 × 5 chip plan | 7.73 Tb/s on 19 protected circuits; 6 single-node failures under full traffic with 0 words lost | Simulation |
-| NOC_512 self-healing | In silicon, two builds: more than 810,000 switch failures under full traffic, every repair in 148–156 cycles (≈0.6 µs), 0 words lost; fully triple-redundant self-healing logic in simulation and synthesis (344 MHz) | Validated on FPGA (2 × 2) |
-| DDRC_72 memory controller | 240 / 240 simulation runs with injected bit flips, a dead memory chip and a failing row: 0 data errors, 0 JEDEC timing violations; DDR4 now, DDR5 next | Simulation |
+| NOC_512 self-healing | In silicon, latest build, every protection on: ≈ 294 bn AXI4 bursts and 161 bn stream packets in one hour, a node killed 405,478 times, every heal in 150–158 cycles (0.59–0.62 µs) found by the network itself, 0 words lost, 0 errors; router control formally proven (no depth limit); every AXI4 request answered, in order (simulation) | Validated on FPGA (2 × 2) |
+| DDRC_72 memory controller | DDR4 and DDR5 in one core, two independent DDR5 lanes, mirroring and in-field repair; 139.3 MHz on 58 % of the FPGA (3.5× the first version); 0 JEDEC timing violations; 2,995 errors corrected with 0 wrong answers in a DDR5 rad-hard run | Simulation and FPGA synthesis |
 | A1 SoC infrastructure | Cluster, crossbar, coherence, mailbox, interrupt controller, IOPMP; two isolated Linux domains | Validated on FPGA |
 | Cache and prefetch tuning | 64 KiB I-cache: −69 % misses in Linux; prefetcher: cold copy −32 %, cold read −39 % | Measured on FPGA (earlier 64-bit core) |
 | Own eFPGA fabric | Runs inside an AMD Versal; runtime reconfiguration self-test passed | Validated on FPGA |
@@ -256,11 +256,12 @@ An honest list of what has to happen before the A1 is a chip:
   logic on a larger FPGA (both pass in simulation), unbounded proofs for the network (the 2 × 2 network is formally verified within the checked depth), faster recovery when two switches fail at
   once, and integration with the RV128IMAC cores and real peripherals.
 - **L2 caches:** RTL still to be written.
-- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** 240 / 240
-  simulation runs with 0 data errors and 0 JEDEC timing violations, including a
-  dead memory chip and a failing row repaired automatically; a hardened build
-  for FPGA timing is in progress. DDR5 support is the next step on the same
-  controller.
+- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** v0.7.0
+  is feature-complete for DDR4 and DDR5 and validated in simulation with 0
+  JEDEC timing violations: two independent DDR5 lanes, chip-level ECC,
+  mirroring, in-field repair and a self-healing rad-hard build. 139.3 MHz on
+  58 % of the FPGA in synthesis. Silicon validation needs a board with DDR
+  memory on the programmable side, or the A1 test chip.
 - **Analog and mixed-signal blocks:** the 224G PAM4 and 32G NRZ SerDes, PCIe
   Gen5 and DDR physical layers, PLLs and the sigma-delta ADC front ends, to be
   designed in-house or licensed.

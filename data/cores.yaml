@@ -24,12 +24,12 @@
 - nombre: "NOC_512"
   cat: "Interconnect"
   estado: validado
-  que: "Self-repairing 512-bit network-on-chip, packet and stream planes: 3.19 trillion AXI4 transfers on FPGA silicon with zero errors; heals itself around a dead switch in ≈0.6 µs on silicon, more than 810,000 times over two builds, 0 of 160 bn+ words lost; self-healing logic formally verified."
+  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes: on silicon with every protection on, ≈ 294 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors while a node was killed 405,478 times, each heal in 150–158 clocks by the network itself, 0 words lost; router control formally proven; every AXI4 request answered (simulation)."
   a1: "Joins every block of the chip"
 - nombre: "DDRC_72"
   cat: "Memory"
   estado: desarrollo
-  que: "Self-healing 72-bit memory controller for DDR4 today and DDR5 next, up to 128 GiB: survives a dead memory chip, repairs faults on its own; rad-hard variant heals its own logic after a latch-up. 240 / 240 simulation runs: 0 data errors, 0 JEDEC timing violations."
+  que: "One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits): two independent DDR5 lanes, chip-level ECC, mirroring and in-field row repair; rad-hard build heals its own logic. 139.3 MHz in FPGA synthesis (3.5× the first version) on 58 % of the device; 0 JEDEC timing violations in simulation; not yet in silicon."
   a1: "External memory of the chip"
 - nombre: "NPU"
   cat: "AI and control"

@@ -2,29 +2,30 @@
 title: "NOC_512 — the self-healing network on chip of the Exxo A1"
 layout: article
 weight: 3
-estado: "Self-healing validated in silicon on two builds · whole network formally verified (2 × 2, bounded) · fully triple-redundant self-healing logic in simulation and synthesis"
+estado: "One hour on silicon with every protection on: ≈ 294 billion AXI4 bursts, 0 errors (255 MHz) · never-hang AXI4 in simulation · router control formally proven"
 hidecover: true
-seotitle: "NOC_512 — self-healing 512-bit network-on-chip for space, validated in silicon — Hercoss"
-summary: "A 512-bit network on chip that carries guaranteed high-bandwidth streams and repairs itself around a failed switch in about 0.6 µs, with no software and no lost data. Validated in silicon on two builds: more than 810,000 switch failures, zero data words lost. The self-healing logic now also exists fully triple-redundant, at no cost in speed."
+seotitle: "NOC_512 — self-healing 512-bit AXI4 network-on-chip for space, validated in silicon — Hercoss"
+summary: "The network on chip of the HERCOSS Exxo A1: 512-bit data, full AXI4 on every port, a 5 × 5 mesh with a packet plane and a plane of fixed-latency stream lanes, built to keep working when parts of the chip fail. On silicon, with every protection on, it carried about 294 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors, while one of its nodes was killed and revived 405,478 times. Each time the network found its own detour in 150–158 clocks and lost no word. Its router control is formally proven, and it now gives every AXI4 request an answer, whatever goes wrong."
 datos:
-  - "Self-heals in ≈0.6 µs, in silicon"
-  - "> 810,000 failures, 0 words lost"
-  - "Two builds, identical behaviour"
-  - "Fully triple-redundant option: 344 MHz"
-  - "Whole network formally verified (bounded)"
-  - "7.7 Tb/s chip plan"
+  - "≈ 294 bn AXI4 bursts in 1 hour, 0 errors"
+  - "405,478 node kills in that hour"
+  - "Heals in 150–158 clocks, 0 words lost"
+  - "Router control: 4 properties formally proven"
+  - "Every AXI4 request answered (simulation)"
+  - "Timing closed at 255 MHz"
 ---
 
 {{< stats >}}
-{{< stat "≈0.6 µs" "for the network to repair itself around a dead switch, measured in silicon" >}}
-{{< stat "> 810,000" "switch failures in silicon over two builds, every one handled" >}}
-{{< stat "0" "data words lost or damaged, in either build" >}}
-{{< stat "344 MHz" "for the fully triple-redundant self-healing logic, faster than the single copy (synthesis)" >}}
+{{< stat "≈ 294 bn" "AXI4 bursts in one hour on silicon with every protection on, zero errors" >}}
+{{< stat "405,478" "times a node was killed and revived in that same hour" >}}
+{{< stat "0" "words lost while healing: every heal in 150–158 clocks, found by the network itself" >}}
+{{< stat "4 / 4" "router control properties formally proven, with no depth limit" >}}
 {{< /stats >}}
 
 {{< aviso "Patent analysis in progress" >}}
-This page reports what NOC_512 achieves. How its protection and self-healing
-mechanisms work is not published while a patent analysis is in progress.
+This page reports what NOC_512 achieves. How its protection, route search and
+self-healing mechanisms work is not published while a patent analysis is in
+progress.
 {{< /aviso >}}
 
 ## The short version
@@ -34,226 +35,181 @@ engines, radio converters, memory. The network on chip is its road system.
 **If a road closes, the city stops.**
 
 **NOC_512** is the network on chip of the
-[HERCOSS Exxo A1](/projects/hercoss-exxo-a1/). It moves data 512 bits at a
-time, carries ordinary memory traffic and guaranteed high-bandwidth streams
-side by side, and protects both against faults at every level.
+[HERCOSS Exxo A1](/projects/hercoss-exxo-a1/): **512-bit data, full AXI4 on
+every port**, and a 5 × 5 mesh that connects CPU clusters, FPGA fabric, PCIe
+Gen5, terabit Ethernet, AI arrays, converters and memory. It has two planes:
+a **packet plane** for AXI4 transactions and a **circuit plane** of
+fixed-latency stream lanes. Every layer is built to keep working when parts of
+the chip fail: **end-to-end ECC, triplicated control state, streams sent over
+disjoint paths, automatic re-routing, and a route search done by the network
+itself in hardware, with no table and no software.**
 
-This month it passed its hardest test yet, **in silicon**. A switch of the
-network was switched off and on again **more than 400,000 times in one hour,
-under full traffic**. Every time, the network restored the affected data lane
-**by itself in about 0.6 microseconds**, with no software, no route tables
-and no central controller, and went back to its original configuration when
-the switch returned. **Not one of more than 160 billion data words was lost
-or damaged.**
+It runs on real silicon today and has passed hours of fault-injection tests
+with zero errors.
 
-## New on 29 November: a second build, and self-healing that protects itself
+## New on 6 December: one hour, everything on, zero errors
 
-**The self-healing logic has been restructured, rebuilt and taken back to the
-board. It behaves exactly like the first build:** same repair time, same
-statistics, zero loss. Two independent one-hour runs on two different builds
-now add up to **more than 810,000 switch failures in silicon without losing a
-single data word.**
+The latest build carries **every protection at once, plus AXI4 ordering and
+the hardware route search**, and closes timing at 255 MHz. On the board it ran
+for one hour under full traffic while one of its stream switches was killed
+and revived at random, from back-to-back to 20 ms apart.
 
-{{< fig "noc-builds.svg" "Two one-hour silicon runs at 255 MHz on two different builds of the self-healing logic. In silicon." >}}
+{{< fig "noc-soak6.svg" "One hour on silicon with every protection on, 255 MHz, TE0950 board. The latest build." >}}
 
-Repair times in the second build: 311,836 repairs in 0–150 clock cycles,
-12,846 in 151–200, **none above 200.** No long tail: the repair time is
-practically deterministic.
-
-### Self-healing logic that is itself triple-redundant
-
-Until now only the stored state of the self-healing logic was kept in three
-voted copies. **The new version triplicates everything:** decision logic,
-internal registers, voters and outputs. A fault anywhere inside one copy,
-transient or permanent, is outvoted. It is verified in simulation on the full
-25-node chip, synthesised, and formally checked to behave exactly like the
-single-copy version (16 clock cycles deep, with faults injected at will into
-its stored state). In the full-chip simulation, **with one copy corrupted on
-every clock cycle in all 25 switches, the results were identical word for
-word.**
-
-{{< fig "noc-tmrcost.svg" "FPGA cost and speed of one 8-lane switch for each version of the self-healing logic. Synthesis. In the A1 this is dedicated silicon." >}}
-
-| Version of the self-healing logic | LUTs | Max. clock |
-|---|---|---|
-| Single copy | 16,400 | 301 MHz |
-| Stored state in three voted copies, half-rate control | 28,000 | 314 MHz |
-| **Fully triple-redundant, half-rate control** | **75,500** | **344 MHz** |
-
-- **Half-rate control:** the self-healing logic decides every other clock while
-  the data keeps moving at full speed. It costs a few clock cycles of repair
-  time and buys timing margin.
-- **About 4.6 times the logic of the single copy, and no loss of speed.** It is
-  intended for the radiation-hardened variant of the A1; the commercial variant
-  can use the single copy. One design, selectable per variant.
-- **The data path is untouched in every version:** data words never pass
-  through the self-healing logic.
-- The triple-redundant versions do not fit our small evaluation FPGA together
-  with everything else, so **the silicon runs use the single copy.**
-
-### Three lines of evidence that agree
-
-1. **Simulation predicted 149 clock cycles.**
-2. **Silicon measured 149 clock cycles**, then 148–156 over more than 810,000
-   repairs on two builds.
-3. **Formal checking found no violation:** one switch (nine safety rules, 32
-   clock cycles deep with every waiting time reachable, 24 with the real ones),
-   and a whole 2 × 2 network (no loop in 20 cycles, 44 in the long run; full
-   return home in 44 cycles, after 27 h 41 min of solver time). Reachability of
-   every behaviour was shown separately, so the checks are not empty.
-
-## New on 28 November: the whole network, formally verified
-
-Testing shows what happens in the cases you try. **A formal proof covers
-every case.** On 28 November the checker finished the whole network: a 2 × 2
-network of four switches, with **every configuration and every pattern of
-failed switches** left open to it.
-
-{{< stats >}}
-{{< stat "0" "ways for the switches to form a loop, in any configuration and any failure pattern" >}}
-{{< stat "0" "ways to deliver one circuit's data to another circuit's destination" >}}
-{{< stat "20–44" "clock cycles deep, the bounded checks, with a complete return home proven once failures stop" >}}
-{{< stat "27 h" "for the longest of these checks" >}}
-{{< /stats >}}
-
-{{< fig "noc-formal-net.svg" "Formal verification of the whole 2 × 2 network, completed 28 November 2026. Bounded checks of 20 to 44 clock cycles." >}}
-
-The network was proven **never to form a loop**, **never to deliver one
-circuit's data to another circuit's destination**, and, once failures stop,
-**to return completely to its original configuration.** These are bounded
-checks of 20 to 44 clock cycles; proofs for any length of time are the next
-step.
-
-## What changed on 26 November 2026
-
-**In one day, the self-healing network went from simulation to silicon to
-formal verification.**
-
-{{< fig "noc-day.svg" "One day: simulation predicted 149 cycles, silicon measured 149 cycles, a one-hour soak confirmed it 405,522 times, and a model checker found no way to break it." >}}
-
-- **First silicon run.** A switch was disabled under full traffic on the test
-  board. The network restored the affected lane by itself in **149 clock
-  cycles (0.58 µs)**, exactly the figure predicted by simulation, and returned
-  to its original configuration when the switch came back. No data lost.
-- **One-hour endurance test in silicon.** **405,522 switch failures** with
-  random timing, every repair in **148 to 156 clock cycles**. More than **160
-  billion data words, none lost or damaged.**
-- **Formal verification.** A mathematical model checker explored *every
-  possible input sequence* to one switch and found **no way to break any of
-  its nine safety rules** within the checked depth.
-- **Full-chip regression.** The 25-node A1 network in simulation gives the same
-  results as before: zero words lost with one failed switch.
-- **Honest limits.** The hardened version of the self-healing logic does not
-  fit the small test FPGA together with everything else, so silicon ran the
-  basic version. The hardened version is verified in simulation and formally.
-
-## The headline result: self-healing, in silicon
-
-### The test
-
-A 2 × 2 version of NOC_512 runs on an AMD Versal FPGA (Trenz TE0950,
-VE2302) at **255 MHz**, with memory traffic on the packet plane and two
-stream circuits on the stream plane, one of them protected. A test hook
-**kills the stream switch of one node**: it stops sending anything, exactly
-like a switch that has failed.
-
-Nobody tells the network which switch failed. No software reacts. No backup
-route is prepared.
-
-{{< fig "noc-heal-concept.svg" "Self-healing in three steps: normal route, detour found by the mesh itself, automatic return. Conceptual drawing." >}}
-
-### What happens
-
-{{< fig "noc-heal-withwithout.svg" "Without self-healing, the stream survives but runs without a safety net. With it, the safety net is back in under a microsecond." >}}
-
-| | Without self-healing | With self-healing |
-|---|---|---|
-| The lane through the failed switch | Stays dead for as long as the switch is dead | **Alive again after 148–156 clock cycles (≈ 0.6 µs)** |
-| Data words the protection has to rebuild | **191 million per second** | **None** once the lane is back |
-| Words lost | 0 (protection covers it) | **0** |
-| When the switch comes back | – | The network returns to its original configuration by itself |
-
-Without self-healing, the stream survives only because its protection
-rebuilds every word. That works, but the stream is running without a safety
-net: one more fault and data is lost. **With self-healing, the safety net is
-restored in under a microsecond.**
-
-### One hour, 405,522 failures (first build)
-
-A single success proves the idea works. To show it is reliable, the switch
-was killed and revived again and again for one hour, with random timing,
-from microseconds to tens of milliseconds, including failures that strike
-while the network is still repairing the previous one.
-
-{{< fig "noc-heal-soak.svg" "The one-hour silicon soak at 255 MHz, every counter checked at the end." >}}
-
-| One-hour silicon soak | |
+| In that hour, on silicon | |
 |---|---|
-| Switch failures | **405,522** |
-| Repairs measured | 324,687, **all between 148 and 156 clock cycles** (mean 148.8) |
-| Failures that struck while the repair was still in place | 80,835: the lane never even went down |
-| Return to the original configuration checked | 6,336 times, 6,336 correct |
-| Stream data words | More than **160 billion**, **none lost, none damaged** |
-| Memory traffic alongside | **24.8 billion** transaction batches, **zero errors** |
+| AXI4 bursts | **≈ 294 billion, zero errors** (24.49 billion test batches × 12 bursts) |
+| Stream packets | **161 billion, zero errors** |
+| Node killed and revived | **405,478 times** |
+| Time to heal, every time | **150–158 clocks (0.59–0.62 µs)**, the detour found by the network itself |
+| Words lost while healing | **0**: the guard rebuilds every word meanwhile |
 
-### Practically deterministic
+### The latest build, test by test
 
-{{< fig "noc-heal-time.svg" "How long a lane stays down after its switch dies. Self-healing measured in silicon; prepared backup routes from full-chip simulation." >}}
+Board: Trenz TE0950 with an AMD Versal AI Edge VE2302. The self-test is a
+2 × 2 network with four AXI4 masters, three stream circuits and a guarded
+stream over two disjoint paths, driven by a Linux tool on the board.
 
-| Repair time (clock cycles) | Repairs |
+| What is done to the chip | Result on silicon |
 |---|---|
-| 0 – 150 | 311,774 |
-| 151 – 200 | 12,913 |
-| More than 200 | **0** |
+| Full AXI4 traffic on four masters and three streams | **96 million bursts, 0 errors** |
+| Single-bit faults on the data units, then double-bit faults | **10.5 million corrected; every double fault detected** |
+| One of three copies of the control state wrong on every clock | **160 million cycles with a wrong copy, 0 errors** |
+| One path dead, then flipped bits, then words damaged inside the receiver | **191 million words rebuilt, 0 lost.** With a dead path *and* flipped bits words are lost, and **every one is counted** |
+| A stream switch killed under traffic | Lane back after 150 clocks, found by the network, everything given back afterwards, **0 words lost** |
+| The switch killed and revived at random for one hour | **405,478 kills, every heal 150–158 clocks, 0 words lost, 0 AXI4 errors** |
 
-A spread of eight clock cycles over hundreds of thousands of events, and no
-long tail. The same 149 cycles were measured in RTL simulation before the
-first silicon run: **the hardware does exactly what the model predicted.**
+## A master is never left waiting
 
-### Why this is different
+A production interconnect must give **every request an answer, whatever goes
+wrong.** NOC_512 now does, in both of its bridges, and keeps the AXI4 order
+per ID while doing it.
 
-Most fault-tolerant networks repair themselves with help: software that
-notices the failure, tables prepared in advance, a controller that decides.
-**NOC_512 needs none of them.**
+{{< fig "noc-neverhang.svg" "Every AXI4 request gets exactly one answer, in AXI4 order, even when a node, a slave or an address is wrong. Measured in simulation; the silicon build is next." >}}
 
-{{< fig "noc-ideas.svg" "Four things the network does not need in order to heal itself." >}}
+| Situation | What NOC_512 does | Measured (simulation) |
+|---|---|---|
+| Address without a node | The master unit answers DECERR itself, with the right number of beats | 4-beat read: 4 DECERR beats, the last one marked last |
+| Same AXI4 ID to two different nodes | The second waits for the first: AXI4 order is kept | **16 ordering errors without it, 0 with it** |
+| A node stops answering | After a timeout the node goes into quarantine: open requests answered SLVERR, late answers dropped, new requests answered at once; it comes back by itself when healthy | SLVERR after the timeout; **next request answered in 7 clocks**; normal again after the node returned |
+| A slave stops in the middle of a read burst | Its slave unit closes the packet at once; the master unit completes the burst | 2 good + 2 SLVERR beats; the way back free for other nodes |
+| A slave stops taking requests | Its slave unit fences it off and answers every request | **SLVERR in under 60 clocks**; other nodes undisturbed |
 
-- **No software in the loop.** The repair is over before a processor would
-  even have noticed an interrupt.
-- **No route tables.** Nothing has to be prepared in advance for each
-  possible failure.
-- **No central controller.** There is no single block whose failure would
-  stop the repair itself.
-- **No knowledge of what failed.** The network does not need to be told
-  which switch is gone.
+Every path is covered by its own test, ten phases, plus the full regression.
+AXI4 ordering per ID is already **on silicon**; the never-hang protections are
+done in simulation and their silicon build is next.
 
-### Formally verified, not only tested
+## Formally proven, not only tested
 
-Tests show what happens in the cases you try. **Formal verification checks
-every possible case, up to a stated depth.** A model checker explored every possible input
-sequence to the self-healing logic of one switch (any traffic, any neighbour
-behaviour, any configuration) and found no way to break any of its nine
-safety rules within that depth.
+A test shows what happens in the cases you try. **A formal proof covers every
+case.** We say *formally proven* only where the proof has no depth limit, and
+*formally verified to N clocks* everywhere else.
 
-{{< fig "noc-formal.svg" "Formal verification of the self-healing logic of one switch, by model checking within the stated depths." >}}
+| Block | Property | Result |
+|---|---|---|
+| Packet router | Never sends without credit; never returns more credit than flits taken; packets leave whole and never interleaved; never sends more flits than it holds | **Formally proven, no depth limit.** All four re-proven together in **77 seconds** |
+| 2 × 2 stream mesh | No circuit loops, no delivery to the wrong circuit, every lane returns home | Formally verified to 20 and 44 clocks |
+| Hardware route search | Correct behaviour of one node's search logic | Formally verified to 32 clocks |
+| Its triplicated version | One whole slice broken arbitrarily: still correct | Formally verified to 16 clocks |
 
-- **Nine safety rules, all holding** for every input sequence: 32 clock cycles
-  deep with every waiting time reachable, 24 with the real ones.
-- **The hardened version behaves exactly like the basic one**, with faults
-  injected at will, checked 16 clock cycles deep.
-- **The whole network, done on 28 November:** in a 2 × 2 network, with every
-  configuration and every pattern of failed switches open to the checker, the
-  switches never form a loop, never deliver a circuit's data to the wrong
-  destination, and always return home (bounded checks of 20 to 44 cycles).
-
-{{< detalle "Clock cycles, not microseconds: what does this mean for the chip?" >}}
-The repair takes about 149 clock cycles whatever the clock. At 255 MHz on
-the FPGA that is 0.58 µs; at the gigahertz-class clocks of a dedicated chip
-it would be a fraction of that. In the 2 × 2 test system the self-healing
-logic of all four nodes takes about 10,300 LUTs, roughly 9 % of the test
-system. Its hardened version is verified in simulation; it does not fit this
-small device together with everything else, and waits for a larger one.
+{{< detalle "Scope of the router proof" >}}
+One router, with neighbours that follow the credit protocol. The payload is
+reduced to 4 bits in the proof; this covers the full 512 bits because the
+router never reads the payload. That last step is a design argument, not a
+tool result.
 {{< /detalle >}}
+
+## Every protection level, measured on silicon
+
+Each protection was added on its own, taken to the board and **run for one
+hour at full load** before the next one was added. **Every level: zero
+errors.**
+
+{{< fig "noc-protclock.svg" "Clock proven on silicon for each protection level, from 375 MHz unprotected to 255 MHz with every protection on. One hour each, zero errors." >}}
+
+| Configuration | Clock | AXI4 bursts in the hour |
+|---|---|---|
+| Unprotected | 375 MHz | 491,570 million |
+| + end-to-end ECC | 375 MHz | 437,630 million |
+| + triplicated router and link state | 300 MHz | 350,107 million |
+| + triplicated bridges and stream configuration | 285 MHz | 332,598 million |
+| + circuit guard over disjoint paths | 275 MHz | 320,931 million |
+| + protected FIFOs, triple bridge memories | 275 MHz | 320,928 million |
+| + automatic re-route with trial return | 265 MHz | 309,260 million |
+| 794-bit data unit for the 5 × 5 chip | 265 MHz | 309,261 million |
+| **+ hardware route search, AXI4 ordering** | **255 MHz** | **≈ 294,000 million, with 405,478 node kills** |
+
+**Protection costs clock on an FPGA. Every step was measured, not estimated,
+and none of them cost a single error.** In the A1 chip this logic is dedicated
+silicon, not FPGA fabric.
+
+{{< detalle "What do the FPGA clock figures mean for the chip?" >}}
+They are measured on an FPGA, not on the Exxo A1. The chip's clock depends
+on the production node; the A1 targets about 1.5 GHz for the network. On the
+FPGA, 1.6 Tb/s on a single 512-bit link would need 3.1 GHz, which is why bulk
+traffic is spread over several stream circuits in parallel.
+{{< /detalle >}}
+
+{{< fig "noc-why.svg" "Clock needed for 1.6 Tb/s on one 512-bit link, against the ceilings measured on the FPGA." >}}
+
+## The engineering story of this week: from −2.6 ns to +0.066 ns
+
+Adding AXI4 ordering made the 255 MHz build **fail timing by 2.6 ns.** Five
+builds later it closes with margin to spare: the ordering decision moved into
+registers, the lookup was pipelined, the receiver counters were pipelined, and
+finally the 544-bit integrity check of the stream receiver was taken out of
+its critical loop by an algebraic precomputation, **checked against the full
+computation for every case.**
+
+{{< fig "noc-closure.svg" "Worst slack of five consecutive builds at 255 MHz on the AMD Versal VE2302. The last one meets timing." >}}
+
+**Same behaviour, bit for bit:** the one-hour soak results did not change, and
+the design meets 255 MHz. The clock was not lowered to get there.
+
+## The full A1 network, in simulation (5 × 5)
+
+The chip's network is a 5 × 5 mesh of 25 nodes with **8 stream lanes per link
+and 92 guarded lanes in 35 groups.** Data units are 794 bits wide: 512 bits of
+data plus header and checks.
+
+| Scenario | Result |
+|---|---|
+| Clean traffic, 35 guarded stream groups at once | No word rebuilt, none lost |
+| Six transit nodes switched off one at a time | 227,768 words, 14,039 rebuilt, **0 lost** |
+| Same with ECC and all triplication | 231,216 words, 14,279 rebuilt, **0 lost** |
+| Two nodes dead at the same time, all 25 worst pairs | **54 / 54 runs pass.** Words lost only where no path is left, **every one counted, none wrong**; with search priority **68 % fewer words lost** |
+
+{{< fig "noc-a1plan.svg" "Traffic plan of the Exxo A1 on the 5 × 5 mesh, run in simulation with the complete network." >}}
+
+On the 25-node A1 plan, in RTL simulation:
+
+- **19 stream circuits at once**, 57 data lanes, **7.73 Tb/s** of guaranteed
+  bandwidth at 265 MHz, alongside the packet plane.
+- **One dead switch at a time** (six different switches, each dead for 800
+  cycles): **65 of 66 affected lanes back in service** while the switch is
+  still dead. The remaining one has no free path anywhere in the mesh.
+  **Zero words lost**, and every circuit returns home once the switch
+  recovers.
+- With the self-healing logic hardened and its internal state corrupted on
+  **every clock cycle in all 25 switches**, the results are **identical word
+  for word** to the run without corruption.
+
+{{< fig "noc-chipfail.svg" "Failures rehearsed on the full 5 × 5 mesh in simulation." >}}
+
+## Roadmap to a production NoC
+
+| Step | What | Status |
+|---|---|---|
+| P1a | AXI4 order per ID | **Done, on silicon** |
+| P1b | Never hang: DECERR, timeouts, quarantine, fenced slaves | Done in simulation; silicon build next |
+| P1c | Firewall: regions and permissions per master | Next |
+| P2 | Atomics in the network, multicast, interrupts as messages, two QoS classes | Planned |
+| P3 | Management in band: every counter readable through the network, topology discovery, commands at a global time | Planned |
+| P4 | Packet routes around dead routers | Planned |
+
+Also ahead: checks for any length of time where today they are bounded, a
+larger device to take the full 25-node network to hardware, and a radiation
+test campaign.
 
 ## Why a network on chip matters
 
@@ -300,8 +256,10 @@ the boot, crypto and slow-peripheral node.
 - **Protected streams:** a cut path or flipped bits cost no data.
 - **Automatic re-routing** onto prepared backup routes, with automatic return
   when the original path works again.
-- **New: self-healing.** The mesh finds its own way around a switch that has
-  failed.
+- **Self-healing with a hardware route search.** The mesh finds its own way
+  around a switch that has failed: no table, no software.
+- **New: AXI4 order per ID,** and **a master is never left waiting:** every
+  request gets exactly one answer, whatever goes wrong.
 - **It tells the truth when it cannot cope:** every lost word is counted and
   none is ever delivered wrong.
 
@@ -309,50 +267,218 @@ the boot, crypto and slow-peripheral node.
 
 {{< fig "noc-faults.svg" "Earlier fault-injection runs on the FPGA board while the network carried traffic." >}}
 
-## The price of protection, published
+## How self-healing reached silicon (26–29 November)
 
-Each protection layer was taken to the board on its own and run for one hour
-at full load before the next one was added. Every run: **zero errors.**
+The first chapter of the NOC_512 silicon story, kept here in full.
 
-{{< fig "noc-ladder.svg" "One-hour runs on an AMD Versal VE2302 (Trenz TE0950). Clock and AXI4 transfers per hour." >}}
+### 29 November: a second build, and self-healing that protects itself
 
-Every silicon result is measured on the same small board, the only one
-available today. Each new protection layer meant fitting more logic into the
-same device, which is why the clock moved from 375 MHz for the bare network
-to 255 MHz with every protection and the self-healing logic on board. **In
-the A1 chip, this logic is dedicated silicon, not FPGA fabric.**
+**The self-healing logic has been restructured, rebuilt and taken back to the
+board. It behaves exactly like the first build:** same repair time, same
+statistics, zero loss. Two independent one-hour runs on two different builds
+now add up to **more than 810,000 switch failures in silicon without losing a
+single data word.**
 
-{{< detalle "What do the FPGA clock figures mean for the chip?" >}}
-They are measured on an FPGA, not on the Exxo A1. The chip's clock depends
-on the production node; the A1 targets about 1.5 GHz for the network. On the
-FPGA, 1.6 Tb/s on a single 512-bit link would need 3.1 GHz, which is why bulk
-traffic is spread over several stream circuits in parallel.
+{{< fig "noc-builds.svg" "Two one-hour silicon runs at 255 MHz on two different builds of the self-healing logic. In silicon." >}}
+
+Repair times in the second build: 311,836 repairs in 0–150 clock cycles,
+12,846 in 151–200, **none above 200.** No long tail: the repair time is
+practically deterministic.
+
+#### Self-healing logic that is itself triple-redundant
+
+Until now only the stored state of the self-healing logic was kept in three
+voted copies. **The new version triplicates everything:** decision logic,
+internal registers, voters and outputs. A fault anywhere inside one copy,
+transient or permanent, is outvoted. It is verified in simulation on the full
+25-node chip, synthesised, and formally checked to behave exactly like the
+single-copy version (16 clock cycles deep, with faults injected at will into
+its stored state). In the full-chip simulation, **with one copy corrupted on
+every clock cycle in all 25 switches, the results were identical word for
+word.**
+
+{{< fig "noc-tmrcost.svg" "FPGA cost and speed of one 8-lane switch for each version of the self-healing logic. Synthesis. In the A1 this is dedicated silicon." >}}
+
+| Version of the self-healing logic | LUTs | Max. clock |
+|---|---|---|
+| Single copy | 16,400 | 301 MHz |
+| Stored state in three voted copies, half-rate control | 28,000 | 314 MHz |
+| **Fully triple-redundant, half-rate control** | **75,500** | **344 MHz** |
+
+- **Half-rate control:** the self-healing logic decides every other clock while
+  the data keeps moving at full speed. It costs a few clock cycles of repair
+  time and buys timing margin.
+- **About 4.6 times the logic of the single copy, and no loss of speed.** It is
+  intended for the radiation-hardened variant of the A1; the commercial variant
+  can use the single copy. One design, selectable per variant.
+- **The data path is untouched in every version:** data words never pass
+  through the self-healing logic.
+- The triple-redundant versions do not fit our small evaluation FPGA together
+  with everything else, so **the silicon runs use the single copy.**
+
+#### Three lines of evidence that agree
+
+1. **Simulation predicted 149 clock cycles.**
+2. **Silicon measured 149 clock cycles**, then 148–156 over more than 810,000
+   repairs on two builds.
+3. **Formal checking found no violation:** one switch (nine safety rules, 32
+   clock cycles deep with every waiting time reachable, 24 with the real ones),
+   and a whole 2 × 2 network (no loop in 20 cycles, 44 in the long run; full
+   return home in 44 cycles, after 27 h 41 min of solver time). Reachability of
+   every behaviour was shown separately, so the checks are not empty.
+
+### 28 November: the whole network, formally verified
+
+Testing shows what happens in the cases you try. **A formal check covers
+every case, up to its depth.** On 28 November the checker finished the whole network: a 2 × 2
+network of four switches, with **every configuration and every pattern of
+failed switches** left open to it.
+
+{{< stats >}}
+{{< stat "0" "ways for the switches to form a loop, in any configuration and any failure pattern" >}}
+{{< stat "0" "ways to deliver one circuit's data to another circuit's destination" >}}
+{{< stat "20–44" "clock cycles deep, the bounded checks, with a complete return home verified once failures stop" >}}
+{{< stat "27 h" "for the longest of these checks" >}}
+{{< /stats >}}
+
+{{< fig "noc-formal-net.svg" "Formal verification of the whole 2 × 2 network, completed 28 November 2026. Bounded checks of 20 to 44 clock cycles." >}}
+
+The network was formally verified **never to form a loop**, **never to deliver one
+circuit's data to another circuit's destination**, and, once failures stop,
+**to return completely to its original configuration.** These are bounded
+checks of 20 to 44 clock cycles; checks for any length of time are the next
+step.
+
+### What changed on 26 November 2026
+
+**In one day, the self-healing network went from simulation to silicon to
+formal verification.**
+
+{{< fig "noc-day.svg" "One day: simulation predicted 149 cycles, silicon measured 149 cycles, a one-hour soak confirmed it 405,522 times, and a model checker found no way to break it." >}}
+
+- **First silicon run.** A switch was disabled under full traffic on the test
+  board. The network restored the affected lane by itself in **149 clock
+  cycles (0.58 µs)**, exactly the figure predicted by simulation, and returned
+  to its original configuration when the switch came back. No data lost.
+- **One-hour endurance test in silicon.** **405,522 switch failures** with
+  random timing, every repair in **148 to 156 clock cycles**. More than **160
+  billion data words, none lost or damaged.**
+- **Formal verification.** A mathematical model checker explored *every
+  possible input sequence* to one switch and found **no way to break any of
+  its nine safety rules** within the checked depth.
+- **Full-chip regression.** The 25-node A1 network in simulation gives the same
+  results as before: zero words lost with one failed switch.
+- **Honest limits.** The hardened version of the self-healing logic does not
+  fit the small test FPGA together with everything else, so silicon ran the
+  basic version. The hardened version is verified in simulation and formally.
+
+### The headline result: self-healing, in silicon
+
+#### The test
+
+A 2 × 2 version of NOC_512 runs on an AMD Versal FPGA (Trenz TE0950,
+VE2302) at **255 MHz**, with memory traffic on the packet plane and two
+stream circuits on the stream plane, one of them protected. A test hook
+**kills the stream switch of one node**: it stops sending anything, exactly
+like a switch that has failed.
+
+Nobody tells the network which switch failed. No software reacts. No backup
+route is prepared.
+
+{{< fig "noc-heal-concept.svg" "Self-healing in three steps: normal route, detour found by the mesh itself, automatic return. Conceptual drawing." >}}
+
+#### What happens
+
+{{< fig "noc-heal-withwithout.svg" "Without self-healing, the stream survives but runs without a safety net. With it, the safety net is back in under a microsecond." >}}
+
+| | Without self-healing | With self-healing |
+|---|---|---|
+| The lane through the failed switch | Stays dead for as long as the switch is dead | **Alive again after 148–156 clock cycles (≈ 0.6 µs)** |
+| Data words the protection has to rebuild | **191 million per second** | **None** once the lane is back |
+| Words lost | 0 (protection covers it) | **0** |
+| When the switch comes back | – | The network returns to its original configuration by itself |
+
+Without self-healing, the stream survives only because its protection
+rebuilds every word. That works, but the stream is running without a safety
+net: one more fault and data is lost. **With self-healing, the safety net is
+restored in under a microsecond.**
+
+#### One hour, 405,522 failures (first build)
+
+A single success proves the idea works. To show it is reliable, the switch
+was killed and revived again and again for one hour, with random timing,
+from microseconds to tens of milliseconds, including failures that strike
+while the network is still repairing the previous one.
+
+{{< fig "noc-heal-soak.svg" "The one-hour silicon soak at 255 MHz, every counter checked at the end." >}}
+
+| One-hour silicon soak | |
+|---|---|
+| Switch failures | **405,522** |
+| Repairs measured | 324,687, **all between 148 and 156 clock cycles** (mean 148.8) |
+| Failures that struck while the repair was still in place | 80,835: the lane never even went down |
+| Return to the original configuration checked | 6,336 times, 6,336 correct |
+| Stream data words | More than **160 billion**, **none lost, none damaged** |
+| Memory traffic alongside | **24.8 billion** transaction batches, **zero errors** |
+
+#### Practically deterministic
+
+{{< fig "noc-heal-time.svg" "How long a lane stays down after its switch dies. Self-healing measured in silicon; prepared backup routes from full-chip simulation." >}}
+
+| Repair time (clock cycles) | Repairs |
+|---|---|
+| 0 – 150 | 311,774 |
+| 151 – 200 | 12,913 |
+| More than 200 | **0** |
+
+A spread of eight clock cycles over hundreds of thousands of events, and no
+long tail. The same 149 cycles were measured in RTL simulation before the
+first silicon run: **the hardware does exactly what the model predicted.**
+
+#### Why this is different
+
+Most fault-tolerant networks repair themselves with help: software that
+notices the failure, tables prepared in advance, a controller that decides.
+**NOC_512 needs none of them.**
+
+{{< fig "noc-ideas.svg" "Four things the network does not need in order to heal itself." >}}
+
+- **No software in the loop.** The repair is over before a processor would
+  even have noticed an interrupt.
+- **No route tables.** Nothing has to be prepared in advance for each
+  possible failure.
+- **No central controller.** There is no single block whose failure would
+  stop the repair itself.
+- **No knowledge of what failed.** The network does not need to be told
+  which switch is gone.
+
+#### Formally verified, not only tested
+
+Tests show what happens in the cases you try. **Formal verification checks
+every possible case, up to a stated depth.** A model checker explored every possible input
+sequence to the self-healing logic of one switch (any traffic, any neighbour
+behaviour, any configuration) and found no way to break any of its nine
+safety rules within that depth.
+
+{{< fig "noc-formal.svg" "Formal verification of the self-healing logic of one switch, by model checking within the stated depths." >}}
+
+- **Nine safety rules, all holding** for every input sequence: 32 clock cycles
+  deep with every waiting time reachable, 24 with the real ones.
+- **The hardened version behaves exactly like the basic one**, with faults
+  injected at will, checked 16 clock cycles deep.
+- **The whole network, done on 28 November:** in a 2 × 2 network, with every
+  configuration and every pattern of failed switches open to the checker, the
+  switches never form a loop, never deliver a circuit's data to the wrong
+  destination, and always return home (bounded checks of 20 to 44 cycles).
+
+{{< detalle "Clock cycles, not microseconds: what does this mean for the chip?" >}}
+The repair takes about 149 clock cycles whatever the clock. At 255 MHz on
+the FPGA that is 0.58 µs; at the gigahertz-class clocks of a dedicated chip
+it would be a fraction of that. In the 2 × 2 test system the self-healing
+logic of all four nodes takes about 10,300 LUTs, roughly 9 % of the test
+system. Its hardened version is verified in simulation; it does not fit this
+small device together with everything else, and waits for a larger one.
 {{< /detalle >}}
-
-{{< fig "noc-why.svg" "Clock needed for 1.6 Tb/s on one 512-bit link, against the ceilings measured on the FPGA." >}}
-
-## The full chip, in simulation
-
-{{< fig "noc-a1plan.svg" "Traffic plan of the Exxo A1 on the 5 × 5 mesh, run in simulation with the complete network." >}}
-
-On the 25-node A1 plan, in RTL simulation:
-
-- **19 stream circuits at once**, 57 data lanes, **7.73 Tb/s** of guaranteed
-  bandwidth at 265 MHz, alongside the packet plane.
-- **One dead switch at a time** (six different switches, each dead for 800
-  cycles): **65 of 66 affected lanes back in service** while the switch is
-  still dead. The remaining one has no free path anywhere in the mesh.
-  **Zero words lost**, and every circuit returns home once the switch
-  recovers.
-- **Two switches dead at the same time**, in the worst pair of the chip:
-  **72 % fewer words lost** than with no repair at all, and only one of the
-  eight affected circuit groups stays cut, the one for which no free path is
-  left.
-- With the self-healing logic hardened and its internal state corrupted on
-  **every clock cycle in all 25 switches**, the results are **identical word
-  for word** to the run without corruption.
-
-{{< fig "noc-chipfail.svg" "Failures rehearsed on the full 5 × 5 mesh in simulation." >}}
 
 ## How we got here
 
@@ -371,6 +497,9 @@ On the 25-node A1 plan, in RTL simulation:
 | **Self-healing** | Simulation on the full chip, then **silicon at 255 MHz on two builds: more than 810,000 failures repaired in ≈ 0.6 µs, no data lost** |
 | **Formal verification** | Self-healing logic of one switch: nine safety rules hold for every input sequence within the checked depth; hardened version equivalent under fault injection; **whole 2 × 2 network: no loops, no wrong delivery, complete return home** |
 | **Fully triple-redundant self-healing logic** | Simulation on the full 25-node chip, synthesis at **344 MHz**, formal equivalence with the single copy |
+| **Every protection plus hardware route search and AXI4 ordering** | Silicon at **255 MHz** after five builds of timing work: **≈ 294 billion AXI4 bursts and 161 billion stream packets in one hour, 405,478 node kills, zero errors** |
+| **Router control formally proven** | Four properties, no depth limit, re-proven in 77 s |
+| **Never hang** | DECERR, timeouts, quarantine and fenced slaves in simulation; silicon build next |
 
 Every step followed the same rule: **simulate it, put it on silicon, run it
 for an hour, publish the number.** What does not fit our board yet is
@@ -380,6 +509,9 @@ labelled as simulation, not as a result.
 
 | | Status |
 |---|---|
+| Every protection together with hardware route search and AXI4 ordering, 2 × 2, 255 MHz | **Measured in silicon** (one hour, zero errors) |
+| Packet router control (four properties) | **Formally proven, no depth limit** |
+| Never-hang protections (DECERR, timeouts, quarantine, fenced slaves) | Simulation; silicon build next |
 | Packet plane with all its protections, stream protection, automatic re-routing | **Measured in silicon** |
 | Self-healing of the stream plane, 2 × 2 network with one possible detour | **Measured in silicon** |
 | Self-healing logic of one switch, basic and hardened | **Formally verified** within the checked depth (32 / 24 cycles; hardened version 16 cycles under arbitrary fault injection) |
@@ -388,15 +520,6 @@ labelled as simulation, not as a result.
 | Fully triple-redundant self-healing logic | Simulation on the full chip, synthesis (344 MHz), **formally checked** equivalent to the single copy (16 cycles) |
 | Radiation testing | Not done yet. Fault injection shows tolerance to the faults we inject, nothing more. **No radiation qualification is claimed** |
 | ASIC implementation | Part of the HERCOSS Exxo A1 chip programme |
-
-## Next steps
-
-1. Unbounded proofs: for any length of time, not only within the checked
-   depth.
-2. A larger Versal device, to take the full 25-node network and the hardened
-   self-healing logic from simulation to hardware.
-3. Faster recovery when two switches fail at once.
-4. A radiation test campaign.
 
 ## In the Exxo A1
 

@@ -22,12 +22,12 @@
 - nombre: NOC_512
   cat: Interconexión
   estado: validado
-  que: 'Red en chip de 512 bits que se repara sola, con planos de paquetes y de flujo: 3.19 billones de transferencias AXI4 en silicio FPGA con cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs en silicio, más de 810,000 veces en dos compilaciones, 0 de más de 160 mil millones de palabras perdidas; lógica de autorreparación verificada formalmente.'
+  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de streams: en silicio con todas las protecciones, ≈ 294 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores mientras un nodo se mataba 405,478 veces, cada curación en 150–158 ciclos por la propia red, 0 palabras perdidas; control del router demostrado formalmente; cada petición AXI4 respondida (simulación)."
   a1: Une todos los bloques del chip
 - nombre: DDRC_72
   cat: Memoria
   estado: desarrollo
-  que: 'Controlador de memoria de 72 bits que se repara solo, para DDR4 hoy y DDR5 después, hasta 128 GiB: sobrevive a un chip de memoria muerto y repara fallos por sí mismo; la variante rad-hard repara su propia lógica tras un latch-up. 240 / 240 corridas de simulación: 0 errores de datos, 0 violaciones de timing JEDEC.'
+  que: "Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC): dos carriles DDR5 independientes, ECC a nivel de chip, espejado y reparación de filas en campo; la versión rad-hard cura su propia lógica. 139.3 MHz en síntesis FPGA (3.5× la primera versión) usando el 58 % del dispositivo; 0 violaciones de timing JEDEC en simulación; todavía no en silicio."
   a1: Memoria externa del chip
 - nombre: NPU
   cat: IA y control

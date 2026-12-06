@@ -1,48 +1,161 @@
 ---
-title: "DDRC_72: der selbstheilende Speichercontroller, heute DDR4 und als Nächstes DDR5"
+title: "DDRC_72 — der Speichercontroller des HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "DDR4 in der Simulation verifiziert · 240 / 240 Läufe, 0 JEDEC-Timing-Verletzungen · DDR5 auf der Roadmap"
+estado: "v0.7.0 · DDR4 und DDR5 funktional vollständig, in der Simulation validiert · 139,3 MHz in der FPGA-Synthese · 0 JEDEC-Timing-Verletzungen · Silizium-Validierung als Nächstes"
 hidecover: true
-seotitle: "DDRC_72: selbstheilender, strahlungstoleranter DDR4-/DDR5-Speichercontroller für die Raumfahrt — Hercoss"
-summary: "Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1: 64 Datenbits plus 8 ECC-Bits für bis zu 128 GiB, als COTS- und als strahlungsgehärteter Build aus einer Codebasis; der gehärtete läuft nach einem Latch-up oder dem dauerhaften Verlust eines Teils seiner eigenen Logik weiter und repariert sich selbst. Heute DDR4, in Erweiterung auf DDR5, damit derselbe Chip den Speicher nutzen kann, den es heute für die Raumfahrt gibt, und den Speicher, zu dem die Industrie wechselt."
+seotitle: "DDRC_72: selbstheilende DDR4- und DDR5-Speichercontroller-IP für die Raumfahrt — Hercoss"
+summary: "Ein Controller, DDR4 und DDR5, gebaut, um den Weltraum zu überstehen. Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1 betreibt beide Standards aus einem Core, bis 128 GiB mit 64 Datenbits plus 8 Bits Fehlerkorrektur, in einem kommerziellen Build und einem strahlungsgehärteten Build, der weiterarbeitet, nachdem ein Teilchen einen Teil von ihm zerstört hat. Zwischen November und Dezember 2026 wurde aus einem ersten Entwurf mit 40 MHz, der 97 % eines FPGA füllte, ein selbstreparierender Controller für zwei Standards mit 139,3 MHz auf 58 % desselben FPGA, und unterwegs kamen DDR5, Spiegelung und Reparatur im Feld hinzu. In Simulation und FPGA-Synthese validiert, ohne eine JEDEC-Timing-Verletzung; noch nicht auf Silizium."
 datos:
-  - "64 + 8 Bit, bis 128 GiB"
-  - "Übersteht einen toten Speicherchip"
-  - "Heilt die eigene Logik (Rad-hard)"
-  - "240 / 240 Läufe, 0 Timing-Verletzungen"
-  - "Heute DDR4 · als Nächstes DDR5"
+  - "DDR4 und DDR5 in einem Core"
+  - "Bis 128 GiB · 64 + 8 ECC-Bits"
+  - "139,3 MHz, 3,5× die erste Version (FPGA-Stellvertreter)"
+  - "58 % des FPGA, vorher 97 %"
+  - "0 JEDEC-Timing-Verletzungen"
+  - "9 Erfindungskandidaten"
 ---
 
 {{< stats >}}
-{{< stat "240 / 240" "randomisierte Simulationsläufe bestanden, jeder mit einem ausgefallenen Speicherchip und einer hängenden Zeile" >}}
-{{< stat "0" "JEDEC-Timing-Verletzungen, geprüft von einem unabhängigen Protokollmonitor" >}}
-{{< stat "1 Chip" "kann komplett ausfallen, und die Daten kommen trotzdem korrekt zurück" >}}
-{{< stat "DDR4 + DDR5" "eine Zuverlässigkeits-Engine für beide Speichergenerationen: heute DDR4, DDR5 auf der Roadmap" >}}
+{{< stat "139 MHz" "Controller-Takt in der FPGA-Synthese, 3,5× die erste Version, während der Core von 97 % auf 58 % des Bausteins schrumpfte" >}}
+{{< stat "128 GiB" "DDR4 oder DDR5 hinter einem Core: 64 Datenbits plus 8 Bits Fehlerkorrektur" >}}
+{{< stat "0" "JEDEC-Timing-Verletzungen in allen DDR4- und DDR5-Regressionen" >}}
+{{< stat "9" "Erfindungskandidaten, Patentverfahren läuft; ein weiterer wurde gemessen und verworfen" >}}
 {{< /stats >}}
 
-{{< aviso "Patentanmeldungen in Vorbereitung" >}}
-Mehrere Innovationen von DDRC_72 werden für Patentanmeldungen vorbereitet.
-Diese Seite sagt, was jede Funktion erreicht, nie wie sie funktioniert.
+{{< aviso "Patentverfahren läuft" >}}
+Neun Erfindungen von DDRC_72 sind Patentkandidaten; noch keine ist
+eingereicht. Diese Seite sagt, was jede erreicht, nie wie sie funktioniert. Der
+Controller ist in Simulation und FPGA-Synthese validiert, **noch nicht auf
+Silizium**.
 {{< /aviso >}}
 
-## Was es ist
+## Ein Controller. DDR4 und DDR5. Gebaut, um den Weltraum zu überstehen.
 
-DDRC_72 ist **Hercoss' eigene Speichercontroller-IP für den Chip
-[HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/)**: ein Controller für **64
-Datenbits plus 8 Fehlerkorrekturbits und bis zu 128 GiB**, von Grund auf in
-VHDL-2008 geschrieben. Es gibt ihn als **zwei Builds aus einer Codebasis**:
-einen COTS-Build und einen strahlungsgehärteten Build, der **nach einem Latch-up
-oder dem dauerhaften Verlust eines Teils seiner eigenen Logik weiterläuft und
-sich selbst repariert.**
+DDRC_72 sitzt zwischen den Prozessoren des Chips und seinem Hauptspeicher und
+**entscheidet jeden Befehl, den der Speicher erhält, mehrmals pro
+Controller-Takt.** Er ist von Grund auf in VHDL-2008 für den
+[HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/) geschrieben und aus derselben
+Quelle für zwei Welten gebaut: einen **kommerziellen (COTS) Chip** und einen
+**strahlungsgehärteten Chip für die Raumfahrt, der weiterarbeitet, nachdem ein
+Teilchen einen Teil von ihm zerstört hat.**
 
-**Heute ist es DDR4, und es wird auf DDR5 erweitert**, damit derselbe Chip den
-Speicher nutzen kann, den es heute für die Raumfahrt gibt, und den Speicher,
-zu dem die Industrie wechselt.
+| Was | Zahl |
+|---|---|
+| Speicherstandards | **DDR4 und DDR5 in einem Core**, gewählt per Pin oder Build-Option |
+| Kapazität | **Bis 128 GiB** (64 Datenbits + 8 ECC-Bits) |
+| Takt (FPGA-Stellvertreter, AMD Versal VE2302) | **139,3 MHz**, von 40 MHz in der ersten Version (**3,5×**) |
+| Größe | **87.700 Logikzellen (58 % des Bausteins)**, vorher 97 %, und jetzt mit DDR5 |
+| Übersteht | Einen toten Speicherchip, einen toten DDR5-Subkanal, eine zerstörte Logikinsel (Rad-hard-Build) |
+| DDR5-Struktur | **2 unabhängige Subkanäle**, jeder mit eigenem Scheduler |
+| Timing-Fehler in allen Tests | **0 JEDEC-Verletzungen** in allen DDR4- und DDR5-Regressionen |
+| Scheduler-Effizienz | **Weniger als 2 %** der gewählten Befehle brauchen beim Absenden einen neuen Versuch |
+| Patent-Pipeline | 10 Erfindungsideen dokumentiert; **9 bleiben Kandidaten**, nachdem 1 gemessen und verworfen wurde |
 
-{{< fig "ddr-block.de.svg" "DDRC_72 auf Blockebene: vom Network-on-Chip bis zum DRAM, mit Fehlerkorrektur und Zuverlässigkeits-Engine neben dem Datenpfad. Der analoge PHY ist nicht Teil dieser IP." >}}
+## Was er tut
 
-## Warum Speicher die Schwachstelle im Orbit ist
+{{< fig "ddr-dual.de.svg" "DDRC_72 auf Blockebene: ein 512-Bit-AXI4-Port, zwei unabhängige DDR5-Lanes, optionale Spiegelung. DDR4 oder DDR5 per Pin oder Build-Option. Der analoge PHY ist nicht Teil dieser IP." >}}
+
+- **Zwei Standards, ein Core.** DDR4 (JESD79-4) und DDR5 (JESD79-5) aus
+  derselben IP; ein Doppel-Top wählt per Pin einen davon, **sodass ein
+  Chipdesign mit beiden Speichern ausgeliefert werden kann.**
+- **Kapazität.** Bis 128 GiB: bis zu 8 logische Ranks, 3D-gestapelter Speicher,
+  Registered DIMMs wie in Servern.
+- **DDR5 richtig gemacht.** Die beiden DDR5-Subkanäle laufen als **zwei
+  unabhängige Lanes**, jede mit eigener Befehlswarteschlange, eigenem
+  Scheduler, eigener Refresh-Einheit und eigenem Fehlerdecoder, hinter einem
+  512-Bit-AXI4-Port.
+- **Fehlerkorrektur auf Chipebene.** Symbolbasiertes ECC, das **den Ausfall
+  eines ganzen DRAM-Chips korrigiert**, nicht nur einzelne Bits; Teilschreiben
+  wird automatisch behandelt.
+- **Selbstwartung.** Hintergrund-Scrubbing, automatisches Markieren
+  ausgefallener Chips, Zeilen-Sparing, **Post-Package-Repair defekter
+  DRAM-Zeilen im Feld** und Rowhammer-Schutz mit Refresh-Management.
+- **Spiegelung (DDR5).** Optional wird jede Zeile in beiden Subkanälen
+  gespeichert: Fällt eine Kopie aus, antwortet die andere und repariert sie;
+  **stirbt ein ganzer Subkanal, läuft das System weiter.**
+- **Zwei Builds.** COTS für kommerzielle Chips; rad-hard für die Raumfahrt, mit
+  **vier Spannungsinseln, die über jeden Ausgang abstimmen und nach einem
+  Latch-up oder der Zerstörung einer Insel heilen.**
+
+## Der Weg: 3,5× schneller und dabei kleiner
+
+{{< fig "ddr-journey.de.svg" "Vom ersten Entwurf zu v0.7.0 in der FPGA-Synthese auf einem AMD Versal VE2302, als Stellvertreter für Tempo und Größe des Chips." >}}
+
+In fünf Wochen ging der Core **von 40 MHz auf 139,3 MHz (3,5×) und schrumpfte
+dabei von 97 % auf 58 % des FPGA**, und unterwegs kam DDR5 hinzu. Die zwei
+Einbrüche auf diesem Weg waren bewusste Abwägungen: die erste DDR5-Version mit
+zwei vollen Lanes, dann Spiegelung, Wiederaufbau und Reparatur im Feld. **Der
+neue dreistufige Scheduler holte das Tempo für nur 1.000 Logikzellen mehr
+(+1,2 %) zurück**, und 150 MHz ist das nächste Ziel.
+
+## Was er übersteht
+
+Der Controller ist darauf ausgelegt, die Daten korrekt zu halten, wenn Teile
+des Speichersystems oder des Chips selbst ausfallen. **Jeder Fall wird in den
+Regressionstests durchgespielt.**
+
+{{< fig "ddr-survive.de.svg" "Was DDRC_72 übersteht und in welchen Builds jeder Fall getestet wird. Simulation." >}}
+
+**Gemessene Ergebnisse:**
+
+- **2.995 Fehler korrigiert, 0 falsche Antworten** in einem DDR5-Rad-hard-Testlauf,
+  beide Subkanäle, alle Ausfallphasen.
+- **40 % weniger DRAM-Lesezugriffe und 63 % weniger Schreibzugriffe** im
+  Szenario mit totem Chip seit v0.6.1, weil überflüssige Reparaturdurchläufe
+  wegfallen: **Diese Bandbreite geht an die Anwendung zurück.**
+- **11 bis 16 % weniger Zeilenaktivierungen** im Closed-Page-Modus mit dem
+  Scheduler von v0.7.0: **weniger Energie pro Zugriff.**
+
+{{< fig "ddr-islands.de.svg" "Der strahlungsgehärtete Build auf Blockebene: vier abstimmende Inseln, eine davon wird geheilt. Patentverfahren läuft." >}}
+
+## Innovation: neun Kandidaten, und einer, den wir verworfen haben
+
+{{< fig "ddr-patents.de.svg" "Neun Erfindungskandidaten, jeder über das gezeigt, was er erreicht. Patentverfahren läuft; noch keiner ist eingereicht." >}}
+
+| Code | Was er erreicht | Bereich |
+|---|---|---|
+| D1 | Ein Speichercontroller, der seine eigene Logik nach Strahlungsschäden heilt, ohne den Speicher anzuhalten oder Daten zu verlieren | Raumfahrt |
+| D2 | Unterscheidet einen sterbenden Speicherchip von zufälligen Strahlungstreffern am Fehlermuster über die Zeit und reagiert selbst | Zuverlässigkeit |
+| D3 | Hintergrund-Scrubbing, das sein Tempo der Strahlungsumgebung anpasst | Raumfahrt |
+| D4 | Prüft nach einem Teilchentreffer die Nachbarschaft, in der weitere Schäden wahrscheinlich sind | Raumfahrt |
+| D5 | Verlagert Daten aus einer ausfallenden Speicherzeile, während das System weiterläuft | Zuverlässigkeit |
+| D6 | Markiert als verloren bekannte Daten, sodass sie nie für gültige Daten gehalten werden | Sicherheit |
+| D7 | Frischt DDR5-Speicher Bank für Bank auf, ohne den Rest anzuhalten, und macht den Rowhammer-Schutz zum Angriffssensor | Leistung, Sicherheit |
+| D8 | Hält ein DDR5-System mit der Hälfte seines Speicherkanals am Laufen, wenn die andere Hälfte ausfällt | Verfügbarkeit |
+| D10 | Repariert eine defekte DRAM-Zeile im Feld und befüllt sie automatisch aus der Spiegelkopie | Verfügbarkeit |
+
+**Ehrlichkeit als Eigenschaft.** Idee D9, eine klügere Wahl, welche
+Spiegelkopie gelesen wird, wurde in 18 Benchmark-Läufen gemessen. **Sie brachte
+keinen wiederholbaren Nutzen, also haben wir sie** als Patentkandidat
+**verworfen** und die einfachere Regel zum Standard gemacht. Nur Ideen, die die
+Daten stützen, gehen weiter.
+
+**Technisches Highlight, v0.7.0.** Der neue dreistufige Scheduler prüft jeden
+Befehl ein letztes Mal gegen den aktuellen Zustand des Speichers, bevor er den
+Chip verlässt. Alle Timing-Regeln des Speichers liegen an einer prüfbaren
+Stelle, was das Design auch zu einem guten Ziel für einen mathematischen
+(formalen) Beweis macht. Das ist technische Qualität, kein Erfindungsanspruch.
+
+## Getestet, nicht versprochen
+
+Jede Version läuft gegen Speichermodelle, die **jeden Befehl gegen die
+JEDEC-Timing-Regeln prüfen; eine einzige Verletzung lässt den Lauf scheitern.
+Alle Läufe bis heute enden mit 0 Verletzungen.**
+
+| Testsuite | Was sie abdeckt | Neuestes Ergebnis |
+|---|---|---|
+| DDR4-Sweep, kommerzieller Build | 6 Betriebsarten × 2 Zufalls-Seeds: Open und Closed Page, einfaches und Chip-ECC, Adresskarten, toter Chip, Scrubbing, Zeilen-Sparing | **12 von 12 bestanden** (v0.7.0); 24 von 24 mit v0.6.1 |
+| DDR4-Sweep, Rad-hard-Build | Dasselbe plus Inselstörungen, Latch-up und eine zerstörte Insel | **12 von 12 bestanden** (v0.6.1) |
+| DDR5, ein Subkanal | Refresh, Same-Bank-Refresh, Rowhammer-Management, Hochfahren | **8 von 8 bestanden** (v0.6.1), 4 von 4 (v0.7.0) |
+| DDR5, zwei Subkanäle | Beide Lanes, ECC, Scrubbing, automatisches Chip-Markieren, Spiegelung, Wiederaufbau, Post-Package-Repair | **8 von 8 bestanden** (v0.6.1), 4 von 4 (v0.7.0) |
+| DDR5 rad-hard | Alles oben auf vier abstimmenden Inseln | **Bestanden** (v0.6.1) |
+| ECC-Unit-Test | Jedes korrigierbare Fehlermuster | **3.776 von 3.776** |
+| Lese-Latenz-Bench | Drei Leseregeln, je 4.000 Lesezugriffe | v0.7.0: im Mittel **61 Controller-Takte**, 0 Verletzungen |
+
+Die FPGA-Synthese auf einem AMD Versal VE2302 dient als Stellvertreter für Tempo
+und Größe des Chips; die endgültigen Zahlen kommen aus der ASIC-Synthese.
+
+## Warum es zählt
 
 **Jeder Prozessor ist nur so vertrauenswürdig wie sein Speicher.** Im Orbit
 kippen Teilchen Bits, legen ganze Speicherchips lahm und können Transistoren
@@ -54,74 +167,6 @@ Für Investoren: Der Speichercontroller und seine Fehlerbehandlung gehören zu
 den Teilen eines System-on-Chip, die für die Raumfahrt am schwersten
 zuzukaufen sind. Eigene IP beseitigt im A1 **eine Lizenzabhängigkeit und eine
 Abhängigkeit von Exportkontrollen.**
-
-## Drei Schutzebenen
-
-### Fehlerkorrektur
-
-- **Übersteht den vollständigen Ausfall eines Speicherchips** (Chipkill) mit
-  x4-Bausteinen und korrigiert danach einen weiteren Fehler, sobald der
-  ausgefallene Chip bekannt ist.
-- Ein klassischer Modus, der einen Fehler korrigiert und zwei erkennt, für
-  x8-Bausteine.
-- **Nicht korrigierbare Daten werden markiert**, damit sie später nie für gute
-  Daten gehalten werden. In jedem simulierten Doppelfehlerfall meldete der
-  Controller einen Fehler an den Bus, statt stillschweigend falsche Daten
-  zurückzugeben.
-- Ein bitgenaues Referenzmodell prüft den Hardware-Decoder gegen.
-
-{{< fig "ddr-chipkill.svg" "Ein Speicherchip des Wortes fällt komplett aus; der Controller liefert weiterhin korrekte Daten. Konzept." >}}
-
-### Selbstverwaltete Zuverlässigkeit, ohne Software in der Schleife
-
-- **Scrubbing im Hintergrund, das von selbst schneller wird,** wenn die
-  Fehlerrate steigt, etwa bei einem solaren Teilchenereignis, und zusätzliches
-  Scrubbing rund um die Stelle, an der gerade ein Fehler gefunden wurde.
-- **Fehlerdiagnose auf dem Chip:** Der Controller unterscheidet ein
-  durchfliegendes Teilchen, eine ausfallende Zeile und einen ausfallenden Chip
-  und reagiert selbst. Transiente Störungen werden repariert, **eine
-  ausfallende Zeile wird bei laufendem Verkehr durch eine Ersatzzeile
-  ersetzt**, ein ausfallender Chip wird aus dem Datenpfad genommen.
-- Recovery bei funktionalen Unterbrechungen eines Speicherchips, Soft Post
-  Package Repair, Fehlerprotokoll und Interrupts.
-
-{{< fig "ddr-scrub.svg" "Darstellung des Verhaltens: Der Scrubbing-Aufwand folgt der Strahlungsumgebung. Nicht maßstäblich; keine Flugdaten." >}}
-
-### Ein Controller, der sich selbst heilt (gehärteter Build)
-
-- Nach einem **Latch-up** wird der betroffene Teil des Controllers
-  abgeschaltet, gekühlt, getestet und wieder in den Gleichtakt mit den anderen
-  gebracht, **ohne den Speicherverkehr zu stoppen und ohne das DRAM-Timing zu
-  verletzen.**
-- Ein **dauerhaft zerstörter** Teil wird erkannt, stillgelegt und durch eine
-  Reserve ersetzt.
-- Die DRAM-Pins werden in einem sicheren Zustand gehalten, wenn kein gesunder
-  Teil verfügbar ist.
-
-{{< fig "ddr-islands.de.svg" "Der gehärtete Build auf Blockebene: redundante Inseln, eine kalte Reserve und abgestimmte Ausgänge. Patentanmeldungen in Vorbereitung." >}}
-
-## Was neu ist
-
-1. **Ein Controller, der sich selbst heilt.** Redundante Logik ist üblich. Eine
-   reparierte Kopie in einen laufenden DRAM-Controller zurückzubringen, im
-   Gleichtakt und ohne die Timing-Regeln des Speichers zu verletzen, ist der
-   schwierige Teil, und hier geschieht es in Hardware.
-2. **Erst prüfen, dann vertrauen.** Ein abgeschalteter Teil wird getestet,
-   bevor er wieder mitstimmen darf, und dauerhaft stillgelegt, wenn er weiter
-   ausfällt.
-3. **Scrubbing, das dem Weltraumwetter folgt.** Der Controller schätzt den
-   Teilchenfluss aus seiner eigenen Fehlerstatistik und passt sich an.
-4. **Fehlerdiagnose auf dem Chip.** Er unterscheidet ein durchfliegendes
-   Teilchen, eine sterbende Zeile und einen sterbenden Chip und wählt für jeden
-   Fall die günstigste Reparatur.
-5. **Zeilenreparatur im Betrieb.** Eine ausfallende Zeile wird in eine
-   Ersatzzeile verlegt, während das System weiterarbeitet.
-6. **Verlorene Daten bleiben als verloren erkennbar.** Fehler können ein
-   verlorenes Wort nicht wieder in etwas verwandeln, das gültig aussieht.
-
-## Heute DDR4, als Nächstes DDR5
-
-{{< fig "ddr-gen.de.svg" "Ein Controller, zwei Speichergenerationen. DDR4 gibt es heute; DDR5 ist auf der Roadmap. Die Zuverlässigkeits-Engine ist für beide dieselbe." >}}
 
 ### Warum DDR5
 
@@ -160,73 +205,37 @@ Abhängigkeit von Exportkontrollen.**
   Reparatur und Selbstheilung sind gemeinsam; nur die Protokollschicht
   unterscheidet sich.
 
-**Geplant für DDR5:** zwei 40-Bit-Subkanal-Controller hinter einem
-gemeinsamen AXI-Frontend, DDR4 oder DDR5 beim Build und per Register wählbar,
-derselbe Fehlerkorrekturcode auf die Subkanalbreite gekürzt, DDR5-Refresh-
-Management und der Modul-Managementbus. Die Architektur ist festgelegt; die
-Implementierung hat noch nicht begonnen.
+## Stand und Roadmap
 
-## Auf die harte Tour verifiziert
+**DDRC_72 v0.7.0 ist für DDR4 und DDR5 funktional vollständig und in der
+Simulation validiert.** Die nächsten Meilensteine machen aus einem validierten
+Design ein auf Silizium bewiesenes.
 
-{{< fig "ddr-matrix.de.svg" "Die randomisierte Kampagne des COTS-Builds: 6 Konfigurationsmodi × 40 Seeds, alle bestanden, in der Simulation." >}}
-
-- **240 randomisierte Läufe, alle bestanden:** 6 Konfigurationsmodi (Open- oder
-  Closed-Page-Strategie, beide Fehlerkorrekturmodi, zwei Adresszuordnungen,
-  Bank-Hashing an oder aus) × 40 Seeds.
-- **Null JEDEC-Timing-Verletzungen,** gemeldet von einem unabhängigen
-  Protokollmonitor im Speichermodell.
-- **Jeder Lauf ist feindlich:** Er injiziert Einzelstörungen, lässt einen ganzen
-  Speicherchip ausfallen, setzt eine hängende Zeile und prüft jedes
-  zurückgelesene Byte.
-- **Die Kampagne hat echte Fehler gefunden, bevor ein Kunde es konnte:** einen
-  Livelock im Scheduler, einen Warteschlangenüberlauf, der eine Anfrage
-  verlor, und zwei Schwächen in der Fehlerklassifikation. Alle vier sind
-  behoben.
-- **Gehärteter Build:** Die vollständige Regression (Störung, Latch-up,
-  zerstörte Insel) wurde mit einer früheren Revision bestanden; der Seed-Sweep
-  der aktuellen Revision läuft.
-- **FPGA-Synthese** auf AMD Versal VE2302, out-of-context: etwa 78.500 LUTs bei
-  125,5 MHz, aus einer früheren Revision, wird neu gemessen. Ziel 150 MHz.
-
-{{< detalle "Für Chip-Begeisterte" >}}
-Reines VHDL-2008, keine Hersteller-IP, simuliert mit dem Open-Source-Simulator
-GHDL, dieselbe Quelle für FPGA und ASIC. Ein zweistufiger Scheduler und ein
-11-stufig gepipelineter Reed-Solomon-Decoder. Zum Chip hin ein AXI4-Slave mit
-512-Bit-Daten, eine Cache-Zeile pro Takt, plus eine separate
-AXI4-Registerschnittstelle; zum PHY hin eine Schnittstelle nach Art von DFI.
-Ausgelegt nach den Befehls- und Timing-Regeln von JEDEC DDR4, in der
-Simulation von einem Protokollmonitor geprüft.
-{{< /detalle >}}
-
-## Stand, ohne Umschweife
-
-| | |
+| Erledigt | |
 |---|---|
-| DDR4-Controller, COTS-Build | **In der Simulation verifiziert:** 240 / 240 Läufe, 0 JEDEC-Timing-Verletzungen |
-| Gehärteter Build | Vollständige Regression mit einer früheren Revision bestanden; aktueller Seed-Sweep läuft |
-| FPGA-Synthese | Etwa 78.500 LUTs bei 125,5 MHz (frühere Revision, wird neu gemessen) |
-| Board-Selbsttest, COTS-Build, Trenz TE0950 | Design vorhanden; noch nicht auf Hardware gelaufen |
-| DDR5 | Architektur festgelegt; Implementierung nicht begonnen |
-| Analoger PHY | Nicht Teil dieser IP |
+| DDR4- und DDR5-Controller | Chip-ECC, Scrubbing, Sparing, Post-Package-Repair, Spiegelung und Wiederaufbau |
+| Rad-hard-Build | Vier abstimmende Inseln, für beide Standards |
+| Dreistufiger Scheduler | 139,3 MHz auf dem FPGA-Stellvertreter |
+| Volle Regression | 0 Timing-Verletzungen |
 
-*Nur in der Simulation verifiziert: noch kein echtes DRAM, kein Silizium, kein
-Strahlungstest. Der gehärtete Build passt nicht auf das aktuelle FPGA und wird
-daher nur in der Simulation verifiziert. JEDEC-Standards sind
-kostenpflichtig; die Timing-Werte der Standardkonfiguration werden vor jedem
-Tape-out gegen die offiziellen Dokumente geprüft.*
+**Als Nächstes:**
 
-## Roadmap
+1. **v0.7.1:** ein schnelleres Adress-Front-End, Ziel 150 MHz auf dem
+   FPGA-Stellvertreter.
+2. **Formaler (mathematischer) Beweis** der letzten Timing-Prüfung des
+   Schedulers.
+3. **Jede DDR5-Befehlscodierung gegen den JEDEC-DDR5-Standard geprüft,** dann
+   ein Lauf gegen das Modell eines Speicherherstellers.
+4. **DDR5-Physical-Interface (PHY):** die analoge I/O-Schicht, zugekauft oder
+   separat entwickelt.
+5. **Silizium-Validierung.** Das aktuelle Hercoss-Board (Trenz TE0950) hat
+   keinen DDR-Speicher auf der programmierbaren Seite, daher braucht der erste
+   Hardwarebeweis ein Board mit diesem Speicher oder den A1-Testchip.
 
-1. **DDR5:** zwei 40-Bit-Subkanäle hinter einem AXI-Frontend, DDR4 oder DDR5
-   beim Build und per Register wählbar.
-2. **Timing und Fläche:** 150 MHz auf dem aktuellen FPGA; DDR5 braucht einen
-   deutlich schnelleren Controller-Takt.
-3. **Hardware-Lauf** des COTS-Builds auf dem Trenz TE0950 (AMD Versal VE2302).
-4. **Längere Kampagnen** für den gehärteten Build; gezielte Tests für mehr
-   Ranks und schnellere Speed-Grades.
-5. **PHY:** nicht Teil dieser IP. Für DDR5 braucht er einen fortschrittlicheren
-   Prozess als den offenen 130-nm-Knoten der frühen A1-Arbeit; das ist ein
-   offener Punkt.
+*Was wir nicht behaupten: dass DDRC_72 schon auf Silizium oder mit echtem
+DDR5-Speicher läuft; endgültige Chip-Takte (die FPGA-Zahlen sind ein
+Stellvertreter); oder dass ein Patent eingereicht oder erteilt ist. Nichts
+wurde unter Strahlung getestet.*
 
 ## Teil der Hercoss-IP-Familie
 

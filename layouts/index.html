@@ -72,6 +72,17 @@
   <p class="hl-note">{{ i18n "hl_note" }}</p>
 </section>
 
+<section class="hl">
+  <p class="eyebrow">{{ i18n "pb_eyebrow" }}</p>
+  <h2>{{ i18n "pb_title" }}</h2>
+  <div class="hl-grid">
+    <a href="{{ "projects/ddrc-72/" | relLangURL }}"><span class="io-num">139 MHz</span><span class="io-lbl">{{ i18n "pb1" }}</span><span class="hl-src">DDRC_72</span></a>
+    <a href="{{ "projects/ddrc-72/" | relLangURL }}"><span class="io-num">0</span><span class="io-lbl">{{ i18n "pb2" }}</span><span class="hl-src">DDRC_72</span></a>
+    <a href="{{ "projects/noc-512/" | relLangURL }}"><span class="io-num">4 / 4</span><span class="io-lbl">{{ i18n "pb3" }}</span><span class="hl-src">NOC_512</span></a>
+  </div>
+  <p class="hl-note">{{ i18n "pb_note" }}</p>
+</section>
+
 <section>
   <h2>{{ i18n "projects" }}</h2>
   {{ partial "cards.html" (where site.RegularPages "Section" "projects").ByWeight }}

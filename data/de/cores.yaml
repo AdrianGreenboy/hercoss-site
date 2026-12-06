@@ -22,12 +22,12 @@
 - nombre: NOC_512
   cat: Interconnect
   estado: validado
-  que: 'Selbstreparierendes 512-Bit-Network-on-Chip mit Paket- und Stream-Ebene: 3,19 Billionen AXI4-Transfers auf FPGA-Silizium mit null Fehlern; heilt sich auf Silizium in ≈0,6 µs um einen ausgefallenen Switch herum, mehr als 810.000-mal mit zwei Builds, 0 von über 160 Mrd. Wörtern verloren; Selbstheilungslogik formal verifiziert.'
+  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene: auf Silizium mit allen Schutzfunktionen ≈ 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde ohne Fehler, während ein Knoten 405.478-mal getötet wurde, jede Heilung in 150–158 Takten durch das Netz selbst, 0 Wörter verloren; Router-Steuerung formal bewiesen; jede AXI4-Anfrage beantwortet (Simulation)."
   a1: Verbindet alle Blöcke des Chips
 - nombre: DDRC_72
   cat: Arbeitsspeicher
   estado: desarrollo
-  que: 'Selbstheilender 72-Bit-Speichercontroller für DDR4 heute und DDR5 als Nächstes, bis zu 128 GiB: übersteht einen ausgefallenen Speicherchip und repariert Fehler selbst; die Rad-hard-Variante heilt nach einem Latch-up ihre eigene Logik. 240 / 240 Simulationsläufe: 0 Datenfehler, 0 JEDEC-Timing-Verletzungen.'
+  que: "Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits): zwei unabhängige DDR5-Lanes, Chip-ECC, Spiegelung und Zeilenreparatur im Feld; der Rad-hard-Build heilt seine eigene Logik. 139,3 MHz in der FPGA-Synthese (3,5× die erste Version) auf 58 % des Bausteins; 0 JEDEC-Timing-Verletzungen in der Simulation; noch nicht auf Silizium."
   a1: Externer Speicher des Chips
 - nombre: NPU
   cat: KI und Regelung
