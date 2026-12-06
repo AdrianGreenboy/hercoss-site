@@ -1,25 +1,25 @@
 ---
-title: "1.6T Ethernet: 780 million codewords, zero silent errors"
+title: "1.6T Ethernet: a production-ready MAC, proven on silicon"
 layout: article
 weight: 6
-estado: "16-lane structure and reworked correction engine in silicon · complete 1.6T correcting receiver verified end to end in emulation · patent process in progress"
+estado: "Complete production MAC feature set on silicon (6 Dec) · error correction and the 16-lane 1.6T structure on silicon · full 1.6T width in simulation and emulation"
 hidecover: true
 seotitle: "1.6 Tb/s Ethernet MAC, PCS and FEC IP core, European and in-house — Hercoss"
-summary: "Hercoss's own 1.6 Tb/s Ethernet link layer for the HERCOSS Exxo A1. The complete two-flow 1.6T error-correcting receiver is verified end to end: in more than 780 million codewords and 62 billion data blocks it never delivered corrupted data as good. A new receiver architecture (patent process in progress) cut the codewords it could not serve in time by a factor of 1,660 in three days, with the same number of decoders, and the recommended configuration lost none in 464 million at the design point, including the IEEE burst model, and still none with 10 % more line errors. The reworked correction engine is back in silicon: one hour, 108 billion codewords, zero errors. The 16-lane structure has run in silicon at 326.4 Gb/s for over a trillion words with zero differences."
+summary: "Hercoss's own complete 1.6 Tb/s Ethernet link layer for the HERCOSS Exxo A1: MAC, PCS, Reed-Solomon FEC and a full software register interface, written from scratch. On 6 December the core gained everything a production chip needs from an Ethernet MAC (traffic statistics, address filtering, frame length enforcement, PAUSE and PFC flow control, link fault signalling), all proven on silicon in one session, followed by one hour on an external wire: 312.8 billion frames, zero errors. Error correction and the 16-lane 1.6T structure also run on silicon; timing is closed at 300 MHz with zero failing paths."
 datos:
-  - "780 M+ codewords, 0 silent errors"
-  - "None lost in 464 M at the design point, incl. IEEE burst model"
-  - "×1,660 in three days, same decoders"
-  - "108 bn codewords, 0 errors (silicon, 1 Dec)"
-  - "16 lanes in silicon: 326.4 Gb/s"
-  - "Bit-exact to IEEE 802.3 vectors"
+  - "Production MAC feature set on silicon (6 Dec)"
+  - "312.8 bn frames in 1 hour, 0 errors"
+  - "PAUSE + PFC: no frame lost or corrupted"
+  - "16 lanes on silicon: 326.4 Gb/s"
+  - "Error correction on silicon: 108 bn codewords"
+  - "300 MHz, 0 failing timing paths"
 ---
 
 {{< stats >}}
-{{< stat "780 M+" "codewords through the complete 1.6T link in emulation; never a corrupted block passed on as good" >}}
-{{< stat "0 in 464 M" "codewords lost by the recommended configuration at the design point, across five error channels including the IEEE burst model (emulation)" >}}
-{{< stat "×1,660" "fewer codewords the receiver could not serve in time, in three days, with the same number of decoders (emulation)" >}}
-{{< stat "108 bn" "codewords in one hour with the reworked correction engine on silicon, zero errors" >}}
+{{< stat "312.8 bn" "frames in one hour on an external wire with the complete MAC feature set, zero errors (silicon, 6 Dec)" >}}
+{{< stat "5 / 5" "production MAC features proven on silicon in a single session, every check passed" >}}
+{{< stat "1 trillion+" "lane words through the 16-lane 1.6T structure on silicon, none wrong" >}}
+{{< stat "0" "failing timing paths at 300 MHz on the board" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
@@ -28,7 +28,106 @@ process is in progress. This page shows what the core achieves; technology
 details are withheld until that process allows it.
 {{< /aviso >}}
 
-## New on 2 December: 780 million codewords, zero silent errors
+## New on 6 December: everything a production chip needs from an Ethernet MAC
+
+A MAC that only moves frames is a demonstration. A MAC that ships in a chip
+must also count, filter, police, pause and report. **On 6 December the core
+gained that complete feature set, and all of it was proven on silicon in one
+session.**
+
+{{< fig "eth-mac.svg" "The production MAC feature set on the running link in silicon, followed by a one-hour run on an external wire. TE0950 board, 300 MHz." >}}
+
+- **Complete traffic statistics:** frame counts, sizes and error classes, the
+  numbers that network software and operators rely on.
+- **Address filtering:** unicast, multicast and broadcast.
+- **Maximum frame length enforcement.**
+- **Flow control, classic PAUSE and per-priority PFC:** the link was paused and
+  released **without losing or corrupting a single frame.** Per-priority flow
+  control is what lossless data-centre and AI fabrics are built on.
+- **Link fault signalling:** local and remote faults are detected and reported.
+
+| Result | Measured in silicon, TE0950 board, 300 MHz |
+|---|---|
+| Feature checks | **Every check passed** |
+| One-hour run on an external wire | **312.8 billion frames, zero errors** |
+| Payload during that hour | **129 Gb/s** |
+
+The silicon runs check exact frame-by-frame accounting: a result counts only
+when the numbers at both ends add up.
+
+## From data in to 1.6T lanes out
+
+{{< fig "eth-path.svg" "Everything between the chip's data and the 16 line lanes is Hercoss's own design. Green: proven on silicon in the scaled configuration. Blue: emulation." >}}
+
+The HERCOSS 1.6T Ethernet core is a **complete Ethernet link-layer IP core for
+1.6 terabits per second**, the newest Ethernet generation, written from scratch
+by Hercoss for the [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/) chip. It covers
+everything between the chip's data and the optical or electrical lanes:
+
+- **MAC:** frame handling, with the production feature set above.
+- **PCS:** line coding and distribution over the lanes, with automatic lane
+  lock, deskew and reordering.
+- **RS-FEC:** Reed-Solomon forward error correction. It repairs damaged
+  codewords up to the limit of the standard code and reliably flags anything
+  beyond it. Its engines have power-saving control.
+- **Software register interface:** counters, events and full control from
+  software.
+
+**It is scalable by design:** the same source runs from a narrow test
+configuration up to the full 1.6T width. **It is not a wrapper around
+third-party IP. Every block is ours.**
+
+## Why it matters
+
+1.6T Ethernet is the link that **AI clusters and data centres are moving to
+now.** At that speed, the logic that frames, protects and aligns the data is one
+of the hardest digital blocks in a chip, and **very few companies have their own
+implementation.** Owning the core means the A1 **does not depend on
+third-party licences for its fastest interface.**
+
+At 1.6 Tb/s a controller can no longer handle one frame at a time: every clock
+cycle carries 4,096 bits, enough for several complete frames to start and end
+inside the same cycle. The core is built for that from the start, and its width
+matches eight lanes of the [NOC_512](/projects/noc-512/) network, so data moves
+between the port and the rest of the chip without conversion.
+
+{{< fig "eth-cycle.svg" "One clock cycle at 1.6 Tb/s: 4,096 bits, eight network lanes, several frames. Conceptual." >}}
+
+## How it is validated
+
+- **The development board cannot run 1.6T line rate.** Its FPGA, an AMD Versal
+  VE2302, is far smaller than the A1. So **every function is proven on real
+  silicon in a scaled-down configuration, at the same 300 MHz clock.**
+- **The full 1.6T width and lane structure are proven in simulation and
+  emulation**, with the same source that goes to silicon.
+- **Every release passes long automated test campaigns** before it reaches the
+  board.
+
+We keep the two kinds of evidence visibly apart: an emulation number is never
+presented as a silicon number.
+
+## Six milestones, November to 6 December
+
+{{< fig "eth-milestones.svg" "From first silicon to a production MAC. Every one-hour run: zero errors." >}}
+
+| When | Milestone | Result |
+|---|---|---|
+| Nov 2026 | **First silicon** | 236.8 Gb/s at first pass, then 258.3 Gb/s of payload checked at 300 MHz; one hour: about 626 billion frames, zero errors |
+| Nov 2026 | **Complete software register interface on silicon** | Including an external wire loop, induced line errors and recovery; one hour: 626 billion frames, zero errors |
+| Nov 2026 | **1.6T lane structure on silicon** | Two flows, 16 lanes: 326.4 Gb/s of line checked bit for bit; one hour: over 1 trillion lane words, none wrong |
+| Dec 2026 | **Forward error correction on silicon** | Errors corrected up to the standard's limit, anything beyond reliably flagged; one hour: 313 billion frames and 108 billion codewords, zero errors |
+| Dec 2026 | **Power-saving control** for the error-correction engines | Verified in emulation |
+| 6 Dec 2026 | **Production MAC feature set on silicon** | Statistics, filtering, frame length, PAUSE and PFC, fault signalling: every check passed; one hour on an external wire: 312.8 billion frames, zero errors, 129 Gb/s payload |
+
+## Engineering quality
+
+- **Timing closed at 300 MHz on the board with zero failing paths**, after a
+  dedicated clean-up round. The problems were found with Hercoss's own analysis
+  tools and **fixed in the design, not hidden by lowering the clock.**
+- **Each feature has its own automated test bench across all supported
+  widths**, and the silicon runs check exact frame-by-frame accounting.
+
+## Deep dive: the error-correcting receiver (2 December)
 
 {{< fig "eth-evidence.svg" "Two kinds of evidence, kept apart: what ran in silicon, and what was established in simulation and compiled emulation of the real design." >}}
 
@@ -149,47 +248,7 @@ simulation: 8,400 link cycles per second per processor core. Many independent
 links run in parallel on an ordinary workstation: **32 million codewords in
 about an hour.** That is what turned "we estimate" into "we measured".
 
-## Earlier: the scaled link in silicon (26 November)
-
-## What it is
-
-The HERCOSS 1.6T Ethernet core is our own implementation of the fastest
-Ethernet rate being standardised today: **1.6 terabits per second**. It is a
-complete link layer, designed in-house from a blank page for the
-[HERCOSS Exxo A1](/projects/hercoss-exxo-a1/) chip.
-
-{{< fig "eth-stack.svg" "Everything between the chip's internal network and the 16 line lanes is Hercoss's own design." >}}
-
-- **MAC:** frame generation and checking.
-- **PCS:** line coding, scrambling and lane distribution.
-- **FEC:** Reed-Solomon RS(544,514) forward error correction: encoder, error
-  detection and full error correction.
-- **Lane alignment:** automatic lock, deskew and reordering of the lanes.
-- **Software interface:** a register bank with counters, events and
-  interrupts.
-
-**It is not a wrapper around third-party IP. Every block is ours**, and the
-architecture of its error-correction receiver is new.
-
-## Why it matters
-
-AI clusters and data centres are moving from 400G and 800G to 1.6T links.
-At that speed, the logic that frames, protects and aligns the data is one
-of the hardest digital blocks in a chip, and today it is available from only
-a handful of vendors. A European, independently developed 1.6T core gives
-the HERCOSS Exxo A1 its own high-speed networking, **with no licence
-dependency**.
-
-At 1.6 Tb/s a controller can no longer handle one frame at a time: every
-clock cycle carries 4,096 bits, enough for several complete frames to start
-and end inside the same cycle. The core is built for that from the start,
-and its width matches eight lanes of the [NOC_512](/projects/noc-512/)
-network, so data moves between the port and the rest of the chip without
-conversion.
-
-{{< fig "eth-cycle.svg" "One clock cycle at 1.6 Tb/s: 4,096 bits, eight network lanes, several frames. Conceptual." >}}
-
-## Measured, not promised
+## Earlier in silicon: the scaled link (26 November)
 
 The core runs today on real silicon, an AMD Versal FPGA, in a scaled
 configuration that fits the device (one FEC flow, 8 lanes), at a 300 MHz
@@ -248,13 +307,17 @@ standard (P802.3dj), exactly.
 | Step | Milestone |
 |---|---|
 | MAC | Frame controller complete and verified in simulation at four datapath widths, including the full 1.6 Tb/s width; from first line to timing-clean design in a single working session |
-| MAC + PCS on silicon | At a quarter of the final width: 258.3 Gb/s of payload, exactly the theoretical figure; 625 billion frames in one hour, zero errors |
+| MAC + PCS on silicon | 236.8 Gb/s at first pass, then, at a quarter of the final width, 258.3 Gb/s of payload, exactly the theoretical figure; about 626 billion frames in one hour, zero errors |
+| Software register interface on silicon | Complete register interface, external wire loop, induced line errors and recovery; 626 billion frames in one hour, zero errors |
 | Full link layer on silicon | Error correction and lane alignment added: 129 Gb/s through the complete chain, 312 billion frames in one hour, zero errors |
 | Error bursts on silicon | Two codewords hit at once, ten times in a row: all repaired at full speed, no frame lost |
 | 16-lane structure on silicon | 326.4 Gb/s through the full 16-lane transmit structure with lane alignment; 1.08 trillion words compared, zero differences |
 | Complete 1.6T receiver (emulation) | More than 780 million codewords, about 62 billion data blocks, none wrong without a flag |
 | New receiver architecture (emulation) | Codewords not served in time: from 1 in 4,800 to 1 in 8,000,000 with the same decoders; none in 464 million in the recommended configuration at the design point, including the IEEE burst model, and none with 10 % more line errors |
 | Reworked correction engine on silicon | Rebuilt scaled link at 300 MHz: 312.8 billion frames and 108 billion codewords in one hour, zero errors; restart protection seen on 4 of 4 forced restarts |
+| Power-saving control (emulation) | Power-saving control for the error-correction engines, verified in emulation |
+| Production MAC feature set on silicon (6 Dec) | Statistics, address filtering, frame length, PAUSE and PFC, fault signalling: every check passed; one hour on an external wire: 312.8 billion frames, zero errors, 129 Gb/s payload |
+| Timing clean-up | 300 MHz on the board with zero failing paths, fixed in the design, clock unchanged |
 
 {{< detalle "Why is the latest throughput lower than the earlier one?" >}}
 The earlier 258.3 Gb/s run carried the frame controller and the first PCS
@@ -268,12 +331,19 @@ of the full 1.6 Tb/s datapath will be established on the A1 chip itself.
 
 We believe in saying what is not done yet.
 
+- **Next: the remaining receive-side conformance items, and further area
+  reduction for the chip.**
+- **Next: precision time stamping.** Hercoss already has a PTP core proven on
+  silicon; it joins the 1.6T core next.
+- **Full-rate 1.6T silicon requires a larger device or the A1 itself.** The
+  design is ready for it in simulation and emulation.
 - **The new receiver results are emulation and simulation, not silicon.** The
   complete 1.6T correcting receiver is larger than our evaluation FPGA. It will
   be proven in silicon on a larger device or on the A1 chip, which is also where
   its full speed is established.
-- **In silicon today:** the scaled correcting link with the reworked correction
-  engine (re-run on 1 December) and the full 16-lane structure.
+- **In silicon today:** the production MAC feature set, the software register
+  interface, the scaled correcting link with the reworked correction engine and
+  the full 16-lane structure, all in scaled configurations at 300 MHz.
 - **"None in 464 million" is a bound, not zero:** it shows the loss at the
   design point is below roughly 1 in 150 million (95 % confidence), summed over
   five error channels: random errors (32 million), our own long bursts
@@ -286,9 +356,9 @@ We believe in saying what is not done yet.
   replay a measured error profile as soon as one is available.
 - **The cases beyond the design point are stress tests we chose**, not
   normative test conditions.
-- **The test channel is internal** to the device or to the emulation.
-  Connection to optical or electrical transceivers is the next integration
-  step.
+- **The test channel is internal** to the device, a short external wire on the
+  board, or the emulation. Connection to optical or electrical transceivers is
+  the next integration step.
 
 ## The method
 
@@ -301,8 +371,8 @@ every change runs for at least an hour of continuous traffic before it counts. W
 
 The 1.6T core builds on the Hercoss Ethernet family that already runs on
 FPGA silicon: a 40G MAC and PCS that interoperate with a commercial network
-card through a one-hour soak with zero errors, 25G Ethernet, and a 103 Gb/s
-SerDes link. See [High-speed links](/projects/high-speed-links/).
+card through a one-hour soak with zero errors, 25G Ethernet, a 103 Gb/s
+SerDes link, and a precision time (PTP) core. See [High-speed links](/projects/high-speed-links/).
 
 ## In the Exxo A1
 

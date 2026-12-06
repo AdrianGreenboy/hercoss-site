@@ -249,7 +249,7 @@ diseño y qué sigue pendiente.
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
-| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles, 312 mil millones de tramas en una hora, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 780 millones de palabras de código, ~62 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
+| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles; funciones MAC de producción (estadísticas, filtrado, PAUSE/PFC, señalización de fallas), todas las pruebas pasadas, 312.8 mil millones de tramas en una hora por cable externo, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 780 millones de palabras de código, ~62 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
 
 ## Lo que falta
 
@@ -272,8 +272,11 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
 - **Bloques analógicos y de señal mixta:** los SerDes PAM4 de 224G y NRZ de 32G,
   las capas físicas de PCIe Gen5 y DDR, los PLL y los front-ends de los ADC
   sigma-delta, por diseñar en casa o licenciar.
-- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** en silicio, el
-  enlace a escala con corrección (312 mil millones de tramas en una hora, cero
+- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** en silicio, las
+  funciones MAC de producción completas (estadísticas, filtrado de direcciones,
+  longitud de trama, control de flujo PAUSE y PFC, señalización de fallas;
+  312.8 mil millones de tramas en una hora por cable externo, cero errores,
+  6 de diciembre de 2026), el enlace a escala con corrección (312 mil millones de tramas en una hora, cero
   errores) y la estructura completa de 16 carriles (326.4 Gb/s, 1.08 billones de
   palabras, cero diferencias). El receptor 1.6T completo de dos flujos está
   verificado de extremo a extremo en emulación (más de 780 millones de palabras

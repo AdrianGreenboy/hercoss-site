@@ -241,7 +241,7 @@ is in design, and what is still pending.
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |
-| 1.6TbE link layer (ETH_1T6) | Silicon: MAC + PCS + RS(544,514) FEC + lane alignment, 312 billion frames in one hour, 0 errors; 16-lane structure at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 780 million+ codewords, ~62 billion blocks, none wrong without a flag | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
+| 1.6TbE link layer (ETH_1T6) | Silicon: MAC + PCS + RS(544,514) FEC + lane alignment; production MAC feature set (statistics, filtering, PAUSE/PFC, fault signalling), all checks passed, 312.8 billion frames in one hour on an external wire, 0 errors; 16-lane structure at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 780 million+ codewords, ~62 billion blocks, none wrong without a flag | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
 
 ## Still pending
 
@@ -265,6 +265,9 @@ An honest list of what has to happen before the A1 is a chip:
   Gen5 and DDR physical layers, PLLs and the sigma-delta ADC front ends, to be
   designed in-house or licensed.
 - **1.6TbE controller ([ETH_1T6](/projects/eth-1t6/)):** in silicon, the
+  complete production MAC feature set (statistics, address filtering, frame
+  length, PAUSE and PFC flow control, link fault signalling; 312.8 billion
+  frames in one hour on an external wire, zero errors, 6 December 2026), the
   scaled correcting link (312 billion frames in one hour, zero errors) and the
   full 16-lane structure (326.4 Gb/s, 1.08 trillion words, zero differences).
   The complete two-flow 1.6T receiver is verified end to end in emulation

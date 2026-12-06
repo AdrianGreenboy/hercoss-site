@@ -251,7 +251,7 @@ ist, was im Design ist und was noch aussteht.
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
-| 1.6TbE-Link-Layer (ETH_1T6) | Silizium: MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung, 312 Milliarden Frames in einer Stunde, 0 Fehler; 16-Lane-Struktur mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 780 Millionen Codewörter, ~62 Mrd. Blöcke, keiner falsch ohne Markierung | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
+| 1.6TbE-Link-Layer (ETH_1T6) | Silizium: MAC + PCS + RS(544,514)-FEC + Lane-Ausrichtung; Serien-Funktionsumfang des MAC (Statistik, Filterung, PAUSE/PFC, Fehlersignalisierung), alle Prüfungen bestanden, 312,8 Milliarden Frames in einer Stunde über externes Kabel, 0 Fehler; 16-Lane-Struktur mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen. Emulation: vollständiger 1.6T-Empfänger, über 780 Millionen Codewörter, ~62 Mrd. Blöcke, keiner falsch ohne Markierung | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
 
 ## Was noch aussteht
 
@@ -276,8 +276,11 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
 - **Analoge und Mixed-Signal-Blöcke:** die 224G-PAM4- und 32G-NRZ-SerDes, die
   physikalischen Schichten für PCIe Gen5 und DDR, PLLs und die Frontends der
   Sigma-Delta-ADCs, selbst zu entwickeln oder zu lizenzieren.
-- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** auf Silizium die
-  skalierte Korrekturverbindung (312 Milliarden Frames in einer Stunde, null
+- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** auf Silizium der
+  vollständige Serien-Funktionsumfang des MAC (Statistik, Adressfilterung,
+  Framelänge, Flusssteuerung mit PAUSE und PFC, Link-Fehlersignalisierung;
+  312,8 Milliarden Frames in einer Stunde über ein externes Kabel, null Fehler,
+  6. Dezember 2026), die skalierte Korrekturverbindung (312 Milliarden Frames in einer Stunde, null
   Fehler) und die volle 16-Lane-Struktur (326,4 Gbit/s, 1,08 Billionen Wörter,
   null Abweichungen). Der vollständige 1.6T-Empfänger mit zwei Strömen ist in
   der Emulation Ende zu Ende verifiziert (über 780 Millionen Codewörter, null

@@ -1,34 +1,141 @@
 ---
-title: "1.6T-Ethernet: 780 Millionen Codewörter, null stille Fehler"
+title: "1.6T-Ethernet: ein serienreifer MAC, auf Silizium bewiesen"
 layout: article
 weight: 6
-estado: "16-Lane-Struktur und überarbeitete Fehlerkorrektur auf Silizium · vollständiger 1.6T-Korrekturempfänger Ende zu Ende in der Emulation verifiziert · Patentverfahren läuft"
+estado: "Vollständiger Serien-Funktionsumfang des MAC auf Silizium (6. Dez.) · Fehlerkorrektur und 16-Lane-1.6T-Struktur auf Silizium · volle 1.6T-Breite in Simulation und Emulation"
 hidecover: true
-seotitle: "1,6-Tbit/s-Ethernet-MAC-, PCS- und FEC-IP-Core, europäisch und im Haus entwickelt — Hercoss"
-summary: "Hercoss' eigener 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1. Der vollständige fehlerkorrigierende 1.6T-Empfänger mit zwei Strömen ist Ende zu Ende verifiziert: In mehr als 780 Millionen Codewörtern und 62 Milliarden Datenblöcken hat er nie verfälschte Daten als gut ausgeliefert. Eine neue Empfängerarchitektur (Patentverfahren läuft) hat die Codewörter, die er nicht rechtzeitig bedienen konnte, in drei Tagen um den Faktor 1.660 reduziert, mit derselben Anzahl Decoder, und die empfohlene Konfiguration hat am Auslegungspunkt in 464 Millionen keines verloren, einschließlich des IEEE-Burst-Modells, und auch mit 10 % mehr Leitungsfehlern keines. Die überarbeitete Fehlerkorrektur läuft wieder auf Silizium: eine Stunde, 108 Milliarden Codewörter, null Fehler. Die 16-Lane-Struktur lief auf Silizium mit 326,4 Gbit/s über mehr als eine Billion Wörter ohne Abweichung."
+seotitle: "1,6-Tbit/s-Ethernet-IP-Core (MAC, PCS und FEC), europäisch und eigenentwickelt — Hercoss"
+summary: "Hercoss' eigener vollständiger 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1: MAC, PCS, Reed-Solomon-FEC und eine vollständige Software-Registerschnittstelle, von Grund auf neu geschrieben. Am 6. Dezember erhielt der Core alles, was ein Serienchip von einem Ethernet-MAC braucht (Verkehrsstatistik, Adressfilterung, maximale Framelänge, Flusssteuerung mit PAUSE und PFC, Link-Fehlersignalisierung), alles in einer Sitzung auf Silizium bewiesen, gefolgt von einer Stunde über ein externes Kabel: 312,8 Milliarden Frames, null Fehler. Auch Fehlerkorrektur und die 16-Lane-1.6T-Struktur laufen auf Silizium; das Timing schließt bei 300 MHz mit null fehlerhaften Pfaden."
 datos:
-  - "780 Mio.+ Codewörter, 0 stille Fehler"
-  - "Keines verloren in 464 Mio. am Auslegungspunkt, inkl. IEEE-Bursts"
-  - "×1.660 in drei Tagen, gleiche Decoder"
-  - "108 Mrd. Codewörter, 0 Fehler (Silizium, 1. Dez.)"
+  - "Serien-Funktionsumfang des MAC auf Silizium (6. Dez.)"
+  - "312,8 Mrd. Frames in 1 h, 0 Fehler"
+  - "PAUSE + PFC: kein Frame verloren oder verfälscht"
   - "16 Lanes auf Silizium: 326,4 Gbit/s"
-  - "Bitgenau zu den IEEE-802.3-Vektoren"
+  - "Fehlerkorrektur auf Silizium: 108 Mrd. Codewörter"
+  - "300 MHz, 0 fehlerhafte Timing-Pfade"
 ---
 
 {{< stats >}}
-{{< stat "780 Mio.+" "Codewörter durch die vollständige 1.6T-Verbindung in der Emulation; nie ein verfälschter Block als gut weitergegeben" >}}
-{{< stat "0 in 464 Mio." "von der empfohlenen Konfiguration am Auslegungspunkt verlorene Codewörter, über fünf Fehlerkanäle einschließlich des IEEE-Burst-Modells (Emulation)" >}}
-{{< stat "×1.660" "weniger Codewörter, die nicht rechtzeitig bedient wurden, in drei Tagen, mit derselben Anzahl Decoder (Emulation)" >}}
-{{< stat "108 Mrd." "Codewörter in einer Stunde mit der überarbeiteten Fehlerkorrektur auf Silizium, null Fehler" >}}
+{{< stat "312,8 Mrd." "Frames in einer Stunde über ein externes Kabel mit allen MAC-Funktionen, null Fehler (Silizium, 6. Dez.)" >}}
+{{< stat "5 / 5" "Serienfunktionen des MAC in einer einzigen Sitzung auf Silizium bewiesen, jede Prüfung bestanden" >}}
+{{< stat "1 Billion+" "Lane-Wörter durch die 16-Lane-1.6T-Struktur auf Silizium, keines falsch" >}}
+{{< stat "0" "fehlerhafte Timing-Pfade bei 300 MHz auf dem Board" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
 Die Architektur des Fehlerkorrektur-Empfängers ist neu, und ihr Patentverfahren
-läuft. Diese Seite zeigt, was der Core erreicht; technische Details werden
+läuft. Diese Seite zeigt, was der Core leistet; technische Details werden
 zurückgehalten, bis das Verfahren es erlaubt.
 {{< /aviso >}}
 
-## Neu am 2. Dezember: 780 Millionen Codewörter, null stille Fehler
+## Neu am 6. Dezember: alles, was ein Serienchip von einem Ethernet-MAC braucht
+
+Ein MAC, der nur Frames bewegt, ist eine Demonstration. Ein MAC, der in einem
+Chip ausgeliefert wird, muss außerdem zählen, filtern, begrenzen, pausieren und
+melden. **Am 6. Dezember erhielt der Core diesen vollständigen
+Funktionsumfang, und alles wurde in einer einzigen Sitzung auf Silizium
+bewiesen.**
+
+{{< fig "eth-mac.de.svg" "Der Serien-Funktionsumfang des MAC auf der laufenden Verbindung auf Silizium, gefolgt von einer Stunde über ein externes Kabel. TE0950-Board, 300 MHz." >}}
+
+- **Vollständige Verkehrsstatistik:** Frame-Zähler, Größen und Fehlerklassen,
+  die Zahlen, auf die sich Netzwerksoftware und Betreiber verlassen.
+- **Adressfilterung:** Unicast, Multicast und Broadcast.
+- **Durchsetzung der maximalen Framelänge.**
+- **Flusssteuerung, klassisches PAUSE und prioritätsbasiertes PFC:** Die
+  Verbindung wurde pausiert und wieder freigegeben, **ohne einen einzigen Frame
+  zu verlieren oder zu verfälschen.** Prioritätsbasierte Flusssteuerung ist die
+  Grundlage verlustfreier Rechenzentrums- und KI-Netze.
+- **Link-Fehlersignalisierung:** lokale und entfernte Fehler werden erkannt und
+  gemeldet.
+
+| Ergebnis | Gemessen auf Silizium, TE0950-Board, 300 MHz |
+|---|---|
+| Funktionsprüfungen | **Jede Prüfung bestanden** |
+| Eine Stunde über ein externes Kabel | **312,8 Milliarden Frames, null Fehler** |
+| Nutzdaten in dieser Stunde | **129 Gbit/s** |
+
+Die Siliziumläufe prüfen eine exakte Abrechnung Frame für Frame: Ein Ergebnis
+zählt nur, wenn die Zahlen an beiden Enden übereinstimmen.
+
+## Von den Daten rein zu den 1.6T-Lanes raus
+
+{{< fig "eth-path.de.svg" "Alles zwischen den Daten des Chips und den 16 Leitungs-Lanes ist Hercoss' eigenes Design. Grün: auf Silizium in der skalierten Konfiguration bewiesen. Blau: Emulation." >}}
+
+Der HERCOSS-1.6T-Ethernet-Core ist ein **vollständiger Ethernet-Link-Layer-IP-Core
+für 1,6 Terabit pro Sekunde**, die neueste Ethernet-Generation, von Hercoss von
+Grund auf für den Chip [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/)
+geschrieben. Er deckt alles zwischen den Daten des Chips und den optischen oder
+elektrischen Lanes ab:
+
+- **MAC:** Frame-Verarbeitung, mit dem Serien-Funktionsumfang oben.
+- **PCS:** Leitungscodierung und Verteilung auf die Lanes, mit automatischem
+  Einrasten, Deskew und Umordnen der Lanes.
+- **RS-FEC:** Reed-Solomon-Vorwärtsfehlerkorrektur. Sie repariert beschädigte
+  Codewörter bis zur Grenze des Standardcodes und markiert alles darüber
+  zuverlässig. Ihre Einheiten haben eine Energiesparsteuerung.
+- **Software-Registerschnittstelle:** Zähler, Ereignisse und volle Steuerung per
+  Software.
+
+**Er ist skalierbar ausgelegt:** Dieselbe Quelle läuft von einer schmalen
+Testkonfiguration bis zur vollen 1.6T-Breite. **Es ist kein Wrapper um
+Fremd-IP. Jeder Block ist unser eigener.**
+
+## Warum es zählt
+
+1.6T-Ethernet ist die Verbindung, auf die **KI-Cluster und Rechenzentren jetzt
+umsteigen.** Bei dieser Geschwindigkeit ist die Logik, die die Daten rahmt,
+schützt und ausrichtet, einer der schwierigsten digitalen Blöcke eines Chips,
+und **nur sehr wenige Unternehmen haben eine eigene Implementierung.** Der
+eigene Core bedeutet, dass der A1 **für seine schnellste Schnittstelle nicht von
+Fremdlizenzen abhängt.**
+
+Bei 1,6 Tbit/s kann ein Controller nicht mehr einen Frame nach dem anderen
+abarbeiten: Jeder Takt trägt 4.096 Bit, genug, damit mehrere vollständige Frames
+im selben Takt beginnen und enden. Der Core ist von Anfang an dafür gebaut, und
+seine Breite entspricht acht Lanes des [NOC_512](/de/projects/noc-512/)-Netzes,
+sodass Daten ohne Umwandlung zwischen dem Port und dem Rest des Chips fließen.
+
+{{< fig "eth-cycle.svg" "Ein Takt bei 1,6 Tbit/s: 4.096 Bit, acht Netz-Lanes, mehrere Frames. Konzeptionell." >}}
+
+## Wie validiert wird
+
+- **Das Entwicklungsboard kann keine 1.6T-Leitungsrate fahren.** Sein FPGA, ein
+  AMD Versal VE2302, ist weit kleiner als der A1. Deshalb **wird jede Funktion
+  auf echtem Silizium in einer skalierten Konfiguration bewiesen, beim selben
+  300-MHz-Takt.**
+- **Die volle 1.6T-Breite und die Lane-Struktur werden in Simulation und
+  Emulation bewiesen**, mit derselben Quelle, die auf Silizium geht.
+- **Jede Version durchläuft lange automatisierte Testkampagnen**, bevor sie das
+  Board erreicht.
+
+Wir halten beide Arten von Belegen sichtbar getrennt: Eine Emulationszahl wird
+nie als Siliziumzahl ausgegeben.
+
+## Sechs Meilensteine, November bis 6. Dezember
+
+{{< fig "eth-milestones.de.svg" "Vom ersten Silizium zum Serien-MAC. Jeder einstündige Lauf: null Fehler." >}}
+
+| Wann | Meilenstein | Ergebnis |
+|---|---|---|
+| Nov. 2026 | **Erstes Silizium** | 236,8 Gbit/s im ersten Durchgang, dann 258,3 Gbit/s Nutzdaten geprüft bei 300 MHz; eine Stunde: etwa 626 Milliarden Frames, null Fehler |
+| Nov. 2026 | **Vollständige Software-Registerschnittstelle auf Silizium** | Einschließlich externer Kabelschleife, erzeugter Leitungsfehler und Erholung; eine Stunde: 626 Milliarden Frames, null Fehler |
+| Nov. 2026 | **1.6T-Lane-Struktur auf Silizium** | Zwei Ströme, 16 Lanes: 326,4 Gbit/s Leitung Bit für Bit geprüft; eine Stunde: über 1 Billion Lane-Wörter, keines falsch |
+| Dez. 2026 | **Vorwärtsfehlerkorrektur auf Silizium** | Fehler bis zur Grenze des Standards korrigiert, alles darüber zuverlässig markiert; eine Stunde: 313 Milliarden Frames und 108 Milliarden Codewörter, null Fehler |
+| Dez. 2026 | **Energiesparsteuerung** der Fehlerkorrektur-Einheiten | In Emulation verifiziert |
+| 6. Dez. 2026 | **Serien-Funktionsumfang des MAC auf Silizium** | Statistik, Filterung, Framelänge, PAUSE und PFC, Fehlersignalisierung: jede Prüfung bestanden; eine Stunde über externes Kabel: 312,8 Milliarden Frames, null Fehler, 129 Gbit/s Nutzdaten |
+
+## Technische Qualität
+
+- **Timing bei 300 MHz auf dem Board geschlossen, mit null fehlerhaften
+  Pfaden**, nach einer eigenen Bereinigungsrunde. Die Probleme wurden mit Hercoss'
+  eigenen Analysewerkzeugen gefunden und **im Design behoben, nicht durch einen
+  niedrigeren Takt versteckt.**
+- **Jede Funktion hat eine eigene automatisierte Testbench über alle
+  unterstützten Breiten**, und die Siliziumläufe prüfen eine exakte Abrechnung
+  Frame für Frame.
+
+## Im Detail: der Fehlerkorrektur-Empfänger (2. Dezember)
 
 {{< fig "eth-evidence.de.svg" "Zwei Arten von Belegen, getrennt gehalten: was auf Silizium lief, und was in Simulation und kompilierter Emulation des echten Designs festgestellt wurde." >}}
 
@@ -157,47 +264,7 @@ unabhängige Verbindungen laufen parallel auf einer gewöhnlichen Workstation:
 **32 Millionen Codewörter in etwa einer Stunde.** Das hat aus „wir schätzen“ ein
 „wir haben gemessen“ gemacht.
 
-## Zuvor: die skalierte Verbindung auf Silizium (26. November)
-
-## Was es ist
-
-Der HERCOSS-1.6T-Ethernet-Core ist unsere eigene Implementierung der schnellsten
-Ethernet-Rate, die heute standardisiert wird: **1,6 Terabit pro Sekunde**. Er ist
-ein vollständiger Link-Layer, im Haus von einem leeren Blatt aus für den Chip
-[HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/) entworfen.
-
-{{< fig "eth-stack.svg" "Alles zwischen dem internen Netz des Chips und den 16 Leitungs-Lanes ist Hercoss' eigenes Design." >}}
-
-- **MAC:** Erzeugung und Prüfung von Frames.
-- **PCS:** Leitungscodierung, Verwürfelung und Verteilung auf die Lanes.
-- **FEC:** Reed-Solomon-Vorwärtsfehlerkorrektur RS(544,514): Encoder,
-  Fehlererkennung und vollständige Fehlerkorrektur.
-- **Lane-Ausrichtung:** automatisches Einrasten, Deskew und Umsortieren der
-  Lanes.
-- **Software-Schnittstelle:** eine Registerbank mit Zählern, Ereignissen und
-  Interrupts.
-
-**Es ist kein Wrapper um Fremd-IP. Jeder Block ist unser eigener**, und die
-Architektur seines Fehlerkorrektur-Empfängers ist neu.
-
-## Warum es zählt
-
-KI-Cluster und Rechenzentren wechseln von 400G- und 800G- zu 1.6T-Verbindungen.
-Bei dieser Geschwindigkeit ist die Logik, die die Daten rahmt, schützt und
-ausrichtet, einer der schwierigsten digitalen Blöcke eines Chips, und heute gibt
-es ihn nur bei einer Handvoll Anbietern. Ein europäischer, unabhängig
-entwickelter 1.6T-Core gibt dem HERCOSS Exxo A1 eigene
-Hochgeschwindigkeitsnetzwerke, **ohne Lizenzabhängigkeit**.
-
-Bei 1,6 Tbit/s kann ein Controller nicht mehr einen Frame nach dem anderen
-abarbeiten: Jeder Takt trägt 4.096 Bit, genug, damit mehrere vollständige Frames
-im selben Takt beginnen und enden. Der Core ist von Anfang an dafür gebaut, und
-seine Breite entspricht acht Lanes des [NOC_512](/de/projects/noc-512/)-Netzes,
-sodass Daten ohne Umwandlung zwischen dem Port und dem Rest des Chips fließen.
-
-{{< fig "eth-cycle.svg" "Ein Takt bei 1,6 Tbit/s: 4.096 Bit, acht Netz-Lanes, mehrere Frames. Konzeptionell." >}}
-
-## Gemessen, nicht versprochen
+## Zuvor auf Silizium: die skalierte Verbindung (26. November)
 
 Der Core läuft heute auf echtem Silizium, einem AMD-Versal-FPGA, in einer
 skalierten Konfiguration, die in den Baustein passt (ein FEC-Strom, 8 Lanes), bei
@@ -257,13 +324,17 @@ Der Sendepfad reproduziert exakt die offiziellen Referenz-Testvektoren von IEEE
 | Schritt | Meilenstein |
 |---|---|
 | MAC | Frame-Controller fertig und in der Simulation bei vier Datenpfadbreiten verifiziert, einschließlich der vollen 1,6-Tbit/s-Breite; von der ersten Zeile bis zum timing-sauberen Design in einer einzigen Arbeitssitzung |
-| MAC + PCS auf Silizium | Bei einem Viertel der Endbreite: 258,3 Gbit/s Nutzlast, exakt der theoretische Wert; 625 Milliarden Frames in einer Stunde, null Fehler |
+| MAC + PCS auf Silizium | 236,8 Gbit/s im ersten Durchgang; dann, bei einem Viertel der Endbreite, 258,3 Gbit/s Nutzlast, exakt der theoretische Wert; etwa 626 Milliarden Frames in einer Stunde, null Fehler |
+| Software-Registerschnittstelle auf Silizium | Vollständige Registerschnittstelle, externe Kabelschleife, erzeugte Leitungsfehler und Erholung; 626 Milliarden Frames in einer Stunde, null Fehler |
 | Vollständiger Link-Layer auf Silizium | Fehlerkorrektur und Lane-Ausrichtung ergänzt: 129 Gbit/s durch die komplette Kette, 312 Milliarden Frames in einer Stunde, null Fehler |
 | Fehlerbursts auf Silizium | Zwei Codewörter gleichzeitig getroffen, zehnmal hintereinander: alle bei voller Geschwindigkeit repariert, kein Frame verloren |
 | 16-Lane-Struktur auf Silizium | 326,4 Gbit/s durch die volle 16-Lane-Sendestruktur mit Lane-Ausrichtung; 1,08 Billionen Wörter verglichen, null Abweichungen |
 | Vollständiger 1.6T-Empfänger (Emulation) | Mehr als 780 Millionen Codewörter, etwa 62 Milliarden Datenblöcke, keiner falsch ohne Markierung |
 | Neue Empfängerarchitektur (Emulation) | Nicht rechtzeitig bediente Codewörter: von 1 zu 4.800 auf 1 zu 8.000.000 mit denselben Decodern; keines in 464 Millionen in der empfohlenen Konfiguration am Auslegungspunkt, einschließlich des IEEE-Burst-Modells, und keines mit 10 % mehr Leitungsfehlern |
 | Überarbeitete Fehlerkorrektur auf Silizium | Skalierte Verbindung neu gebaut, bei 300 MHz: 312,8 Milliarden Frames und 108 Milliarden Codewörter in einer Stunde, null Fehler; Schutz beim Neustart bei 4 von 4 erzwungenen Neustarts gesehen |
+| Energiesparen (Emulation) | Energiesparsteuerung der Fehlerkorrektur-Einheiten, in Emulation verifiziert |
+| Serien-Funktionsumfang des MAC auf Silizium (6. Dez.) | Statistik, Adressfilterung, Framelänge, PAUSE und PFC, Fehlersignalisierung: jede Prüfung bestanden; eine Stunde über externes Kabel: 312,8 Milliarden Frames, null Fehler, 129 Gbit/s Nutzdaten |
+| Timing-Bereinigung | 300 MHz auf dem Board mit null fehlerhaften Pfaden, im Design behoben, Takt unverändert |
 
 {{< detalle "Warum ist der neueste Durchsatz niedriger als der frühere?" >}}
 Der frühere Lauf mit 258,3 Gbit/s enthielt den Frame-Controller und die ersten
@@ -278,14 +349,21 @@ ermittelt.
 
 Wir sagen lieber offen, was noch nicht fertig ist.
 
+- **Als Nächstes: die verbleibenden Konformitätspunkte auf der Empfangsseite
+  und weitere Flächenreduktion für den Chip.**
+- **Als Nächstes: präzise Zeitstempel.** Hercoss hat bereits einen auf Silizium
+  bewiesenen PTP-Core; er kommt als Nächstes zum 1.6T-Core hinzu.
+- **1.6T-Silizium mit voller Rate braucht einen größeren Baustein oder den A1
+  selbst.** Das Design ist in Simulation und Emulation dafür bereit.
 - **Die Ergebnisse des neuen Empfängers stammen aus Emulation und Simulation,
   nicht von Silizium.** Der vollständige 1.6T-Korrekturempfänger ist größer als
   unser Evaluierungs-FPGA. Er wird auf einem größeren Baustein oder auf dem
   A1-Chip auf Silizium bewiesen, wo auch seine volle Geschwindigkeit ermittelt
   wird.
-- **Heute auf Silizium:** die skalierte Korrekturverbindung mit der
-  überarbeiteten Fehlerkorrektur (am 1. Dezember erneut gelaufen) und die volle
-  16-Lane-Struktur.
+- **Heute auf Silizium:** der Serien-Funktionsumfang des MAC, die
+  Software-Registerschnittstelle, die skalierte Korrekturverbindung mit der
+  überarbeiteten Fehlerkorrektur und die volle 16-Lane-Struktur, alles in
+  skalierten Konfigurationen bei 300 MHz.
 - **„Keines in 464 Millionen“ ist eine Schranke, nicht null:** Der Verlust am
   Auslegungspunkt liegt unter etwa 1 zu 150 Millionen (95 % Konfidenz),
   summiert über fünf Fehlerkanäle: Zufallsfehler (32 Millionen), unsere eigenen
@@ -301,9 +379,9 @@ Wir sagen lieber offen, was noch nicht fertig ist.
   verfügbar ist.
 - **Die Fälle jenseits des Auslegungspunkts sind von uns gewählte Stresstests**,
   keine normativen Testbedingungen.
-- **Der Testkanal ist intern** im Baustein oder in der Emulation. Die Anbindung
-  an optische oder elektrische Transceiver ist der nächste
-  Integrationsschritt.
+- **Der Testkanal ist intern** im Baustein, ein kurzes externes Kabel auf dem
+  Board oder die Emulation. Die Anbindung an optische oder elektrische
+  Transceiver ist der nächste Integrationsschritt.
 
 ## Die Methode
 
@@ -317,7 +395,7 @@ gelaufen ist, und jede Änderung läuft mindestens eine Stunde mit ununterbroche
 Der 1.6T-Core baut auf der Hercoss-Ethernet-Familie auf, die bereits auf
 FPGA-Silizium läuft: ein 40G-MAC und -PCS, die mit einer kommerziellen
 Netzwerkkarte in einem einstündigen Dauertest mit null Fehlern zusammenarbeiten,
-25G-Ethernet und eine 103-Gbit/s-SerDes-Verbindung. Siehe
+25G-Ethernet, eine 103-Gbit/s-SerDes-Verbindung und ein Core für präzise Zeit (PTP). Siehe
 [Hochgeschwindigkeitsverbindungen](/de/projects/high-speed-links/).
 
 ## Im Exxo A1
