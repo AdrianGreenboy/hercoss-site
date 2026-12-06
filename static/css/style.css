@@ -1139,3 +1139,13 @@ a.uni-step:hover { opacity: 1; color: var(--text); }
 @media (prefers-reduced-motion:reduce){.sp-bars span{animation:none}}
 @media (max-width:820px){.sp-grid{grid-template-columns:1fr 1fr}.sp-grid .sp-main{grid-column:span 2;grid-row:auto}}
 @media (max-width:520px){.sp-grid{grid-template-columns:1fr}.sp-grid .sp-main{grid-column:auto}.sp-main .sp-num{font-size:44px}}
+
+/* slogan (home hero) */
+.slogan{display:inline-flex;align-items:center;gap:14px;margin:6px 0 18px;padding:10px 22px 10px 14px;border:1px solid rgba(242,160,61,.45);border-radius:999px;background:linear-gradient(90deg,rgba(242,160,61,.14),rgba(91,155,213,.10));backdrop-filter:blur(4px);box-shadow:0 0 32px rgba(242,160,61,.18)}
+.slogan-text{font:700 clamp(19px,2.6vw,28px)/1.15 Inter,system-ui,sans-serif;letter-spacing:.3px;background:linear-gradient(90deg,#ffd38a 0%,#f2a03d 35%,#8fc3ff 70%,#ffd38a 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sloganshine 6s linear infinite}
+.slogan-orbit{position:relative;width:26px;height:26px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fc3ff,#1d5f86 60%,#0a2a4a);box-shadow:0 0 12px rgba(143,195,255,.55)}
+.slogan-orbit::after{content:"";position:absolute;inset:-7px;border:1.5px solid rgba(242,160,61,.75);border-radius:50%;transform:rotateX(70deg) rotate(-20deg);border-left-color:transparent;border-bottom-color:transparent;animation:sloganorbit 4s linear infinite}
+@keyframes sloganshine{to{background-position:200% center}}
+@keyframes sloganorbit{to{transform:rotateX(70deg) rotate(340deg)}}
+@media (prefers-reduced-motion:reduce){.slogan-text,.slogan-orbit::after{animation:none}}
+@media (max-width:520px){.slogan{gap:10px;padding:8px 16px 8px 10px}}

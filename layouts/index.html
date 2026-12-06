@@ -5,6 +5,7 @@
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-content">
     <p class="eyebrow">{{ i18n "hero_eyebrow" }}</p>
+    {{ with site.Params.slogan }}<p class="slogan"><span class="slogan-orbit" aria-hidden="true"></span><span class="slogan-text">{{ . }}</span></p>{{ end }}
     <h1>{{ site.Params.tagline }}</h1>
     <p class="lead">{{ site.Params.description }}</p>
     <p>
