@@ -24,7 +24,7 @@
 - nombre: "NOC_512"
   cat: "Interconnect"
   estado: validado
-  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes: on silicon with every protection on, ≈ 294 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors while a node was killed 405,478 times, each heal in 150–158 clocks by the network itself, 0 words lost; router control formally proven; every AXI4 request answered (simulation)."
+  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes: on silicon with every protection on, ≈ 289 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors while a node was killed 405,476 times, each heal in 150–161 clocks by the network itself, 0 words lost; router control formally proven; never-hang logic in the 255 MHz silicon build."
   a1: "Joins every block of the chip"
 - nombre: "DDRC_72"
   cat: "Memory"

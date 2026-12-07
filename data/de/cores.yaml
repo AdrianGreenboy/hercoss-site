@@ -22,7 +22,7 @@
 - nombre: NOC_512
   cat: Interconnect
   estado: validado
-  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene: auf Silizium mit allen Schutzfunktionen ≈ 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde ohne Fehler, während ein Knoten 405.478-mal getötet wurde, jede Heilung in 150–158 Takten durch das Netz selbst, 0 Wörter verloren; Router-Steuerung formal bewiesen; jede AXI4-Anfrage beantwortet (Simulation)."
+  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene: auf Silizium mit allen Schutzfunktionen ≈ 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde ohne Fehler, während ein Knoten 405.476-mal getötet wurde, jede Heilung in 150–161 Takten durch das Netz selbst, 0 Wörter verloren; Router-Steuerung formal bewiesen; Nie-hängen-Logik im 255-MHz-Silizium-Build."
   a1: Verbindet alle Blöcke des Chips
 - nombre: DDRC_72
   cat: Arbeitsspeicher

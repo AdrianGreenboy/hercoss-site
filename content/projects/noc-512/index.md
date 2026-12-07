@@ -2,23 +2,23 @@
 title: "NOC_512 — the self-healing network on chip of the Exxo A1"
 layout: article
 weight: 3
-estado: "One hour on silicon with every protection on: ≈ 294 billion AXI4 bursts, 0 errors (255 MHz) · never-hang AXI4 in simulation · router control formally proven"
+estado: "One hour on silicon with every protection on, never-hang included: ≈ 289 billion AXI4 bursts, 0 errors (255 MHz) · router control formally proven"
 hidecover: true
 seotitle: "NOC_512 — self-healing 512-bit AXI4 network-on-chip for space, validated in silicon — Hercoss"
-summary: "The network on chip of the HERCOSS Exxo A1: 512-bit data, full AXI4 on every port, a 5 × 5 mesh with a packet plane and a plane of fixed-latency stream lanes, built to keep working when parts of the chip fail. On silicon, with every protection on, it carried about 294 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors, while one of its nodes was killed and revived 405,478 times. Each time the network found its own detour in 150–158 clocks and lost no word. Its router control is formally proven, and it now gives every AXI4 request an answer, whatever goes wrong."
+summary: "The network on chip of the HERCOSS Exxo A1: 512-bit data, full AXI4 on every port, a 5 × 5 mesh with a packet plane and a plane of fixed-latency stream lanes, built to keep working when parts of the chip fail. On silicon, with every protection on, it carried about 289 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors, while one of its nodes was killed and revived 405,476 times. Each time the network found its own detour in 150–161 clocks and lost no word. Its router control is formally proven, and the logic that gives every AXI4 request an answer, whatever goes wrong, now runs in the 255 MHz silicon build."
 datos:
-  - "≈ 294 bn AXI4 bursts in 1 hour, 0 errors"
-  - "405,478 node kills in that hour"
-  - "Heals in 150–158 clocks, 0 words lost"
+  - "≈ 289 bn AXI4 bursts in 1 hour, 0 errors"
+  - "405,476 node kills in that hour"
+  - "Heals in 150–161 clocks, 0 words lost"
   - "Router control: 4 properties formally proven"
-  - "Every AXI4 request answered (simulation)"
+  - "Never-hang logic in the 255 MHz silicon build"
   - "Timing closed at 255 MHz"
 ---
 
 {{< stats >}}
-{{< stat "≈ 294 bn" "AXI4 bursts in one hour on silicon with every protection on, zero errors" >}}
-{{< stat "405,478" "times a node was killed and revived in that same hour" >}}
-{{< stat "0" "words lost while healing: every heal in 150–158 clocks, found by the network itself" >}}
+{{< stat "≈ 289 bn" "AXI4 bursts in one hour on silicon with every protection on, zero errors" >}}
+{{< stat "405,476" "times a node was killed and revived in that same hour" >}}
+{{< stat "0" "words lost while healing: every heal in 150–161 clocks, found by the network itself" >}}
 {{< stat "4 / 4" "router control properties formally proven, with no depth limit" >}}
 {{< /stats >}}
 
@@ -47,10 +47,11 @@ itself in hardware, with no table and no software.**
 It runs on real silicon today and has passed hours of fault-injection tests
 with zero errors.
 
-## New on 6 December: one hour, everything on, zero errors
+## New on 8 December: never-hang on silicon, one hour, zero errors
 
-The latest build carries **every protection at once, plus AXI4 ordering and
-the hardware route search**, and closes timing at 255 MHz. On the board it ran
+The latest build carries **every protection at once, plus AXI4 ordering, the
+hardware route search and the new never-hang logic**, and still closes timing
+at **255 MHz**, the same clock as before the never-hang logic existed. On the board it ran
 for one hour under full traffic while one of its stream switches was killed
 and revived at random, from back-to-back to 20 ms apart.
 
@@ -58,10 +59,10 @@ and revived at random, from back-to-back to 20 ms apart.
 
 | In that hour, on silicon | |
 |---|---|
-| AXI4 bursts | **≈ 294 billion, zero errors** (24.49 billion test batches × 12 bursts) |
+| AXI4 bursts | **≈ 289 billion, zero errors** (24.08 billion test batches × 12 bursts; the same hour before the never-hang logic gave ≈ 294 billion) |
 | Stream packets | **161 billion, zero errors** |
-| Node killed and revived | **405,478 times** |
-| Time to heal, every time | **150–158 clocks (0.59–0.62 µs)**, the detour found by the network itself |
+| Node killed and revived | **405,476 times** |
+| Time to heal, every time | **150–161 clocks (0.59–0.63 µs)**, mean 150.8 clocks, the detour found by the network itself |
 | Words lost while healing | **0**: the guard rebuilds every word meanwhile |
 
 ### The latest build, test by test
@@ -74,10 +75,10 @@ stream over two disjoint paths, driven by a Linux tool on the board.
 |---|---|
 | Full AXI4 traffic on four masters and three streams | **96 million bursts, 0 errors** |
 | Single-bit faults on the data units, then double-bit faults | **10.5 million corrected; every double fault detected** |
-| One of three copies of the control state wrong on every clock | **160 million cycles with a wrong copy, 0 errors** |
+| One of three copies of the control state wrong on every clock | **163 million cycles with a wrong copy, 48 million bursts, 0 errors**; repeated with a second traffic seed |
 | One path dead, then flipped bits, then words damaged inside the receiver | **191 million words rebuilt, 0 lost.** With a dead path *and* flipped bits words are lost, and **every one is counted** |
 | A stream switch killed under traffic | Lane back after 150 clocks, found by the network, everything given back afterwards, **0 words lost** |
-| The switch killed and revived at random for one hour | **405,478 kills, every heal 150–158 clocks, 0 words lost, 0 AXI4 errors** |
+| The switch killed and revived at random for one hour | **405,476 kills, every heal 150–161 clocks, 0 words lost, 0 AXI4 errors** |
 
 ## A master is never left waiting
 
@@ -96,8 +97,11 @@ per ID while doing it.
 | A slave stops taking requests | Its slave unit fences it off and answers every request | **SLVERR in under 60 clocks**; other nodes undisturbed |
 
 Every path is covered by its own test, ten phases, plus the full regression.
-AXI4 ordering per ID is already **on silicon**; the never-hang protections are
-done in simulation and their silicon build is next.
+**What is proven on silicon, and what is not yet:** the never-hang logic is in
+the 255 MHz build and ran through every board test and the one-hour soak
+**without a single false alarm and without slowing traffic.** The error cases
+themselves (a missing node, a hung slave) are so far shown in simulation; a
+board test that provokes them is the next step.
 
 ## Formally proven, not only tested
 
@@ -137,7 +141,8 @@ errors.**
 | + protected FIFOs, triple bridge memories | 275 MHz | 320,928 million |
 | + automatic re-route with trial return | 265 MHz | 309,260 million |
 | 794-bit data unit for the 5 × 5 chip | 265 MHz | 309,261 million |
-| **+ hardware route search, AXI4 ordering** | **255 MHz** | **≈ 294,000 million, with 405,478 node kills** |
+| + hardware route search, AXI4 ordering | 255 MHz | ≈ 294,000 million, with 405,478 node kills |
+| **+ never hang: error answers, timeouts, quarantine** | **255 MHz** | **≈ 289,000 million, with 405,476 node kills** |
 
 **Protection costs clock on an FPGA. Every step was measured, not estimated,
 and none of them cost a single error.** In the A1 chip this logic is dedicated
@@ -165,6 +170,31 @@ computation for every case.**
 
 **Same behaviour, bit for bit:** the one-hour soak results did not change, and
 the design meets 255 MHz. The clock was not lowered to get there.
+
+### The board caught what simulation had missed (7 December)
+
+This is how every protection is treated: **attacked on real hardware, not only
+simulated.** When the hardware disagrees with the simulation, the simulation is
+fixed first.
+
+{{< fig "noc-nhtiming.svg" "Five builds while the never-hang logic was brought back to 255 MHz on the AMD Versal VE2302. The 245 MHz build passed every simulation but failed one board test." >}}
+
+1. **The first never-hang build passed every simulation** and met timing at
+   245 MHz. On the board, the triple-redundancy test, which makes one of three
+   copies of the control state wrong on every clock, **reported errors.** Every
+   other test passed, including a one-hour soak.
+2. **The cause was found the same day:** in the new logic, a wrong copy could
+   stay wrong one clock longer, so two of three copies could be wrong at once
+   and the vote lost. The simulation had never run that test on this path.
+3. **The simulation was extended until it reproduced the board,** then the
+   design was fixed: all three copies now follow the voted result. The same
+   simulation passes with five different traffic seeds.
+4. **The fix cost timing,** and the next build gave it back and more:
+   **+0.036 ns at 255 MHz**, the same clock as before the never-hang logic
+   existed.
+5. **On the board at 255 MHz every test passes:** the triple-redundancy test
+   with 0 errors in 48 million bursts, and the one-hour soak with 405,476 node
+   kills and no word lost.
 
 ## The full A1 network, in simulation (5 × 5)
 
@@ -201,7 +231,7 @@ On the 25-node A1 plan, in RTL simulation:
 | Step | What | Status |
 |---|---|---|
 | P1a | AXI4 order per ID | **Done, on silicon** |
-| P1b | Never hang: DECERR, timeouts, quarantine, fenced slaves | Done in simulation; silicon build next |
+| P1b | Never hang: DECERR, timeouts, quarantine, fenced slaves | **In the silicon build at 255 MHz, all board tests pass**; a board test of the error cases next |
 | P1c | Firewall: regions and permissions per master | Next |
 | P2 | Atomics in the network, multicast, interrupts as messages, two QoS classes | Planned |
 | P3 | Management in band: every counter readable through the network, topology discovery, commands at a global time | Planned |
@@ -497,9 +527,9 @@ small device together with everything else, and waits for a larger one.
 | **Self-healing** | Simulation on the full chip, then **silicon at 255 MHz on two builds: more than 810,000 failures repaired in ≈ 0.6 µs, no data lost** |
 | **Formal verification** | Self-healing logic of one switch: nine safety rules hold for every input sequence within the checked depth; hardened version equivalent under fault injection; **whole 2 × 2 network: no loops, no wrong delivery, complete return home** |
 | **Fully triple-redundant self-healing logic** | Simulation on the full 25-node chip, synthesis at **344 MHz**, formal equivalence with the single copy |
-| **Every protection plus hardware route search and AXI4 ordering** | Silicon at **255 MHz** after five builds of timing work: **≈ 294 billion AXI4 bursts and 161 billion stream packets in one hour, 405,478 node kills, zero errors** |
+| **Every protection plus hardware route search and AXI4 ordering** | Silicon at **255 MHz** after five builds of timing work: **≈ 289 billion AXI4 bursts and 161 billion stream packets in one hour, 405,476 node kills, zero errors** |
 | **Router control formally proven** | Four properties, no depth limit, re-proven in 77 s |
-| **Never hang** | DECERR, timeouts, quarantine and fenced slaves in simulation; silicon build next |
+| **Never hang** | DECERR, timeouts, quarantine and fenced slaves: error cases shown in simulation; the logic runs in the 255 MHz silicon build, one hour with ≈ 289 billion AXI4 bursts and 405,476 node kills, zero errors |
 
 Every step followed the same rule: **simulate it, put it on silicon, run it
 for an hour, publish the number.** What does not fit our board yet is
@@ -511,7 +541,7 @@ labelled as simulation, not as a result.
 |---|---|
 | Every protection together with hardware route search and AXI4 ordering, 2 × 2, 255 MHz | **Measured in silicon** (one hour, zero errors) |
 | Packet router control (four properties) | **Formally proven, no depth limit** |
-| Never-hang protections (DECERR, timeouts, quarantine, fenced slaves) | Simulation; silicon build next |
+| Never-hang protections (DECERR, timeouts, quarantine, fenced slaves) | **In the silicon build**, every board test passes; the error cases themselves shown in simulation, board test next |
 | Packet plane with all its protections, stream protection, automatic re-routing | **Measured in silicon** |
 | Self-healing of the stream plane, 2 × 2 network with one possible detour | **Measured in silicon** |
 | Self-healing logic of one switch, basic and hardened | **Formally verified** within the checked depth (32 / 24 cycles; hardened version 16 cycles under arbitrary fault injection) |

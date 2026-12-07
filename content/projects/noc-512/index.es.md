@@ -2,23 +2,23 @@
 title: "NOC_512 — la red en chip que se repara sola del Exxo A1"
 layout: article
 weight: 3
-estado: "Una hora en silicio con todas las protecciones: ≈ 294 mil millones de ráfagas AXI4, 0 errores (255 MHz) · AXI4 sin bloqueos en simulación · control del router demostrado formalmente"
+estado: "Una hora en silicio con todas las protecciones, incluida la de nunca bloquearse: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz) · control del router demostrado formalmente"
 hidecover: true
 seotitle: "NOC_512 — red en chip AXI4 de 512 bits que se repara sola, para el espacio, validada en silicio — Hercoss"
-summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 294 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,478 veces. Cada vez la red encontró su propio desvío en 150–158 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente y ahora da respuesta a cada petición AXI4, pase lo que pase."
+summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,476 veces. Cada vez la red encontró su propio desvío en 150–161 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente, y la lógica que da respuesta a cada petición AXI4, pase lo que pase, ya corre en la versión en silicio a 255 MHz."
 datos:
-  - "≈ 294 mil mill. de ráfagas AXI4 en 1 h, 0 errores"
-  - "405,478 nodos matados en esa hora"
-  - "Se cura en 150–158 ciclos, 0 palabras perdidas"
+  - "≈ 289 mil mill. de ráfagas AXI4 en 1 h, 0 errores"
+  - "405,476 nodos matados en esa hora"
+  - "Se cura en 150–161 ciclos, 0 palabras perdidas"
   - "Router: 4 propiedades demostradas formalmente"
-  - "Cada petición AXI4 respondida (simulación)"
+  - "Lógica sin bloqueos en el silicio a 255 MHz"
   - "Timing cerrado a 255 MHz"
 ---
 
 {{< stats >}}
-{{< stat "≈ 294,000 M" "ráfagas AXI4 (294 mil millones) en una hora en silicio con todas las protecciones, cero errores" >}}
-{{< stat "405,478" "veces se mató y revivió un nodo en esa misma hora" >}}
-{{< stat "0" "palabras perdidas al curarse: cada curación en 150–158 ciclos, encontrada por la propia red" >}}
+{{< stat "≈ 289,000 M" "ráfagas AXI4 (289 mil millones) en una hora en silicio con todas las protecciones, cero errores" >}}
+{{< stat "405,476" "veces se mató y revivió un nodo en esa misma hora" >}}
+{{< stat "0" "palabras perdidas al curarse: cada curación en 150–161 ciclos, encontrada por la propia red" >}}
 {{< stat "4 / 4" "propiedades del control del router demostradas formalmente, sin límite de profundidad" >}}
 {{< /stats >}}
 
@@ -48,10 +48,11 @@ hardware, sin tabla y sin software.**
 Hoy corre en silicio real y ha pasado horas de pruebas con inyección de fallos
 con cero errores.
 
-## Nuevo, 6 de diciembre: una hora, todo activo, cero errores
+## Nuevo, 8 de diciembre: sin bloqueos en silicio, una hora, cero errores
 
-La última versión lleva **todas las protecciones a la vez, más el orden AXI4 y
-la búsqueda de rutas en hardware**, y cierra timing a 255 MHz. En la placa
+La última versión lleva **todas las protecciones a la vez, más el orden AXI4,
+la búsqueda de rutas en hardware y la nueva lógica para nunca bloquearse**, y
+aun así cierra timing a **255 MHz**, el mismo reloj que antes de esa lógica. En la placa
 corrió una hora con tráfico completo mientras uno de sus switches de stream se
 mataba y revivía al azar, desde seguido hasta cada 20 ms.
 
@@ -59,10 +60,10 @@ mataba y revivía al azar, desde seguido hasta cada 20 ms.
 
 | En esa hora, en silicio | |
 |---|---|
-| Ráfagas AXI4 | **≈ 294 mil millones, cero errores** (24.49 mil millones de lotes de prueba × 12 ráfagas) |
+| Ráfagas AXI4 | **≈ 289 mil millones, cero errores** (24.08 mil millones de lotes de prueba × 12 ráfagas; la misma hora antes de la lógica sin bloqueos dio ≈ 294 mil millones) |
 | Paquetes de stream | **161 mil millones, cero errores** |
-| Nodo matado y revivido | **405,478 veces** |
-| Tiempo para curarse, siempre | **150–158 ciclos (0.59–0.62 µs)**, con el desvío encontrado por la propia red |
+| Nodo matado y revivido | **405,476 veces** |
+| Tiempo para curarse, siempre | **150–161 ciclos (0.59–0.63 µs)**, media de 150.8 ciclos, con el desvío encontrado por la propia red |
 | Palabras perdidas al curarse | **0**: mientras tanto el guardián reconstruye cada palabra |
 
 ### La última versión, prueba por prueba
@@ -76,10 +77,10 @@ placa.
 |---|---|
 | Tráfico AXI4 completo en cuatro masters y tres streams | **96 millones de ráfagas, 0 errores** |
 | Fallos de un bit en las unidades de datos, luego de dos bits | **10.5 millones corregidos; cada fallo doble detectado** |
-| Una de tres copias del estado de control equivocada en cada ciclo | **160 millones de ciclos con una copia mala, 0 errores** |
+| Una de tres copias del estado de control equivocada en cada ciclo | **163 millones de ciclos con una copia mala, 48 millones de ráfagas, 0 errores**; repetido con una segunda semilla de tráfico |
 | Una ruta muerta, luego bits volteados, luego palabras dañadas dentro del receptor | **191 millones de palabras reconstruidas, 0 perdidas.** Con una ruta muerta *y* bits volteados sí se pierden palabras, y **cada una se cuenta** |
 | Un switch de stream matado con tráfico | El carril vuelve tras 150 ciclos, encontrado por la red, todo se devuelve después, **0 palabras perdidas** |
-| El switch matado y revivido al azar durante una hora | **405,478 muertes, cada curación en 150–158 ciclos, 0 palabras perdidas, 0 errores AXI4** |
+| El switch matado y revivido al azar durante una hora | **405,476 muertes, cada curación en 150–161 ciclos, 0 palabras perdidas, 0 errores AXI4** |
 
 ## Un master nunca se queda esperando
 
@@ -97,9 +98,13 @@ mantiene el orden AXI4 por ID mientras lo hace.
 | Un slave se detiene a mitad de una ráfaga de lectura | Su unidad slave cierra el paquete al momento; la unidad master completa la ráfaga | 2 beats buenos + 2 SLVERR; el camino de vuelta libre para otros nodos |
 | Un slave deja de aceptar peticiones | Su unidad slave lo aísla y responde cada petición | **SLVERR en menos de 60 ciclos**; los demás nodos intactos |
 
-Cada camino tiene su propia prueba, diez fases, más la regresión completa. El
-orden AXI4 por ID ya está **en silicio**; las protecciones contra bloqueos están
-hechas en simulación y su versión en silicio es lo siguiente.
+Cada camino tiene su propia prueba, diez fases, más la regresión completa.
+
+**Qué está probado en silicio y qué todavía no:** la lógica para nunca
+bloquearse está en la versión de 255 MHz y pasó todas las pruebas en placa y la
+prueba de una hora **sin una sola falsa alarma y sin frenar el tráfico.** Los
+casos de error en sí (un nodo que falta, un slave colgado) se muestran por ahora
+en simulación; lo siguiente es una prueba en placa que los provoque.
 
 ## Demostrado formalmente, no solo probado
 
@@ -140,7 +145,8 @@ errores.**
 | + FIFOs protegidas, memorias de puente triples | 275 MHz | 320,928 millones |
 | + desvío automático con regreso de prueba | 265 MHz | 309,260 millones |
 | Unidad de datos de 794 bits para el chip 5 × 5 | 265 MHz | 309,261 millones |
-| **+ búsqueda de rutas en hardware, orden AXI4** | **255 MHz** | **≈ 294,000 millones, con 405,478 nodos matados** |
+| + búsqueda de rutas en hardware, orden AXI4 | 255 MHz | ≈ 294,000 millones, con 405,478 nodos matados |
+| **+ nunca bloquearse: respuestas de error, timeouts, cuarentena** | **255 MHz** | **≈ 289,000 millones, con 405,476 nodos matados** |
 
 **La protección cuesta reloj en una FPGA. Cada paso se midió, no se estimó, y
 ninguno costó un solo error.** En el chip A1 esta lógica es silicio dedicado,
@@ -168,6 +174,33 @@ stream salió de su lazo crítico gracias a un precálculo algebraico,
 
 **Mismo comportamiento, bit a bit:** los resultados de la prueba de una hora no
 cambiaron y el diseño cumple 255 MHz. Para llegar ahí no se bajó el reloj.
+
+### La placa encontró lo que la simulación no vio (7 de diciembre)
+
+Así se trata cada protección: **se ataca en hardware real, no solo en
+simulación.** Cuando el hardware no coincide con la simulación, primero se
+corrige la simulación.
+
+{{< fig "noc-nhtiming.es.svg" "Cinco compilaciones para devolver la lógica sin bloqueos a 255 MHz en la AMD Versal VE2302. La versión de 245 MHz pasó todas las simulaciones pero falló una prueba en placa." >}}
+
+1. **La primera versión con la lógica nueva pasó todas las simulaciones** y
+   cumplió timing a 245 MHz. En la placa, la prueba de triple redundancia, que
+   pone mala una de tres copias del estado de control en cada ciclo,
+   **reportó errores.** Todas las demás pruebas pasaron, incluida una de una
+   hora.
+2. **La causa se encontró el mismo día:** en la lógica nueva, una copia mala
+   podía seguir mala un ciclo más, así que dos de tres copias podían estar mal
+   a la vez y la votación perdía. La simulación nunca había corrido esa prueba
+   en ese camino.
+3. **Se amplió la simulación hasta reproducir la placa,** y luego se corrigió
+   el diseño: las tres copias siguen ahora el resultado votado. La misma
+   simulación pasa con cinco semillas de tráfico distintas.
+4. **La corrección costó timing,** y la siguiente versión lo recuperó con
+   creces: **+0.036 ns a 255 MHz**, el mismo reloj que antes de existir la
+   lógica sin bloqueos.
+5. **En la placa a 255 MHz pasan todas las pruebas:** la de triple redundancia
+   con 0 errores en 48 millones de ráfagas, y la de una hora con 405,476 nodos
+   matados y ninguna palabra perdida.
 
 ## La red completa del A1, en simulación (5 × 5)
 
@@ -204,7 +237,7 @@ En el plan del A1 de 25 nodos, en simulación RTL:
 | Paso | Qué | Estado |
 |---|---|---|
 | P1a | Orden AXI4 por ID | **Hecho, en silicio** |
-| P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | Hecho en simulación; la versión en silicio es lo siguiente |
+| P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | **En la versión en silicio a 255 MHz, pasan todas las pruebas en placa**; lo siguiente, una prueba en placa de los casos de error |
 | P1c | Cortafuegos: regiones y permisos por master | Siguiente |
 | P2 | Operaciones atómicas en la red, multicast, interrupciones como mensajes, dos clases de QoS | Planeado |
 | P3 | Gestión dentro de banda: cada contador legible a través de la red, descubrimiento de topología, comandos a una hora global | Planeado |
@@ -513,9 +546,9 @@ en este dispositivo pequeño junto con todo lo demás y espera uno más grande.
 | **Autorreparación** | Simulación en el chip completo, después **silicio a 255 MHz con dos compilaciones: más de 810,000 fallas reparadas en ≈ 0.6 µs, sin perder datos** |
 | **Verificación formal** | Lógica de autorreparación de un switch: nueve reglas de seguridad se cumplen para cada secuencia de entrada dentro de la profundidad comprobada; versión endurecida equivalente bajo inyección de fallos; **red completa de 2 × 2: sin lazos, sin entregas equivocadas, regreso completo a casa** |
 | **Lógica de autorreparación con triple redundancia completa** | Simulación en el chip completo de 25 nodos, síntesis a **344 MHz**, equivalencia formal con una sola copia |
-| **Todas las protecciones más búsqueda de rutas en hardware y orden AXI4** | Silicio a **255 MHz** tras cinco compilaciones de trabajo de timing: **≈ 294 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora, 405,478 nodos matados, cero errores** |
+| **Todas las protecciones más búsqueda de rutas en hardware y orden AXI4** | Silicio a **255 MHz** tras cinco compilaciones de trabajo de timing: **≈ 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora, 405,476 nodos matados, cero errores** |
 | **Control del router demostrado formalmente** | Cuatro propiedades, sin límite de profundidad, demostradas de nuevo en 77 s |
-| **Nunca bloquearse** | DECERR, timeouts, cuarentena y slaves aislados en simulación; la versión en silicio es lo siguiente |
+| **Nunca bloquearse** | DECERR, timeouts, cuarentena y slaves aislados: casos de error mostrados en simulación; la lógica corre en el silicio a 255 MHz, una hora con ≈ 289 mil millones de ráfagas AXI4 y 405,476 nodos matados, cero errores |
 
 Cada paso siguió la misma regla: **simularlo, llevarlo a silicio, correrlo una
 hora y publicar el número.** Lo que todavía no cabe en nuestra placa se etiqueta
@@ -527,7 +560,7 @@ como simulación, no como resultado.
 |---|---|
 | Todas las protecciones con búsqueda de rutas en hardware y orden AXI4, 2 × 2, 255 MHz | **Medido en silicio** (una hora, cero errores) |
 | Control del router de paquetes (cuatro propiedades) | **Demostrado formalmente, sin límite de profundidad** |
-| Protecciones contra bloqueos (DECERR, timeouts, cuarentena, slaves aislados) | Simulación; la versión en silicio es lo siguiente |
+| Protecciones contra bloqueos (DECERR, timeouts, cuarentena, slaves aislados) | **En la versión en silicio**, pasan todas las pruebas en placa; los casos de error, en simulación; prueba en placa a continuación |
 | Plano de paquetes con todas sus protecciones, protección de flujos, reenrutamiento automático | **Medido en silicio** |
 | Autorreparación del plano de flujo, red de 2 × 2 con un desvío posible | **Medido en silicio** |
 | Lógica de autorreparación de un switch, básica y endurecida | **Verificada formalmente** dentro de la profundidad comprobada (32 / 24 ciclos; versión endurecida, 16 ciclos con inyección arbitraria de fallos) |

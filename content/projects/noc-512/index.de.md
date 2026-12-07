@@ -2,23 +2,23 @@
 title: "NOC_512 — das selbstheilende Network-on-Chip des Exxo A1"
 layout: article
 weight: 3
-estado: "Eine Stunde auf Silizium mit allen Schutzfunktionen: ≈ 294 Milliarden AXI4-Bursts, 0 Fehler (255 MHz) · AXI4 ohne Hänger in der Simulation · Router-Steuerung formal bewiesen"
+estado: "Eine Stunde auf Silizium mit allen Schutzfunktionen, „nie hängen“ inklusive: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz) · Router-Steuerung formal bewiesen"
 hidecover: true
 seotitle: "NOC_512 — selbstheilendes 512-Bit-AXI4-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
-summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.478-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–158 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und jetzt bekommt jede AXI4-Anfrage eine Antwort, was auch immer schiefgeht."
+summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.476-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–161 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und die Logik, die jeder AXI4-Anfrage eine Antwort gibt, was auch immer schiefgeht, läuft jetzt im 255-MHz-Silizium-Build."
 datos:
-  - "≈ 294 Mrd. AXI4-Bursts in 1 h, 0 Fehler"
-  - "405.478 getötete Knoten in dieser Stunde"
-  - "Heilt in 150–158 Takten, 0 Wörter verloren"
+  - "≈ 289 Mrd. AXI4-Bursts in 1 h, 0 Fehler"
+  - "405.476 getötete Knoten in dieser Stunde"
+  - "Heilt in 150–161 Takten, 0 Wörter verloren"
   - "Router: 4 Eigenschaften formal bewiesen"
-  - "Jede AXI4-Anfrage beantwortet (Simulation)"
+  - "Nie-hängen-Logik im 255-MHz-Silizium-Build"
   - "Timing bei 255 MHz geschlossen"
 ---
 
 {{< stats >}}
-{{< stat "≈ 294 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
-{{< stat "405.478" "Mal wurde in derselben Stunde ein Knoten getötet und wiederbelebt" >}}
-{{< stat "0" "Wörter beim Heilen verloren: jede Heilung in 150–158 Takten, vom Netz selbst gefunden" >}}
+{{< stat "≈ 289 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
+{{< stat "405.476" "Mal wurde in derselben Stunde ein Knoten getötet und wiederbelebt" >}}
+{{< stat "0" "Wörter beim Heilen verloren: jede Heilung in 150–161 Takten, vom Netz selbst gefunden" >}}
 {{< stat "4 / 4" "Eigenschaften der Router-Steuerung formal bewiesen, ohne Tiefenbegrenzung" >}}
 {{< /stats >}}
 
@@ -47,11 +47,12 @@ das Netz selbst in Hardware erledigt, ohne Tabelle und ohne Software.**
 Es läuft heute auf echtem Silizium und hat stundenlange Tests mit
 Fehlerinjektion ohne einen Fehler bestanden.
 
-## Neu am 6. Dezember: eine Stunde, alles an, null Fehler
+## Neu am 8. Dezember: nie hängen auf Silizium, eine Stunde, null Fehler
 
 Der neueste Build trägt **alle Schutzfunktionen gleichzeitig, dazu die
-AXI4-Reihenfolge und die Routensuche in Hardware**, und schließt das Timing bei
-255 MHz. Auf dem Board lief er eine Stunde unter voller Last, während einer
+AXI4-Reihenfolge, die Routensuche in Hardware und die neue Nie-hängen-Logik**,
+und schließt das Timing weiterhin bei **255 MHz**, demselben Takt wie vor
+dieser Logik. Auf dem Board lief er eine Stunde unter voller Last, während einer
 seiner Stream-Switches zufällig getötet und wiederbelebt wurde, von direkt
 hintereinander bis 20 ms Abstand.
 
@@ -59,10 +60,10 @@ hintereinander bis 20 ms Abstand.
 
 | In dieser Stunde, auf Silizium | |
 |---|---|
-| AXI4-Bursts | **≈ 294 Milliarden, null Fehler** (24,49 Milliarden Testpakete × 12 Bursts) |
+| AXI4-Bursts | **≈ 289 Milliarden, null Fehler** (24,08 Milliarden Testpakete × 12 Bursts; dieselbe Stunde vor der Nie-hängen-Logik ergab ≈ 294 Milliarden) |
 | Stream-Pakete | **161 Milliarden, null Fehler** |
-| Knoten getötet und wiederbelebt | **405.478-mal** |
-| Zeit bis zur Heilung, jedes Mal | **150–158 Takte (0,59–0,62 µs)**, den Umweg findet das Netz selbst |
+| Knoten getötet und wiederbelebt | **405.476-mal** |
+| Zeit bis zur Heilung, jedes Mal | **150–161 Takte (0,59–0,63 µs)**, im Mittel 150,8 Takte, den Umweg findet das Netz selbst |
 | Beim Heilen verlorene Wörter | **0**: Inzwischen baut der Wächter jedes Wort neu auf |
 
 ### Der neueste Build, Test für Test
@@ -76,10 +77,10 @@ Linux-Werkzeug auf dem Board.
 |---|---|
 | Volle AXI4-Last auf vier Mastern und drei Streams | **96 Millionen Bursts, 0 Fehler** |
 | Ein-Bit-Fehler auf den Dateneinheiten, dann Zwei-Bit-Fehler | **10,5 Millionen korrigiert; jeder Doppelfehler erkannt** |
-| Eine von drei Kopien des Steuerzustands in jedem Takt falsch | **160 Millionen Takte mit falscher Kopie, 0 Fehler** |
+| Eine von drei Kopien des Steuerzustands in jedem Takt falsch | **163 Millionen Takte mit falscher Kopie, 48 Millionen Bursts, 0 Fehler**; mit einem zweiten Verkehrs-Seed wiederholt |
 | Ein Pfad tot, dann gekippte Bits, dann Wörter im Empfänger beschädigt | **191 Millionen Wörter neu aufgebaut, 0 verloren.** Mit totem Pfad *und* gekippten Bits gehen Wörter verloren, und **jedes wird gezählt** |
 | Ein Stream-Switch unter Last getötet | Lane nach 150 Takten zurück, vom Netz gefunden, danach alles zurückgegeben, **0 Wörter verloren** |
-| Der Switch eine Stunde lang zufällig getötet und wiederbelebt | **405.478 Ausfälle, jede Heilung 150–158 Takte, 0 Wörter verloren, 0 AXI4-Fehler** |
+| Der Switch eine Stunde lang zufällig getötet und wiederbelebt | **405.476 Ausfälle, jede Heilung 150–161 Takte, 0 Wörter verloren, 0 AXI4-Fehler** |
 
 ## Ein Master wartet nie vergeblich
 
@@ -97,9 +98,13 @@ die AXI4-Reihenfolge pro ID ein.
 | Ein Slave stoppt mitten in einem Lese-Burst | Seine Slave-Einheit schließt das Paket sofort; die Master-Einheit vervollständigt den Burst | 2 gute + 2 SLVERR-Beats; der Rückweg frei für andere Knoten |
 | Ein Slave nimmt keine Anfragen mehr an | Seine Slave-Einheit schottet ihn ab und beantwortet jede Anfrage | **SLVERR in unter 60 Takten**; andere Knoten ungestört |
 
-Jeder Pfad hat seinen eigenen Test, zehn Phasen, dazu die volle Regression. Die
-AXI4-Reihenfolge pro ID läuft bereits **auf Silizium**; die Schutzfunktionen
-gegen Hänger sind in der Simulation fertig, ihr Silizium-Build folgt.
+Jeder Pfad hat seinen eigenen Test, zehn Phasen, dazu die volle Regression.
+
+**Was auf Silizium bewiesen ist und was noch nicht:** Die Nie-hängen-Logik ist
+im 255-MHz-Build und lief durch jeden Board-Test und den Stundenlauf **ohne
+einen einzigen Fehlalarm und ohne den Verkehr zu bremsen.** Die Fehlerfälle
+selbst (ein fehlender Knoten, ein hängender Slave) sind bisher in der
+Simulation gezeigt; ein Board-Test, der sie auslöst, ist der nächste Schritt.
 
 ## Formal bewiesen, nicht nur getestet
 
@@ -138,7 +143,8 @@ unter Volllast**, bevor die nächste dazukam. **Jede Stufe: null Fehler.**
 | + geschützte FIFOs, dreifache Brückenspeicher | 275 MHz | 320.928 Millionen |
 | + automatisches Umleiten mit Probe-Rückkehr | 265 MHz | 309.260 Millionen |
 | 794-Bit-Dateneinheit für den 5 × 5-Chip | 265 MHz | 309.261 Millionen |
-| **+ Routensuche in Hardware, AXI4-Reihenfolge** | **255 MHz** | **≈ 294.000 Millionen, mit 405.478 getöteten Knoten** |
+| + Routensuche in Hardware, AXI4-Reihenfolge | 255 MHz | ≈ 294.000 Millionen, mit 405.478 getöteten Knoten |
+| **+ nie hängen: Fehlerantworten, Timeouts, Quarantäne** | **255 MHz** | **≈ 289.000 Millionen, mit 405.476 getöteten Knoten** |
 
 **Schutz kostet auf einem FPGA Takt. Jeder Schritt wurde gemessen, nicht
 geschätzt, und keiner kostete einen einzigen Fehler.** Im A1-Chip ist diese
@@ -167,6 +173,33 @@ gegen die volle Berechnung geprüft.**
 **Gleiches Verhalten, Bit für Bit:** Die Ergebnisse des Stundenlaufs blieben
 unverändert, und das Design erfüllt 255 MHz. Der Takt wurde dafür nicht
 gesenkt.
+
+### Das Board fand, was die Simulation übersehen hatte (7. Dezember)
+
+So wird jede Schutzfunktion behandelt: **auf echter Hardware angegriffen, nicht
+nur simuliert.** Widerspricht die Hardware der Simulation, wird zuerst die
+Simulation korrigiert.
+
+{{< fig "noc-nhtiming.de.svg" "Fünf Builds, um die Nie-hängen-Logik auf dem AMD Versal VE2302 zurück auf 255 MHz zu bringen. Der 245-MHz-Build bestand jede Simulation, aber einen Board-Test nicht." >}}
+
+1. **Der erste Build mit der neuen Logik bestand jede Simulation** und
+   erfüllte das Timing bei 245 MHz. Auf dem Board **meldete** der
+   Dreifach-Redundanz-Test, der in jedem Takt eine von drei Kopien des
+   Steuerzustands verfälscht, **Fehler.** Alle anderen Tests bestanden,
+   einschließlich eines Stundenlaufs.
+2. **Die Ursache wurde am selben Tag gefunden:** In der neuen Logik konnte eine
+   falsche Kopie einen Takt länger falsch bleiben, sodass zwei von drei Kopien
+   gleichzeitig falsch sein konnten und die Abstimmung verlor. Die Simulation
+   hatte diesen Test auf diesem Pfad nie ausgeführt.
+3. **Die Simulation wurde erweitert, bis sie das Board nachstellte,** dann
+   wurde das Design korrigiert: Alle drei Kopien folgen jetzt dem abgestimmten
+   Ergebnis. Dieselbe Simulation besteht mit fünf verschiedenen Verkehrs-Seeds.
+4. **Die Korrektur kostete Timing,** und der nächste Build holte es mehr als
+   zurück: **+0,036 ns bei 255 MHz**, derselbe Takt wie vor der
+   Nie-hängen-Logik.
+5. **Auf dem Board bei 255 MHz besteht jeder Test:** der
+   Dreifach-Redundanz-Test mit 0 Fehlern in 48 Millionen Bursts und der
+   Stundenlauf mit 405.476 getöteten Knoten, ohne ein verlorenes Wort.
 
 ## Das volle A1-Netz, in der Simulation (5 × 5)
 
@@ -203,7 +236,7 @@ Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
 | Schritt | Was | Status |
 |---|---|---|
 | P1a | AXI4-Reihenfolge pro ID | **Fertig, auf Silizium** |
-| P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | In der Simulation fertig; Silizium-Build als Nächstes |
+| P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | **Im 255-MHz-Silizium-Build, alle Board-Tests bestanden**; als Nächstes ein Board-Test der Fehlerfälle |
 | P1c | Firewall: Bereiche und Rechte pro Master | Als Nächstes |
 | P2 | Atomare Operationen im Netz, Multicast, Interrupts als Nachrichten, zwei QoS-Klassen | Geplant |
 | P3 | Management im Band: jeder Zähler über das Netz lesbar, Topologie-Erkennung, Befehle zu einer globalen Zeit | Geplant |
@@ -511,9 +544,9 @@ kleinen Baustein und wartet auf einen größeren.
 | **Selbstheilung** | Simulation auf dem Gesamtchip, dann **Silizium bei 255 MHz mit zwei Builds: mehr als 810.000 Ausfälle in ≈ 0,6 µs repariert, keine Daten verloren** |
 | **Formale Verifikation** | Selbstheilungslogik eines Switches: neun Sicherheitsregeln gelten für jede Eingabefolge innerhalb der geprüften Tiefe; gehärtete Version unter Fehlerinjektion äquivalent; **gesamtes 2 × 2-Netz: keine Schleifen, keine Fehlzustellung, vollständige Rückkehr nach Hause** |
 | **Vollständig dreifach redundante Selbstheilungslogik** | Simulation auf dem vollständigen 25-Knoten-Chip, Synthese bei **344 MHz**, formale Äquivalenz zur einfachen Kopie |
-| **Alle Schutzfunktionen plus Routensuche in Hardware und AXI4-Reihenfolge** | Silizium bei **255 MHz** nach fünf Builds Timing-Arbeit: **≈ 294 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde, 405.478 getötete Knoten, null Fehler** |
+| **Alle Schutzfunktionen plus Routensuche in Hardware und AXI4-Reihenfolge** | Silizium bei **255 MHz** nach fünf Builds Timing-Arbeit: **≈ 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde, 405.476 getötete Knoten, null Fehler** |
 | **Router-Steuerung formal bewiesen** | Vier Eigenschaften, ohne Tiefenbegrenzung, in 77 s neu bewiesen |
-| **Nie hängen** | DECERR, Timeouts, Quarantäne und abgeschottete Slaves in der Simulation; Silizium-Build als Nächstes |
+| **Nie hängen** | DECERR, Timeouts, Quarantäne und abgeschottete Slaves: Fehlerfälle in der Simulation gezeigt; die Logik läuft im 255-MHz-Silizium, eine Stunde mit ≈ 289 Milliarden AXI4-Bursts und 405.476 getöteten Knoten, null Fehler |
 
 Jeder Schritt folgte derselben Regel: **simulieren, aufs Silizium bringen, eine
 Stunde laufen lassen, die Zahl veröffentlichen.** Was noch nicht auf unser Board
@@ -525,7 +558,7 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 |---|---|
 | Alle Schutzfunktionen mit Routensuche in Hardware und AXI4-Reihenfolge, 2 × 2, 255 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler) |
 | Steuerung des Paket-Routers (vier Eigenschaften) | **Formal bewiesen, ohne Tiefenbegrenzung** |
-| Schutz gegen Hänger (DECERR, Timeouts, Quarantäne, abgeschottete Slaves) | Simulation; Silizium-Build als Nächstes |
+| Schutz gegen Hänger (DECERR, Timeouts, Quarantäne, abgeschottete Slaves) | **Im Silizium-Build**, alle Board-Tests bestanden; die Fehlerfälle selbst in der Simulation, Board-Test als Nächstes |
 | Paketebene mit allen Schutzschichten, Stream-Schutz, automatisches Umrouten | **Auf Silizium gemessen** |
 | Selbstheilung der Stream-Ebene, 2 × 2-Netz mit einem möglichen Umweg | **Auf Silizium gemessen** |
 | Selbstheilungslogik eines Switches, Basis- und gehärtete Version | **Formal verifiziert** innerhalb der geprüften Tiefe (32 / 24 Takte; gehärtete Version 16 Takte unter beliebiger Fehlerinjektion) |

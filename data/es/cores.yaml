@@ -22,7 +22,7 @@
 - nombre: NOC_512
   cat: Interconexión
   estado: validado
-  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de streams: en silicio con todas las protecciones, ≈ 294 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores mientras un nodo se mataba 405,478 veces, cada curación en 150–158 ciclos por la propia red, 0 palabras perdidas; control del router demostrado formalmente; cada petición AXI4 respondida (simulación)."
+  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de streams: en silicio con todas las protecciones, ≈ 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores mientras un nodo se mataba 405,476 veces, cada curación en 150–161 ciclos por la propia red, 0 palabras perdidas; control del router demostrado formalmente; lógica sin bloqueos en el silicio a 255 MHz."
   a1: Une todos los bloques del chip
 - nombre: DDRC_72
   cat: Memoria
