@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: 'Controlador PCI Express propio, diseñado para Gen1 a Gen5 (2.5 a 32 GT/s), de 1 a 16 carriles, COTS y rad-hard del mismo código, escrito desde cero. Ocho días después de la primera línea, una función PCIe que funciona en silicio a 4 × 16 Gb/s: un host la encuentra, la configura y la usa por el enlace real; diez minutos, 137.9 mil millones de palabras comprobadas, 0 erróneas; +40 % de rendimiento tras perfilar su propio pipeline en silicio; 2,111,789 interrupciones MSI, 0 erróneas. Seis funciones de fiabilidad medidas en silicio, entre ellas registros de configuración que curan sus propios bits volteados y contadores de control de flujo que se reparan solos (análisis de patente en curso).'
+  que: "Núcleo PCI Express Gen4/Gen5 propio, escrito desde un archivo vacío, en una variante COTS y otra tolerante a radiación desde un solo código. Doce días después de la primera línea: 2782.6 MB/s en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada, ninguna errónea; ×3.0 en dos días; 158.7 mil millones de palabras en diez minutos, 0 erróneas."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces

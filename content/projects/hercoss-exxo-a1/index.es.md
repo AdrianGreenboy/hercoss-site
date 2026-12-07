@@ -245,7 +245,7 @@ diseño y qué sigue pendiente.
 | IP de red | MAC/PCS Ethernet de 25G y 40G contra una NIC comercial, prueba de 1 hora con cero errores; enlace SerDes de 103 Gb/s | Validado en FPGA |
 | NPU | Inferencia CNN INT8: 0.333 ms por imagen, ~3,000 inferencias/s | Validado en FPGA |
 | Acelerador AOCS | Control de actitud predictivo por modelo en hardware, 70 × 70 float32, idéntico bit a bit a la simulación | Validado en FPGA |
-| Controlador PCIe (PCIE_G5) | Silicio, 4 × 16 Gb/s: una función PCIe que funciona, encontrada y configurada por un host por el enlace real; 137.9 mil millones de palabras comprobadas en diez minutos, 0 erróneas; +40 % de rendimiento tras perfilar su propio pipeline en silicio; 2,111,789 interrupciones MSI, 0 erróneas; seis funciones de fiabilidad medidas en silicio. Simulación: negociación de velocidad de Gen1 a Gen5 y ecualización | Función PCIe que funciona en FPGA (4 carriles, velocidad Gen4, loopback interno); Gen5 y 16 carriles en simulación y timing |
+| Controlador PCIe (PCIE_G5) | Silicio a 16 GT/s en 4 carriles: 2782.6 MB/s escritos, leídos y comprobados palabra por palabra, 0 erróneos, ×3.0 en dos días; variantes COTS y tolerante a radiación desde un código; 158.7 mil millones de palabras en diez minutos, 0 erróneas | Validado en FPGA |
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
@@ -286,7 +286,7 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
   llegar a silicio; la conexión a transceptores reales es lo siguiente.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
   acelerador AOCS ya están validados como bloques base.
-- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. Ocho días después corre en silicio como una función PCI Express que funciona a 4 × 16 Gb/s: un host la encuentra y la configura por el enlace real, 137.9 mil millones de palabras comprobadas en diez minutos sin una errónea, y seis funciones de fiabilidad medidas en la placa. Diseñado para PCI Express de Gen1 a Gen5; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior.
+- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. Doce días después mueve 2782.6 MB/s en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada, en una variante COTS y otra tolerante a radiación desde el mismo código. Diseñado para PCI Express Gen4 y Gen5; lo siguiente es la velocidad Gen5, la interoperación con dispositivos comerciales y las pruebas de cumplimiento.
 - **Periféricos restantes:** controlador MIPI en desarrollo.
 - **Escalar el tejido FPGA** del bloque del chip de prueba en 130 nm a 500,000
   LUT.

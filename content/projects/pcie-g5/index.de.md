@@ -1,27 +1,27 @@
 ---
-title: "PCIE_G5: PCIe Gen5 für die Raumfahrt, ein Link, der sich selbst repariert, ein Gerät, das sich selbst heilt"
+title: "PCIE_G5: ein PCI-Express-Gen4/Gen5-Core für Serienchips, 2,78 GB/s auf Silizium"
 layout: article
 weight: 8
-estado: "In Entwicklung — vollständige PCIe-Funktion auf Silizium mit 4 × 16 Gbit/s, auf dem Chip profiliert und abgestimmt: 137,9 Milliarden Wörter geprüft, 0 falsch (6. Dez. 2026)"
+estado: "In Entwicklung — 2782,6 MB/s auf Silizium mit 16 GT/s auf vier Lanes, jedes Wort geprüft · ein Core, zwei Varianten: COTS und strahlungstolerant (8. Dez. 2026)"
 hidecover: true
-seotitle: "PCIE_G5: Europäische PCI-Express-Gen1–Gen5-Controller-IP für die Raumfahrt — Hercoss"
-summary: "Hercoss' eigener PCI-Express-Controller für den HERCOSS Exxo A1, von Grund auf in VHDL-2008 geschrieben: alle fünf Raten von 2,5 bis 32 GT/s, 1 bis 16 Lanes, COTS und strahlungsgehärtet aus einer Quelle. Acht Tage nach der ersten Codezeile lief der ganze Stack auf echtem Silizium als funktionierende PCI-Express-Funktion. Am zehnten Tag vermaß der Core seine eigene Pipeline auf dem Chip, Hercoss beseitigte den gefundenen Engpass, und der Durchsatz stieg um 40 %. In zehn Minuten prüfte er danach 137,9 Milliarden Datenwörter ohne ein einziges falsches, mit sechs Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat, jede auf dem Board gemessen."
+seotitle: "PCIE_G5: Europäische PCI-Express-Gen4/Gen5-Controller-IP, COTS und strahlungstolerant — Hercoss"
+summary: "Ein PCI-Express-Gen4-Core, geschrieben in zwölf Tagen: 2,78 GB/s Wort für Wort geprüft auf Silizium, in einer COTS- und einer strahlungstoleranten Variante. PCIE_G5 ist Hercoss' eigener PCI-Express-Core für den HERCOSS Exxo A1, aus einer leeren Datei geschrieben. Auf dem Board läuft er mit 16 GT/s auf vier Lanes und bewegt 2782,6 MB/s Daten, die geschrieben, zurückgelesen und Wort für Wort geprüft werden, ohne ein falsches Wort. Die COTS-Variante nutzt alle vier Lanes für Daten; die strahlungstolerante Variante gibt eine Lane an die Parität und baut eine ausfallende Lane im Lauf neu auf, ohne die Daten erneut anzufordern. Der Core vermisst sich selbst, und jeder Geschwindigkeitsschritt kam aus einer seiner Messungen."
 datos:
-  - "Ausgelegt für PCIe Gen1 bis Gen5 · 2,5 bis 32 GT/s"
-  - "1 bis 16 Lanes · COTS und strahlungsgehärtet"
-  - "Funktionierende PCIe-Funktion auf Silizium, 4 × 16 Gbit/s"
-  - "+40 % durch Profiling der eigenen Pipeline auf Silizium"
-  - "137,9 Milliarden Wörter geprüft, 0 falsch"
-  - "2.111.789 MSI-Interrupts, 0 falsch"
-  - "6 Zuverlässigkeitsfunktionen, auf Silizium gemessen"
-  - "214 / 214 Simulationsläufe bestanden"
+  - "Ausgelegt für PCI Express Gen4 und Gen5"
+  - "2782,6 MB/s auf Silizium, jedes Wort geprüft"
+  - "×3,0 in zwei Tagen, jeder Schritt auf dem Board"
+  - "COTS und strahlungstolerant aus einer Quelle"
+  - "158,7 Mrd. Wörter in 10 min, 0 falsch"
+  - "512-Byte-Nutzlasten durchgehend"
+  - "233 / 233 Simulationsläufe bestanden"
+  - "Patentprüfung läuft"
 ---
 
 {{< stats >}}
-{{< stat "8 Tage" "von der ersten Codezeile zu einer funktionierenden PCI-Express-Funktion auf echtem Silizium" >}}
-{{< stat "+40 %" "Durchsatz am zehnten Tag, nachdem der Core seine eigene Pipeline auf dem Chip vermessen hat: 656,6 → 918,9 MB/s vom Test-Host geschriebene, zurückgelesene und geprüfte Daten (Testdesign-Wert, nicht die Link-Rate)" >}}
-{{< stat "137,9 Mrd." "32-Bit-Wörter in zehn Minuten geschrieben, zurückgelesen und geprüft: null falsch" >}}
-{{< stat "6" "Zuverlässigkeitsfunktionen, die Standard-PCIe nicht hat, jede auf dem Board gemessen" >}}
+{{< stat "2,78 GB/s" "Daten, über den Link mit 16 GT/s auf vier Lanes geschrieben, zurückgelesen und Wort für Wort auf Silizium geprüft, ohne ein falsches Wort" >}}
+{{< stat "× 3,0" "Durchsatz in zwei Tagen (918,9 → 2782,6 MB/s), jeder Schritt auf dem Board gemessen" >}}
+{{< stat "2 in 1" "ein Core, zwei Varianten aus derselben Quelle: COTS und strahlungstolerant" >}}
+{{< stat "158,7 Mrd." "Wörter in zehn Minuten geschrieben, zurückgelesen und geprüft: null falsch" >}}
 {{< /stats >}}
 
 {{< aviso "Patentprüfung läuft" >}}
@@ -29,27 +29,89 @@ Die innovativen Funktionen von PCIE_G5 sind in der Patentprüfung. Diese Seite
 sagt, was sie tun und was gemessen wurde, nie wie sie funktionieren.
 {{< /aviso >}}
 
-## Neu am 6. Dezember: Der Core hat sich selbst vermessen und ist 40 % schneller
+## Neu am 8. Dezember: 2,78 GB/s und ein Core in zwei Varianten
 
-**Acht Tage von der ersten Codezeile zu einem funktionierenden PCI-Express-Gerät
-auf echtem Silizium, mit sechs Zuverlässigkeitsfunktionen, die Standard-PCIe
-nicht hat, jede auf dem Board gemessen. Zwei Tage später profilierte der Core
-seine eigene Pipeline auf dem Chip, und diese Messung brachte 40 % mehr
-Durchsatz.**
+**Zwölf Tage nach der ersten Codezeile läuft PCIE_G5 auf Silizium mit 16 GT/s
+auf vier Lanes und bewegt 2782,6 MB/s Daten, die geschrieben, zurückgelesen und
+Wort für Wort geprüft werden, ohne ein falsches Wort.** Es gibt ihn jetzt in
+**zwei Varianten aus derselben Quelle**, gewählt durch ein Wort im Build, beide
+auf Silizium. Ausgelegt für PCI Express Gen4 und Gen5; Konformitätstests sind
+geplant.
 
-- **Ein im Testdesign eingebauter Profiler** zeigt Takt für Takt, welche Stufe
-  der Transaktions-Pipeline arbeitet, wartet oder leer läuft.
-- **Er fand den echten Engpass, und ein Umbau der Empfangsseite beseitigte
-  ihn:** 656,6 → 918,9 MB/s geprüfte Daten, jeder Schritt auf Silizium
-  gemessen.
-- **Jeden Puffer zu verdoppeln wurde auf Silizium probiert, gemessen, als
-  nutzlos befunden und zurückgenommen.** Siliziumfläche wird aus Daten
-  entschieden.
-- **Ein neuer Zehn-Minuten-Lauf prüfte 137,9 Milliarden Wörter ohne einen
-  einzigen Fehler.**
+{{< fig "pcie-variants.de.svg" "Ein Core, zwei Varianten: COTS und strahlungstolerant, beide auf Silizium gemessen. Patentprüfung läuft." >}}
 
-> Jeder Schritt auf Silizium gemessen: **3,5× Durchsatz in zwei Tagen, mit
-> 137,9 Milliarden geprüften Wörtern und null Fehlern.**
+| | Strahlungstolerant | COTS |
+|---|---|---|
+| Lanes mit Daten | 3 von 4 | **4 von 4** |
+| Vierte Lane | Parität: baut eine schlechte Lane sofort neu auf, nichts wird wiederholt | Daten |
+| Durchsatz, 512-Byte-Verkehr | **2037,5 MB/s** | **2782,6 MB/s** |
+| Durchsatz, Mix kleiner Pakete | 1057,5 MB/s | 1147,6 MB/s |
+
+- **Strahlungstolerant:** Fällt eine Lane aus (eine Störung im Weltraum, ein
+  grenzwertiger Steckverbinder), werden ihre Daten sofort aus den anderen Lanes
+  neu aufgebaut. **Der Link hält nicht an, und nichts wird erneut gesendet.**
+- **COTS:** Alle vier Lanes tragen Daten, **ein Drittel mehr Platz für
+  Nutzdaten.** Eine schlechte Lane wird wie bei PCI Express üblich über
+  Prüfsumme und Wiederholung behandelt.
+- **Warum es zählt:** Ein Design bedient einen kommerziellen und einen
+  Raumfahrtmarkt. **Verifikation, Software und Testergebnisse werden geteilt.**
+  Die Board-Software meldet, welche Variante geladen ist.
+
+## 2,78 GB/s auf Silizium, jeder Schritt gemessen
+
+{{< fig "pcie-stair.de.svg" "Durchsatz auf Silizium, 4. bis 8. Dezember 2026: über den Link geschriebene, zurückgelesene und Wort für Wort geprüfte Daten; jedes Byte einmal gezählt." >}}
+
+| Datum | Was sich änderte | MB/s |
+|---|---|---|
+| 4. Dez. | Erste vollständige PCIe-Funktion | 656,6 |
+| 6. Dez. | Empfangsseite nach dem Profiling neu gebaut | 918,9 |
+| 6. Dez. | Schnellerer Schreibpfad im Completer | 969,8 |
+| 7. Dez. | Nutzlasten von 512 Byte | 2037,5 |
+| 7. Dez. | COTS-Variante, vier Daten-Lanes | 2295,4 |
+| 8. Dez. | **Puffer in ihrer gemessenen Größe** | **2782,6** |
+
+- **Von 918,9 auf 2782,6 MB/s: Faktor 3,0 in zwei Tagen.** Seit der ersten
+  vollständigen Funktion: **Faktor 4,2 in vier Tagen.**
+- Der Verkehr besteht aus **512-Byte-Schreibzugriffen, jeder zurückgelesen,**
+  so wie eine DMA-Einheit Daten bewegt, und der Wert zählt jedes Byte einmal.
+  Mit einem Stress-Mix kleiner Pakete (4 bis 128 Byte) bewegt die COTS-Variante
+  1147,6 MB/s und die strahlungstolerante 1057,5 MB/s; die nächste Version
+  nimmt sich kleiner Pakete an.
+- In der COTS-Variante **ist der Link in 82,6 % seiner Takte belegt, und kein
+  Paket wartet auf Flusskontroll-Credits.**
+
+## Gebaut wie ein Serien-Core
+
+Jede Funktion unten wird erst nach demselben Tor ausgeliefert: **volle
+Regression, Timing bei 250 MHz, Build, Selbsttest und Messung auf dem Board.**
+Jede trägt den Hinweis *Patentprüfung läuft*.
+
+- **Puffer auf Silizium bemessen, nicht auf dem Papier.** Ein Sweep auf dem
+  Board maß den Durchsatz für jede Empfangspuffergröße und fand den Knick.
+  **Das Produkt trägt genau so viel Speicher und nicht mehr,** und liegt
+  trotzdem innerhalb von 1,5 % eines Builds mit allen Puffern am Maximum
+  (2782,6 gegenüber 2824,9 MB/s). Speicher ist Siliziumfläche und
+  Leckleistung.
+- **Große Nutzlasten durchgehend.** Max_Payload_Size von **512 Byte** (vorher
+  128) und Lese-Antworten bis 512 Byte (vorher 64). Ein 512-Byte-Paket füllt
+  **84 bis 93 % seiner Takte mit Nutzdaten**, gegenüber etwa 45 % vorher.
+  Diese eine Änderung **verdoppelte den Durchsatz** (969,8 → 2037,5 MB/s).
+- **Unsere Testbenches suchen Regelverstöße, nicht nur falsche Daten.** Ein
+  neuer Monitor prüft die Reihenfolgeregeln von PCI Express. Er fand, dass der
+  Core eine davon unter Credit-Druck verletzen konnte (76 und 28 Fälle in zwei
+  Testläufen), **bevor das je einen Kunden erreichte.** Nach der Korrektur:
+  null.
+- **Geringer Verbrauch als Designregel.** Breite Datenpfade halten still, wenn
+  sie nichts tragen, bereit für Clock-Gating im Chip-Flow; der geschützte
+  Konfigurationsspeicher wird nur neu geschrieben, wenn sich etwas geändert hat.
+  **Jeder Build zeichnet einen Leistungsbericht auf,** und ein schlanker Build
+  entfernt die Messlogik aus dem Produkt. Werkzeugschätzung: **etwa ein
+  Viertelwatt auf einem FPGA** für den Core mit seiner Testlogik; eine
+  Chipzahl gibt es noch nicht.
+- **233 Simulationsläufe in der Regression, alle bestanden,** darunter das
+  vollständige Board-Design in beiden Varianten. **Mutationsprüfungen:** Ein
+  absichtlicher Fehler wird ins Design eingebaut, und die Testbenches müssen
+  ihn finden, für jede neue Funktion.
 
 ## Warum wir unseren eigenen bauen
 
@@ -59,7 +121,7 @@ Richtung.**
 
 - **Keine Lizenzgebühr pro Chip.** Jeder Exxo A1 trägt drei dieser Ports, ohne
   sie erneut zu bezahlen.
-- **Volle Kontrolle über die strahlungsgehärtete Version.** Ein zugekaufter
+- **Volle Kontrolle über die strahlungstolerante Variante.** Ein zugekaufter
   Controller ist eine Blackbox; unseren können wir dort härten, wo die
   Raumfahrt es verlangt.
 - **Eine europäische Quelle** für einen Block, der normalerweise bei einer
@@ -74,7 +136,7 @@ Richtung.**
 [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/), von Grund auf in VHDL-2008
 geschrieben. Ein Core deckt **alle fünf Raten ab, von 2,5 GT/s (Gen1) bis
 32 GT/s (Gen5), auf 1 bis 16 Lanes**, und er entsteht in zwei Versionen aus
-derselben Quelle: einer kommerziellen (COTS) und einer strahlungsgehärteten für
+derselben Quelle: einer kommerziellen (COTS) und einer strahlungstoleranten für
 die Raumfahrt. Der Plan des Exxo A1 sieht **drei PCIe-Gen5-x16-Ports** vor.
 
 Die Entwicklung begann am 27. November 2026. **Am ersten Tag lief der Physical
@@ -87,7 +149,7 @@ Simulation bewiesen.
 
 {{< fig "pcie-a1.de.svg" "Wo PCIE_G5 im HERCOSS Exxo A1 sitzt: drei Gen5-x16-Ports zwischen dem 512-Bit-Netz des Chips und der Außenwelt. Plan." >}}
 
-## Von der ersten Zeile zum funktionierenden Gerät in acht Tagen, +40 % am zehnten Tag
+## Von der leeren Datei zu 2,78 GB/s in zwölf Tagen
 
 {{< fig "pcie-timeline.de.svg" "Jeder Schritt auf dem Board gemessen, vom Physical Layer am 27. November zur funktionierenden PCI-Express-Funktion am 4. Dezember, profiliert und umgebaut am 6. Dezember." >}}
 
@@ -95,7 +157,7 @@ Jeder Schritt auf dieser Zeitachse wurde **auf echtem Silizium gemessen,** auf
 demselben Board, bevor der nächste begann: **27. Nov.** Physical Layer →
 **1. Dez.** Data Link Layer → **2. Dez.** Flusskontrolle → **3. Dez.**
 Transaction Layer → **4. Dez.** vollständige PCIe-Funktion → **6. Dez.**
-profiliert und umgebaut, **918,9 MB/s.**
+profiliert und umgebaut, 918,9 MB/s → **7.–8. Dez.** 512-Byte-Nutzlasten, zwei Varianten, Puffer auf Silizium bemessen, **2782,6 MB/s.**
 
 ## Ein Chip, der sich selbst vermisst
 
@@ -192,7 +254,7 @@ Jede Zuverlässigkeitsfunktion wurde auch umgekehrt geprüft: **Die Tests liefen
 gegen eine absichtlich kaputte Kopie der Funktion und mussten fehlschlagen.**
 Und **ein in der Simulation gefundener Deadlock hat das Silizium nie erreicht.**
 
-## Zehn Minuten, 137,9 Milliarden Wörter, null falsch
+## Zehn Minuten, 158,7 Milliarden Wörter, null falsch
 
 {{< fig "pcie-enum.de.svg" "Auf Silizium: Ein Test-Host im FPGA findet, konfiguriert und nutzt die PCIE_G5-Funktion über den echten x4-Link, wie es der Treiber eines Computers täte." >}}
 
@@ -204,55 +266,25 @@ die Capability-Liste, vergleicht gemeldete Geschwindigkeit und Breite (x4,
 16 GT/s) mit dem echten Link, programmiert den MSI-Interrupt und schreibt und
 liest dann den Speicher des Geräts ohne Ende, wobei er jedes Wort prüft.**
 
-{{< fig "pcie-endure.de.svg" "Der Zehn-Minuten-Lauf der vollständigen PCIe-Funktion auf Silizium, neueste Version, 6. Dezember 2026." >}}
+{{< fig "pcie-soak9.de.svg" "Der Zehn-Minuten-Lauf der strahlungstoleranten Variante auf Silizium, 8. Dezember 2026." >}}
 
-**Zehn-Minuten-Lauf, 6. Dezember 2026, neueste Version. Alle Werte auf
-Silizium:**
+**Zehn-Minuten-Lauf, strahlungstolerante Variante, 8. Dezember 2026. Alle
+Werte auf Silizium:**
 
-- **137.857.622.131 Wörter zu 32 Bit geschrieben, zurückgelesen und geprüft:
-  0 falsch.**
-- 8.376.159.019 Schreib- und 2.106.709.136 Lesezugriffe, **jeder Lesezugriff
-  richtig beantwortet.**
-- **2.111.789 MSI-Interrupts gesendet und geprüft, 0 falsch.**
-- Keine Fehlerantwort, kein Timeout, keine verlorene Antwort.
-- 214.575 Prüfungen der Flusskontroll-Zähler bestanden.
-- **Bitfehlerrate unter 7,81 × 10⁻¹⁴** (95 % Konfidenz).
+- **158.717.181.066 Wörter geschrieben, zurückgelesen und geprüft: 0 falsch.**
+- **606.049 Interrupt-Umläufe, 0 falsch.**
+- **0 Wiederholungen:** nichts musste neu gesendet werden.
+- **Bitfehlerrate unter 7,8 × 10⁻¹⁴** (95 % Konfidenz).
 
-Derselbe Lauf am 4. Dezember, vor dem Umbau, prüfte 98,5 Milliarden Wörter,
-ebenfalls mit 0 falschen.
+Frühere Versionen desselben Laufs: 98,5 Milliarden Wörter am 4. Dezember und
+137,9 Milliarden am 6. Dezember, ebenfalls mit 0 falschen. Der Dauerlauf der
+COTS-Variante lief beim Schreiben noch; sein Ergebnis wird veröffentlicht,
+sobald es vorliegt.
 
-**Selbsttest mit injizierten Fehlern, jeder genau einmal gesehen:** 1 fehlerhaftes
-Speicherbyte → 1 vergiftete Antwort; 1 hängender Lesezugriff → 1 saubere
-Fehlerantwort vom Watchdog; 2 einfache Konfigurationsstörungen → 2 geheilt;
-1 doppelte Konfigurationsstörung → sicherer Zustand → der Host richtete das
-Gerät neu ein → Verkehr weiter mit 0 falschen Wörtern.
-
-## Durchsatz, mit seinem Kontext
-
-{{< fig "pcie-thru.de.svg" "Vom Test-Host auf Silizium geschriebene, zurückgelesene und geprüfte Daten, 4. bis 6. Dezember 2026. Ein Testdesign-Wert, nicht die Link-Rate: siehe Text." >}}
-
-| Wann | MB/s | Was sich änderte |
-|---|---|---|
-| 4. Dez. | 262 | Erster vollständiger Stack |
-| 4. Dez. | 624 | Am selben Tag |
-| 4. Dez. | 656,6 | Antworten warten nie auf Credits |
-| 6. Dez. | **918,9** | **Empfangsseite aus dem Silizium-Profil neu gebaut** |
-
-**Das ist 3,5× in zwei Tagen, jeder Schritt auf dem Board gemessen.**
-
-Das ist **nicht die Link-Rate des Cores.** Der Wert zählt jedes Wort einmal,
-obwohl es den Link zweimal überquert (geschrieben, dann zurückgelesen); jedes
-Wort wird geprüft; und das Testdesign läuft mit Gen4-Geschwindigkeit auf vier
-Lanes mit einem absichtlich einfachen Test-Host. **Auf demselben Board trug der
-Link selbst 55,4 Gbit/s geprüfte Nutzdaten.**
-
-**Wie die 40 % gefunden wurden:** Der Profiler zeigte eine Stufe der
-Empfangsseite zu etwa 92 % der Zeit belegt, während alles um sie herum wartete.
-Eine lange Lesezeit (8 µs in einer Messung) war das sichtbare Symptom. **Nach
-dem Umbau dauert ein Lesezugriff unter Volllast im Mittel 2,7 µs.**
-
-**Auch die nächsten Grenzen sind gemessen:** ein Puffer, der größer noch einen
-Test wert ist, die Anfrageannahme der Geräteseite und der Test-Host selbst.
+**Board-Selbsttest, 35 Schritte mit injizierten Fehlern:** Störungen im
+Konfigurationsraum werden geheilt, vergiftete und abgelehnte Anfragen werden
+so beantwortet, wie der Standard es verlangt, und eine doppelte Störung wird
+durch erneutes Enumerieren der Funktion behoben.
 
 ## Früheres Silizium und die Neuerungen im Physical Layer
 
@@ -292,7 +324,7 @@ All das gilt weiterhin für den aktuellen Code.
 14. **Ein Takt von 2,5 bis 32 GT/s; Equalization, die zu jedem Transceiver
     passt; Lanes, die sich selbst wieder ausrichten.** *In der Simulation.*
     Patentprüfung läuft.
-15. **COTS und strahlungsgehärtet aus einer Quelle.** Die Härtungsfunktionen
+15. **COTS und strahlungstolerant aus einer Quelle.** Die Härtungsfunktionen
     sind Schalter im selben Code, kein zweites Design.
 
 *Geplant, noch nicht geschrieben:* eine beschädigte Lane ohne jede
@@ -394,35 +426,24 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-{{< fig "pcie-status.de.svg" "Jeder Teil von PCIE_G5 und sein Stand am 6. Dez. 2026, mit der Art des Belegs für jeden." >}}
+| Teil | Stand am 8. Dezember 2026 |
+|---|---|
+| Leitungsrate | **16 GT/s (Gen4) auf 4 Lanes, auf Silizium** |
+| Physical, Data Link und Transaction Layer | **Auf Silizium** |
+| Requester und Completer, Konfigurationsraum, MSI | **Auf Silizium** |
+| Max_Payload_Size | 512 Byte |
+| COTS-Variante | **Auf Silizium: 2782,6 MB/s** |
+| Strahlungstolerante Variante (Lane-Parität) | **Auf Silizium: 2037,5 MB/s** |
+| Dauerlauf, strahlungstolerante Variante | 600 s, 158,7 Milliarden Wörter, 0 falsch |
+| Dauerlauf, COTS-Variante | Läuft beim Schreiben noch |
+| Regression | 233 Simulationsläufe, alle bestanden |
+| Timing | Jeder Block schließt für sich bei 250 MHz |
+| Gen5 (32 GT/s) | Dafür ausgelegt, noch nicht auf Silizium |
+| Konformitätstests | Geplant |
 
-| Teil | Stand am 6. Dez. 2026 | Beleg |
-|---|---|---|
-| Physical Layer 8 / 16 / 32 GT/s, 1–16 Lanes | Geschrieben | **Auf Silizium** mit 4 × 16 Gbit/s; alle Raten und Breiten in der Simulation |
-| Physical Layer 2,5 / 5 GT/s; Geschwindigkeitsaushandlung; Equalization | Geschrieben | In der Simulation |
-| Link-Training (baut sich selbst auf, Breite, Recovery) | Geschrieben | **Auf Silizium** |
-| Data Link Layer: Framing, Prüfsumme, Quittung, Wiederholung, Flusskontrolle | Geschrieben | **Auf Silizium**: eine Stunde, 170 Milliarden Pakete, keines verloren oder wiederholt |
-| Reparatur einer Lane ohne Wiederholung (Hercoss-Modus) | Geschrieben | **Auf Silizium** |
-| Transaction Layer: echte Paket-Header, Empfangspuffer pro Verkehrsklasse, Reihenfolgeregeln, End-to-End-Prüfsumme (ECRC) | Geschrieben | **Auf Silizium**: 9,27 Milliarden Pakete in 600 s, alle in Reihenfolge; 9,23 Milliarden mit End-to-End-Prüfsumme, keines falsch |
-| Selbstreparierende Flusskontroll-Zähler (Hercoss) | Geschrieben | **Auf Silizium** |
-| Konfigurationsraum mit Capability-Liste (Power-Management, MSI, PCI Express) und selbstheilenden Registern | Geschrieben | **Auf Silizium** |
-| Completer (beantwortet Lese- und Schreibzugriffe für die Anwendung, Watchdog, Poison) | Geschrieben | **Auf Silizium** |
-| Requester (sendet Lese- und Schreibzugriffe, prüft jede Antwort, wartet nie auf Completion-Credits) | Geschrieben | **Auf Silizium** |
-| MSI-Interrupts | Geschrieben | **Auf Silizium**: 2.111.789 Umläufe in 600 s, keiner falsch |
-| Pipeline-Profiler und Puffer-Sweep (Testdesign) | Geschrieben | **Auf Silizium** |
-| Empfangsseite bedient Anfragen und Antworten nebeneinander | Geschrieben | **Auf Silizium**: +40 % Durchsatz |
-| Verifikation | 214 automatisierte Simulationsläufe | Alle bestanden |
-| Weitere Funktionen, 64-Bit-Adressraum, erweiterte Fehlermeldung, MSI-X | Nicht begonnen | |
-| Test gegen ein kommerzielles PCIe-Gerät | Späterer Meilenstein | Braucht ein anderes Board |
-
-**Umfang und Tempo:** Begonnen am 27. November 2026. Am 6. Dezember: etwa
-11.400 Zeilen VHDL-2008 in 47 Designdateien, etwa 9.300 Zeilen Testbenches,
-etwa 3.300 Zeilen On-Board-Testdesign und ein Testprogramm mit 1.700 Zeilen
-für den Prozessor des Boards. **214 automatisierte Simulationsläufe, alle
-bestanden.** Sie decken 1 bis 16 Lanes und alle fünf Raten ab und injizieren
-Fehler in jede Schicht: Bitfehler und verlorene Wörter auf der Leitung;
-Störungen in Zählern, Buchführung und Konfigurationsregistern; eine hängende
-Anwendung; fehlerhaften Speicher.
+**Ingenieurstempo:** zwölf Tage von der leeren Datei zu 2,78 GB/s auf
+Silizium. Jede Version der Durchsatztabelle durchlief dieselben Schritte: volle
+Regression, Timing bei 250 MHz, Build, Selbsttest und Messung auf dem Board.
 
 ## Timing
 
@@ -441,26 +462,20 @@ Auf dem AMD Versal xcve2302-1LP; **Gen5 braucht in dieser Architektur etwa
 
 ## Ehrliche Grenzen
 
-- **Auf Silizium bisher: 4 Lanes mit 16 Gbit/s, der Core gegen sich selbst**
-  über den internen Loopback der Transceiver. Kein Steckverbinder, kein Kabel,
-  kein Gerät eines anderen Herstellers. Beide Enden jedes Tests sind PCIE_G5.
-- **Ausgelegt für PCI Express Gen1 bis Gen5; Kompatibilitätstests mit
-  kommerziellen Geräten sind ein späterer Meilenstein.** Zwischen zwei
-  PCIE_G5-Ports ist es bewiesen.
-- **Eine Funktion, ein Speicherfenster mit 32-Bit-Adressen, ein MSI-Vektor,**
-  noch kein MSI-X und keine erweiterte Fehlermeldung.
-- **Der Durchsatz auf dem Board ist der eines Testdesigns,** nicht die Rate des
-  Produkts. **Gen5 und 16 Lanes sind nur in der Simulation und im Timing
-  bewiesen.** Das heute verfügbare Board ist auf vier Lanes mit
-  Gen4-Geschwindigkeit begrenzt.
-- **Auf Silizium wurden alle Fehler vom Testdesign injiziert;** ein
-  Strahlungstest wurde nicht gemacht.
-- **Start mit 2,5 GT/s, Geschwindigkeitswechsel und Equalization: nur in der
-  Simulation.**
-- **Die reinen Hercoss-Funktionen** (Reparatur einer Lane, die Zählerprüfung)
-  arbeiten zwischen Hercoss-Ports und sind gegenüber anderen Geräten
-  abgeschaltet.
-- **Retimer** im Pfad werden noch nicht unterstützt.
+- **Die Messungen erfolgen auf einem FPGA-Board, mit dem Core im Loopback mit
+  sich selbst.** Der Core war noch nicht mit einem Gerät eines anderen
+  Herstellers verbunden.
+- **PCI-Express-Konformität wird nicht behauptet;** ausgelegt für PCI Express
+  Gen4 und Gen5, Konformitätstests sind geplant.
+- **Gen5-Geschwindigkeit (32 GT/s) ist ausgelegt, aber noch nicht auf Silizium
+  gezeigt.**
+- **Die strahlungstolerante Variante ist es durch ihr Design** (Lane-Parität,
+  Fehlerkorrektur, selbstheilende Konfiguration); **sie wurde nicht unter
+  Strahlung getestet.**
+- **Die Leistungswerte sind Werkzeugschätzungen auf einem FPGA.**
+- **Mit kleinen Paketen ist der Durchsatz geringer** (etwa 1,1 GB/s); die
+  nächste Version nimmt sich dessen an.
+- Der Dauerlauf der COTS-Variante lief beim Schreiben dieser Seite noch.
 
 ## Roadmap
 
@@ -468,27 +483,21 @@ Auf dem AMD Versal xcve2302-1LP; **Gen5 braucht in dieser Architektur etwa
    der Simulation (alle fünf Raten), Timing bei 16 Lanes geschlossen.
 2. **Erledigt, 30. Nov. – 2. Dez. 2026:** Data Link Layer auf Silizium:
    Reparatur einer Lane, Wiederholung, Flusskontrolle, Zählerprüfung.
-3. **Erledigt, 2.–4. Dez. 2026:** Transaction Layer auf Silizium: echte Pakete,
-   Reihenfolge, End-to-End-Prüfsumme, selbstreparierende Zähler,
-   Konfigurationsraum mit Capability-Liste und selbstheilenden Registern,
-   Requester, Completer, MSI. **Eine funktionierende PCIe-Funktion,
-   98,5 Milliarden Wörter fehlerfrei geprüft.**
-4. **Erledigt, 5.–6. Dez. 2026:** die Pipeline auf Silizium profiliert, Fläche
-   durch Messung festgelegt, die Empfangsseite neu gebaut: **+40 %.**
-5. **Als Nächstes:** Serienhärtung des Sendepfads, die Anfrageannahme der
-   Geräteseite, Leistung (ungenutzte Logik abschalten und Energie pro Byte auf
-   dem Board messen) und Lesezugriffe, die der Core selbst wiederholt, wenn eine
-   Antwort verloren geht.
-6. **Transaction Layer auf dem 512-Bit-Netz des Chips
-   ([NOC_512](/de/projects/noc-512/));** Root Complex und Endpoint in einem
-   Core; 64-Bit-Adressierung, MSI-X, erweiterte Fehlermeldung.
-7. **Weitere Strahlungsfunktionen:** eine beschädigte Lane stilllegen, ohne den
-   Link zu verlieren, Zustandsüberwachung pro Lane, schnelles Neuverbinden nach
-   einer Störung.
-8. **PCI-SIG-Mitgliedschaft und Spezifikation;** Tests gegen kommerzielle Geräte
-   auf einem Board mit PCIe-Steckverbinder.
-9. **Gen5 und 16 Lanes auf einem größeren FPGA-Board,** dann Silizium des
-   [Exxo A1](/de/projects/hercoss-exxo-a1/).
+3. **Erledigt, 2.–4. Dez. 2026:** Transaction Layer auf Silizium, eine
+   funktionierende PCIe-Funktion.
+4. **Erledigt, 5.–6. Dez. 2026:** die Pipeline auf Silizium profiliert, die
+   Empfangsseite neu gebaut: +40 %.
+5. **Erledigt, 6.–8. Dez. 2026:** 512-Byte-Nutzlasten, zwei Varianten aus einer
+   Quelle, Puffer auf Silizium bemessen: **2782,6 MB/s.**
+6. **Als Nächstes:** mehrere Pakete pro Takt, damit kleine Pakete den Link so
+   gut nutzen wie große.
+7. **Ein gemessener Leistungsvergleich:** Produkt-Build, Build ohne Profiler,
+   Build mit Clock-Gating durch das Werkzeug.
+8. **Zusammenspiel mit einem kommerziellen PCI-Express-Gerät.**
+9. **Gen5 (32 GT/s) auf Silizium.**
+10. **AXI4-Schnittstelle zum Rest des
+    [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/).**
+11. **Konformitätstests.**
 
 ## Teil der Hercoss-IP-Familie
 

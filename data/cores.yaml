@@ -109,7 +109,7 @@
 - nombre: "PCIE_G5"
   cat: "Links"
   estado: validado
-  que: "Own PCI Express controller designed for Gen1 to Gen5 (2.5 to 32 GT/s), 1 to 16 lanes, COTS and rad-hard from one source, written from scratch. Eight days after the first line, a working PCIe function on silicon at 4 × 16 Gb/s: found, configured and used by a host over the real link; ten minutes, 137.9 billion words checked, 0 wrong; +40 % throughput after profiling its own pipeline on silicon; 2,111,789 MSI interrupts, 0 wrong. Six reliability functions measured on silicon, among them configuration registers that heal their own bit flips and flow-control counters that repair themselves (patent analysis in progress)."
+  que: "Own PCI Express Gen4/Gen5 core, written from an empty file, in a COTS and a radiation-tolerant variant from one source. Twelve days after the first line: 2782.6 MB/s on silicon at 16 GT/s on four lanes, every word written, read back and checked, none wrong; ×3.0 in two days; 158.7 billion words in ten minutes, 0 wrong."
   a1: "3 × Gen5 x16"
 - nombre: "MIPI CSI-2"
   cat: "Links"
