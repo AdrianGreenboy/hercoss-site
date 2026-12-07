@@ -1,27 +1,26 @@
 ---
-title: "RV128IMAC: el núcleo del Exxo A1"
+title: "RV128IMAC — el núcleo del Exxo A1, ahora con coma flotante"
 layout: rv128
 weight: 2
-estado: "Funciona en silicio FPGA · Núcleo de procesador del HERCOSS Exxo A1"
-seotitle: "RV128IMAC: núcleo de procesador RISC-V de 128 bits para cómputo espacial — Hercoss"
-summary: "RISC-V de 128 bits, construido desde cero en Europa. Un núcleo funciona como CPU de 128 bits, como CPU de 64 bits o como dos CPUs de 64 bits; un programa de Linux llama a una función en otra CPU en 1.35 µs y calcula hashes con SHA-3 en hardware a 129 MB/s, unas 140× el software, sin driver. Desde el 27 de noviembre, una versión de 17 estaciones de su anillo de núcleos funciona en silicio, con la prioridad de servicio fijada por software en ejecución. Desde el 2 de diciembre el anillo transporta 1.9 veces el tráfico en silicio, y una cuota garantizada fijada por software sigue permitiendo que el núcleo crítico termine entre un 17 y un 20 % antes. Es el procesador en el corazón del HERCOSS Exxo A1."
+estado: "En silicio: RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas (7 dic 2026) · Núcleo procesador del HERCOSS Exxo A1"
+seotitle: "RV128IMAC — núcleo RISC-V de 128 bits con coma flotante IEEE-754, funcionando en silicio — Hercoss"
+summary: "Un núcleo RISC-V de 128 bits que corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
 datos:
-  - "RISC-V de 128 bits"
-  - "SHA-3 a 129 MB/s, sin driver"
+  - "RISC-V de 128 y 64 bits en un núcleo"
+  - "IEEE-754 F + D en silicio: 140 / 140"
+  - "66 M+ vectores IEEE bit a bit"
   - "Llamada entre CPUs en 1.35 µs"
+  - "SHA-3 hasta 129 MB/s, sin driver"
   - "Linux 6.6 SMP"
-  - "214 / 214 en silicio"
-  - "Anillo de 17 estaciones en silicio"
-  - "Prioridad fijada por software"
-  - "Capacidad adaptativa en silicio: −20 % a plena carga"
-  - "1.9× tráfico en silicio, trabajo crítico −17 a −20 %"
+  - "Anillo de 17 estaciones, 36 hilos en silicio"
+  - "1.89–1.92 CoreMark/MHz"
 ---
 
 {{< stats >}}
-{{< stat "129 MB/s" "SHA3-256 desde un proceso normal de Linux, sin driver" >}}
-{{< stat "×143" "más rápido que el mismo algoritmo en software en la misma CPU" >}}
-{{< stat "1.35 µs" "un programa de Linux llama a una función en otra CPU, ~5× más rápido que una llamada al sistema vacía" >}}
-{{< stat "214 / 214" "programas autoverificables pasan en silicio" >}}
+{{< stat "140 / 140" "programas de prueba pasan en silicio con la nueva FPU de precisión simple y doble (7 dic 2026)" >}}
+{{< stat "66 M+" "vectores de prueba IEEE-754, cada resultado y cada bandera de excepción idénticos bit a bit a la referencia" >}}
+{{< stat "1.35 µs" "un programa Linux llama a una función en otra CPU, unas 5× más rápido que una llamada al sistema vacía" >}}
+{{< stat "129 MB/s" "SHA3-256 en hardware desde un proceso Linux normal, sin driver" >}}
 {{< /stats >}}
 
 {{< aviso "En proceso de patente" >}}
@@ -30,7 +29,113 @@ patente. Esta página muestra lo que logran y por qué importan; cómo funcionan
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
 
-## Nuevo, 2 de diciembre: el doble de tráfico, y el núcleo crítico sigue llegando primero {#guaranteed}
+## Nuevo, 7 de diciembre: coma flotante bien hecha {#fpu}
+
+**RV128IMAC ahora calcula en coma flotante: un núcleo RISC-V de 128 bits con
+una unidad IEEE-754 de calidad de producción, funcionando en silicio.** El 7 de
+diciembre de 2026 la nueva unidad de precisión simple (F) y doble (D) pasó **140
+de 140 programas de prueba en el prototipo FPGA**, después de que **más de 66
+millones de vectores de prueba IEEE-754 coincidieran bit a bit con la
+referencia.** Enteros, multiplicación/división, atómicas, instrucciones
+comprimidas y ahora F y D: en modo de 64 bits es la clase RV64GC, la base que
+necesitan un sistema operativo y las aplicaciones reales.
+
+{{< fig "rv-fpu.es.svg" "La unidad de coma flotante en silicio, 7 de diciembre de 2026. Prototipo FPGA del Exxo A1 a 60 MHz; no es la velocidad del chip final." >}}
+
+| | Resultado | Qué significa |
+|---|---|---|
+| Coma flotante en silicio | **140 / 140** programas de prueba pasan | F y D funcionan en hardware real, el lado entero intacto |
+| Exactitud IEEE-754 | **Más de 66 millones** de vectores, bit a bit | Cada resultado y cada bandera de excepción coinciden con la referencia |
+| Tamaño de la FPU | **11,908 LUT, 8 DSP** | Unidad F + D completa, cerca del 8 % de la FPGA del prototipo |
+| Velocidad de la FPU sola | **113 MHz** | Lista para relojes de chip más altos que los 60 MHz del prototipo |
+| División y raíz cuadrada | **3 a 33 ciclos, 0 DSP** | Termina antes si el resultado es exacto: más rápida y con menos energía |
+| Multiplicación-suma fusionada | **7 ciclos, una por ciclo** | Rendimiento completo para flotantes de 32 y 64 bits |
+| Prototipo con FPU | **116,489 LUT (77.5 %)** | Queda espacio para más aceleradores |
+
+### Qué logra la FPU
+
+- **Coma flotante que no cuesta nada cuando no se usa.** La FPU puede apagarse
+  siempre que ningún programa la use. Despierta durante el paso normal de primer
+  uso del sistema operativo, así que el despertar se esconde dentro de un paso
+  que ocurre de todos modos, y los programas solo de enteros nunca la
+  encienden.
+- **Quieta cuando espera, rápida cuando es exacto.** Nada dentro de la FPU
+  conmuta mientras espera, y el divisor se detiene en cuanto el resultado es
+  exacto, por ejemplo al dividir por una potencia de dos: menos ciclos y menos
+  energía.
+- **Resultados etiquetados de extremo a extremo.** Cada operación de la FPU
+  lleva una etiqueta, así que una operación interrumpida nunca se confunde con
+  la siguiente. Las mismas etiquetas permitirán que una FPU sirva a dos hilos
+  de hardware o mantenga varias operaciones en curso.
+
+## Cinco semanas, cada paso probado en el prototipo
+
+{{< fig "rv-journey5.es.svg" "Del primer silicio a la coma flotante. Cada paso probado en el prototipo FPGA antes de empezar el siguiente." >}}
+
+| Fecha (2026) | Hito | Prueba |
+|---|---|---|
+| 7 dic | **Coma flotante de precisión simple y doble en silicio** | **140 / 140 programas** |
+| 6 dic | FPU completa: aritmética, división, raíz cuadrada, conversiones, comparaciones | Más de 66 millones de vectores IEEE bit a bit; 113 MHz sola |
+| 5 dic | Etapa de pipeline más profunda en silicio | Cerca de 1 ns más de margen de timing para todo el chip |
+| 3 dic | Estado de préstamo de créditos del anillo movido a memoria | 6,160 LUT ahorrados a la misma velocidad, en silicio |
+| 26 nov | Anillo de 17 estaciones con 36 hilos de hardware en una FPGA | A plena carga, cero errores |
+| 23–25 nov | Motor SHA-3 desde Linux: 97.7 MB/s, luego 129 MB/s | De 123 a 150 veces el software; prueba de estrés Linux SMP 20 / 20 |
+| 20 nov | XCALL desde un programa Linux 6.6 estándar a otra CPU | Bucle de 10,000 llamadas pasa; unos 1.35 µs por llamada |
+| Nov | Núcleo doble de 128/64 bits; primera corrida en silicio sin sistema operativo | 29 / 29 programas iguales a la referencia |
+
+## Pruebas, no promesas
+
+**Cada función se prueba de tres maneras antes de salir: contra la referencia
+oficial, contra fallos deliberados y en silicio.**
+
+{{< fig "rv-proof.es.svg" "Las tres pruebas detrás de la unidad de coma flotante." >}}
+
+| Evidencia | Resultado |
+|---|---|
+| Multiplicación-suma fusionada IEEE-754, suite de la industria (TestFloat) | **62.7 millones de vectores, bit a bit** |
+| Conversiones IEEE-754, suite de la industria | **2.7 millones de vectores, bit a bit** |
+| Comparación instrucción por instrucción con el modelo de referencia | 1 millón de vectores de instrucciones de la FPU, más programas aleatorios en paralelo |
+| Fallos de diseño inyectados a propósito y detectados por las pruebas | **38 de 38** (cuatro suites: 12/12, 8/8, 6/6, 12/12) |
+| Pruebas oficiales de arquitectura RISC-V, F y D | Todas pasan, en simulación y en silicio |
+| Regresión en silicio con FPU | **140 / 140 programas** |
+| Estrés Linux SMP con el motor SHA-3 | 20 / 20 corridas |
+| Anillo a plena carga, 36 hilos de hardware | Cero errores |
+
+La puntuación de inyección de fallos importa a los compradores: muestra que
+**las pruebas encuentran errores reales,** no solo que el diseño pasa sus
+propias pruebas.
+
+## Un núcleo, dos anchos, muchas CPUs
+
+- **RV128 para los espacios de direcciones de mañana, RV64 para el Linux de hoy,
+  en el mismo silicio.** El modo RV128 da registros enteros de 128 bits y un
+  espacio de direcciones de 128 bits; el modo RV64 corre software RISC-V
+  estándar (Linux 6.6, OpenSBI, RTOS, compiladores estándar) sin cambios. El
+  conjunto base RV128 sigue siendo un borrador en la especificación RISC-V,
+  **así que un núcleo RV128 funcionando en silicio es poco común.**
+- **El anillo HERCOSS** *(proceso de patente en curso)*: CPUs y aceleradores
+  como iguales. **17 estaciones y 36 hilos de hardware en una FPGA, cero
+  errores a plena carga.** Las estaciones se prestan capacidad sin usar, lo que
+  **ahorró 6,160 LUT a la misma velocidad** y se mantuvo justo a plena carga.
+- **XCALL** *(proceso de patente en curso)*: un programa Linux normal llama a
+  una función en otra CPU, incluso una de otro ancho con su propia memoria
+  privada, **con una sola instrucción:** sin llamada al sistema, driver,
+  memoria compartida ni buzón. Se pueden añadir funciones en la CPU remota
+  mientras Linux sigue corriendo.
+- **Aceleradores que los programas Linux usan directamente** *(proceso de
+  patente en curso)*: el motor SHA-3 / Keccak del anillo corre **de 123 a 150
+  veces más rápido que el software,** sin driver del kernel en el camino de los
+  datos. Keccak es la pieza central de los estándares poscuánticos del NIST
+  ML-KEM y ML-DSA.
+- **Eficiencia del núcleo: de 1.89 a 1.92 CoreMark/MHz**, y el trabajo en el
+  pipeline subió el límite de reloj propio de la CPU cerca de un 8 %, a
+  87–94 MHz sola.
+
+*Cada cifra de silicio de esta página viene del prototipo FPGA del Exxo A1
+(AMD Versal VE2302 en una placa TE0950) a 60 MHz. Estas frecuencias no son la
+velocidad del chip final.*
+
+## 2 de diciembre: el doble de tráfico, y el núcleo crítico sigue llegando primero {#guaranteed}
 
 **Medido en silicio: el anillo de núcleos de HERCOSS ahora transporta casi el
 doble de tráfico, y el núcleo crítico sigue terminando su trabajo entre un 17 y
@@ -116,7 +221,7 @@ Esta síntesis tiene el margen de tiempo más justo de la serie, aunque se
 cumple; el límite está en el núcleo del procesador, no en el anillo, y no se
 afirma una frecuencia de reloj mayor.
 
-## Nuevo, 30 de noviembre: predicho 19 %, medido 20 %, en silicio {#adaptive}
+## 30 de noviembre: predicho 19 %, medido 20 %, en silicio {#adaptive}
 
 **Medido en silicio: la fábrica HERCOSS da capacidad a quien está
 transmitiendo, y un procesador que alimenta a un acelerador termina su trabajo
@@ -202,7 +307,7 @@ el acelerador SHA-3 y 13 estaciones de tráfico que se revisan solas; no son 16
 núcleos reales ni un ASIC. La ganancia se mide para un núcleo que envía datos a
 un acelerador. No se afirma ningún ahorro de memoria.
 
-## Nuevo, 27 de noviembre: el software decide quién va primero {#priority}
+## 27 de noviembre: el software decide quién va primero {#priority}
 
 **El anillo de núcleos de HERCOSS ya funciona en silicio real a longitud
 completa y a plena carga, y el software decide a quién se atiende primero.**
@@ -473,14 +578,14 @@ Cada paso se validó en silicio antes de empezar el siguiente.
 
 {{< fig "sha3-journey.svg" "SHA3-256 desde un proceso de Linux en la misma placa a los mismos 60 MHz. Cada barra medida en silicio." >}}
 
-| Paso | Fecha | Qué cambió | SHA3-256 en Linux, 1 MiB | frente al software |
-|---|---|---|---|---|
-| P9 | 21 nov | Motor SHA-3 funcionando en silicio, usado desde Linux sin driver | 33 MB/s | ×54 |
-| P9b | 22 nov | Solo software | 53–60 MB/s | – |
-| P10 | 22 nov | Una instrucción nueva en el núcleo | 74.5 MB/s | ×94 |
-| P11 | 23 nov | La caché de datos aprende a traer la siguiente línea por adelantado | 97.7 MB/s | ×150 |
-| P12 | 24 nov | Rediseño de timing en la búsqueda de instrucciones: misma velocidad, mucho más margen, menos compuertas | 99.8 MB/s | ×153 |
-| P13b | 25 nov | Mejoras en el pipeline y la búsqueda de instrucciones | **129.0 MB/s** | ×143 |
+| Fecha | Qué cambió | SHA3-256 en Linux, 1 MiB | frente al software |
+|---|---|---|---|
+| 21 nov | Motor SHA-3 funcionando en silicio, usado desde Linux sin driver | 33 MB/s | ×54 |
+| 22 nov | Solo software | 53–60 MB/s | – |
+| 22 nov | Una instrucción nueva en el núcleo | 74.5 MB/s | ×94 |
+| 23 nov | La caché de datos aprende a traer la siguiente línea por adelantado | 97.7 MB/s | ×150 |
+| 24 nov | Rediseño de timing en la búsqueda de instrucciones: misma velocidad, mucho más margen, menos compuertas | 99.8 MB/s | ×153 |
+| 25 nov | Mejoras en el pipeline y la búsqueda de instrucciones | **129.0 MB/s** | ×143 |
 
 La razón bajó de ×153 a ×143 por una buena razón: la misma mejora también hizo
 1.39× más rápida la versión en *software*. Por eso medimos el avance en MB/s y en
@@ -545,8 +650,10 @@ Linux puede llamarlos de inmediato, sin recompilar ni reiniciar.
 | Dos cálculos en paralelo con llamadas asíncronas | 1.60× (ideal 1.61×) |
 | Linux 6.6 SMP en dos hilos de hardware de un núcleo | 20 / 20 arranques consecutivos, más 20 / 20 corridas de estrés SMP en el bitstream más reciente |
 | Suite de pruebas en placa | 214 / 214 programas autoverificables (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
-| CoreMark 1.0 (modo de 64 bits) | 1.85 CoreMark/MHz (aún no medido de nuevo en el bitstream más reciente) |
-| Diseño más reciente (p13b): 2 CPUs + motor SHA-3 | 128.0 mil LUT (85 % del VE2302); timing cumplido con una guarda de seguridad de 1.0 ns más +0.444 ns de holgura |
+| CoreMark 1.0 (modo de 64 bits) | De 1.89 a 1.92 CoreMark/MHz |
+| Coma flotante, precisión simple y doble (IEEE-754) | **140 / 140** programas en silicio; más de 66 millones de vectores bit a bit; 11,908 LUT + 8 DSP; 113 MHz sola |
+| Diseño más reciente con FPU | 116,489 LUT (77.5 % del VE2302) |
+| Diseño más reciente: 2 CPUs + motor SHA-3 | 128.0 mil LUT (85 % del VE2302); timing cumplido con una guarda de seguridad de 1.0 ns más +0.444 ns de holgura |
 
 {{< detalle "¿Cuáles son los límites de estos números?" >}}
 Vienen de un prototipo FPGA que corre a 60 MHz en un AMD Versal AI Edge VE2302.
@@ -604,12 +711,13 @@ detectar.
 
 | | |
 |---|---|
-| Conjunto de instrucciones | RISC-V de 128 bits (basado en el borrador RV128I) y RV64IMAC, elegidos al reiniciar; instrucciones comprimidas; extensiones de Hercoss para llamadas y aceleradores; contadores de rendimiento en hardware |
+| Conjunto de instrucciones | RISC-V de 128 bits (basado en el borrador RV128I) y RV64IMAC + F/D (precisión simple y doble IEEE-754), elegidos al reiniciar; instrucciones comprimidas; extensiones de Hercoss para llamadas y aceleradores; contadores de rendimiento en hardware |
 | Sistema | Privilegios M/S/U, memoria virtual Sv39 con recorrido de tablas de páginas en hardware; OpenSBI + Linux 6.6 SMP; FreeRTOS, Zephyr, RTEMS |
 | Pipeline | 5 etapas, en orden; predicción de saltos; multiplicador rápido; cachés de instrucciones y datos con prefetch de la siguiente línea de datos; AXI4 de 128 bits |
 | Cachés | Prototipo: 16 KiB + 16 KiB; plan del Exxo A1: 64 KiB de instrucciones, 32 KiB de datos |
 | Modo dual | Dos hilos de hardware de 64 bits en una ruta de datos de 128 bits |
 | Motor SHA-3 | Keccak-f[1600], una ronda por ciclo; todas las variantes SHA-3 y SHAKE; ~8,000 LUT |
+| Coma flotante | Precisión simple y doble, IEEE-754; multiplicación-suma fusionada en 7 ciclos, una por ciclo; división y raíz cuadrada en 3 a 33 ciclos; apagada cuando no se usa |
 
 ## Avance en noviembre y diciembre de 2026
 
@@ -631,8 +739,20 @@ detectar.
 | 27 nov | **Anillo de 17 estaciones en silicio a plena carga**: ~9 M de mensajes por corrida, 0 errores; prioridad de servicio fijada por software, trabajo crítico un 36 % antes |
 | 30 nov | Capacidad adaptativa en silicio: predicho 19 %, medido 20 % a plena carga |
 | 2 dic | **1.9× el tráfico en el mismo anillo**; una cuota garantizada fijada por software: trabajo crítico entre un 17 y un 20 % antes, 0 errores en hasta 14 M de mensajes por corrida |
+| 3 dic | Préstamo de créditos del anillo movido a memoria: 6,160 LUT ahorrados a la misma velocidad |
+| 5 dic | Etapa de pipeline más profunda en silicio: cerca de 1 ns más de margen |
+| 6 dic | FPU completa: más de 66 millones de vectores IEEE-754 bit a bit, 113 MHz sola |
+| 7 dic | **Coma flotante de precisión simple y doble en silicio: 140 / 140 programas** |
 
 ## Siguiente: de 17 estaciones al A1
+
+**Lo siguiente para la unidad de coma flotante:** una FPU que sirva a dos
+hilos de hardware y varias operaciones en curso, usando las etiquetas de
+resultado que ya lleva. Cada paso sale solo después de las mismas tres pruebas
+que la FPU: coincidencia con la referencia, inyección de fallos y silicio.
+
+**El destino: nuestra meta es el núcleo RISC-V más rápido para criptografía
+poscuántica.**
 
 El Exxo A1 coloca **dieciséis núcleos RV128IMAC** con sus aceleradores en el
 anillo de núcleos, alrededor de la red [NOC_512](/es/projects/noc-512/) que
@@ -644,11 +764,11 @@ silicio; los siguientes pasos:
 2. **Una prueba de equidad específica para la cuota garantizada**, el
    siguiente punto de verificación, y una explicación de la diferencia entre el
    23 % simulado y el 17 % medido.
-2. **Ajustes de prioridad con cargas de software reales**, no solo con el peor
+3. **Ajustes de prioridad con cargas de software reales**, no solo con el peor
    caso a propósito.
-3. **Más núcleos reales en el anillo**, en un dispositivo más grande que la
+4. **Más núcleos reales en el anillo**, en un dispositivo más grande que la
    placa actual, que la versión de 17 estaciones ya ocupa al 95 %.
-4. **Uno o dos anillos para el A1**, decidido con estas mediciones en silicio
+5. **Uno o dos anillos para el A1**, decidido con estas mediciones en silicio
    antes de congelar la arquitectura del chip.
 
 {{< fig "a1-cluster.svg" "Clúster de procesadores planeado del HERCOSS Exxo A1. Diagrama conceptual; no a escala." >}}

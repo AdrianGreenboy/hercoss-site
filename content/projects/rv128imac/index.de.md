@@ -1,27 +1,26 @@
 ---
-title: "RV128IMAC: der Kern des Exxo A1"
+title: "RV128IMAC — der Kern des Exxo A1, jetzt mit Gleitkomma"
 layout: rv128
 weight: 2
-estado: "Läuft auf FPGA-Silizium · Prozessorkern des HERCOSS Exxo A1"
-seotitle: "RV128IMAC: 128-Bit-RISC-V-Prozessorkern für Raumfahrt-Computing — Hercoss"
-summary: "128-Bit-RISC-V, von Grund auf in Europa gebaut. Ein Kern läuft als 128-Bit-CPU, als 64-Bit-CPU oder als zwei 64-Bit-CPUs; ein Linux-Programm ruft in 1,35 µs eine Funktion auf einer anderen CPU auf und hasht mit SHA-3 in Hardware mit 129 MB/s, etwa 140× Software, ohne Treiber. Seit dem 27. November läuft eine Version seines Kern-Rings mit 17 Stationen auf Silizium, mit einer Dienstpriorität, die Software zur Laufzeit festlegt. Seit dem 2. Dezember trägt der Ring auf Silizium den 1,9-fachen Verkehr, und ein per Software garantierter Anteil lässt den kritischen Kern trotzdem 17 bis 20 % früher fertig werden. Er ist der Prozessor im Herzen des HERCOSS Exxo A1."
+estado: "Auf Silizium: 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme (7. Dez. 2026) · Prozessorkern des HERCOSS Exxo A1"
+seotitle: "RV128IMAC — 128-Bit-RISC-V-Kern mit IEEE-754-Gleitkomma, auf Silizium — Hercoss"
+summary: "Ein 128-Bit-RISC-V-Kern, der Linux ausführt, mit einem Befehl über CPUs hinweg spricht und jetzt in IEEE-754-Gleitkomma rechnet, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
 datos:
-  - "128-Bit-RISC-V"
-  - "SHA-3 mit 129 MB/s, ohne Treiber"
+  - "128- und 64-Bit-RISC-V in einem Kern"
+  - "IEEE-754 F + D auf Silizium: 140 / 140"
+  - "66 Mio.+ IEEE-Vektoren bitgenau"
   - "CPU-zu-CPU-Aufruf in 1,35 µs"
+  - "SHA-3 bis 129 MB/s, ohne Treiber"
   - "Linux 6.6 SMP"
-  - "214 / 214 auf Silizium"
-  - "Ring mit 17 Stationen auf Silizium"
-  - "Priorität per Software"
-  - "Adaptive Kapazität auf Silizium: −20 % unter Volllast"
-  - "1,9× Verkehr auf Silizium, kritischer Job −17 bis −20 %"
+  - "17-Stationen-Ring, 36 Threads auf Silizium"
+  - "1,89–1,92 CoreMark/MHz"
 ---
 
 {{< stats >}}
-{{< stat "129 MB/s" "SHA3-256 aus einem gewöhnlichen Linux-Prozess, ohne Treiber" >}}
-{{< stat "×143" "schneller als derselbe Algorithmus in Software auf derselben CPU" >}}
-{{< stat "1,35 µs" "ein Linux-Programm ruft eine Funktion auf einer anderen CPU auf, ~5× schneller als ein leerer Systemaufruf" >}}
-{{< stat "214 / 214" "selbstprüfende Programme bestehen auf Silizium" >}}
+{{< stat "140 / 140" "Testprogramme auf Silizium bestanden, mit der neuen FPU für einfache und doppelte Genauigkeit (7. Dez. 2026)" >}}
+{{< stat "66 Mio.+" "IEEE-754-Testvektoren, jedes Ergebnis und jedes Ausnahme-Flag bitgenau wie die Referenz" >}}
+{{< stat "1,35 µs" "ein Linux-Programm ruft eine Funktion auf einer anderen CPU auf, etwa 5× schneller als ein leerer Systemaufruf" >}}
+{{< stat "129 MB/s" "Hardware-SHA3-256 aus einem normalen Linux-Prozess, ohne Treiber" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
@@ -30,7 +29,109 @@ Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
 
-## Neu am 2. Dezember: doppelter Verkehr, und der kritische Kern ist trotzdem zuerst fertig {#guaranteed}
+## Neu am 7. Dezember: Gleitkomma, richtig gemacht {#fpu}
+
+**RV128IMAC rechnet jetzt in Gleitkomma: ein 128-Bit-RISC-V-Kern mit einer
+IEEE-754-Einheit in Serienqualität, auf Silizium.** Am 7. Dezember 2026
+bestand die neue Einheit für einfache (F) und doppelte (D) Genauigkeit **140
+von 140 Testprogrammen auf dem FPGA-Prototyp**, nachdem **mehr als 66
+Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz
+übereinstimmten.** Integer, Multiplikation/Division, Atomics, komprimierte
+Befehle und jetzt F und D: Im 64-Bit-Modus ist das die RV64GC-Klasse, die Basis,
+die ein Betriebssystem und echte Anwendungen brauchen.
+
+{{< fig "rv-fpu.de.svg" "Die Gleitkomma-Einheit auf Silizium, 7. Dezember 2026. FPGA-Prototyp des Exxo A1 mit 60 MHz; nicht die Geschwindigkeit des fertigen Chips." >}}
+
+| | Ergebnis | Was es bedeutet |
+|---|---|---|
+| Gleitkomma auf Silizium | **140 / 140** Testprogramme bestanden | F und D laufen auf echter Hardware, Integer-Seite unberührt |
+| IEEE-754-Genauigkeit | **Über 66 Millionen** Testvektoren, bitgenau | Jedes Ergebnis und jedes Ausnahme-Flag stimmt mit der Referenz überein |
+| FPU-Größe | **11.908 LUT, 8 DSP** | Volle F + D-Einheit, etwa 8 % des Prototyp-FPGA |
+| FPU-Takt allein | **113 MHz** | Bereit für höhere Chip-Takte als die 60 MHz des Prototyps |
+| Division und Quadratwurzel | **3 bis 33 Takte, 0 DSP** | Früher fertig bei exakten Ergebnissen: schneller und sparsamer |
+| Fused Multiply-Add | **7 Takte, eine pro Takt** | Voller Durchsatz für 32- und 64-Bit-Gleitkommazahlen |
+| Prototyp mit FPU | **116.489 LUT (77,5 %)** | Platz für weitere Beschleuniger |
+
+### Was die FPU leistet
+
+- **Gleitkomma, das nichts kostet, wenn es ungenutzt ist.** Die FPU lässt sich
+  abschalten, solange kein Programm sie nutzt. Sie wacht beim normalen
+  Erstnutzungsschritt des Betriebssystems auf, das Aufwachen versteckt sich also
+  in einem Schritt, der ohnehin stattfindet, und reine Integer-Programme
+  schalten sie nie ein.
+- **Still beim Warten, schnell bei exakten Werten.** In der FPU schaltet nichts,
+  während sie wartet, und der Dividierer stoppt, sobald das Ergebnis exakt ist,
+  etwa beim Teilen durch eine Zweierpotenz: weniger Takte und weniger Energie.
+- **Ergebnisse durchgehend markiert.** Jede FPU-Operation trägt eine Markierung,
+  sodass eine unterbrochene Operation nie mit der nächsten verwechselt werden
+  kann. Dieselben Markierungen erlauben künftig, dass eine FPU zwei
+  Hardware-Threads bedient oder mehrere Operationen gleichzeitig unterwegs hat.
+
+## Fünf Wochen, jeder Schritt auf dem Prototyp bewiesen
+
+{{< fig "rv-journey5.de.svg" "Vom ersten Silizium zum Gleitkomma. Jeder Schritt auf dem FPGA-Prototyp bewiesen, bevor der nächste begann." >}}
+
+| Datum (2026) | Meilenstein | Beweis |
+|---|---|---|
+| 7. Dez. | **Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium** | **140 / 140 Programme** |
+| 6. Dez. | Vollständige FPU: Arithmetik, Division, Quadratwurzel, Umwandlungen, Vergleiche | Über 66 Millionen IEEE-Vektoren bitgenau; 113 MHz allein |
+| 5. Dez. | Tiefere Pipeline-Stufe auf Silizium | Etwa 1 ns mehr Timing-Reserve für den ganzen Chip |
+| 3. Dez. | Credit-Verleih-Zustand des Rings in den Speicher verlagert | 6.160 LUT gespart bei gleichem Tempo, auf Silizium |
+| 26. Nov. | 17-Stationen-Ring mit 36 Hardware-Threads auf einem FPGA | Voll ausgelastet, null Fehler |
+| 23.–25. Nov. | SHA-3-Einheit aus Linux: 97,7 MB/s, dann 129 MB/s | 123- bis 150-mal Software; Linux-SMP-Stresstest 20 / 20 |
+| 20. Nov. | XCALL aus einem Standard-Linux-6.6-Programm an eine andere CPU | 10.000-Aufrufe-Schleife bestanden; etwa 1,35 µs pro Aufruf |
+| Nov. | Doppelbreiter 128/64-Bit-Kern; erster Bare-Metal-Lauf auf Silizium | 29 / 29 Programme wie die Referenz |
+
+## Beweise, keine Versprechen
+
+**Jede Funktion wird auf drei Wegen bewiesen, bevor sie ausgeliefert wird:
+gegen die offizielle Referenz, gegen absichtliche Fehler und auf Silizium.**
+
+{{< fig "rv-proof.de.svg" "Die drei Beweise hinter der Gleitkomma-Einheit." >}}
+
+| Beleg | Ergebnis |
+|---|---|
+| IEEE-754 Fused Multiply-Add, Industrie-Testsuite (TestFloat) | **62,7 Millionen Vektoren, bitgenau** |
+| IEEE-754-Umwandlungen, Industrie-Testsuite | **2,7 Millionen Vektoren, bitgenau** |
+| Befehlsgenauer Vergleich mit dem Referenzmodell | 1 Million FPU-Befehlsvektoren, dazu Zufallsprogramme im Gleichschritt |
+| Absichtlich injizierte Designfehler, von den Tests gefunden | **38 von 38** (vier Suiten: 12/12, 8/8, 6/6, 12/12) |
+| Offizielle RISC-V-Architekturtests, F und D | Alle bestanden, in Simulation und auf Silizium |
+| Silizium-Regression mit FPU | **140 / 140 Programme** |
+| Linux-SMP-Stress mit der SHA-3-Einheit | 20 / 20 Läufe |
+| Ring unter Volllast, 36 Hardware-Threads | Null Fehler |
+
+Die Fehlerinjektions-Quote zählt für Käufer: Sie zeigt, dass **die Testsuite
+echte Fehler findet,** statt nur das eigene Design zu bestehen.
+
+## Ein Kern, zwei Breiten, viele CPUs
+
+- **RV128 für die Adressräume von morgen, RV64 für das Linux von heute, im
+  selben Silizium.** Der RV128-Modus bietet 128-Bit-Integer-Register und einen
+  128-Bit-Adressraum; der RV64-Modus führt Standard-RISC-V-Software (Linux 6.6,
+  OpenSBI, RTOS, Standard-Compiler) unverändert aus. Der RV128-Basisbefehlssatz
+  ist in der RISC-V-Spezifikation noch ein Entwurf, **ein funktionierender
+  RV128-Kern auf Silizium ist daher selten.**
+- **Der HERCOSS-Ring** *(Patentverfahren läuft)*: CPUs und Beschleuniger als
+  Gleichrangige. **17 Stationen und 36 Hardware-Threads auf einem FPGA, null
+  Fehler unter Volllast.** Stationen leihen einander ungenutzte Kapazität, was
+  **6.160 LUT bei gleichem Tempo sparte** und unter Volllast fair blieb.
+- **XCALL** *(Patentverfahren läuft)*: Ein normales Linux-Programm ruft eine
+  Funktion auf einer anderen CPU auf, auch auf einer anderen Breite mit eigenem
+  privatem Speicher, **mit einem Befehl:** ohne Systemaufruf, Treiber,
+  gemeinsamen Speicher oder Mailbox. Funktionen lassen sich auf der entfernten
+  CPU hinzufügen, während Linux weiterläuft.
+- **Beschleuniger, die Linux-Programme direkt nutzen** *(Patentverfahren
+  läuft)*: Die SHA-3-/Keccak-Einheit am Ring läuft **123- bis 150-mal schneller
+  als Software,** ohne Kernel-Treiber im Datenpfad. Keccak ist der zentrale
+  Baustein der NIST-Post-Quanten-Standards ML-KEM und ML-DSA.
+- **Kerneffizienz: 1,89 bis 1,92 CoreMark/MHz**, und die Pipeline-Arbeit hob die
+  eigene Taktgrenze der CPU um etwa 8 % auf 87–94 MHz allein.
+
+*Jede Siliziumzahl auf dieser Seite stammt vom FPGA-Prototyp des Exxo A1
+(AMD Versal VE2302 auf einem TE0950-Board) mit 60 MHz. Diese Taktraten sind
+nicht die Geschwindigkeit des fertigen Chips.*
+
+## 2. Dezember: doppelter Verkehr, und der kritische Kern ist trotzdem zuerst fertig {#guaranteed}
 
 **Auf Silizium gemessen: Der HERCOSS-Kern-Ring trägt jetzt fast den doppelten
 Verkehr, und der kritische Kern beendet seinen Job trotzdem 17 bis 20 %
@@ -118,7 +219,7 @@ knappste Timing-Reserve der Serie, sie wird aber eingehalten; die Grenze liegt
 im Prozessorkern, nicht im Ring, und eine höhere Taktfrequenz wird nicht
 behauptet.
 
-## Neu am 30. November: 19 % vorhergesagt, 20 % gemessen, auf Silizium {#adaptive}
+## 30. November: 19 % vorhergesagt, 20 % gemessen, auf Silizium {#adaptive}
 
 **Auf Silizium gemessen: Die HERCOSS-Fabric gibt dem Kapazität, der gerade
 streamt, und ein Prozessor, der einen Beschleuniger speist, ist auf einem
@@ -206,7 +307,7 @@ SHA-3-Beschleuniger und 13 selbstprüfenden Verkehrsstationen, keine 16 echten
 Cores und kein ASIC. Der Gewinn ist für einen Core gemessen, der an einen
 Beschleuniger streamt. Eine Speicherersparnis wird nicht behauptet.
 
-## Neu am 27. November: Software entscheidet, wer zuerst drankommt {#priority}
+## 27. November: Software entscheidet, wer zuerst drankommt {#priority}
 
 **Der HERCOSS-Kern-Ring läuft jetzt in voller Länge und unter Volllast auf
 echtem Silizium, und Software entscheidet, wer zuerst bedient wird.**
@@ -478,14 +579,14 @@ Jeder Schritt wurde auf Silizium validiert, bevor der nächste begann.
 
 {{< fig "sha3-journey.svg" "SHA3-256 aus einem Linux-Prozess auf demselben Board bei denselben 60 MHz. Jeder Balken auf Silizium gemessen." >}}
 
-| Schritt | Datum | Was sich geändert hat | Linux SHA3-256, 1 MiB | gegenüber Software |
-|---|---|---|---|---|
-| P9 | 21. Nov. | SHA-3-Engine läuft auf Silizium, aus Linux ohne Treiber genutzt | 33 MB/s | ×54 |
-| P9b | 22. Nov. | Nur Software | 53–60 MB/s | – |
-| P10 | 22. Nov. | Ein neuer Befehl im Kern | 74,5 MB/s | ×94 |
-| P11 | 23. Nov. | Der Daten-Cache lernt, die nächste Zeile vorab zu holen | 97,7 MB/s | ×150 |
-| P12 | 24. Nov. | Timing-Neuentwurf im Befehlsabruf: gleiche Geschwindigkeit, weit mehr Reserve, weniger Gatter | 99,8 MB/s | ×153 |
-| P13b | 25. Nov. | Verbesserungen an Pipeline und Befehlsabruf | **129,0 MB/s** | ×143 |
+| Datum | Was sich geändert hat | Linux SHA3-256, 1 MiB | gegenüber Software |
+|---|---|---|---|
+| 21. Nov. | SHA-3-Engine läuft auf Silizium, aus Linux ohne Treiber genutzt | 33 MB/s | ×54 |
+| 22. Nov. | Nur Software | 53–60 MB/s | – |
+| 22. Nov. | Ein neuer Befehl im Kern | 74,5 MB/s | ×94 |
+| 23. Nov. | Der Daten-Cache lernt, die nächste Zeile vorab zu holen | 97,7 MB/s | ×150 |
+| 24. Nov. | Timing-Neuentwurf im Befehlsabruf: gleiche Geschwindigkeit, weit mehr Reserve, weniger Gatter | 99,8 MB/s | ×153 |
+| 25. Nov. | Verbesserungen an Pipeline und Befehlsabruf | **129,0 MB/s** | ×143 |
 
 Das Verhältnis sank aus gutem Grund von ×153 auf ×143: Dieselbe Verbesserung
 machte auch die *Software*-Version 1,39× schneller. Deshalb messen wir den
@@ -550,8 +651,10 @@ kann sie sofort aufrufen, ohne Neubau und ohne Neustart.
 | Zwei Berechnungen parallel über asynchrone Aufrufe | 1,60× (ideal 1,61×) |
 | Linux 6.6 SMP auf zwei Hardware-Threads eines Kerns | 20 / 20 aufeinanderfolgende Boots, plus 20 / 20 SMP-Stressläufe auf dem neuesten Bitstream |
 | Board-Testsuite | 214 / 214 selbstprüfende Programme (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
-| CoreMark 1.0 (64-Bit-Modus) | 1,85 CoreMark/MHz (auf dem neuesten Bitstream noch nicht erneut gemessen) |
-| Neuestes Design (p13b): 2 CPUs + SHA-3-Engine | 128,0 Tsd. LUTs (85 % des VE2302); Timing erfüllt mit 1,0 ns Sicherheitsmarge plus +0,444 ns Reserve |
+| CoreMark 1.0 (64-Bit-Modus) | 1,89 bis 1,92 CoreMark/MHz |
+| Gleitkomma, einfache und doppelte Genauigkeit (IEEE-754) | **140 / 140** Programme auf Silizium; über 66 Millionen Vektoren bitgenau; 11.908 LUT + 8 DSP; 113 MHz allein |
+| Neuestes Design mit FPU | 116.489 LUT (77,5 % des VE2302) |
+| Neuestes Design: 2 CPUs + SHA-3-Engine | 128,0 Tsd. LUTs (85 % des VE2302); Timing erfüllt mit 1,0 ns Sicherheitsmarge plus +0,444 ns Reserve |
 
 {{< detalle "Wo liegen die Grenzen dieser Zahlen?" >}}
 Sie stammen von einem FPGA-Prototyp mit 60 MHz auf einem AMD Versal AI Edge
@@ -610,12 +713,13 @@ gibt es jetzt einen Test, der ihn wieder erkennen würde.
 
 | | |
 |---|---|
-| Befehlssatz | 128-Bit-RISC-V (auf Basis des RV128I-Entwurfs) und RV64IMAC, beim Reset gewählt; komprimierte Befehle; Hercoss-Erweiterungen für Aufrufe und Beschleuniger; Hardware-Leistungszähler |
+| Befehlssatz | 128-Bit-RISC-V (auf Basis des RV128I-Entwurfs) und RV64IMAC + F/D (IEEE-754 einfache und doppelte Genauigkeit), beim Reset gewählt; komprimierte Befehle; Hercoss-Erweiterungen für Aufrufe und Beschleuniger; Hardware-Leistungszähler |
 | System | M/S/U-Privilegien, virtueller Speicher Sv39 mit Page-Table-Walker in Hardware; OpenSBI + Linux 6.6 SMP; FreeRTOS, Zephyr, RTEMS |
 | Pipeline | 5 Stufen, In-Order; Sprungvorhersage; schneller Multiplizierer; Befehls- und Daten-Cache mit Prefetch der nächsten Datenzeile; 128-Bit-AXI4 |
 | Caches | Prototyp: 16 KiB + 16 KiB; Plan des Exxo A1: 64 KiB Befehle, 32 KiB Daten |
 | Dual-Modus | Zwei 64-Bit-Hardware-Threads auf einem 128-Bit-Datenpfad |
 | SHA-3-Engine | Keccak-f[1600], eine Runde pro Takt; alle SHA-3- und SHAKE-Varianten; ~8.000 LUTs |
+| Gleitkomma | Einfache und doppelte Genauigkeit, IEEE-754; Fused Multiply-Add in 7 Takten, eine pro Takt; Division und Quadratwurzel in 3 bis 33 Takten; abgeschaltet, wenn ungenutzt |
 
 ## Fortschritt im November und Dezember 2026
 
@@ -637,8 +741,20 @@ gibt es jetzt einen Test, der ihn wieder erkennen würde.
 | 27. Nov. | **Ring mit 17 Stationen auf Silizium unter Volllast**: ~9 Mio. Nachrichten pro Lauf, 0 Fehler; Dienstpriorität per Software, kritische Aufgabe 36 % früher |
 | 30. Nov. | Adaptive Kapazität auf Silizium: 19 % vorhergesagt, 20 % unter Volllast gemessen |
 | 2. Dez. | **1,9-facher Verkehr auf demselben Ring**; ein per Software garantierter Anteil: kritischer Job 17 bis 20 % früher, 0 Fehler in bis zu 14 Mio. Nachrichten pro Lauf |
+| 3. Dez. | Credit-Verleih des Rings in den Speicher verlagert: 6.160 LUT gespart bei gleichem Tempo |
+| 5. Dez. | Tiefere Pipeline-Stufe auf Silizium: etwa 1 ns mehr Timing-Reserve |
+| 6. Dez. | Vollständige FPU: über 66 Millionen IEEE-754-Vektoren bitgenau, 113 MHz allein |
+| 7. Dez. | **Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium: 140 / 140 Programme** |
 
 ## Als Nächstes: von 17 Stationen zum A1
+
+**Als Nächstes für die Gleitkomma-Einheit:** eine FPU, die zwei
+Hardware-Threads bedient, und mehrere Operationen gleichzeitig unterwegs, mit
+den Ergebnis-Markierungen, die sie schon trägt. Jeder Schritt wird erst nach
+denselben drei Beweisen ausgeliefert wie die FPU: Referenzabgleich,
+Fehlerinjektion und Silizium.
+
+**Das Ziel: der schnellste RISC-V-Kern für Post-Quanten-Kryptografie.**
 
 Der Exxo A1 setzt **sechzehn RV128IMAC-Kerne** mit ihren Beschleunigern auf den
 Kern-Ring, rund um das Netz [NOC_512](/de/projects/noc-512/), das Speicher und
@@ -650,11 +766,11 @@ Schritte:
 2. **Ein eigener Fairness-Test für den garantierten Anteil**, der nächste
    Verifikationspunkt, und eine Erklärung für den Abstand zwischen den
    simulierten 23 % und den gemessenen 17 %.
-2. **Prioritätseinstellungen unter realen Software-Lasten**, nicht nur im
+3. **Prioritätseinstellungen unter realen Software-Lasten**, nicht nur im
    absichtlichen Worst Case.
-3. **Mehr echte Kerne auf dem Ring**, auf einem größeren Baustein als dem
+4. **Mehr echte Kerne auf dem Ring**, auf einem größeren Baustein als dem
    heutigen Board, das der Build mit 17 Stationen bereits zu 95 % füllt.
-4. **Ein Ring oder zwei für den A1**, entschieden anhand dieser
+5. **Ein Ring oder zwei für den A1**, entschieden anhand dieser
    Silizium-Messungen, bevor die Chiparchitektur eingefroren wird.
 
 {{< fig "a1-cluster.svg" "Geplanter Prozessorcluster des HERCOSS Exxo A1. Konzeptdiagramm; nicht maßstäblich." >}}

@@ -1,27 +1,26 @@
 ---
-title: "RV128IMAC — the core of the Exxo A1"
+title: "RV128IMAC — the core of the Exxo A1, now with floating point"
 layout: rv128
 weight: 2
-estado: "Running on FPGA silicon · Processor core of the HERCOSS Exxo A1"
-seotitle: "RV128IMAC — 128-bit RISC-V processor core for space computing — Hercoss"
-summary: "128-bit RISC-V, built from scratch in Europe. One core runs as a 128-bit CPU, a 64-bit CPU or two 64-bit CPUs; a Linux program calls a function on another CPU in 1.35 µs, and hashes with hardware SHA-3 at 129 MB/s, about 140× software, with no driver. Since 27 November a 17-station version of its core fabric runs on silicon, with service priority set by software at run time. Since 2 December the fabric carries 1.9 times the traffic on silicon, and a guaranteed share set by software still lets the critical core finish 17 to 20 % sooner. It is the processor at the heart of the HERCOSS Exxo A1."
+estado: "On silicon: 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs (7 Dec 2026) · Processor core of the HERCOSS Exxo A1"
+seotitle: "RV128IMAC — 128-bit RISC-V core with IEEE-754 floating point, running on silicon — Hercoss"
+summary: "A 128-bit RISC-V core that runs Linux, talks across CPUs in one instruction, and now computes in IEEE-754 floating point, proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
 datos:
-  - "128-bit RISC-V"
-  - "SHA-3 at 129 MB/s, no driver"
+  - "128-bit and 64-bit RISC-V in one core"
+  - "IEEE-754 F + D on silicon: 140 / 140"
+  - "66 M+ IEEE vectors bit-exact"
   - "1.35 µs CPU-to-CPU call"
+  - "SHA-3 up to 129 MB/s, no driver"
   - "Linux 6.6 SMP"
-  - "214 / 214 on silicon"
-  - "17-station ring on silicon"
-  - "Priority set by software"
-  - "Adaptive capacity on silicon: −20 % under full load"
-  - "1.9× traffic on silicon, critical job −17 to −20 %"
+  - "17-station ring, 36 hardware threads on silicon"
+  - "1.89–1.92 CoreMark/MHz"
 ---
 
 {{< stats >}}
-{{< stat "129 MB/s" "SHA3-256 from an ordinary Linux process, no driver" >}}
-{{< stat "×143" "faster than the same algorithm in software on the same CPU" >}}
-{{< stat "1.35 µs" "a Linux program calls a function on another CPU, ~5× faster than an empty system call" >}}
-{{< stat "214 / 214" "self-checking programs pass on silicon" >}}
+{{< stat "140 / 140" "test programs pass on silicon with the new single- and double-precision FPU (7 Dec 2026)" >}}
+{{< stat "66 M+" "IEEE-754 test vectors, every result and every exception flag bit-exact against the reference" >}}
+{{< stat "1.35 µs" "a Linux program calls a function on another CPU, about 5× faster than an empty system call" >}}
+{{< stat "129 MB/s" "hardware SHA3-256 from an ordinary Linux process, no driver" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
@@ -30,7 +29,106 @@ This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
 
-## New on 2 December: twice the traffic, and the critical core still gets there first {#guaranteed}
+## New on 7 December: floating point, done properly {#fpu}
+
+**RV128IMAC now computes in floating point: a 128-bit RISC-V core with a
+production-grade IEEE-754 unit, running on silicon.** On 7 December 2026 the
+new single (F) and double (D) precision unit passed **140 of 140 test programs
+on the FPGA prototype**, after **more than 66 million IEEE-754 test vectors
+matched the reference bit for bit.** Integer, multiply/divide, atomics,
+compressed instructions and now F and D: in 64-bit mode that is the RV64GC
+class, the base an operating system and real applications need.
+
+{{< fig "rv-fpu.svg" "The floating-point unit on silicon, 7 December 2026. FPGA prototype of the Exxo A1 at 60 MHz; not the final chip's speed." >}}
+
+| | Result | What it means |
+|---|---|---|
+| Floating point on silicon | **140 / 140** test programs pass | F and D work on real hardware, integer side untouched |
+| IEEE-754 exactness | **66+ million** test vectors, bit-exact | Every result and every exception flag matches the reference |
+| FPU size | **11,908 LUT, 8 DSP** | Full F + D unit, about 8 % of the prototype FPGA |
+| FPU speed, standalone | **113 MHz** | Ready for higher chip clocks than the prototype's 60 MHz |
+| Divide and square root | **3 to 33 cycles, 0 DSP** | Finishes early on exact results: faster and lower energy |
+| Fused multiply-add | **7 cycles, one per cycle** | Full throughput for 32-bit and 64-bit floats |
+| Prototype with FPU | **116,489 LUT (77.5 %)** | Room left for more accelerators |
+
+### What the FPU achieves
+
+- **Floating point that costs nothing when unused.** The FPU can be switched
+  off whenever no program uses it. It wakes during the operating system's
+  normal first-use step, so the wake-up hides inside a step that happens
+  anyway, and integer-only programs never power it.
+- **Quiet when idle, fast when exact.** Nothing inside the FPU switches while
+  it waits, and the divider stops as soon as the result is exact, for example
+  when dividing by a power of two: fewer cycles and less energy.
+- **Results tagged end to end.** Every FPU operation carries a tag, so an
+  interrupted operation can never be confused with the next one. The same tags
+  will let one FPU serve two hardware threads, or keep several operations in
+  flight.
+
+## Five weeks, every step proven on the prototype
+
+{{< fig "rv-journey5.svg" "From first silicon to floating point. Every step proven on the FPGA prototype before the next one started." >}}
+
+| Date (2026) | Milestone | Proof |
+|---|---|---|
+| 7 Dec | **Single and double precision floating point on silicon** | **140 / 140 programs** |
+| 6 Dec | Complete FPU: arithmetic, divide, square root, conversions, compares | 66+ million IEEE vectors bit-exact; 113 MHz standalone |
+| 5 Dec | Deeper pipeline step on silicon | About 1 ns more timing margin for the whole chip |
+| 3 Dec | Ring credit-lending state moved to memory | 6,160 LUT saved at the same speed, on silicon |
+| 26 Nov | 17-station ring with 36 hardware threads on one FPGA | Fully loaded, zero errors |
+| 23–25 Nov | SHA-3 engine from Linux: 97.7 MB/s, then 129 MB/s | 123 to 150 times software; Linux SMP stress test 20 / 20 |
+| 20 Nov | XCALL from a stock Linux 6.6 program to another CPU | 10,000-call loop passes; about 1.35 µs per call |
+| Nov | Dual 128/64-bit core; first bare-metal silicon run | 29 / 29 programs match the reference |
+
+## Proof, not promises
+
+**Every feature is proven three ways before it ships: against the official
+reference, against deliberate faults, and on silicon.**
+
+{{< fig "rv-proof.svg" "The three proofs behind the floating-point unit." >}}
+
+| Evidence | Result |
+|---|---|
+| IEEE-754 fused multiply-add, industry test suite (TestFloat) | **62.7 million vectors, bit-exact** |
+| IEEE-754 conversions, industry test suite | **2.7 million vectors, bit-exact** |
+| Instruction-level comparison with the reference model | 1 million FPU instruction vectors, plus random programs run in lockstep |
+| Deliberately injected design faults caught by the tests | **38 of 38** (four suites: 12/12, 8/8, 6/6, 12/12) |
+| Official RISC-V architecture tests, F and D | All pass, in simulation and on silicon |
+| Silicon regression with FPU | **140 / 140 programs** |
+| Linux SMP stress with the SHA-3 engine | 20 / 20 runs |
+| Ring fabric under full load, 36 hardware threads | Zero errors |
+
+The fault-injection score matters to buyers: it shows **the test suite catches
+real bugs,** not just that the design passes its own tests.
+
+## One core, two widths, many CPUs
+
+- **RV128 for tomorrow's address spaces, RV64 for today's Linux, in the same
+  silicon.** RV128 mode gives 128-bit integer registers and a 128-bit address
+  space; RV64 mode runs standard RISC-V software (Linux 6.6, OpenSBI, RTOSes,
+  standard compilers) unmodified. The RV128 base instruction set is still a
+  draft in the RISC-V specification, **so a working RV128 core on silicon is
+  rare.**
+- **The HERCOSS ring** *(patent process in progress)*: CPUs and accelerators as
+  peers. **17 stations and 36 hardware threads on one FPGA, zero errors under
+  full load.** Stations lend unused capacity to each other, which **saved 6,160
+  LUT at the same speed** and stayed fair under full load.
+- **XCALL** *(patent process in progress)*: a normal Linux program calls a
+  function on another CPU, even one of a different width with its own private
+  memory, **in one instruction:** no system call, driver, shared memory or
+  mailbox. Functions can be added on the remote CPU while Linux keeps running.
+- **Accelerators that Linux programs use directly** *(patent process in
+  progress)*: the SHA-3 / Keccak engine on the ring runs **123 to 150 times
+  faster than software,** with no kernel driver in the data path. Keccak is the
+  core building block of the NIST post-quantum standards ML-KEM and ML-DSA.
+- **Core efficiency: 1.89 to 1.92 CoreMark/MHz**, and pipeline work raised the
+  CPU's own clock limit by about 8 %, to 87–94 MHz standalone.
+
+*Every silicon figure on this page comes from the FPGA prototype of the Exxo A1
+(AMD Versal VE2302 on a TE0950 board) at 60 MHz. These clock rates are not the
+final chip's speed.*
+
+## 2 December: twice the traffic, and the critical core still gets there first {#guaranteed}
 
 **Measured on silicon: the HERCOSS core fabric now carries almost twice the
 traffic, and the critical core still finishes its job 17 to 20 % sooner. One
@@ -114,7 +212,7 @@ the same way. This build has the tightest timing margin of the series, still
 met; the limit is in the processor core, not in the fabric, and no higher clock
 speed is claimed.
 
-## New on 30 November: predicted 19 %, measured 20 %, on silicon {#adaptive}
+## 30 November: predicted 19 %, measured 20 %, on silicon {#adaptive}
 
 **Measured on silicon: the HERCOSS fabric gives capacity to whoever is
 streaming, and a processor feeding an accelerator finishes its job 20 % sooner
@@ -197,7 +295,7 @@ accelerator and 13 self-checking traffic stations, not 16 real cores and not an
 ASIC. The gain is measured for a core streaming to an accelerator. No memory
 saving is claimed.
 
-## New on 27 November: software decides who goes first {#priority}
+## 27 November: software decides who goes first {#priority}
 
 **The HERCOSS core fabric now runs on real silicon at full length and under full
 load, and software decides who gets served first.**
@@ -457,14 +555,14 @@ Each step was validated on silicon before the next one started.
 
 {{< fig "sha3-journey.svg" "SHA3-256 from a Linux process on the same board at the same 60 MHz. Every bar measured on silicon." >}}
 
-| Step | Date | What changed | Linux SHA3-256, 1 MiB | vs software |
-|---|---|---|---|---|
-| P9 | 21 Nov | SHA-3 engine running on silicon, used from Linux without a driver | 33 MB/s | ×54 |
-| P9b | 22 Nov | Software only | 53–60 MB/s | – |
-| P10 | 22 Nov | A new instruction in the core | 74.5 MB/s | ×94 |
-| P11 | 23 Nov | The data cache learns to fetch the next line ahead | 97.7 MB/s | ×150 |
-| P12 | 24 Nov | Timing redesign in instruction fetch: same speed, far more margin, fewer gates | 99.8 MB/s | ×153 |
-| P13b | 25 Nov | Pipeline and instruction-fetch improvements | **129.0 MB/s** | ×143 |
+| Date | What changed | Linux SHA3-256, 1 MiB | vs software |
+|---|---|---|---|
+| 21 Nov | SHA-3 engine running on silicon, used from Linux without a driver | 33 MB/s | ×54 |
+| 22 Nov | Software only | 53–60 MB/s | – |
+| 22 Nov | A new instruction in the core | 74.5 MB/s | ×94 |
+| 23 Nov | The data cache learns to fetch the next line ahead | 97.7 MB/s | ×150 |
+| 24 Nov | Timing redesign in instruction fetch: same speed, far more margin, fewer gates | 99.8 MB/s | ×153 |
+| 25 Nov | Pipeline and instruction-fetch improvements | **129.0 MB/s** | ×143 |
 
 The ratio dipped from ×153 to ×143 for a good reason: the same improvement
 also made the *software* version 1.39× faster. That is why we track MB/s and
@@ -528,8 +626,10 @@ call them immediately, with no rebuild and no reboot.
 | Two computations in parallel via asynchronous calls | 1.60× (ideal 1.61×) |
 | Linux 6.6 SMP on two hardware threads of one core | 20 / 20 consecutive boots, plus 20 / 20 SMP stress runs on the latest bitstream |
 | Board test suite | 214 / 214 self-checking programs (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
-| CoreMark 1.0 (64-bit mode) | 1.85 CoreMark/MHz (not yet re-measured on the latest bitstream) |
-| Latest design (p13b): 2 CPUs + SHA-3 engine | 128.0 k LUTs (85 % of the VE2302); timing met with a 1.0 ns safety guard plus +0.444 ns to spare |
+| CoreMark 1.0 (64-bit mode) | 1.89 to 1.92 CoreMark/MHz |
+| Floating point, single and double precision (IEEE-754) | **140 / 140** programs on silicon; 66+ million vectors bit-exact; 11,908 LUT + 8 DSP; 113 MHz standalone |
+| Latest design with FPU | 116,489 LUT (77.5 % of the VE2302) |
+| Latest design: 2 CPUs + SHA-3 engine | 128.0 k LUTs (85 % of the VE2302); timing met with a 1.0 ns safety guard plus +0.444 ns to spare |
 
 {{< detalle "What are the limits of these numbers?" >}}
 They come from an FPGA prototype running at 60 MHz on an AMD Versal AI Edge
@@ -585,12 +685,13 @@ one was fixed, and each one now has a test that would catch it again.
 
 | | |
 |---|---|
-| Instruction set | 128-bit RISC-V (based on the RV128I draft) and RV64IMAC, chosen at reset; compressed instructions; Hercoss extensions for calls and accelerators; hardware performance counters |
+| Instruction set | 128-bit RISC-V (based on the RV128I draft) and RV64IMAC + F/D (IEEE-754 single and double precision), chosen at reset; compressed instructions; Hercoss extensions for calls and accelerators; hardware performance counters |
 | System | M/S/U privilege, Sv39 virtual memory with hardware page-table walker; OpenSBI + Linux 6.6 SMP; FreeRTOS, Zephyr, RTEMS |
 | Pipeline | 5 stages, in order; branch prediction; fast multiplier; instruction and data caches with next-line data prefetch; 128-bit AXI4 |
 | Caches | Prototype: 16 KiB + 16 KiB; Exxo A1 plan: 64 KiB instruction, 32 KiB data |
 | Dual mode | Two 64-bit hardware threads on one 128-bit datapath |
 | SHA-3 engine | Keccak-f[1600], one round per clock; all SHA-3 and SHAKE variants; ~8,000 LUTs |
+| Floating point | Single and double precision, IEEE-754; fused multiply-add in 7 cycles, one per cycle; divide and square root in 3 to 33 cycles; switched off when unused |
 
 ## Progress, November and December 2026
 
@@ -612,8 +713,20 @@ one was fixed, and each one now has a test that would catch it again.
 | 27 Nov | **17-station ring on silicon at full load**: ~9 M messages per run, 0 errors; service priority set by software, critical job 36 % sooner |
 | 30 Nov | Adaptive capacity on silicon: predicted 19 %, measured 20 % under full load |
 | 2 Dec | **1.9× the traffic on the same ring**; a guaranteed share set by software: critical job 17 to 20 % sooner, 0 errors in up to 14 M messages per run |
+| 3 Dec | Ring credit lending moved to memory: 6,160 LUT saved at the same speed |
+| 5 Dec | Deeper pipeline step on silicon: about 1 ns more timing margin |
+| 6 Dec | Complete FPU: 66+ million IEEE-754 vectors bit-exact, 113 MHz standalone |
+| 7 Dec | **Single and double precision floating point on silicon: 140 / 140 programs** |
 
 ## Next: from 17 stations to the A1
+
+**Next for the floating-point unit:** one FPU serving two hardware threads,
+and several operations in flight, using the result tags it already carries.
+Each step ships only after the same three proofs as the FPU: reference match,
+fault injection and silicon.
+
+**The destination: our target is the fastest RISC-V core for post-quantum
+cryptography.**
 
 The Exxo A1 places **sixteen RV128IMAC cores** with their accelerators on the
 core fabric, around the [NOC_512](/projects/noc-512/) network that carries
@@ -624,11 +737,11 @@ memory and I/O. The full-length ring now runs on silicon; the next steps:
 2. **A dedicated fairness test for the guaranteed share**, the next
    verification item, and an explanation for the gap between the simulated
    23 % and the measured 17 %.
-2. **Priority settings under real software workloads**, not only the
+3. **Priority settings under real software workloads**, not only the
    deliberate worst case.
-3. **More real cores on the ring**, on a larger device than today's board,
+4. **More real cores on the ring**, on a larger device than today's board,
    which the 17-station build already fills to 95 %.
-4. **One ring or two for the A1**, decided from these silicon measurements
+5. **One ring or two for the A1**, decided from these silicon measurements
    before the chip architecture is frozen.
 
 {{< fig "a1-cluster.svg" "Planned processor cluster of the HERCOSS Exxo A1. Conceptual diagram; not to scale." >}}

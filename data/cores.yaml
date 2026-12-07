@@ -4,7 +4,7 @@
 - nombre: "RV128IMAC"
   cat: "Processors"
   estado: validado
-  que: "128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, 214/214 board tests; core-to-core calls in 1.35 µs; hardware SHA-3 at 129 MB/s, ~140× software, no driver."
+  que: "128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision floating point on silicon (140/140 programs, 66 M+ vectors bit-exact); core-to-core calls in 1.35 µs; hardware SHA-3 at 129 MB/s, ~140× software, no driver."
   a1: "The A1's 16 processors"
 - nombre: "RV32IM"
   cat: "Processors"

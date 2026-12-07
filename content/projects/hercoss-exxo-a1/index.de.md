@@ -227,7 +227,7 @@ ist, was im Design ist und was noch aussteht.
 
 | Was | Beleg | Status |
 |---|---|---|
-| Prozessorkern RV128IMAC | Linux 6.6 SMP, 214 / 214 Board-Tests, CoreMark 1,85 / MHz; SHA-3 als Datenstrom von 33 auf 129 MB/s in fünf Tagen | Auf FPGA validiert |
+| Prozessorkern RV128IMAC | Linux 6.6 SMP, IEEE-754-Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium (140 / 140 Programme), CoreMark 1,89–1,92 / MHz; SHA-3 als Datenstrom von 33 auf 129 MB/s in fünf Tagen | Auf FPGA validiert |
 | Aufrufe zwischen Kernen | 1,35 µs hin und zurück aus einem Linux-Programm (ein leerer Systemaufruf: 6,6 µs) | Auf FPGA validiert |
 | Kern-Ring für 16 Kerne | Ring mit 17 Stationen unter Volllast auf Silizium (ein echter Kern, der SHA-3-Beschleuniger, 15 Verkehrsstationen): ~9 Mio. Nachrichten pro Lauf, 0 Fehler, 0 verloren, 0 doppelt; Dienstpriorität per Software zur Laufzeit, kritische Aufgabe 36 % früher auf gesättigtem Ring; Ring adressiert 64 Hardware-Threads | Auf FPGA validiert (17 Stationen); 16 echte Kerne ausstehend |
 | Selbstheilender Lockstep | 24 / 24 injizierte Fehler korrigiert, 0 verfälschte Ergebnisse | Auf FPGA validiert (früherer 64-Bit-Kern) |

@@ -225,7 +225,7 @@ diseño y qué sigue pendiente.
 
 | Qué | Evidencia | Estado |
 |---|---|---|
-| Núcleo de procesador RV128IMAC | Linux 6.6 SMP, 214 / 214 pruebas en placa, CoreMark 1.85 / MHz; SHA-3 de 33 a 129 MB/s en flujo en cinco días | Validado en FPGA |
+| Núcleo de procesador RV128IMAC | Linux 6.6 SMP, coma flotante IEEE-754 de precisión simple y doble en silicio (140 / 140 programas), CoreMark 1.89–1.92 / MHz; SHA-3 de 33 a 129 MB/s en flujo en cinco días | Validado en FPGA |
 | Llamadas entre núcleos | 1.35 µs ida y vuelta desde un programa de Linux (una llamada al sistema vacía: 6.6 µs) | Validado en FPGA |
 | Anillo de núcleos para 16 núcleos | Anillo de 17 estaciones a plena carga en silicio (un núcleo real, el acelerador SHA-3, 15 estaciones de tráfico): ~9 M de mensajes por corrida, 0 errores, 0 perdidos, 0 duplicados; prioridad de servicio fijada por software en ejecución, trabajo crítico un 36 % antes con el anillo saturado; el anillo direcciona 64 hilos de hardware | Validado en FPGA (17 estaciones); faltan 16 núcleos reales |
 | Lockstep que se repara solo | 24 / 24 fallos inyectados corregidos, 0 resultados corruptos | Validado en FPGA (núcleo anterior de 64 bits) |

@@ -2,7 +2,7 @@
 - nombre: RV128IMAC
   cat: Prozessoren
   estado: validado
-  que: '128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, 214/214 Board-Tests; Aufrufe zwischen Kernen in 1,35 µs; SHA-3 in Hardware mit 129 MB/s, ~140× Software, ohne Treiber.'
+  que: '128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Aufrufe zwischen Kernen in 1,35 µs; SHA-3 in Hardware mit 129 MB/s, ~140× Software, ohne Treiber.'
   a1: Die 16 Prozessoren des A1
 - nombre: RV32IM
   cat: Prozessoren

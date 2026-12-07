@@ -2,7 +2,7 @@
 - nombre: RV128IMAC
   cat: Procesadores
   estado: validado
-  que: 'Procesador RISC-V de 128 bits: funciona como RV128, RV64 o dos CPUs RV64; Linux 6.6 SMP, 214/214 pruebas en placa; llamadas entre núcleos en 1.35 µs; SHA-3 en hardware a 129 MB/s, ~140× el software, sin driver.'
+  que: 'Procesador RISC-V de 128 bits: funciona como RV128, RV64 o dos CPUs RV64; Linux 6.6 SMP, coma flotante IEEE-754 de precisión simple y doble en silicio (140/140 programas, más de 66 M de vectores bit a bit); llamadas entre núcleos en 1.35 µs; SHA-3 en hardware a 129 MB/s, ~140× el software, sin driver.'
   a1: Los 16 procesadores del A1
 - nombre: RV32IM
   cat: Procesadores
