@@ -1,22 +1,25 @@
 ---
+build:
+  publishResources: false
 title: "DDRC_72 — el controlador de memoria del HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "v0.7.0 · DDR4 y DDR5 con todas sus funciones, validado en simulación · 139.3 MHz en síntesis FPGA · 0 violaciones de timing JEDEC · validación en silicio a continuación"
+estado: "v0.7.1 publicada (9 dic 2026) · DDR4 y DDR5 con todas sus funciones, regresión completa superada · 139 MHz en síntesis FPGA, 59 % del dispositivo · v0.8 en validación: 18× menos lecturas para limpiar un impacto de partícula (preliminar)"
 hidecover: true
 seotitle: "DDRC_72: IP de controlador de memoria DDR4 y DDR5 que se repara solo, para el espacio — Hercoss"
-summary: "Un controlador, DDR4 y DDR5, hecho para sobrevivir al espacio. El controlador de memoria propio de Hercoss para el HERCOSS Exxo A1 maneja ambos estándares desde un solo núcleo, hasta 128 GiB con 64 bits de datos más 8 de corrección de errores, en una versión comercial y en una versión endurecida contra radiación que sigue funcionando después de que una partícula destruye parte de él. Entre noviembre y diciembre de 2026 pasó de un primer borrador a 40 MHz que llenaba el 97 % de una FPGA a un controlador de doble estándar que se repara solo, a 139.3 MHz y usando el 58 % de la misma FPGA, ganando DDR5, espejado y reparación en campo en el camino. Validado en simulación y síntesis FPGA con cero violaciones de timing JEDEC; todavía no en silicio."
+summary: "Un controlador, DDR4 y DDR5, hecho para sobrevivir al espacio. El controlador de memoria propio de Hercoss para el HERCOSS Exxo A1 maneja ambos estándares desde un solo núcleo, hasta 128 GiB con 64 bits de datos más 8 de corrección de errores, en una versión comercial y en una versión endurecida contra radiación que sigue funcionando después de que una partícula destruye parte de él. Entre noviembre y diciembre de 2026 pasó de un primer borrador a 40 MHz que llenaba el 97 % de una FPGA a un controlador de doble estándar que se repara solo, a 139.3 MHz y usando el 59 % de la misma FPGA, ganando DDR5, espejado y reparación en campo en el camino. Validado en simulación y síntesis FPGA con cero violaciones de timing JEDEC; todavía no en silicio."
 datos:
+  - "v0.8 en validación: de 256 a 14 lecturas por perturbación"
   - "DDR4 y DDR5 en un solo núcleo"
   - "Hasta 128 GiB · 64 + 8 bits de ECC"
   - "139.3 MHz, 3.5× la primera versión (referencia FPGA)"
-  - "58 % de la FPGA, antes 97 %"
+  - "59 % de la FPGA, antes 97 %"
   - "0 violaciones de timing JEDEC"
   - "9 candidatos a invención"
 ---
 
 {{< stats >}}
-{{< stat "139 MHz" "de reloj en síntesis FPGA, 3.5× la primera versión, mientras el núcleo bajó del 97 % al 58 % del dispositivo" >}}
+{{< stat "139 MHz" "de reloj en síntesis FPGA, 3.5× la primera versión, mientras el núcleo bajó del 97 % al 59 % del dispositivo" >}}
 {{< stat "128 GiB" "de DDR4 o DDR5 detrás de un núcleo: 64 bits de datos más 8 de corrección de errores" >}}
 {{< stat "0" "violaciones de timing JEDEC en todas las regresiones DDR4 y DDR5" >}}
 {{< stat "9" "candidatos a invención, proceso de patente en curso; uno más se midió y se descartó" >}}
@@ -28,6 +31,41 @@ todavía. Esta página dice qué logra cada una, nunca cómo funciona. El
 controlador está validado en simulación y síntesis FPGA, **todavía no en
 silicio**.
 {{< /aviso >}}
+
+## Nuevo, 9 de diciembre: v0.7.1 publicada, v0.8 en validación
+
+**La v0.7.1 está publicada y validada por completo.** La regresión completa
+pasó: DDR4 12 de 12 en la versión comercial y 12 de 12 en la endurecida contra
+radiación, DDR5 de un subcanal y de dos subcanales 4 de 4 cada una, y la corrida
+DDR5 rad-hard, **todas con 0 violaciones de timing.** Corre a **139 MHz en
+síntesis FPGA con 89,100 celdas lógicas (59 % del dispositivo).**
+
+- **Una entrada más rápida al controlador,** sin costo en latencia.
+- **Reconfiguración segura.** Un cambio de la configuración de memoria ya no
+  puede tomar efecto con peticiones en vuelo; el controlador lo aplica solo
+  cuando está inactivo. **Toda una clase de errores de tiempo del software queda
+  cerrada por diseño.**
+
+**La v0.8 está en validación:** una respuesta más inteligente a los impactos de
+partículas. Una partícula puede dañar varias celdas de memoria vecinas a la vez;
+la nueva respuesta encuentra y repara ese daño con una fracción del trabajo.
+*Candidata a patente, aún no presentada: esta página muestra el resultado, nunca
+el método.*
+
+{{< fig "ddr-v08.es.svg" "v0.8 en validación: cifras preliminares de corridas aún en validación. Simulación." >}}
+
+- **Una sola perturbación cuesta ahora 14 lecturas de memoria en lugar de 256**
+  en la prueba DDR5: **18× menos.**
+- **El tráfico de fondo del propio controlador bajó cerca de un 70 %** en las
+  pruebas DDR4.
+- **¿Impacto o chip que falla?** La misma respuesta distingue un impacto aislado
+  de partícula de un chip que empieza a fallar, y cuenta los impactos multicelda
+  como medida viva del entorno de radiación.
+- **Nada se pierde bajo estrés.** Los impactos que llegan mientras se atiende
+  otro esperan en una cola en lugar de saltarse.
+
+*Son cifras preliminares de corridas aún en validación. Las pruebas DDR5 pasan;
+el banco de prueba DDR4 se está completando.*
 
 ## Un controlador. DDR4 y DDR5. Hecho para sobrevivir al espacio.
 
@@ -43,8 +81,8 @@ destruye parte de él.**
 |---|---|
 | Estándares de memoria | **DDR4 y DDR5 en un núcleo**, elegidos con un pin o una opción de build |
 | Capacidad | **Hasta 128 GiB** (64 bits de datos + 8 de ECC) |
-| Reloj (referencia FPGA, AMD Versal VE2302) | **139.3 MHz**, desde 40 MHz en la primera versión (**3.5×**) |
-| Tamaño | **87,700 celdas lógicas (58 % del dispositivo)**, antes 97 %, y ahora con DDR5 |
+| Reloj (referencia FPGA) | **139.3 MHz**, desde 40 MHz en la primera versión (**3.5×**) |
+| Tamaño | **87,700 celdas lógicas (59 % del dispositivo)**, antes 97 %, y ahora con DDR5 |
 | Sobrevive a | Un chip de memoria muerto, un subcanal DDR5 muerto, una isla lógica destruida (versión rad-hard) |
 | Estructura DDR5 | **2 subcanales independientes**, cada uno con su propio planificador |
 | Errores de timing en todas las pruebas | **0 violaciones JEDEC** en todas las regresiones DDR4 y DDR5 |
@@ -78,14 +116,14 @@ destruye parte de él.**
 
 ## El recorrido: 3.5× más rápido mientras se hacía más pequeño
 
-{{< fig "ddr-journey.es.svg" "Del primer borrador a la v0.7.0 en síntesis FPGA sobre una AMD Versal VE2302, usada como referencia de velocidad y tamaño para el chip." >}}
+{{< fig "ddr-journey.es.svg" "Del primer borrador a la v0.7.0 en síntesis FPGA en una FPGA, usada como referencia de velocidad y tamaño para el chip." >}}
 
 En cinco semanas el núcleo pasó **de 40 MHz a 139.3 MHz (3.5×) mientras bajaba
-del 97 % al 58 % de la FPGA**, y ganó DDR5 en el camino. Las dos caídas del
+del 97 % al 59 % de la FPGA**, y ganó DDR5 en el camino. Las dos caídas del
 recorrido fueron intercambios deliberados: la primera versión DDR5 con dos
 carriles completos, y luego espejado, reconstrucción y reparación en campo.
 **El nuevo planificador de tres etapas recuperó la velocidad con solo 1,000
-celdas lógicas más (+1.2 %)**, y 150 MHz es la siguiente meta.
+celdas lógicas más (+1.2 %)**, y 150 MHz es una meta, no una promesa.
 
 ## A qué sobrevive
 
@@ -116,7 +154,7 @@ pruebas de regresión.**
 | D1 | Un controlador de memoria que cura su propia lógica tras daño por radiación, sin detener la memoria ni perder datos | Espacio |
 | D2 | Distingue un chip de memoria moribundo de impactos aleatorios de radiación por el patrón de errores en el tiempo, y reacciona solo | Fiabilidad |
 | D3 | Scrubbing de fondo que adapta su velocidad al entorno de radiación | Espacio |
-| D4 | Tras el impacto de una partícula, revisa el vecindario donde es probable más daño | Espacio |
+| D4 | Tras el impacto de una partícula, encuentra y repara cada celda dañada con una fracción de las lecturas de memoria, y distingue un impacto de un chip que falla (v0.8, en validación) | Espacio |
 | D5 | Saca los datos de una fila de memoria que falla mientras el sistema sigue funcionando | Fiabilidad |
 | D6 | Marca los datos que se sabe perdidos para que nunca se confundan con datos válidos | Seguridad |
 | D7 | Refresca la memoria DDR5 banco por banco sin pausar el resto, y convierte la protección rowhammer en un sensor de ataques | Rendimiento, seguridad |
@@ -143,15 +181,15 @@ las corridas hasta hoy terminan con 0 violaciones.**
 
 | Conjunto de pruebas | Qué cubre | Último resultado |
 |---|---|---|
-| Barrido DDR4, versión comercial | 6 modos de operación × 2 semillas aleatorias: página abierta y cerrada, ECC simple y a nivel de chip, mapas de direcciones, chip muerto, scrubbing, reemplazo de filas | **12 de 12 pasan** (v0.7.0); 24 de 24 en la v0.6.1 |
-| Barrido DDR4, versión rad-hard | Lo mismo más perturbaciones de islas, latch-up y una isla destruida | **12 de 12 pasan** (v0.6.1) |
-| DDR5, un subcanal | Refresco, refresco del mismo banco, gestión de rowhammer, arranque | **8 de 8 pasan** (v0.6.1), 4 de 4 (v0.7.0) |
-| DDR5, dos subcanales | Ambos carriles, ECC, scrubbing, marcado automático de chips, espejado, reconstrucción, reparación en campo | **8 de 8 pasan** (v0.6.1), 4 de 4 (v0.7.0) |
-| DDR5 rad-hard | Todo lo anterior sobre cuatro islas que votan | **Pasa** (v0.6.1) |
+| Barrido DDR4, versión comercial | 6 modos de operación × 2 semillas aleatorias: página abierta y cerrada, ECC simple y a nivel de chip, mapas de direcciones, chip muerto, scrubbing, reemplazo de filas | **12 de 12 pasan** (v0.7.1); 24 de 24 en la v0.6.1 |
+| Barrido DDR4, versión rad-hard | Lo mismo más perturbaciones de islas, latch-up y una isla destruida | **12 de 12 pasan** (v0.7.1) |
+| DDR5, un subcanal | Refresco, refresco del mismo banco, gestión de rowhammer, arranque | **4 de 4 pasan** (v0.7.1); 8 de 8 en v0.6.1 |
+| DDR5, dos subcanales | Ambos carriles, ECC, scrubbing, marcado automático de chips, espejado, reconstrucción, reparación en campo | **4 de 4 pasan** (v0.7.1); 8 de 8 en v0.6.1 |
+| DDR5 rad-hard | Todo lo anterior sobre cuatro islas que votan | **Pasa** (v0.7.1) |
 | Prueba unitaria de ECC | Cada patrón de error corregible | **3,776 de 3,776** |
 | Banco de latencia de lectura | Tres políticas de lectura, 4,000 lecturas cada una | v0.7.0: media de **61 ciclos de controlador**, 0 violaciones |
 
-La síntesis FPGA en una AMD Versal VE2302 se usa como referencia de velocidad y
+La síntesis FPGA en una FPGA se usa como referencia de velocidad y
 tamaño para el chip; las cifras finales vendrán de la síntesis ASIC.
 
 ## Por qué importa
@@ -207,8 +245,8 @@ dependencia de control de exportaciones.**
 
 ## Estado y hoja de ruta
 
-**DDRC_72 v0.7.0 tiene todas sus funciones para DDR4 y DDR5 y está validado en
-simulación.** Los siguientes hitos lo convierten de un diseño validado en uno
+**DDRC_72 v0.7.1 está publicada, tiene todas sus funciones para DDR4 y DDR5 y está validado en
+simulación, y la v0.8 está en validación.** Los siguientes hitos lo convierten de un diseño validado en uno
 probado en silicio.
 
 | Hecho | |
@@ -216,19 +254,20 @@ probado en silicio.
 | Controlador DDR4 y DDR5 | ECC a nivel de chip, scrubbing, reemplazo de filas, reparación en campo, espejado y reconstrucción |
 | Versión rad-hard | Cuatro islas que votan, para ambos estándares |
 | Planificador de tres etapas | 139.3 MHz en la referencia FPGA |
-| Regresión completa | 0 violaciones de timing |
+| Regresión completa, v0.7.1 | 0 violaciones de timing |
+| Reconfiguración segura (v0.7.1) | Los cambios de configuración se aplican solo con el controlador inactivo |
 
 **Siguiente:**
 
-1. **v0.7.1:** un front end de direcciones más rápido, meta de 150 MHz en la
-   referencia FPGA.
+1. **v0.8:** terminar de validar la nueva respuesta a impactos (las pruebas
+   DDR5 pasan; el banco de prueba DDR4 se está completando).
 2. **Demostración formal (matemática)** de la revisión final de timing del
    planificador.
 3. **Cada codificación de comando DDR5 revisada contra el estándar JEDEC DDR5,**
    y luego una corrida contra el modelo de un fabricante de memoria.
 4. **Interfaz física DDR5 (PHY):** la capa analógica de E/S, adquirida o
    desarrollada aparte.
-5. **Validación en silicio.** La placa actual de Hercoss (Trenz TE0950) no tiene
+5. **Validación en silicio.** La placa actual de Hercoss no tiene
    memoria DDR en el lado programable, así que la primera prueba en hardware
    necesita una placa con esa memoria o el chip de prueba del A1.
 

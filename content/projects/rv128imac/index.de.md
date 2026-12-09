@@ -1,11 +1,14 @@
 ---
+build:
+  publishResources: false
 title: "RV128IMAC — der Kern des Exxo A1, jetzt mit Gleitkomma"
 layout: rv128
 weight: 2
-estado: "Auf Silizium: 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme (7. Dez. 2026) · Prozessorkern des HERCOSS Exxo A1"
+estado: "Auf Silizium mit 75 MHz seit 9. Dez. 2026: ein Viertel mehr Takt in drei Tagen, Gleitkomma inklusive · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-Bit-RISC-V-Kern mit IEEE-754-Gleitkomma, auf Silizium — Hercoss"
 summary: "Ein 128-Bit-RISC-V-Kern, der Linux ausführt, mit einem Befehl über CPUs hinweg spricht und jetzt in IEEE-754-Gleitkomma rechnet, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
 datos:
+  - "75 MHz Prototyp-Takt seit 9. Dez., ≈ +17 % Leistung"
   - "128- und 64-Bit-RISC-V in einem Kern"
   - "IEEE-754 F + D auf Silizium: 140 / 140"
   - "66 Mio.+ IEEE-Vektoren bitgenau"
@@ -17,6 +20,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "+25 %" "mehr Takt in drei Tagen: der Prototyp ging am 9. Dezember von 60 auf 75 MHz, Gleitkomma inklusive, 140 / 140 Programme" >}}
 {{< stat "140 / 140" "Testprogramme auf Silizium bestanden, mit der neuen FPU für einfache und doppelte Genauigkeit (7. Dez. 2026)" >}}
 {{< stat "66 Mio.+" "IEEE-754-Testvektoren, jedes Ergebnis und jedes Ausnahme-Flag bitgenau wie die Referenz" >}}
 {{< stat "1,35 µs" "ein Linux-Programm ruft eine Funktion auf einer anderen CPU auf, etwa 5× schneller als ein leerer Systemaufruf" >}}
@@ -28,6 +32,38 @@ Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
 Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
+
+## Neu am 9. Dezember: ein Viertel mehr Takt in drei Tagen {#clock}
+
+**Zwei Tage nachdem Gleitkomma auf Silizium kam, bekam dasselbe System ein
+Viertel mehr Takt.** Eine tiefere Pipeline hob die eigene Grenze der CPU um
+etwa 24 %, und am 9. Dezember ging der ganze Prototyp, FPU inklusive, **von 60
+auf 75 MHz**. Alle **140 Testprogramme** bestehen erneut, und Programme laufen
+insgesamt **etwa 17 % schneller**.
+
+{{< fig "rv-clock.de.svg" "7. Dezember gegen 9. Dezember 2026: dasselbe System, Gleitkomma inklusive, auf Silizium im eigenen Labor." >}}
+
+| | 7. Dez. 2026 | 9. Dez. 2026 |
+|---|---|---|
+| Prototyp-Takt | 60 MHz | **75 MHz** |
+| Verbleibende Timing-Reserve | 0,02 ns | **0,50 ns** (plus 1 ns Sicherheitsband) |
+| CPU allein, Taktreserve | 91 MHz | **113 MHz** |
+| Testprogramme bestanden auf Silizium | 140 / 140 | **140 / 140** |
+| Nettoleistung | Basis | **etwa 17 % höher** |
+| Belegte Logik | 116.489 LUT | 119.749 LUT (+2,8 %) |
+
+Auch eine Zwei-CPU-Konfiguration mit der SHA-3-Engine schließt das Timing bei
+75 MHz.
+
+**Was als Nächstes am Kern kommt:** eine Gleitkomma-Einheit für beide
+Hardware-Threads ist in der Verifikation, damit Mehrkern-Linux auf jeder CPU
+Gleitkomma bekommt, für die Fläche einer Einheit. Befehle für
+Post-Quanten-Arithmetik sind in Entwicklung, und ein **datenunabhängiger
+Zeitmodus** für Multiplikation und Division, damit die Dauer einer Operation
+nichts über ihre Operanden verrät, wurde am 9. Dezember auf Silizium
+validiert. Auf demselben Board sank die ML-KEM-1024-Entkapselung des Kerns in
+drei Tagen von 153,4 ms auf **20,7 ms**; die ganze Geschichte steht auf der
+[PQ_LSL-Seite](/de/projects/pq-lsl/).
 
 ## Neu am 7. Dezember: Gleitkomma, richtig gemacht {#fpu}
 
@@ -47,10 +83,10 @@ die ein Betriebssystem und echte Anwendungen brauchen.
 | Gleitkomma auf Silizium | **140 / 140** Testprogramme bestanden | F und D laufen auf echter Hardware, Integer-Seite unberührt |
 | IEEE-754-Genauigkeit | **Über 66 Millionen** Testvektoren, bitgenau | Jedes Ergebnis und jedes Ausnahme-Flag stimmt mit der Referenz überein |
 | FPU-Größe | **11.908 LUT, 8 DSP** | Volle F + D-Einheit, etwa 8 % des Prototyp-FPGA |
-| FPU-Takt allein | **113 MHz** | Bereit für höhere Chip-Takte als die 60 MHz des Prototyps |
+| FPU-Takt allein | **113 MHz** | Bereit für höhere Chip-Takte als die 75 MHz des Prototyps |
 | Division und Quadratwurzel | **3 bis 33 Takte, 0 DSP** | Früher fertig bei exakten Ergebnissen: schneller und sparsamer |
 | Fused Multiply-Add | **7 Takte, eine pro Takt** | Voller Durchsatz für 32- und 64-Bit-Gleitkommazahlen |
-| Prototyp mit FPU | **116.489 LUT (77,5 %)** | Platz für weitere Beschleuniger |
+| Prototyp mit FPU, 75 MHz | **119.749 LUT (79,7 %)** | Platz für weitere Beschleuniger |
 
 ### Was die FPU leistet
 
@@ -73,6 +109,7 @@ die ein Betriebssystem und echte Anwendungen brauchen.
 
 | Datum (2026) | Meilenstein | Beweis |
 |---|---|---|
+| 9. Dez. | **Prototyp-Takt von 60 auf 75 MHz** mit tieferer Pipeline, Gleitkomma inklusive | **140 / 140 Programme bei 75 MHz; etwa 17 % mehr Leistung** |
 | 7. Dez. | **Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium** | **140 / 140 Programme** |
 | 6. Dez. | Vollständige FPU: Arithmetik, Division, Quadratwurzel, Umwandlungen, Vergleiche | Über 66 Millionen IEEE-Vektoren bitgenau; 113 MHz allein |
 | 5. Dez. | Tiefere Pipeline-Stufe auf Silizium | Etwa 1 ns mehr Timing-Reserve für den ganzen Chip |
@@ -127,8 +164,7 @@ echte Fehler findet,** statt nur das eigene Design zu bestehen.
 - **Kerneffizienz: 1,89 bis 1,92 CoreMark/MHz**, und die Pipeline-Arbeit hob die
   eigene Taktgrenze der CPU um etwa 8 % auf 87–94 MHz allein.
 
-*Jede Siliziumzahl auf dieser Seite stammt vom FPGA-Prototyp des Exxo A1
-(AMD Versal VE2302 auf einem TE0950-Board) mit 60 MHz. Diese Taktraten sind
+*Jede Siliziumzahl auf dieser Seite stammt vom FPGA-Prototyp des Exxo A1, bis 8. Dezember mit 60 MHz, seitdem mit 75 MHz. Diese Taktraten sind
 nicht die Geschwindigkeit des fertigen Chips.*
 
 ## 2. Dezember: doppelter Verkehr, und der kritische Kern ist trotzdem zuerst fertig {#guaranteed}
@@ -416,7 +452,7 @@ Was ihn unterscheidet, ist nicht nur die Breite:
   64-Bit-CPUs.
 
 Alles auf dieser Seite läuft auf einem funktionierenden FPGA-Prototyp: zwei CPUs
-auf einem AMD-Versal-Board mit 60 MHz, unter Linux. **Vom ersten Linux-Boot bis
+auf einem FPGA-Board im eigenen Labor, jetzt mit 75 MHz, unter Linux. **Vom ersten Linux-Boot bis
 zu einem treiberlosen Hardware-SHA-3, das 140× schneller als Software läuft: zwei
 Wochen, alles auf echtem Silizium.**
 
@@ -653,12 +689,11 @@ kann sie sofort aufrufen, ohne Neubau und ohne Neustart.
 | Board-Testsuite | 214 / 214 selbstprüfende Programme (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
 | CoreMark 1.0 (64-Bit-Modus) | 1,89 bis 1,92 CoreMark/MHz |
 | Gleitkomma, einfache und doppelte Genauigkeit (IEEE-754) | **140 / 140** Programme auf Silizium; über 66 Millionen Vektoren bitgenau; 11.908 LUT + 8 DSP; 113 MHz allein |
-| Neuestes Design mit FPU | 116.489 LUT (77,5 % des VE2302) |
-| Neuestes Design: 2 CPUs + SHA-3-Engine | 128,0 Tsd. LUTs (85 % des VE2302); Timing erfüllt mit 1,0 ns Sicherheitsmarge plus +0,444 ns Reserve |
+| Neuestes Design mit FPU, 75 MHz | 119.749 LUT (79,7 % des Prototyp-FPGAs) |
+| Neuestes Design: 2 CPUs + SHA-3-Engine | 128,0 Tsd. LUTs (85 % des Prototyp-FPGAs); Timing erfüllt mit 1,0 ns Sicherheitsmarge plus +0,444 ns Reserve |
 
 {{< detalle "Wo liegen die Grenzen dieser Zahlen?" >}}
-Sie stammen von einem FPGA-Prototyp mit 60 MHz auf einem AMD Versal AI Edge
-VE2302. Ein gefertigter Chip wird einen anderen Takt, eine andere Leistung und
+Sie stammen von einem FPGA-Prototyp im eigenen Labor, gemessen bei 60 MHz; seit 9. Dezember läuft der Prototyp mit 75 MHz. Ein gefertigter Chip wird einen anderen Takt, eine andere Leistung und
 eine andere Fläche haben; diese Werte sind noch nicht bekannt, und die absoluten
 MB/s werden sich auf dem A1 ändern. Das ×143 (×153 auf einem früheren Bitstream)
 vergleicht mit dem Software-Algorithmus auf derselben In-Order-CPU mit 60 MHz,
@@ -782,7 +817,7 @@ noch ergänzt werden. Und der Kern wurde bisher nur für FPGA gebaut: Der Chip-F
 (Speichermakros, Testlogik, Timing und Fläche auf Silizium) kommt als Nächstes.
 {{< /detalle >}}
 
-*Prototyp auf AMD Versal mit 60 MHz. Werte auf Silizium gemessen, sofern nicht
+*Prototyp im eigenen Labor, bis 8. Dezember 2026 mit 60 MHz, seitdem mit 75 MHz. Werte auf Silizium gemessen, sofern nicht
 anders angegeben. Patentverfahren läuft.*
 
 Fragen, Zusammenarbeit oder Investition:

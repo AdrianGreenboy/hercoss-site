@@ -1,213 +1,132 @@
 ---
-title: "PQ_LSL: seguridad post-cuántica para el HERCOSS Exxo A1"
+build:
+  publishResources: false
+title: "PQ_LSL: el nodo de seguridad post-cuántica del HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "La versión 0.13.1 corre en una FPGA AMD Versal a 250 MHz · la aritmética de un descifrado ML-KEM-1024, hasta el mensaje, sobre datos protegidos · fuente aleatoria en el chip para las máscaras · pruebas de una hora superadas (3 dic 2026) · técnicas de implementación en análisis de patente"
+estado: "PQ_LSL v0.17.4 · en silicio a 250 MHz · vectores ACVP de NIST 35/35 · análisis de patente en curso · actualizado el 9 de diciembre de 2026"
 hidecover: true
-seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM y ML-DSA — Hercoss"
-summary: "El núcleo aritmético post-cuántico del nodo de seguridad del HERCOSS Exxo A1, construido sobre los estándares del NIST ML-KEM y ML-DSA. Cada valor secreto se guarda en cuatro carriles separados con un código corrector de errores, así que una sola estructura sirve para dos cosas: proteger los secretos y tolerar las perturbaciones por radiación. En una FPGA AMD Versal a 250 MHz ya lleva la aritmética de un descifrado ML-KEM-1024 desde un secreto protegido hasta el mensaje de 256 bits, y toma sus máscaras de su propia fuente aleatoria en el chip. En cada prueba de una hora completada en la placa no se leyó ni un solo valor equivocado."
+seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM-1024 en silicio — Hercoss"
+summary: "Un núcleo que guarda las claves secretas del chip, comprueba cada paso que da y se repara solo cuando la radiación lo golpea. La versión 0.17.4 corre en silicio en nuestro laboratorio a 250 MHz: una decapsulación ML-KEM-1024 protegida completa en 2.86 ms, 35 de 35 vectores ACVP de NIST coinciden, y una hora con 1.57 millones de fallos inyectados reparados y ninguno escapado."
 datos:
-  - "ML-KEM-1024 · ML-DSA-87 · SLH-DSA"
-  - "Corre en FPGA AMD Versal, 250 MHz"
-  - "Aritmética del descifrado hasta el mensaje, en la placa"
-  - "256 / 256 bits del mensaje coincidieron"
-  - "Fuente aleatoria en el chip: 0.82 – 0.91 bit/muestra medidos"
-  - "Sin fuga de primer orden en simulación"
-  - "4 carriles en lugar de 6 rutas de datos"
-  - "En análisis de patente"
+  - "Decapsulación ML-KEM-1024 en silicio, 250 MHz"
+  - "35 / 35 vectores ACVP de NIST coinciden"
+  - "2.86 ms por decapsulación protegida"
+  - "1.57 M fallos inyectados reparados en una hora, 0 escapados"
+  - "Nueve días de la idea a los vectores NIST"
+  - "Análisis de patente en curso"
 ---
 
 {{< stats >}}
-{{< stat "256 / 256" "bits del mensaje recuperados en la placa a partir de datos protegidos: la aritmética de un descifrado ML-KEM-1024, hasta el mensaje" >}}
-{{< stat "0" "datos equivocados leídos, en cada prueba de una hora completada en la placa desde el 30 de noviembre" >}}
-{{< stat "0.82–0.91" "bit de min-entropía por bit en bruto de la fuente aleatoria en el chip, medido con la herramienta NIST SP 800-90B tras un arranque en frío y tras una hora de carga (el diseño supone 0.5)" >}}
-{{< stat "4 días" "desde la primera corrida en la FPGA hasta la aritmética del descifrado y una fuente aleatoria en el chip, cada versión con su prueba de una hora en la placa" >}}
+{{< stat "35 / 35" "vectores ACVP de NIST de decapsulación que coinciden en silicio, 5 de ellos con textos cifrados alterados" >}}
+{{< stat "2.86 ms" "por decapsulación ML-KEM-1024 protegida, el mismo tiempo con entradas válidas o alteradas" >}}
+{{< stat "1.57 M" "fallos inyectados a propósito y reparados en una hora, ninguno escapó a las comprobaciones" >}}
+{{< stat "9 días" "del primer modelo de la idea a un núcleo que coincide con los vectores de NIST en silicio" >}}
 {{< /stats >}}
 
-{{< aviso "En análisis de patente" >}}
-Varias técnicas de implementación del nodo de seguridad del A1 están en
-análisis de patente y no se describen en esta página. Los diagramas muestran la
-idea, nunca el mecanismo. Los detalles llegarán cuando ese análisis termine.
+{{< aviso "Análisis de patente en curso" >}}
+Esta página muestra lo que logra PQ_LSL, nunca cómo lo hace. La estructura
+detrás de su protección está en análisis de patente; su novedad es una
+candidata, con la búsqueda de estado de la técnica aún pendiente.
 {{< /aviso >}}
 
-## Nuevo, 3 de diciembre: de un secreto protegido hasta el mensaje
+*Un núcleo que guarda las claves secretas del chip, comprueba cada paso que da
+y se repara solo cuando la radiación lo golpea. Corriendo en silicio,
+comprobado con los vectores de prueba de NIST.*
 
-**PQ_LSL ya lleva en la placa la aritmética de un descifrado ML-KEM-1024 desde
-un secreto protegido hasta el mensaje.** El secreto nunca se ensambla: se queda
-repartido en cuatro carriles desde el primer producto hasta el último bit del
-mensaje. Los fallos en el camino se detectan: un carril dañado se reconstruye y
-una decodificación perturbada se detecta y se repite.
+## Qué es
 
-{{< fig "pq-chain.es.svg" "En la FPGA AMD Versal a 250 MHz: la aritmética de un descifrado ML-KEM-1024, hasta el mensaje, sobre datos protegidos. Ciclos de reloj por paso, constantes." >}}
+Todo chip que habla con el mundo exterior necesita un lugar donde vivan sus
+claves secretas. Los computadores cuánticos romperán la criptografía que se usa
+hoy (RSA, curvas elípticas), así que las claves de un chip lanzado en esta
+década ya deben protegerse con los nuevos estándares de NIST: **ML-KEM
+(FIPS 203)** para el intercambio de claves y **ML-DSA (FIPS 204)** para las
+firmas.
 
-- **Ocho polinomios protegidos lado a lado, con sumas y productos entre ellos**
-  (versión 0.10). Un producto toma 5,516 ciclos de reloj (ML-KEM) y 3,340
-  (ML-DSA), una suma 1,036 y 1,292, **siempre el mismo número.**
-- **En la placa, el núcleo de ML-KEM calculó v − sᵀu para un vector secreto
-  protegido s de cuatro polinomios,** que es la parte secreta de un descifrado
-  ML-KEM-1024 antes de decodificar el mensaje, y coincidió con una referencia
-  calculada a mano.
-- **La primera operación no lineal: decodificar el mensaje sobre datos
-  protegidos,** con una revisión de consistencia integrada (versión 0.11.1).
-  **Los 256 bits del mensaje que produjo, aún en forma protegida, coincidieron
-  con el mensaje elegido por la prueba.**
-- **El mensaje sale de la decodificación en dos formas protegidas** (versión
-  0.12): la que se usa para la aritmética y la que necesita una función hash
-  para los pasos siguientes.
-- **Cada parte protegida se procesa en su propio ciclo de reloj** (versión
-  0.12.1). Una decodificación toma 49,164 ciclos de reloj, 0.2 ms a 250 MHz,
-  constantes. La versión 0.13.1 le da más margen de timing a la decodificación:
-  +0.157 ns a 250 MHz.
+PQ_LSL es ese lugar en el HERCOSS Exxo A1. Es un núcleo de hardware **escrito
+desde cero por Hercoss,** con tres tareas que normalmente necesitan tres
+técnicas separadas:
 
-**Prueba de una hora superada (versión 0.13.1):** 2.73 millones de comandos en
-el núcleo de ML-KEM, 76,250 decodificaciones, 17,244 de ellas perturbadas a
-propósito, detectadas por la revisión y repetidas; **ningún dato equivocado
-leído.**
+- **Mantener oculto el secreto mientras se usa.** La clave secreta nunca está
+  en claro en ningún registro del núcleo.
+- **Detectar fallos.** Cada paso de un cálculo se comprueba antes de usar su
+  resultado; un paso que falla su comprobación se repite.
+- **Sobrevivir a la radiación.** Un bit invertido por una partícula se
+  encuentra y se repara en el sitio mientras el núcleo sigue trabajando. Un
+  monitor distingue una perturbación ocasional de un patrón que parece un
+  ataque.
 
-Esto es la aritmética del descifrado, hasta el mensaje, no un desencapsulado
-ML-KEM completo: el secreto aún no se muestrea como indica el estándar, los
-textos cifrados no se comprimen, y el hash y el re-cifrado no están
-implementados.
+**En PQ_LSL una sola estructura hace las tres cosas.** Esa es la idea en
+análisis de patente, y la razón de ser del núcleo: un chip de grado espacial
+necesita las tres a la vez, y apilar tres protecciones separadas cuesta área,
+velocidad y energía.
 
-## Nuevo, 3 de diciembre: una fuente aleatoria en el chip para las máscaras
+## Dónde está: la versión 0.17.4 en silicio
 
-El enmascaramiento vale lo que valen sus números aleatorios. **La versión 0.13
-lleva al chip su propia fuente aleatoria,** construida con osciladores en
-anillo, con las pruebas de salud continuas de NIST SP 800-90B en cada bit en
-bruto y un generador rápido sembrado por ella. **Los núcleos no operan mientras
-la fuente no esté sana.**
+**La versión 0.17.4 corre en silicio en nuestro laboratorio, con métodos
+propios, a 250 MHz.**
 
-{{< fig "pq-trng.es.svg" "Versiones 0.13 y 0.13.1 en la FPGA AMD Versal: fuente aleatoria en el chip con pruebas de salud SP 800-90B; 0.82 a 0.91 bit/muestra medidos con la herramienta del NIST en el prototipo FPGA, tras un arranque en frío y tras una hora de carga." >}}
+{{< fig "pq-score.es.svg" "PQ_LSL v0.17.4 en silicio a 250 MHz, 8 de diciembre de 2026. Fallos inyectados a propósito por la lógica de prueba." >}}
 
-- **0.82 a 0.91 bit de min-entropía por bit en bruto,** medido en la TE0950 con
-  la herramienta de evaluación de entropía NIST SP 800-90B: 0.87 tras un
-  arranque en frío, y 0.91 (núcleo de ML-KEM) y 0.82 (núcleo de ML-DSA) justo
-  después de una hora a plena carga. El diseño supone 0.5, así que incluso el
-  valor más bajo deja un margen amplio.
-- **Prueba de una hora superada con cada máscara tomada de esta fuente**
-  (versión 0.13.1): **la fuente resembró los generadores unas 44 millones de
-  veces por núcleo sin una sola alarma de salud,** y **no se leyó ningún dato
-  equivocado.**
-- **Tamaño (versión 0.13.1, con la fuente aleatoria):** 12,150 LUT el núcleo de
-  ML-KEM, 13,996 el de ML-DSA. Timing cumplido a 250 MHz con +0.157 ns de margen
-  de setup.
+| | |
+|---|---|
+| Algoritmo | **Decapsulación ML-KEM-1024**, el nivel de seguridad más alto de FIPS 203, completa en el núcleo |
+| Comprobación con NIST | **35 de 35 vectores ACVP de decapsulación dan la clave de NIST**, incluidos 5 con textos cifrados alterados |
+| Velocidad | **2.86 ms por decapsulación protegida**, igual con entradas válidas o alteradas |
+| Resistencia | Una hora de operación continua con fallos inyectados a propósito: **5.78 millones de comandos** en los dos núcleos, cada resultado leído y comprobado |
+| Autorreparación | **1.57 millones de fallos inyectados reparados** en esa hora; **ninguno escapó** a las comprobaciones |
+| Números aleatorios | Fuente aleatoria en el chip con pruebas de salud: unas **44 millones de semillas por núcleo** en la hora, sin alarma |
+| Segundo algoritmo | El núcleo aritmético de ML-DSA corre a su lado en la misma placa; la firma está en la hoja de ruta |
+| Verificación | **19 de 19 suites de regresión**: modelos matemáticos, bancos de prueba unitarios, simulación del núcleo completo |
 
-Solo las pruebas de salud siguen SP 800-90B. La fuente no está validada ni
-certificada, la temperatura durante las mediciones no se controló ni se midió,
-y está pensada para máscaras, no para claves.
+## Nueve días de la idea a los vectores de NIST
 
-## Pruebas de fuga en simulación
+El primer modelo de la idea se escribió el **30 de noviembre de 2026**. Ese
+mismo día la primera versión corrió en la placa. El **6 de diciembre** el
+núcleo completó una decapsulación protegida entera y coincidió con los vectores
+de NIST; el **8 de diciembre** la versión 0.17.4 volvió a pasar toda la suite
+con cada cálculo público ya dentro del núcleo.
 
-Antes de cualquier medición en hardware, el diseño se revisa en simulación: se
-registra la actividad de registros de todo el núcleo con un secreto fijo y con
-secretos aleatorios, y se comparan con una prueba t, como hacen los laboratorios
-de evaluación con trazas medidas.
+{{< fig "pq-timeline.es.svg" "Hitos de PQ_LSL del 30 de noviembre al 8 de diciembre de 2026." >}}
 
-{{< fig "pq-leak.es.svg" "Prueba fijo contra aleatorio sobre la actividad de registros del diseño en simulación, 1,000 trazas por mitad. No es una medición en hardware." >}}
+Cada versión se cierra igual antes de empezar la siguiente: **regresión en
+simulación, compilación a 250 MHz, los vectores de NIST en la placa, una
+autoprueba y una prueba de una hora.** Aquí no se reporta nada que no haya
+pasado en silicio, salvo que diga "simulación".
 
-- **Aritmética (versión 0.9):** mayor valor t de primer orden 3.68 en el núcleo
-  de ML-KEM y 3.91 en el de ML-DSA, por debajo del límite habitual de 4.5. El
-  control, con la protección desactivada, llega a 9 a 16: la prueba sí encuentra
-  fugas donde las hay.
-- **Decodificación del mensaje (versión 0.12.1), con cada parte procesada en su
-  propio ciclo de reloj:** mayor valor t de primer orden 2.98.
+## Cómo encaja en el chip
 
-**No se encontró fuga de primer orden en la simulación de la actividad de
-registros; no es una medición en hardware.**
+El clúster de procesadores maneja todo lo público. **El nodo de seguridad
+maneja todo lo que toca una clave secreta.** En el nodo de producción el
+procesador envía un texto cifrado y recibe un "listo"; la clave de sesión va
+directo al cifrador que la usa y **nunca pasa por el software.**
 
-## Cuatro días en la placa
+{{< fig "pq-node.es.svg" "El nodo de seguridad del HERCOSS Exxo A1 a nivel público: qué entra, qué sale y qué nunca sale." >}}
 
-{{< fig "pq-progress.es.svg" "Cada versión del 30 de noviembre al 3 de diciembre, compilada a 250 MHz y probada en la FPGA AMD Versal con una prueba de una hora." >}}
+## El procesador también aprende post-cuántica
 
-Desde la primera corrida en la FPGA el 30 de noviembre hasta la aritmética del
-descifrado y la fuente aleatoria en el chip el 3 de diciembre, **cada versión
-mostrada aquí se compiló a 250 MHz, corrió en la placa y pasó una prueba de una
-hora,** con cada comando leído y revisado contra una referencia.
+El propio procesador del A1, el [RV128IMAC](/es/projects/rv128imac/), hace la
+mitad pública del trabajo: encapsulación hacia otras partes, verificación de
+firmas en la cadena de arranque, manejo de protocolos. **En tres días de
+mediciones en la placa su decapsulación ML-KEM-1024 pasó de 153.4 ms a 20.7 ms,
+7.4 veces menos tiempo.**
 
-## 1 de diciembre: la versión 0.7 multiplica un secreto protegido
+{{< fig "pq-rvprog.es.svg" "Tiempo de decapsulación ML-KEM-1024 en el RV128IMAC, cinco mediciones en silicio." >}}
 
-**La versión 0.7 añade la multiplicación de un polinomio secreto protegido por
-un polinomio público,** la operación que necesitan el desencapsulado de ML-KEM
-y la firma de ML-DSA. **En la placa, el núcleo calculó el producto s·u de un
-secreto protegido s y un público u, y coincidió con una referencia calculada a
-mano.**
+- Software de nivel de referencia: 69.9 ms.
+- Hashing trasladado al nodo Keccak del chip, llamado desde un proceso Linux con
+  una sola instrucción: 28.4 ms.
+- Aritmética sin divisiones: 25.8 ms.
+- El procesador compilado a 75 MHz: **20.7 ms.**
 
-{{< fig "pq-product.es.svg" "La versión 0.7 en la FPGA AMD Versal a 250 MHz: ciclos por producto, tamaño y margen de timing frente a la versión 0.6." >}}
+De este trabajo salieron dos novedades para el procesador:
 
-- **Un producto toma 5,260 ciclos de reloj (ML-KEM) y 3,084 (ML-DSA),
-  constantes.**
-- **Timing cumplido a 250 MHz con +0.209 ns de margen de setup,** más que la
-  versión 0.6 (+0.119 ns).
-- **Tamaño:** 10,453 LUT el núcleo de ML-KEM, 18,253 el de ML-DSA.
-
-{{< fig "pq-v07soak.es.svg" "Prueba de una hora de la versión 0.7 por núcleo en la FPGA. Fallos inyectados por el programa de prueba." >}}
-
-**Prueba de una hora superada en ambos núcleos:** 2.70 millones de comandos
-por núcleo, 933,000 carriles dañados detectados y reconstruidos por núcleo,
-47,000 productos por núcleo, **ningún dato equivocado leído.** Las operaciones
-completas de ML-KEM y ML-DSA aún no están implementadas.
-
-## 30 de noviembre: corriendo en la FPGA
-
-**PQ_LSL ya corre en hardware.** Un solo bitstream en una AMD Versal VE2302
-(placa Trenz TE0950) lleva dos núcleos, uno para el módulo de ML-KEM
-(q = 3329) y otro para el de ML-DSA (q = 8380417), **ambos a 250 MHz.** Un
-programa de prueba en el procesador de la placa carga un polinomio secreto,
-ejecuta comandos, daña valores guardados a propósito y, después de cada
-comando, lee los cuatro carriles y los compara con la referencia de FIPS 203 /
-FIPS 204 calculada en software.
-
-{{< fig "pq-board.es.svg" "Cómo funciona la prueba en placa: el programa de prueba maneja ambos núcleos y revisa cada resultado contra la referencia FIPS. En la FPGA." >}}
-
-El núcleo tiene tres comandos: **barrido** (revisar el polinomio completo y
-reparar un carril dañado), **transformada teórico-numérica directa (NTT)** y
-**NTT inversa.**
-
-### Una hora por núcleo, cada comando revisado
-
-{{< fig "pq-soak.es.svg" "Prueba de una hora por núcleo en la FPGA AMD Versal a 250 MHz. Cada comando leído y revisado. Fallos inyectados por el programa de prueba." >}}
-
-| Prueba de una hora, en la FPGA | Núcleo ML-KEM | Núcleo ML-DSA |
-|---|---|---|
-| Comandos | 2,658,170 | 2,658,031 |
-| Barridos | 1,786,995 | 1,787,519 |
-| Carriles dañados detectados y reconstruidos | 894,561 | 893,531 |
-| Transformadas revisadas contra FIPS 203 / 204 | 871,141 | 870,478 |
-| Carriles retrasados, reportados | 141,831 | 141,440 |
-| Fallos en el estado de control, detectados | 282,232 | 282,367 |
-| **Datos equivocados leídos** | **0** | **0** |
-
-**Resultado: pasa.** Los fallos probados:
-
-- **Un carril dañado:** el núcleo nombra el carril y lo reconstruye.
-- **Dos carriles dañados:** el núcleo lo reporta y no escribe nada.
-- **Un carril dañado antes de una transformada,** de modo que el daño se
-  extiende por todo el carril: lo repara el siguiente barrido.
-- **Una copia del estado de control alterada:** sin efecto en el resultado,
-  contada. El estado de control se guarda en tres copias votadas.
-- **Un carril retrasado durante una transformada:** reportado y reparado por
-  el siguiente barrido.
-
-### Tiempo constante, en la placa igual que en simulación
-
-{{< fig "pq-consttime.es.svg" "Ciclos de reloj por comando. Las cifras son idénticas en simulación y en la placa." >}}
-
-Un barrido toma **567 ciclos de reloj, igual si los datos están limpios, si se
-repara un carril o si la reparación se rechaza.** Las transformadas también
-corren en un número fijo de ciclos: ML-KEM NTT directa 11,660 e inversa 14,220;
-ML-DSA NTT directa 13,324 e inversa 15,884. **Las cifras son idénticas en
-simulación y en la placa.** Desde la versión 0.5, con una revisión más fuerte
-para el módulo de ML-KEM, el barrido de ML-KEM toma 569 ciclos, también sin
-importar los datos.
-
-### Compilación
-
-- **Timing cumplido a 250 MHz:** +0.119 ns de margen de setup, +0.018 ns de
-  hold.
-- **Tamaño (versión 0.4):** 7,900 LUT el núcleo de ML-KEM, 16,882 LUT el de ML-DSA.
-- **11 de 11 pruebas de simulación** pasaron antes de compilar. Antes, más de
-  77,000 palabras de prueba se compararon una por una contra un modelo de
-  referencia en simulación, con cada error de un carril localizado y reparado.
+- **Un modo de tiempo independiente de los datos** para multiplicación y
+  división, de modo que el tiempo de una operación no dice nada de sus
+  operandos. **Validado en silicio el 9 de diciembre de 2026.**
+- **Nuevas instrucciones para aritmética de retículos** que procesan varios
+  coeficientes de un polinomio en un registro. Hoy en simulación; en la placa
+  después.
 
 ## Por qué el A1 necesita seguridad post-cuántica
 
@@ -245,77 +164,41 @@ nivel de seguridad más alto:
 **La aportación de HERCOSS está en cómo se construyen estos algoritmos en
 silicio.**
 
-## Una sola redundancia para dos amenazas
-
-Los chips seguros normalmente pagan dos veces. Para ocultar los secretos del
-análisis de consumo y electromagnético, dividen cada valor secreto en partes
-aleatorias. Para sobrevivir a la radiación, triplican la lógica. Hacer ambas
-cosas multiplica el hardware por seis.
-
-{{< fig "pq-cost.es.svg" "Rutas de datos necesarias para enmascaramiento contra canales laterales más corrección de radiación. Conteo de diseño; el tamaño en FPGA de ambos núcleos está en la nota." >}}
-
-**El nodo de seguridad del A1 guarda cada valor secreto de retícula como cuatro
-valores aleatorios relacionados, cada uno en su propio carril físicamente
-separado.** Cualquier carril por sí solo parece ruido. Juntos, los cuatro
-forman un código corrector de errores, así que un carril golpeado por la
-radiación se detecta y se reconstruye con los demás, **sin que el secreto se
-ensamble nunca. Cuatro carriles hacen el trabajo de seis.**
-
-{{< fig "pq-lanes.es.svg" "La idea: un valor secreto guardado en cuatro carriles; un carril golpeado por la radiación se reconstruye con los demás. Cómo se revisan y reconstruyen los carriles está en análisis de patente y no se muestra." >}}
-
-La base matemática, el enmascaramiento codificado con códigos Reed-Solomon,
-viene de trabajo académico publicado sobre la protección de ML-KEM en software.
-**HERCOSS lo está construyendo como una arquitectura de hardware para un
-entorno con radiación**, en VHDL, como parte de su propia
-[familia de núcleos IP](/es/projects/ip-core-family/). Los núcleos
-[RV128IMAC](/es/projects/rv128imac/) del A1 funcionan como su plano de control.
-
-## Dónde está
-
-{{< fig "pq-status.es.svg" "Cada parte de PQ_LSL y su estado al 3 de diciembre de 2026." >}}
-
-## Lo que aún no está demostrado
-
-HERCOSS reporta lo que se mide.
-
-- **Los fallos los inyectó el programa de prueba.** No es una prueba de
-  radiación; no se ha hecho ninguna prueba con haz.
-- **La resistencia al análisis de canales laterales (consumo,
-  electromagnético) es un objetivo de diseño.** No se encontró fuga de primer
-  orden en la simulación de la actividad de registros; aún no se ha medido nada
-  en hardware, y nada está demostrado.
-- **La fuente aleatoria es una primera versión:** solo sus pruebas de salud
-  siguen SP 800-90B, no está validada ni certificada, la temperatura durante sus
-  mediciones no se controló ni se midió, y suministra máscaras, no claves.
-- **Las operaciones completas de ML-KEM y ML-DSA aún no están implementadas.**
-  El núcleo lleva la aritmética de un descifrado ML-KEM hasta el mensaje; faltan
-  el muestreo del secreto como indica el estándar, la compresión del texto
-  cifrado, el hash, el re-cifrado, la generación de claves, el encapsulado y la
-  firma.
-- **Es un prototipo en FPGA.** El chip A1 todavía no existe en silicio.
-- **Una primera prueba larga la detuvo el programa de prueba a los 47
-  minutos** por un evento que después no se pudo identificar. Su causa
-  probable fue una expectativa equivocada en el programa de prueba, que luego
-  se reprodujo a propósito en la placa; la corrida completa de una hora pasó
-  después.
-
 ## Lo que sigue
 
-1. **El resto del desencapsulado ML-KEM-1024:** muestreo, compresión y hash
-   protegido (Keccak) con re-cifrado, sobre la aritmética protegida que ya corre
-   en la placa.
-2. **La firma ML-DSA** sobre la misma aritmética protegida.
-3. **Verificación formal de las afirmaciones de protección** sobre el netlist
-   sintetizado.
-4. **Mediciones de canales laterales en hardware real.**
-5. **Integración en la red en chip del A1** como su nodo de seguridad, con los
-   núcleos RV128IMAC como plano de control.
+{{< fig "pq-road.es.svg" "Versiones 0.18 a 0.22: el camino al nodo de producción." >}}
+
+| Versión | Contenido |
+|---|---|
+| 0.18 | Un comando por operación: todo el proceso corre dentro del nodo |
+| 0.19 | Ciclo de vida de claves: claves generadas y guardadas dentro del nodo; encapsulación |
+| 0.20 | Puerto de clave y cifrador protegido: la clave de sesión nunca llega al software |
+| 0.21 | Netlist de producción sin acceso de prueba; interfaz de bus completa |
+| 0.22 | Mayor orden de protección, seleccionable por variante de producto (comercial, tolerante a radiación) |
+
+En paralelo: una evaluación independiente de la protección (análisis a nivel
+de compuertas y trazas medidas), síntesis para un proceso de silicio para
+obtener área y consumo, y la búsqueda de estado de la técnica para la patente.
+
+## Estado honesto
+
+- **La versión en la placa es una versión de prueba:** un procesador anfitrión
+  la conduce paso a paso y puede inyectar fallos. El nodo de producción elimina
+  ese acceso (versiones 0.18 a 0.21).
+- **Los fallos de las pruebas de resistencia los inyecta la lógica de
+  prueba.** El núcleo aún no ha estado en un haz de radiación.
+- **La protección contra ataques físicos es una propiedad de diseño comprobada
+  en simulación.** No se ha medido en un laboratorio ni la ha evaluado un
+  tercero.
+- **Coincidir con los vectores de NIST es una comprobación de corrección hecha
+  por Hercoss.** No es una certificación.
 
 ## Propiedad intelectual
 
-Varias técnicas de implementación del nodo de seguridad del A1 están **en
-análisis de patente** y no se describen en esta página. Los detalles llegarán
-cuando ese análisis termine.
+La idea que permite que una sola estructura oculte, compruebe y repare a la vez
+está **en análisis de patente**. Su novedad es una candidata; la búsqueda de
+estado de la técnica está pendiente. Esta página describe resultados y
+propósito, nunca el mecanismo.
 
 ¿Le interesa el HERCOSS Exxo A1 o su nodo de seguridad?
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·

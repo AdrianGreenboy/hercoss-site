@@ -4,7 +4,7 @@
 - nombre: "RV128IMAC"
   cat: "Processors"
   estado: validado
-  que: "128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision floating point on silicon (140/140 programs, 66 M+ vectors bit-exact); core-to-core calls in 1.35 µs; hardware SHA-3 at 129 MB/s, ~140× software, no driver."
+  que: "128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision on silicon (140/140 programs, 66 M+ vectors bit-exact); prototype clock raised from 60 to 75 MHz on 9 Dec, about 17 % more performance; core-to-core calls in 1.35 µs; hardware SHA-3 up to 129 MB/s from Linux; ML-KEM-1024 decapsulation 153.4 → 20.7 ms in three days."
   a1: "The A1's 16 processors"
 - nombre: "RV32IM"
   cat: "Processors"
@@ -24,12 +24,12 @@
 - nombre: "NOC_512"
   cat: "Interconnect"
   estado: validado
-  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes: on silicon with every protection on, ≈ 289 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors while a node was killed 405,476 times, each heal in 150–161 clocks by the network itself, 0 words lost; router control formally proven; never-hang logic in the 255 MHz silicon build."
+  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven."
   a1: "Joins every block of the chip"
 - nombre: "DDRC_72"
   cat: "Memory"
   estado: desarrollo
-  que: "One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits): two independent DDR5 lanes, chip-level ECC, mirroring and in-field row repair; rad-hard build heals its own logic. 139.3 MHz in FPGA synthesis (3.5× the first version) on 58 % of the device; 0 JEDEC timing violations in simulation; not yet in silicon."
+  que: "One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary)."
   a1: "External memory of the chip"
 - nombre: "NPU"
   cat: "AI and control"
@@ -59,7 +59,7 @@
 - nombre: "ETH_1T6"
   cat: "Links"
   estado: validado
-  que: "Complete 1.6 Tb/s Ethernet link layer: MAC, PCS, RS(544,514) FEC, lane alignment, software register interface. On FPGA silicon (scaled): production MAC feature set (traffic statistics, address filtering, frame length, PAUSE and PFC flow control, link fault signalling), every check passed, 312.8 billion frames in one hour on an external wire, zero errors; 1–15 symbol errors corrected; bursts repaired at full speed; 16-lane structure on silicon at 326.4 Gb/s, 1.08 trillion words, 0 differences; complete 1.6T receiver in emulation: 780 million+ codewords, 0 silent errors."
+  que: "1.6 Tb/s Ethernet with time you can prove: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time in one core. On silicon: timestamps exact with FEC (120.000 ns for every frame), timing of all 312.8 billion frames per hour self-verified in hardware, zero errors; one-step transparent clock in verification."
   a1: "The 1.6TbE port"
 - nombre: "SERDES_256G v1.0"
   cat: "Links"
@@ -109,7 +109,7 @@
 - nombre: "PCIE_G5"
   cat: "Links"
   estado: validado
-  que: "Own PCI Express Gen4/Gen5 core, written from an empty file, in a COTS and a radiation-tolerant variant from one source. Twelve days after the first line: 2782.6 MB/s on silicon at 16 GT/s on four lanes, every word written, read back and checked, none wrong; ×3.0 in two days; 158.7 billion words in ten minutes, 0 wrong."
+  que: "Own PCI Express Gen4/Gen5 core in a COTS and a radiation-tolerant variant from one source. Thirteen days after the first line: 2802.2 MB/s on silicon at 16 GT/s on four lanes, small packets +47 % in two days, 253.3 billion words checked in ten minutes with none wrong. Designed for Gen4 and Gen5; compliance testing planned."
   a1: "3 × Gen5 x16"
 - nombre: "MIPI CSI-2"
   cat: "Links"
@@ -169,5 +169,5 @@
 - nombre: "PQ_LSL"
   cat: "Security"
   estado: validado
-  que: "Post-quantum security node: NIST standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in a hardware architecture where four lanes do the work of six, against radiation and side-channel analysis together. Runs on an AMD Versal FPGA at 250 MHz: version 0.13 carries the arithmetic of an ML-KEM-1024 decryption from a protected secret up to the message (256 of 256 bits matched on the board) and takes its masks from an on-chip random source with SP 800-90B health tests (0.82 – 0.91 bit/sample measured after a cold start and after an hour of load; about 44 million reseeds per core in an hour, no health alarm). No wrong data read back in any completed one-hour soak; no first-order leakage found in simulation of register activity. Under patent analysis."
+  que: "Post-quantum security node: keeps the chip's keys hidden, checks every step and repairs radiation upsets in one structure. v0.17.4 on silicon at 250 MHz: protected ML-KEM-1024 decapsulation in 2.86 ms, 35/35 NIST ACVP vectors matched, 1.57 M injected faults repaired in one hour, none missed. Patent analysis in progress."
   a1: "Security node"

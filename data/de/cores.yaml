@@ -2,7 +2,7 @@
 - nombre: RV128IMAC
   cat: Prozessoren
   estado: validado
-  que: '128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Aufrufe zwischen Kernen in 1,35 µs; SHA-3 in Hardware mit 129 MB/s, ~140× Software, ohne Treiber.'
+  que: "128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma in einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Prototyp-Takt am 9. Dez. von 60 auf 75 MHz, etwa 17 % mehr Leistung; Aufrufe zwischen Kernen in 1,35 µs; Hardware-SHA-3 bis 129 MB/s aus Linux; ML-KEM-1024-Entkapselung in drei Tagen von 153,4 auf 20,7 ms."
   a1: Die 16 Prozessoren des A1
 - nombre: RV32IM
   cat: Prozessoren
@@ -22,12 +22,12 @@
 - nombre: NOC_512
   cat: Interconnect
   estado: validado
-  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene: auf Silizium mit allen Schutzfunktionen ≈ 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete in einer Stunde ohne Fehler, während ein Knoten 405.476-mal getötet wurde, jede Heilung in 150–161 Takten durch das Netz selbst, 0 Wörter verloren; Router-Steuerung formal bewiesen; Nie-hängen-Logik im 255-MHz-Silizium-Build."
+  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene. Nie hängen auf Silizium bewiesen (9. Dez.): 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet. Eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler, 405.476 getötete Knoten in 150–157 Takten geheilt. Router-Steuerung formal bewiesen."
   a1: Verbindet alle Blöcke des Chips
 - nombre: DDRC_72
   cat: Arbeitsspeicher
   estado: desarrollo
-  que: "Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits): zwei unabhängige DDR5-Lanes, Chip-ECC, Spiegelung und Zeilenreparatur im Feld; der Rad-hard-Build heilt seine eigene Logik. 139,3 MHz in der FPGA-Synthese (3,5× die erste Version) auf 58 % des Bausteins; 0 JEDEC-Timing-Verletzungen in der Simulation; noch nicht auf Silizium."
+  que: "Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.7.1 am 9. Dez. veröffentlicht: volle Regression, 0 JEDEC-Timing-Verletzungen, 139 MHz in der FPGA-Synthese auf 59 % des Bausteins. v0.8 in Validierung: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen (vorläufig)."
   a1: Externer Speicher des Chips
 - nombre: NPU
   cat: KI und Regelung
@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Verbindungen
   estado: validado
-  que: 'Vollständiger 1,6-Tbit/s-Ethernet-Link-Layer: MAC, PCS, RS(544,514)-FEC, Lane-Ausrichtung, Registerschnittstelle. Auf FPGA-Silizium (skaliert): Serien-Funktionsumfang des MAC (Verkehrsstatistik, Adressfilterung, Framelänge, Flusssteuerung mit PAUSE und PFC, Link-Fehlersignalisierung), jede Prüfung bestanden, 312,8 Milliarden Frames in einer Stunde über ein externes Kabel, null Fehler; 1 bis 15 Symbolfehler korrigiert; Bursts bei voller Geschwindigkeit repariert; 16-Lane-Struktur auf Silizium mit 326,4 Gbit/s, 1,08 Billionen Wörter, 0 Abweichungen; vollständiger 1.6T-Empfänger in der Emulation: über 780 Millionen Codewörter, 0 stille Fehler.'
+  que: "1,6-Tb/s-Ethernet mit einer Zeit, die sich beweisen lässt: MAC, PCS, RS-FEC, Flusskontrolle und IEEE-1588-Präzisionszeit in einem Core. Auf Silizium: Zeitstempel exakt mit FEC (120,000 ns für jeden Frame), die Zeit aller 312,8 Milliarden Frames pro Stunde in Hardware selbst verifiziert, null Fehler; One-Step Transparent Clock in Verifikation."
   a1: Der 1.6TbE-Port
 - nombre: SERDES_256G v1.0
   cat: Verbindungen
@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Verbindungen
   estado: validado
-  que: "Eigener PCI-Express-Gen4/Gen5-Core, aus einer leeren Datei geschrieben, in einer COTS- und einer strahlungstoleranten Variante aus einer Quelle. Zwölf Tage nach der ersten Zeile: 2782,6 MB/s auf Silizium mit 16 GT/s auf vier Lanes, jedes Wort geschrieben, zurückgelesen und geprüft, keines falsch; ×3,0 in zwei Tagen; 158,7 Milliarden Wörter in zehn Minuten, 0 falsch."
+  que: "Eigener PCI-Express-Gen4/Gen5-Core als COTS- und strahlungstolerante Variante aus einer Quelle. Dreizehn Tage nach der ersten Zeile: 2802,2 MB/s auf Silizium mit 16 GT/s auf vier Lanes, kleine Pakete +47 % in zwei Tagen, 253,3 Milliarden Wörter in zehn Minuten geprüft, keines falsch. Entwickelt für Gen4 und Gen5; Konformitätstests geplant."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Verbindungen
@@ -167,5 +167,5 @@
 - nombre: PQ_LSL
   cat: Sicherheit
   estado: validado
-  que: "Post-Quanten-Sicherheitsknoten: NIST-Standards (ML-KEM-1024, ML-DSA-87, SLH-DSA) in einer Hardwarearchitektur, in der vier Lanes die Arbeit von sechs leisten, gegen Strahlung und Seitenkanalanalyse zugleich. Läuft auf einem AMD-Versal-FPGA mit 250 MHz: Version 0.13 trägt die Arithmetik einer ML-KEM-1024-Entschlüsselung von einem geschützten Geheimnis bis zur Nachricht (256 von 256 Bit stimmten auf dem Board) und bezieht ihre Masken aus einer Zufallsquelle auf dem Chip mit Gesundheitstests nach SP 800-90B (0,82 – 0,91 Bit/Sample nach einem Kaltstart und nach einer Stunde Last gemessen; rund 44 Millionen Neu-Seedings pro Core in einer Stunde, kein Gesundheitsalarm). Keine falschen Daten in jedem abgeschlossenen einstündigen Dauertest; keine Leckage erster Ordnung in der Simulation der Registeraktivität. In Patentprüfung."
+  que: "Post-Quanten-Sicherheitsknoten: verbirgt die Schlüssel des Chips, prüft jeden Schritt und repariert Strahlungsstörungen mit einer einzigen Struktur. v0.17.4 auf Silizium mit 250 MHz: geschützte ML-KEM-1024-Entkapselung in 2,86 ms, 35/35 NIST-ACVP-Vektoren getroffen, 1,57 Mio. eingespeiste Fehler in einer Stunde repariert, keiner übersehen. Patentanalyse läuft."
   a1: Sicherheitsknoten

@@ -2,7 +2,7 @@
 - nombre: RV128IMAC
   cat: Procesadores
   estado: validado
-  que: 'Procesador RISC-V de 128 bits: funciona como RV128, RV64 o dos CPUs RV64; Linux 6.6 SMP, coma flotante IEEE-754 de precisión simple y doble en silicio (140/140 programas, más de 66 M de vectores bit a bit); llamadas entre núcleos en 1.35 µs; SHA-3 en hardware a 129 MB/s, ~140× el software, sin driver.'
+  que: "Procesador RISC-V de 128 bits: corre como RV128, RV64 o dos CPUs RV64; Linux 6.6 SMP, coma flotante IEEE-754 simple y doble en silicio (140/140 programas, más de 66 M de vectores bit a bit); reloj del prototipo de 60 a 75 MHz el 9 dic, cerca de un 17 % más de rendimiento; llamadas entre núcleos en 1.35 µs; SHA-3 en hardware hasta 129 MB/s desde Linux; decapsulación ML-KEM-1024 de 153.4 a 20.7 ms en tres días."
   a1: Los 16 procesadores del A1
 - nombre: RV32IM
   cat: Procesadores
@@ -22,12 +22,12 @@
 - nombre: NOC_512
   cat: Interconexión
   estado: validado
-  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de streams: en silicio con todas las protecciones, ≈ 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores mientras un nodo se mataba 405,476 veces, cada curación en 150–161 ciclos por la propia red, 0 palabras perdidas; control del router demostrado formalmente; lógica sin bloqueos en el silicio a 255 MHz."
+  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de flujo. Nunca bloquearse, probado en silicio (9 dic): 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando. Una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores, 405,476 nodos matados curados en 150–157 ciclos. Control del router demostrado formalmente."
   a1: Une todos los bloques del chip
 - nombre: DDRC_72
   cat: Memoria
   estado: desarrollo
-  que: "Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC): dos carriles DDR5 independientes, ECC a nivel de chip, espejado y reparación de filas en campo; la versión rad-hard cura su propia lógica. 139.3 MHz en síntesis FPGA (3.5× la primera versión) usando el 58 % del dispositivo; 0 violaciones de timing JEDEC en simulación; todavía no en silicio."
+  que: "Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC), versiones COTS y rad-hard desde un solo código. v0.7.1 publicada el 9 dic: regresión completa, 0 violaciones de timing JEDEC, 139 MHz en síntesis FPGA con el 59 % del dispositivo. v0.8 en validación: 18× menos lecturas para limpiar un impacto de partícula (preliminar)."
   a1: Memoria externa del chip
 - nombre: NPU
   cat: IA y control
@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Enlaces
   estado: validado
-  que: 'Capa de enlace Ethernet completa de 1.6 Tb/s: MAC, PCS, FEC RS(544,514), alineación de carriles, interfaz de registros. En silicio FPGA (a escala): funciones MAC de producción (estadísticas de tráfico, filtrado de direcciones, longitud de trama, control de flujo PAUSE y PFC, señalización de fallas), todas las pruebas pasadas, 312.8 mil millones de tramas en una hora por cable externo, cero errores; de 1 a 15 errores de símbolo corregidos; ráfagas reparadas a velocidad completa; estructura de 16 carriles en silicio a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias; receptor 1.6T completo en emulación: más de 780 millones de palabras de código, 0 errores silenciosos.'
+  que: "Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación."
   a1: El puerto 1.6TbE
 - nombre: SERDES_256G v1.0
   cat: Enlaces
@@ -107,7 +107,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: "Núcleo PCI Express Gen4/Gen5 propio, escrito desde un archivo vacío, en una variante COTS y otra tolerante a radiación desde un solo código. Doce días después de la primera línea: 2782.6 MB/s en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada, ninguna errónea; ×3.0 en dos días; 158.7 mil millones de palabras en diez minutos, 0 erróneas."
+  que: "Núcleo PCI Express Gen4/Gen5 propio en una variante COTS y una tolerante a radiación desde un solo código. Trece días después de la primera línea: 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles, paquetes pequeños +47 % en dos días, 253,300 millones de palabras comprobadas en diez minutos sin ninguna errónea. Diseñado para Gen4 y Gen5; pruebas de cumplimiento planeadas."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces
@@ -167,5 +167,5 @@
 - nombre: PQ_LSL
   cat: Seguridad
   estado: validado
-  que: "Nodo de seguridad post-cuántica: estándares del NIST (ML-KEM-1024, ML-DSA-87, SLH-DSA) en una arquitectura de hardware donde cuatro carriles hacen el trabajo de seis, contra la radiación y el análisis de canales laterales a la vez. Corre en una FPGA AMD Versal a 250 MHz: la versión 0.13 lleva la aritmética de un descifrado ML-KEM-1024 desde un secreto protegido hasta el mensaje (256 de 256 bits coincidieron en la placa) y toma sus máscaras de una fuente aleatoria en el chip con pruebas de salud SP 800-90B (0.82 – 0.91 bit/muestra medidos tras un arranque en frío y tras una hora de carga; unas 44 millones de resiembras por núcleo en una hora, sin alarmas de salud). Ningún dato equivocado en cada prueba de una hora completada; sin fuga de primer orden en la simulación de la actividad de registros. En análisis de patente."
+  que: "Nodo de seguridad post-cuántica: oculta las claves del chip, comprueba cada paso y repara las perturbaciones por radiación con una sola estructura. v0.17.4 en silicio a 250 MHz: decapsulación ML-KEM-1024 protegida en 2.86 ms, 35/35 vectores ACVP de NIST coinciden, 1.57 M fallos inyectados reparados en una hora, ninguno escapado. Análisis de patente en curso."
   a1: Nodo de seguridad

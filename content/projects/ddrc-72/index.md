@@ -1,22 +1,25 @@
 ---
+build:
+  publishResources: false
 title: "DDRC_72 — the memory controller of the HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "v0.7.0 · DDR4 and DDR5 feature-complete, validated in simulation · 139.3 MHz in FPGA synthesis · 0 JEDEC timing violations · silicon validation next"
+estado: "v0.7.1 released (9 Dec 2026) · DDR4 and DDR5 feature-complete, full regression passed · 139 MHz in FPGA synthesis, 59 % of the device · v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary)"
 hidecover: true
 seotitle: "DDRC_72: self-healing DDR4 and DDR5 memory controller IP for space — Hercoss"
-summary: "One controller, DDR4 and DDR5, built to survive space. Hercoss's own memory controller for the HERCOSS Exxo A1 drives both memory standards from one core, up to 128 GiB with 64 data bits plus 8 bits of error correction, in a commercial build and a radiation-hardened build that keeps working after a particle destroys part of it. Between November and December 2026 it went from a first draft at 40 MHz filling 97 % of an FPGA to a dual-standard, self-repairing controller at 139.3 MHz using 58 % of the same FPGA, gaining DDR5, mirroring and in-field repair on the way. Validated in simulation and FPGA synthesis with zero JEDEC timing violations; not yet in silicon."
+summary: "One controller, DDR4 and DDR5, built to survive space. Hercoss's own memory controller for the HERCOSS Exxo A1 drives both memory standards from one core, up to 128 GiB with 64 data bits plus 8 bits of error correction, in a commercial build and a radiation-hardened build that keeps working after a particle destroys part of it. Between November and December 2026 it went from a first draft at 40 MHz filling 97 % of an FPGA to a dual-standard, self-repairing controller at 139.3 MHz using 59 % of the same FPGA, gaining DDR5, mirroring and in-field repair on the way. Validated in simulation and FPGA synthesis with zero JEDEC timing violations; not yet in silicon."
 datos:
+  - "v0.8 in validation: 256 → 14 reads per upset"
   - "DDR4 and DDR5 in one core"
   - "Up to 128 GiB · 64 + 8 ECC bits"
   - "139.3 MHz, 3.5× the first version (FPGA proxy)"
-  - "58 % of the FPGA, down from 97 %"
+  - "59 % of the FPGA, down from 97 %"
   - "0 JEDEC timing violations"
   - "9 invention candidates"
 ---
 
 {{< stats >}}
-{{< stat "139 MHz" "controller clock in FPGA synthesis, 3.5× the first version, while the core shrank from 97 % to 58 % of the device" >}}
+{{< stat "139 MHz" "controller clock in FPGA synthesis, 3.5× the first version, while the core shrank from 97 % to 59 % of the device" >}}
 {{< stat "128 GiB" "of DDR4 or DDR5 behind one core: 64 data bits plus 8 bits of error correction" >}}
 {{< stat "0" "JEDEC timing violations across the full DDR4 and DDR5 regressions" >}}
 {{< stat "9" "invention candidates, patent process in progress; one more was measured and dropped" >}}
@@ -27,6 +30,39 @@ Nine inventions of DDRC_72 are candidates for patents; none is filed yet.
 This page says what each one achieves, never how it works. The controller is
 validated in simulation and FPGA synthesis, **not yet in silicon**.
 {{< /aviso >}}
+
+## New on 9 December: v0.7.1 released, v0.8 in validation
+
+**v0.7.1 is released and fully validated.** The complete regression passed:
+DDR4 12 of 12 in the commercial build and 12 of 12 in the radiation-hardened
+build, DDR5 single and dual sub-channel 4 of 4 each, and the DDR5 rad-hard run,
+**all with 0 timing violations.** It runs at **139 MHz in FPGA synthesis on
+89,100 logic cells (59 % of the device).**
+
+- **Faster path into the controller,** at no cost in latency.
+- **Safe reconfiguration.** A change of the memory layout settings can no longer
+  take effect while requests are in flight; the controller applies it only when
+  it is idle. **A whole class of software-timing mistakes is closed by design.**
+
+**v0.8 is in validation:** a smarter response to particle strikes. A particle
+can damage several neighbouring memory cells at once; the new response finds
+and repairs that damage with a fraction of the work. *Patent candidate, not
+filed yet: this page shows the result, never the method.*
+
+{{< fig "ddr-v08.svg" "v0.8 in validation: preliminary figures from runs still being validated. Simulation." >}}
+
+- **A single upset now costs 14 memory reads instead of 256** in the DDR5 test:
+  **18× fewer.**
+- **The controller's own background traffic fell by about 70 %** in the DDR4
+  tests.
+- **Strike or failing chip?** The same response tells a one-time particle strike
+  from a chip that is starting to fail, and counts multi-cell strikes as a live
+  measure of the radiation environment.
+- **Nothing missed under stress.** Strikes that arrive while another is being
+  handled wait in a queue instead of being skipped.
+
+*These are preliminary figures from runs still being validated. The DDR5 tests
+pass; the DDR4 test bench is being completed.*
 
 ## One controller. DDR4 and DDR5. Built to survive space.
 
@@ -41,8 +77,8 @@ chip for space that keeps working after a particle destroys part of it.**
 |---|---|
 | Memory standards | **DDR4 and DDR5 in one core**, chosen by a pin or a build option |
 | Capacity | **Up to 128 GiB** (64 data bits + 8 ECC bits) |
-| Clock (FPGA proxy, AMD Versal VE2302) | **139.3 MHz**, up from 40 MHz in the first version (**3.5×**) |
-| Size | **87,700 logic cells (58 % of the device)**, down from 97 % while adding DDR5 |
+| Clock (FPGA proxy) | **139.3 MHz**, up from 40 MHz in the first version (**3.5×**) |
+| Size | **87,700 logic cells (59 % of the device)**, down from 97 % while adding DDR5 |
 | Survives | A dead memory chip, a dead DDR5 sub-channel, a destroyed logic island (rad-hard build) |
 | DDR5 structure | **2 independent sub-channels**, each with its own scheduler |
 | Timing errors in all tests | **0 JEDEC violations** across the full DDR4 and DDR5 regressions |
@@ -76,14 +112,14 @@ chip for space that keeps working after a particle destroys part of it.**
 
 ## The journey: 3.5× faster while getting smaller
 
-{{< fig "ddr-journey.svg" "From the first draft to v0.7.0 in FPGA synthesis on an AMD Versal VE2302, used as a speed and size proxy for the chip." >}}
+{{< fig "ddr-journey.svg" "From the first draft to v0.7.0 in FPGA synthesis on an FPGA, used as a speed and size proxy for the chip." >}}
 
 In five weeks the core went **from 40 MHz to 139.3 MHz (3.5×) while shrinking
-from 97 % to 58 % of the FPGA**, and gained DDR5 on the way. The two dips on
+from 97 % to 59 % of the FPGA**, and gained DDR5 on the way. The two dips on
 that road were deliberate trades: the first DDR5 version with two full lanes,
 and then mirroring, rebuild and in-field repair. **The new three-stage
 scheduler recovered the speed for only 1,000 more logic cells (+1.2 %)**, and
-150 MHz is the next target.
+150 MHz is a goal, not a promise.
 
 ## What it survives
 
@@ -114,7 +150,7 @@ regression tests.**
 | D1 | A memory controller that heals its own logic after radiation damage, without stopping the memory or losing data | Space |
 | D2 | Tells a dying memory chip apart from random radiation hits by the pattern of errors over time, and reacts on its own | Reliability |
 | D3 | Background scrubbing that adapts its speed to the radiation environment | Space |
-| D4 | After a particle hit, checks the neighbourhood where more damage is likely | Space |
+| D4 | After a particle hit, finds and repairs every cell that hit damaged with a fraction of the memory reads, and tells a particle strike from a failing chip (v0.8, in validation) | Space |
 | D5 | Moves data off a failing memory row while the system keeps running | Reliability |
 | D6 | Marks data known to be lost so it can never be mistaken for valid data | Safety |
 | D7 | Refreshes DDR5 memory bank by bank without pausing the rest, and turns rowhammer protection into an attack sensor | Performance, security |
@@ -140,15 +176,15 @@ JEDEC timing rules; a single violation fails the run. All runs to date end with
 
 | Test suite | What it covers | Latest result |
 |---|---|---|
-| DDR4 sweep, commercial build | 6 operating modes × 2 random seeds: open and closed page, simple and chip-level ECC, address maps, dead chip, scrubbing, row sparing | **12 of 12 pass** (v0.7.0); 24 of 24 on v0.6.1 |
-| DDR4 sweep, rad-hard build | The same plus island upsets, latch-up and a destroyed island | **12 of 12 pass** (v0.6.1) |
-| DDR5 single sub-channel | Refresh, same-bank refresh, rowhammer management, power-up | **8 of 8 pass** (v0.6.1), 4 of 4 (v0.7.0) |
-| DDR5 dual sub-channel | Both lanes, ECC, scrubbing, automatic chip marking, mirroring, rebuild, post-package repair | **8 of 8 pass** (v0.6.1), 4 of 4 (v0.7.0) |
-| DDR5 rad-hard | All of the above on four voting islands | **Pass** (v0.6.1) |
+| DDR4 sweep, commercial build | 6 operating modes × 2 random seeds: open and closed page, simple and chip-level ECC, address maps, dead chip, scrubbing, row sparing | **12 of 12 pass** (v0.7.1); 24 of 24 on v0.6.1 |
+| DDR4 sweep, rad-hard build | The same plus island upsets, latch-up and a destroyed island | **12 of 12 pass** (v0.7.1) |
+| DDR5 single sub-channel | Refresh, same-bank refresh, rowhammer management, power-up | **4 of 4 pass** (v0.7.1); 8 of 8 on v0.6.1 |
+| DDR5 dual sub-channel | Both lanes, ECC, scrubbing, automatic chip marking, mirroring, rebuild, post-package repair | **4 of 4 pass** (v0.7.1); 8 of 8 on v0.6.1 |
+| DDR5 rad-hard | All of the above on four voting islands | **Pass** (v0.7.1) |
 | ECC unit test | Every correctable error pattern | **3,776 of 3,776** |
 | Read latency bench | Three read policies, 4,000 reads each | v0.7.0: mean **61 controller cycles**, 0 violations |
 
-FPGA synthesis on an AMD Versal VE2302 is used as a speed and size proxy for
+FPGA synthesis on an FPGA is used as a speed and size proxy for
 the chip; the final numbers come from ASIC synthesis.
 
 ## Why it matters
@@ -197,8 +233,8 @@ removes **a licence dependency and an export-control dependency** from the A1.
 
 ## Status and roadmap
 
-**DDRC_72 v0.7.0 is feature-complete for DDR4 and DDR5 and validated in
-simulation.** The next milestones turn it from a validated design into a
+**DDRC_72 v0.7.1 is released, feature-complete for DDR4 and DDR5 and validated in
+simulation, and v0.8 is in validation.** The next milestones turn it from a validated design into a
 silicon-proven one.
 
 | Done | |
@@ -206,17 +242,19 @@ silicon-proven one.
 | DDR4 and DDR5 controller | Chip-level ECC, scrubbing, sparing, post-package repair, mirroring and rebuild |
 | Rad-hard build | Four voting islands, for both standards |
 | Three-stage scheduler | 139.3 MHz on the FPGA proxy |
-| Full regression | 0 timing violations |
+| Full regression, v0.7.1 | 0 timing violations |
+| Safe reconfiguration (v0.7.1) | Layout changes applied only when the controller is idle |
 
 **Next:**
 
-1. **v0.7.1:** a faster address front end, target 150 MHz on the FPGA proxy.
+1. **v0.8:** finish validating the new strike response (DDR5 tests pass; the
+   DDR4 test bench is being completed).
 2. **Formal (mathematical) proof** of the scheduler's final timing check.
 3. **Every DDR5 command encoding checked against the JEDEC DDR5 standard,**
    then a run against a memory vendor's model.
 4. **DDR5 physical interface (PHY):** the analogue I/O layer, sourced or
    developed separately.
-5. **Silicon validation.** The current Hercoss board (Trenz TE0950) has no DDR
+5. **Silicon validation.** The current Hercoss board has no DDR
    memory on the programmable side, so the first hardware proof needs a board
    with that memory or the A1 test chip.
 

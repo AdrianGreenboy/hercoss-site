@@ -24,8 +24,7 @@ FPGA.
 
 ## Qué se ha logrado
 
-**Funciona.** La primera versión del tejido, `efpga_v0`, se cargó en una FPGA
-comercial AMD Versal y corrió a 25 MHz. Pasó una autoprueba de reconfiguración
+**Funciona.** La primera versión del tejido, `efpga_v0`, se cargó en una FPGA comercial y corrió a 25 MHz. Pasó una autoprueba de reconfiguración
 en ejecución por JTAG: el tejido se reprogramó mientras funcionaba y se comportó
 correctamente cada vez.
 

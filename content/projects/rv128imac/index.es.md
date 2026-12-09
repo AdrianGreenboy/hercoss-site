@@ -1,11 +1,14 @@
 ---
+build:
+  publishResources: false
 title: "RV128IMAC — el núcleo del Exxo A1, ahora con coma flotante"
 layout: rv128
 weight: 2
-estado: "En silicio: RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas (7 dic 2026) · Núcleo procesador del HERCOSS Exxo A1"
+estado: "En silicio a 75 MHz desde el 9 dic 2026: un cuarto más de reloj en tres días, coma flotante incluida · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
 seotitle: "RV128IMAC — núcleo RISC-V de 128 bits con coma flotante IEEE-754, funcionando en silicio — Hercoss"
 summary: "Un núcleo RISC-V de 128 bits que corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
 datos:
+  - "Reloj del prototipo a 75 MHz desde el 9 dic, ≈ +17 % de rendimiento"
   - "RISC-V de 128 y 64 bits en un núcleo"
   - "IEEE-754 F + D en silicio: 140 / 140"
   - "66 M+ vectores IEEE bit a bit"
@@ -17,6 +20,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "+25 %" "más reloj en tres días: el prototipo pasó de 60 a 75 MHz el 9 de diciembre, coma flotante incluida, 140 / 140 programas" >}}
 {{< stat "140 / 140" "programas de prueba pasan en silicio con la nueva FPU de precisión simple y doble (7 dic 2026)" >}}
 {{< stat "66 M+" "vectores de prueba IEEE-754, cada resultado y cada bandera de excepción idénticos bit a bit a la referencia" >}}
 {{< stat "1.35 µs" "un programa Linux llama a una función en otra CPU, unas 5× más rápido que una llamada al sistema vacía" >}}
@@ -28,6 +32,37 @@ El anillo de núcleos y las innovaciones de esta página están en proceso de
 patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 9 de diciembre: un cuarto más de reloj en tres días {#clock}
+
+**Dos días después de que la coma flotante llegara al silicio, el mismo sistema
+ganó un cuarto más de reloj.** Un pipeline más profundo subió el límite propio
+de la CPU en cerca de un 24 %, y el 9 de diciembre el prototipo entero, FPU
+incluida, pasó **de 60 a 75 MHz**. Los **140 programas de prueba** vuelven a
+pasar, y los programas corren **cerca de un 17 % más rápido** en total.
+
+{{< fig "rv-clock.es.svg" "7 de diciembre frente a 9 de diciembre de 2026: el mismo sistema, coma flotante incluida, en silicio en nuestro laboratorio." >}}
+
+| | 7 dic 2026 | 9 dic 2026 |
+|---|---|---|
+| Reloj del prototipo | 60 MHz | **75 MHz** |
+| Margen de timing restante | 0.02 ns | **0.50 ns** (más 1 ns de banda de guarda) |
+| CPU sola, margen de reloj | 91 MHz | **113 MHz** |
+| Programas de prueba que pasan en silicio | 140 / 140 | **140 / 140** |
+| Rendimiento neto | referencia | **cerca de un 17 % más** |
+| Lógica usada | 116,489 LUT | 119,749 LUT (+2.8 %) |
+
+Una configuración de dos CPUs con el motor SHA-3 también cierra timing a 75 MHz.
+
+**Lo que viene en el núcleo:** una unidad de coma flotante que sirve a los dos
+hilos de hardware está en verificación, para que Linux multinúcleo tenga coma
+flotante en cada CPU por el área de una sola unidad. Las instrucciones para
+aritmética post-cuántica están en desarrollo, y un **modo de tiempo
+independiente de los datos** para multiplicación y división, para que el tiempo
+de una operación no diga nada de sus operandos, se validó en silicio el 9 de
+diciembre. En la misma placa la decapsulación ML-KEM-1024 del núcleo pasó de
+153.4 ms a **20.7 ms** en tres días; la historia completa está en la
+[página de PQ_LSL](/es/projects/pq-lsl/).
 
 ## Nuevo, 7 de diciembre: coma flotante bien hecha {#fpu}
 
@@ -47,10 +82,10 @@ necesitan un sistema operativo y las aplicaciones reales.
 | Coma flotante en silicio | **140 / 140** programas de prueba pasan | F y D funcionan en hardware real, el lado entero intacto |
 | Exactitud IEEE-754 | **Más de 66 millones** de vectores, bit a bit | Cada resultado y cada bandera de excepción coinciden con la referencia |
 | Tamaño de la FPU | **11,908 LUT, 8 DSP** | Unidad F + D completa, cerca del 8 % de la FPGA del prototipo |
-| Velocidad de la FPU sola | **113 MHz** | Lista para relojes de chip más altos que los 60 MHz del prototipo |
+| Velocidad de la FPU sola | **113 MHz** | Lista para relojes de chip más altos que los 75 MHz del prototipo |
 | División y raíz cuadrada | **3 a 33 ciclos, 0 DSP** | Termina antes si el resultado es exacto: más rápida y con menos energía |
 | Multiplicación-suma fusionada | **7 ciclos, una por ciclo** | Rendimiento completo para flotantes de 32 y 64 bits |
-| Prototipo con FPU | **116,489 LUT (77.5 %)** | Queda espacio para más aceleradores |
+| Prototipo con FPU, 75 MHz | **119,749 LUT (79.7 %)** | Queda espacio para más aceleradores |
 
 ### Qué logra la FPU
 
@@ -74,6 +109,7 @@ necesitan un sistema operativo y las aplicaciones reales.
 
 | Fecha (2026) | Hito | Prueba |
 |---|---|---|
+| 9 dic | **Reloj del prototipo de 60 a 75 MHz** con un pipeline más profundo, coma flotante incluida | **140 / 140 programas a 75 MHz; cerca de un 17 % más de rendimiento** |
 | 7 dic | **Coma flotante de precisión simple y doble en silicio** | **140 / 140 programas** |
 | 6 dic | FPU completa: aritmética, división, raíz cuadrada, conversiones, comparaciones | Más de 66 millones de vectores IEEE bit a bit; 113 MHz sola |
 | 5 dic | Etapa de pipeline más profunda en silicio | Cerca de 1 ns más de margen de timing para todo el chip |
@@ -131,8 +167,7 @@ propias pruebas.
   pipeline subió el límite de reloj propio de la CPU cerca de un 8 %, a
   87–94 MHz sola.
 
-*Cada cifra de silicio de esta página viene del prototipo FPGA del Exxo A1
-(AMD Versal VE2302 en una placa TE0950) a 60 MHz. Estas frecuencias no son la
+*Cada cifra de silicio de esta página viene del prototipo FPGA del Exxo A1, a 60 MHz hasta el 8 de diciembre y a 75 MHz desde entonces. Estas frecuencias no son la
 velocidad del chip final.*
 
 ## 2 de diciembre: el doble de tráfico, y el núcleo crítico sigue llegando primero {#guaranteed}
@@ -416,7 +451,7 @@ Lo que lo hace distinto no es solo el ancho:
   de 64 bits.
 
 Todo lo que hay en esta página funciona en un prototipo FPGA real: dos CPUs en
-una placa AMD Versal a 60 MHz, ejecutando Linux. **Del primer arranque de Linux a
+una placa FPGA de nuestro laboratorio, ahora a 75 MHz, ejecutando Linux. **Del primer arranque de Linux a
 un SHA-3 en hardware sin driver 140× más rápido que el software: dos semanas, todo
 en silicio real.**
 
@@ -652,11 +687,11 @@ Linux puede llamarlos de inmediato, sin recompilar ni reiniciar.
 | Suite de pruebas en placa | 214 / 214 programas autoverificables (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
 | CoreMark 1.0 (modo de 64 bits) | De 1.89 a 1.92 CoreMark/MHz |
 | Coma flotante, precisión simple y doble (IEEE-754) | **140 / 140** programas en silicio; más de 66 millones de vectores bit a bit; 11,908 LUT + 8 DSP; 113 MHz sola |
-| Diseño más reciente con FPU | 116,489 LUT (77.5 % del VE2302) |
-| Diseño más reciente: 2 CPUs + motor SHA-3 | 128.0 mil LUT (85 % del VE2302); timing cumplido con una guarda de seguridad de 1.0 ns más +0.444 ns de holgura |
+| Diseño más reciente con FPU, 75 MHz | 119,749 LUT (79.7 % de la FPGA del prototipo) |
+| Diseño más reciente: 2 CPUs + motor SHA-3 | 128.0 mil LUT (85 % de la FPGA del prototipo); timing cumplido con una guarda de seguridad de 1.0 ns más +0.444 ns de holgura |
 
 {{< detalle "¿Cuáles son los límites de estos números?" >}}
-Vienen de un prototipo FPGA que corre a 60 MHz en un AMD Versal AI Edge VE2302.
+Vienen de un prototipo FPGA en nuestro laboratorio, medido a 60 MHz; el prototipo corre a 75 MHz desde el 9 de diciembre.
 Un chip fabricado tendrá otro reloj, consumo y área; esas cifras aún no se
 conocen, y los MB/s absolutos cambiarán en el A1. El ×143 (×153 en un bitstream
 anterior) se compara con el algoritmo en software en la misma CPU en orden a
@@ -781,7 +816,7 @@ chip (macros de memoria, lógica de prueba, timing y área en silicio) viene
 después.
 {{< /detalle >}}
 
-*Prototipo en AMD Versal a 60 MHz. Cifras medidas en silicio salvo indicación.
+*Prototipo en nuestro laboratorio, a 60 MHz hasta el 8 de diciembre de 2026 y a 75 MHz desde entonces. Cifras medidas en silicio salvo indicación.
 En proceso de patente.*
 
 Preguntas, colaboración o inversión:

@@ -1,41 +1,122 @@
 ---
-title: "1.6T Ethernet: a production-ready MAC, proven on silicon"
+build:
+  publishResources: false
+title: "ETH_1T6 — 1.6 Tb/s Ethernet, with time you can prove"
 layout: article
 weight: 6
-estado: "Complete production MAC feature set on silicon (6 Dec) · error correction and the 16-lane 1.6T structure on silicon · full 1.6T width in simulation and emulation"
+estado: "IEEE 1588 precision time on silicon (9 Dec): timestamps exact with FEC, every frame's timing self-verified, 312.8 billion frames per hour with zero errors · one-step transparent clock in verification"
 hidecover: true
-seotitle: "1.6 Tb/s Ethernet MAC, PCS and FEC IP core, European and in-house — Hercoss"
-summary: "Hercoss's own complete 1.6 Tb/s Ethernet link layer for the HERCOSS Exxo A1: MAC, PCS, Reed-Solomon FEC and a full software register interface, written from scratch. On 6 December the core gained everything a production chip needs from an Ethernet MAC (traffic statistics, address filtering, frame length enforcement, PAUSE and PFC flow control, link fault signalling), all proven on silicon in one session, followed by one hour on an external wire: 312.8 billion frames, zero errors. Error correction and the 16-lane 1.6T structure also run on silicon; timing is closed at 300 MHz with zero failing paths."
+seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
+summary: "The Ethernet interface of the HERCOSS Exxo A1: one core from the frame to the lane, with MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time. Designed from a blank page and owned by Hercoss. On silicon its timestamps stay exact with FEC on, 120.000 ns for every frame, and the core checks the timing of every frame in hardware: 312.8 billion frames in one hour, none mistimed, zero errors."
 datos:
-  - "Production MAC feature set on silicon (6 Dec)"
-  - "312.8 bn frames in 1 hour, 0 errors"
-  - "PAUSE + PFC: no frame lost or corrupted"
-  - "16 lanes on silicon: 326.4 Gb/s"
-  - "Error correction on silicon: 108 bn codewords"
-  - "300 MHz, 0 failing timing paths"
+  - "IEEE 1588 precision time on silicon"
+  - "Timestamps exact with FEC: 120.000 ns, min = max"
+  - "312.8 bn frames per hour, 0 errors, 0 mistimed"
+  - "65 M timestamps cross-checked, all equal"
+  - "129.2 Gb/s payload on the prototype"
+  - "One-step transparent clock in verification"
 ---
 
 {{< stats >}}
-{{< stat "312.8 bn" "frames in one hour on an external wire with the complete MAC feature set, zero errors (silicon, 6 Dec)" >}}
-{{< stat "5 / 5" "production MAC features proven on silicon in a single session, every check passed" >}}
-{{< stat "1 trillion+" "lane words through the 16-lane 1.6T structure on silicon, none wrong" >}}
-{{< stat "0" "failing timing paths at 300 MHz on the board" >}}
+{{< stat "0" "frames mistimed: the core checked the timing of all 312.8 billion frames of a one-hour run in hardware" >}}
+{{< stat "120.000 ns" "loop delay of every PTP frame with FEC on, minimum equal to maximum (6.667 ns spread without the compensation)" >}}
+{{< stat "312.8 bn" "frames per one-hour run on silicon, zero errors, four releases in a row" >}}
+{{< stat "65 M" "timestamps cross-checked against an independent path in the core, every one equal to the last bit" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
 The architecture of the error-correction receiver is new, and its patent
 process is in progress. This page shows what the core achieves; technology
-details are withheld until that process allows it.
+details are withheld until that process allows it. The precision-time results are published; the methods behind them are not.
 {{< /aviso >}}
 
-## New on 6 December: everything a production chip needs from an Ethernet MAC
+**The Ethernet interface of the HERCOSS Exxo A1. One core from the frame to the
+lane: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time.** Designed
+from a blank page, owned by Hercoss, built to be manufactured.
+
+{{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
+
+## Why precise time matters
+
+Fast Ethernet is not only about speed any more. **5G and 6G radio, data-centre
+fabrics, industrial control and satellites all need every node to agree on the
+time, to nanoseconds,** over the same links that carry the data. That is hard
+exactly where links are fastest: forward error correction, which every
+high-speed link needs, disturbs the timing of the frames it protects.
+
+**ETH_1T6 is built around that problem.** Its timestamps do not move when FEC
+is on. And it does not ask you to trust that claim: **the core checks its own
+timing on every frame, in hardware, while it runs.**
+
+## New on 9 December: measured on silicon
+
+{{< fig "eth-sil9.svg" "Six figures measured on silicon in our own lab, December 2026." >}}
+
+- **312.8 billion frames in one hour, zero errors.** Repeated on four
+  consecutive releases, with and without FEC. Not one bad frame, not one bad
+  codeword, alignment never lost.
+- **129.2 Gb/s of payload** on the FPGA prototype at a 300 MHz core clock.
+- **Every function exercised on the wire:** error injection and recovery, link
+  restarts, PAUSE and priority flow control, address filtering, maximum length,
+  link fault signalling.
+- **Low power by design:** stages with nothing to do stop toggling. **In sixty
+  million idle clocks the gated stages loaded zero times.**
+
+## Precision time
+
+{{< fig "eth-ts.svg" "Loop delay of PTP frames with RS-FEC on: 120.000 to 126.667 ns without compensation, 120.000 ns for every frame with it. Measured on silicon." >}}
+
+- **A hardware clock** with sub-nanosecond resolution and fine rate control,
+  timestamps in both directions, a pulse-per-second output and input.
+- **Exact with FEC.** With FEC on and compensation off, the measured loop delay
+  of PTP frames spreads over 6.667 ns. **With ETH_1T6's compensation it is
+  120.000 ns for every frame: minimum and maximum equal.**
+- **Self-verified.** The core verifies the transmit time of every frame in
+  hardware. **In a one-hour run it checked all 312.8 billion frames and
+  disagreed with none.** Sixty-five million timestamps were cross-checked
+  against an independent path in the same core: all equal, to the last bit.
+- **One-step transparent clock (in verification).** The core writes the time
+  into PTP frames as they pass, so a network of these ports distributes time
+  without software in the path.
+
+## Built for production
+
+- **One core, one owner:** no licensed blocks inside.
+- A register bank with status, counters and interrupt for every function.
+- Portable RTL: the same design on FPGA today and in the A1 silicon.
+- A regression suite and a hardware self-test that runs on the real device.
+- **Every release is closed on silicon before the next one starts.**
+
+## Roadmap
+
+{{< fig "eth-road9.svg" "Seven steps: five proven on silicon, the one-step transparent clock in verification, 1.6 Tb/s on silicon next." >}}
+
+| Step | Status |
+|---|---|
+| MAC, PCS, RS-FEC, lane alignment | **Silicon-proven** |
+| Flow control, statistics, filters | **Silicon-proven** |
+| IEEE 1588 clock and timestamps | **Silicon-proven** |
+| Timestamps exact with FEC | **Silicon-proven** |
+| Self-verified timing of every frame | **Silicon-proven** |
+| One-step transparent clock | In verification |
+| 1.6 Tb/s mode on silicon | Next: needs a full-rate platform |
+
+## Where we are honest
+
+The figures above come from an FPGA prototype in a 129 Gb/s configuration.
+**The 1.6 Tb/s mode is the same design in its widest configuration; it runs in
+simulation and will go to silicon on a platform that can carry it.** On the
+prototype, FEC runs as error detection; the corrector is verified in
+simulation. We publish what we have measured, and we say what we have not.
+
+## 6 December: everything a production chip needs from an Ethernet MAC
 
 A MAC that only moves frames is a demonstration. A MAC that ships in a chip
 must also count, filter, police, pause and report. **On 6 December the core
 gained that complete feature set, and all of it was proven on silicon in one
 session.**
 
-{{< fig "eth-mac.svg" "The production MAC feature set on the running link in silicon, followed by a one-hour run on an external wire. TE0950 board, 300 MHz." >}}
+{{< fig "eth-mac.svg" "The production MAC feature set on the running link in silicon, followed by a one-hour run on an external wire. our lab board, 300 MHz." >}}
 
 - **Complete traffic statistics:** frame counts, sizes and error classes, the
   numbers that network software and operators rely on.
@@ -46,7 +127,7 @@ session.**
   control is what lossless data-centre and AI fabrics are built on.
 - **Link fault signalling:** local and remote faults are detected and reported.
 
-| Result | Measured in silicon, TE0950 board, 300 MHz |
+| Result | Measured in silicon, our lab board, 300 MHz |
 |---|---|
 | Feature checks | **Every check passed** |
 | One-hour run on an external wire | **312.8 billion frames, zero errors** |
@@ -95,8 +176,7 @@ between the port and the rest of the chip without conversion.
 
 ## How it is validated
 
-- **The development board cannot run 1.6T line rate.** Its FPGA, an AMD Versal
-  VE2302, is far smaller than the A1. So **every function is proven on real
+- **The development board cannot run 1.6T line rate.** Its FPGA is far smaller than the A1. So **every function is proven on real
   silicon in a scaled-down configuration, at the same 300 MHz clock.**
 - **The full 1.6T width and lane structure are proven in simulation and
   emulation**, with the same source that goes to silicon.
@@ -132,7 +212,7 @@ presented as a silicon number.
 {{< fig "eth-evidence.svg" "Two kinds of evidence, kept apart: what ran in silicon, and what was established in simulation and compiled emulation of the real design." >}}
 
 Everything below is measured. We keep two kinds of evidence visibly apart:
-what ran **in silicon**, on an AMD Versal FPGA, and what was established in
+what ran **in silicon**, on an FPGA in our lab, and what was established in
 **simulation or compiled emulation** of the real design. An emulation number is
 never presented as a silicon number.
 
@@ -156,7 +236,7 @@ This silicon build is the scaled one-flow link, not the full two-flow receiver.
 
 The first results on this page came from a scaled 8-lane configuration. The
 **16-lane transmit structure with lane alignment** has since run on the same
-AMD Versal FPGA at 300 MHz:
+an FPGA in our lab at 300 MHz:
 
 | Result | Measured in silicon |
 |---|---|
@@ -202,8 +282,8 @@ correction, the level this class of FEC is specified to work at.
 | Recommended configuration, at the design point | **None in 464 million**, across five different error channels |
 
 - **A 1,660-fold improvement in three days, without adding a single decoder.**
-- **The improvement was predicted by our own model before each measurement,
-  and the measurements landed on the predictions, three times in a row.** The
+- **Our own model gave the improvement before each measurement, and the
+measurements matched it, three times in a row.** The
   design is steered by numbers, not by trial and error.
 - With long error bursts added on top of the worst-case error rate, the
   recommended configuration still lost nothing.
@@ -250,7 +330,7 @@ about an hour.** That is what turned "we estimate" into "we measured".
 
 ## Earlier in silicon: the scaled link (26 November)
 
-The core runs today on real silicon, an AMD Versal FPGA, in a scaled
+The core runs today on real silicon, an FPGA in our lab, in a scaled
 configuration that fits the device (one FEC flow, 8 lanes), at a 300 MHz
 system clock with measured timing margin. The complete chain runs at once:
 MAC, PCS, FEC and lane alignment.
@@ -333,8 +413,6 @@ We believe in saying what is not done yet.
 
 - **Next: the remaining receive-side conformance items, and further area
   reduction for the chip.**
-- **Next: precision time stamping.** Hercoss already has a PTP core proven on
-  silicon; it joins the 1.6T core next.
 - **Full-rate 1.6T silicon requires a larger device or the A1 itself.** The
   design is ready for it in simulation and emulation.
 - **The new receiver results are emulation and simulation, not silicon.** The

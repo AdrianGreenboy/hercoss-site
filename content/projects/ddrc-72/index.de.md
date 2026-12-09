@@ -1,22 +1,25 @@
 ---
+build:
+  publishResources: false
 title: "DDRC_72 — der Speichercontroller des HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "v0.7.0 · DDR4 und DDR5 funktional vollständig, in der Simulation validiert · 139,3 MHz in der FPGA-Synthese · 0 JEDEC-Timing-Verletzungen · Silizium-Validierung als Nächstes"
+estado: "v0.7.1 veröffentlicht (9. Dez. 2026) · DDR4 und DDR5 funktional vollständig, volle Regression bestanden · 139 MHz in der FPGA-Synthese, 59 % des Bausteins · v0.8 in Validierung: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen (vorläufig)"
 hidecover: true
 seotitle: "DDRC_72: selbstheilende DDR4- und DDR5-Speichercontroller-IP für die Raumfahrt — Hercoss"
-summary: "Ein Controller, DDR4 und DDR5, gebaut, um den Weltraum zu überstehen. Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1 betreibt beide Standards aus einem Core, bis 128 GiB mit 64 Datenbits plus 8 Bits Fehlerkorrektur, in einem kommerziellen Build und einem strahlungsgehärteten Build, der weiterarbeitet, nachdem ein Teilchen einen Teil von ihm zerstört hat. Zwischen November und Dezember 2026 wurde aus einem ersten Entwurf mit 40 MHz, der 97 % eines FPGA füllte, ein selbstreparierender Controller für zwei Standards mit 139,3 MHz auf 58 % desselben FPGA, und unterwegs kamen DDR5, Spiegelung und Reparatur im Feld hinzu. In Simulation und FPGA-Synthese validiert, ohne eine JEDEC-Timing-Verletzung; noch nicht auf Silizium."
+summary: "Ein Controller, DDR4 und DDR5, gebaut, um den Weltraum zu überstehen. Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1 betreibt beide Standards aus einem Core, bis 128 GiB mit 64 Datenbits plus 8 Bits Fehlerkorrektur, in einem kommerziellen Build und einem strahlungsgehärteten Build, der weiterarbeitet, nachdem ein Teilchen einen Teil von ihm zerstört hat. Zwischen November und Dezember 2026 wurde aus einem ersten Entwurf mit 40 MHz, der 97 % eines FPGA füllte, ein selbstreparierender Controller für zwei Standards mit 139,3 MHz auf 59 % desselben FPGA, und unterwegs kamen DDR5, Spiegelung und Reparatur im Feld hinzu. In Simulation und FPGA-Synthese validiert, ohne eine JEDEC-Timing-Verletzung; noch nicht auf Silizium."
 datos:
+  - "v0.8 in Validierung: 256 → 14 Lesezugriffe pro Störung"
   - "DDR4 und DDR5 in einem Core"
   - "Bis 128 GiB · 64 + 8 ECC-Bits"
   - "139,3 MHz, 3,5× die erste Version (FPGA-Stellvertreter)"
-  - "58 % des FPGA, vorher 97 %"
+  - "59 % des FPGA, vorher 97 %"
   - "0 JEDEC-Timing-Verletzungen"
   - "9 Erfindungskandidaten"
 ---
 
 {{< stats >}}
-{{< stat "139 MHz" "Controller-Takt in der FPGA-Synthese, 3,5× die erste Version, während der Core von 97 % auf 58 % des Bausteins schrumpfte" >}}
+{{< stat "139 MHz" "Controller-Takt in der FPGA-Synthese, 3,5× die erste Version, während der Core von 97 % auf 59 % des Bausteins schrumpfte" >}}
 {{< stat "128 GiB" "DDR4 oder DDR5 hinter einem Core: 64 Datenbits plus 8 Bits Fehlerkorrektur" >}}
 {{< stat "0" "JEDEC-Timing-Verletzungen in allen DDR4- und DDR5-Regressionen" >}}
 {{< stat "9" "Erfindungskandidaten, Patentverfahren läuft; ein weiterer wurde gemessen und verworfen" >}}
@@ -28,6 +31,41 @@ eingereicht. Diese Seite sagt, was jede erreicht, nie wie sie funktioniert. Der
 Controller ist in Simulation und FPGA-Synthese validiert, **noch nicht auf
 Silizium**.
 {{< /aviso >}}
+
+## Neu am 9. Dezember: v0.7.1 veröffentlicht, v0.8 in Validierung
+
+**v0.7.1 ist veröffentlicht und vollständig validiert.** Die volle Regression
+ist bestanden: DDR4 12 von 12 im kommerziellen und 12 von 12 im
+strahlungsgehärteten Build, DDR5 mit einem und mit zwei Subkanälen je 4 von 4,
+und der DDR5-Rad-hard-Lauf, **alle mit 0 Timing-Verletzungen.** Er läuft mit
+**139 MHz in der FPGA-Synthese auf 89.100 Logikzellen (59 % des Bausteins).**
+
+- **Schnellerer Weg in den Controller,** ohne Kosten bei der Latenz.
+- **Sichere Rekonfiguration.** Eine Änderung der Speicher-Layout-Einstellungen
+  kann nicht mehr wirken, solange Anfragen unterwegs sind; der Controller wendet
+  sie erst an, wenn er ruht. **Eine ganze Klasse von Software-Timing-Fehlern
+  ist damit konstruktiv ausgeschlossen.**
+
+**v0.8 ist in Validierung:** eine klügere Reaktion auf Teilchentreffer. Ein
+Teilchen kann mehrere benachbarte Speicherzellen zugleich beschädigen; die neue
+Reaktion findet und repariert diesen Schaden mit einem Bruchteil der Arbeit.
+*Patentkandidat, noch nicht angemeldet: diese Seite zeigt das Ergebnis, nie die
+Methode.*
+
+{{< fig "ddr-v08.de.svg" "v0.8 in Validierung: vorläufige Werte aus Läufen, die noch validiert werden. Simulation." >}}
+
+- **Eine einzelne Störung kostet jetzt 14 Speicherlesezugriffe statt 256** im
+  DDR5-Test: **18× weniger.**
+- **Der eigene Hintergrundverkehr des Controllers sank um etwa 70 %** in den
+  DDR4-Tests.
+- **Treffer oder sterbender Chip?** Dieselbe Reaktion unterscheidet einen
+  einmaligen Teilchentreffer von einem Chip, der auszufallen beginnt, und zählt
+  Mehrzellentreffer als lebendes Maß der Strahlungsumgebung.
+- **Nichts verpasst unter Last.** Treffer, die kommen, während ein anderer
+  bearbeitet wird, warten in einer Warteschlange, statt übersprungen zu werden.
+
+*Das sind vorläufige Werte aus Läufen, die noch validiert werden. Die DDR5-Tests
+bestehen; die DDR4-Testbench wird vervollständigt.*
 
 ## Ein Controller. DDR4 und DDR5. Gebaut, um den Weltraum zu überstehen.
 
@@ -43,8 +81,8 @@ Teilchen einen Teil von ihm zerstört hat.**
 |---|---|
 | Speicherstandards | **DDR4 und DDR5 in einem Core**, gewählt per Pin oder Build-Option |
 | Kapazität | **Bis 128 GiB** (64 Datenbits + 8 ECC-Bits) |
-| Takt (FPGA-Stellvertreter, AMD Versal VE2302) | **139,3 MHz**, von 40 MHz in der ersten Version (**3,5×**) |
-| Größe | **87.700 Logikzellen (58 % des Bausteins)**, vorher 97 %, und jetzt mit DDR5 |
+| Takt (FPGA-Stellvertreter) | **139,3 MHz**, von 40 MHz in der ersten Version (**3,5×**) |
+| Größe | **87.700 Logikzellen (59 % des Bausteins)**, vorher 97 %, und jetzt mit DDR5 |
 | Übersteht | Einen toten Speicherchip, einen toten DDR5-Subkanal, eine zerstörte Logikinsel (Rad-hard-Build) |
 | DDR5-Struktur | **2 unabhängige Subkanäle**, jeder mit eigenem Scheduler |
 | Timing-Fehler in allen Tests | **0 JEDEC-Verletzungen** in allen DDR4- und DDR5-Regressionen |
@@ -79,14 +117,14 @@ Teilchen einen Teil von ihm zerstört hat.**
 
 ## Der Weg: 3,5× schneller und dabei kleiner
 
-{{< fig "ddr-journey.de.svg" "Vom ersten Entwurf zu v0.7.0 in der FPGA-Synthese auf einem AMD Versal VE2302, als Stellvertreter für Tempo und Größe des Chips." >}}
+{{< fig "ddr-journey.de.svg" "Vom ersten Entwurf zu v0.7.0 in der FPGA-Synthese auf einem FPGA, als Stellvertreter für Tempo und Größe des Chips." >}}
 
 In fünf Wochen ging der Core **von 40 MHz auf 139,3 MHz (3,5×) und schrumpfte
-dabei von 97 % auf 58 % des FPGA**, und unterwegs kam DDR5 hinzu. Die zwei
+dabei von 97 % auf 59 % des FPGA**, und unterwegs kam DDR5 hinzu. Die zwei
 Einbrüche auf diesem Weg waren bewusste Abwägungen: die erste DDR5-Version mit
 zwei vollen Lanes, dann Spiegelung, Wiederaufbau und Reparatur im Feld. **Der
 neue dreistufige Scheduler holte das Tempo für nur 1.000 Logikzellen mehr
-(+1,2 %) zurück**, und 150 MHz ist das nächste Ziel.
+(+1,2 %) zurück**, und 150 MHz ist ein Ziel, kein Versprechen.
 
 ## Was er übersteht
 
@@ -117,7 +155,7 @@ Regressionstests durchgespielt.**
 | D1 | Ein Speichercontroller, der seine eigene Logik nach Strahlungsschäden heilt, ohne den Speicher anzuhalten oder Daten zu verlieren | Raumfahrt |
 | D2 | Unterscheidet einen sterbenden Speicherchip von zufälligen Strahlungstreffern am Fehlermuster über die Zeit und reagiert selbst | Zuverlässigkeit |
 | D3 | Hintergrund-Scrubbing, das sein Tempo der Strahlungsumgebung anpasst | Raumfahrt |
-| D4 | Prüft nach einem Teilchentreffer die Nachbarschaft, in der weitere Schäden wahrscheinlich sind | Raumfahrt |
+| D4 | Findet und repariert nach einem Teilchentreffer jede beschädigte Zelle mit einem Bruchteil der Speicherlesezugriffe und unterscheidet einen Treffer von einem sterbenden Chip (v0.8, in Validierung) | Raumfahrt |
 | D5 | Verlagert Daten aus einer ausfallenden Speicherzeile, während das System weiterläuft | Zuverlässigkeit |
 | D6 | Markiert als verloren bekannte Daten, sodass sie nie für gültige Daten gehalten werden | Sicherheit |
 | D7 | Frischt DDR5-Speicher Bank für Bank auf, ohne den Rest anzuhalten, und macht den Rowhammer-Schutz zum Angriffssensor | Leistung, Sicherheit |
@@ -144,15 +182,15 @@ Alle Läufe bis heute enden mit 0 Verletzungen.**
 
 | Testsuite | Was sie abdeckt | Neuestes Ergebnis |
 |---|---|---|
-| DDR4-Sweep, kommerzieller Build | 6 Betriebsarten × 2 Zufalls-Seeds: Open und Closed Page, einfaches und Chip-ECC, Adresskarten, toter Chip, Scrubbing, Zeilen-Sparing | **12 von 12 bestanden** (v0.7.0); 24 von 24 mit v0.6.1 |
-| DDR4-Sweep, Rad-hard-Build | Dasselbe plus Inselstörungen, Latch-up und eine zerstörte Insel | **12 von 12 bestanden** (v0.6.1) |
-| DDR5, ein Subkanal | Refresh, Same-Bank-Refresh, Rowhammer-Management, Hochfahren | **8 von 8 bestanden** (v0.6.1), 4 von 4 (v0.7.0) |
-| DDR5, zwei Subkanäle | Beide Lanes, ECC, Scrubbing, automatisches Chip-Markieren, Spiegelung, Wiederaufbau, Post-Package-Repair | **8 von 8 bestanden** (v0.6.1), 4 von 4 (v0.7.0) |
-| DDR5 rad-hard | Alles oben auf vier abstimmenden Inseln | **Bestanden** (v0.6.1) |
+| DDR4-Sweep, kommerzieller Build | 6 Betriebsarten × 2 Zufalls-Seeds: Open und Closed Page, einfaches und Chip-ECC, Adresskarten, toter Chip, Scrubbing, Zeilen-Sparing | **12 von 12 bestanden** (v0.7.1); 24 von 24 mit v0.6.1 |
+| DDR4-Sweep, Rad-hard-Build | Dasselbe plus Inselstörungen, Latch-up und eine zerstörte Insel | **12 von 12 bestanden** (v0.7.1) |
+| DDR5, ein Subkanal | Refresh, Same-Bank-Refresh, Rowhammer-Management, Hochfahren | **4 von 4 bestanden** (v0.7.1); 8 von 8 auf v0.6.1 |
+| DDR5, zwei Subkanäle | Beide Lanes, ECC, Scrubbing, automatisches Chip-Markieren, Spiegelung, Wiederaufbau, Post-Package-Repair | **4 von 4 bestanden** (v0.7.1); 8 von 8 auf v0.6.1 |
+| DDR5 rad-hard | Alles oben auf vier abstimmenden Inseln | **Bestanden** (v0.7.1) |
 | ECC-Unit-Test | Jedes korrigierbare Fehlermuster | **3.776 von 3.776** |
 | Lese-Latenz-Bench | Drei Leseregeln, je 4.000 Lesezugriffe | v0.7.0: im Mittel **61 Controller-Takte**, 0 Verletzungen |
 
-Die FPGA-Synthese auf einem AMD Versal VE2302 dient als Stellvertreter für Tempo
+Die FPGA-Synthese auf einem FPGA dient als Stellvertreter für Tempo
 und Größe des Chips; die endgültigen Zahlen kommen aus der ASIC-Synthese.
 
 ## Warum es zählt
@@ -207,8 +245,8 @@ Abhängigkeit von Exportkontrollen.**
 
 ## Stand und Roadmap
 
-**DDRC_72 v0.7.0 ist für DDR4 und DDR5 funktional vollständig und in der
-Simulation validiert.** Die nächsten Meilensteine machen aus einem validierten
+**DDRC_72 v0.7.1 ist veröffentlicht, für DDR4 und DDR5 funktional vollständig und in der
+Simulation validiert, und v0.8 ist in Validierung.** Die nächsten Meilensteine machen aus einem validierten
 Design ein auf Silizium bewiesenes.
 
 | Erledigt | |
@@ -216,19 +254,20 @@ Design ein auf Silizium bewiesenes.
 | DDR4- und DDR5-Controller | Chip-ECC, Scrubbing, Sparing, Post-Package-Repair, Spiegelung und Wiederaufbau |
 | Rad-hard-Build | Vier abstimmende Inseln, für beide Standards |
 | Dreistufiger Scheduler | 139,3 MHz auf dem FPGA-Stellvertreter |
-| Volle Regression | 0 Timing-Verletzungen |
+| Volle Regression, v0.7.1 | 0 Timing-Verletzungen |
+| Sichere Rekonfiguration (v0.7.1) | Layout-Änderungen nur bei ruhendem Controller |
 
 **Als Nächstes:**
 
-1. **v0.7.1:** ein schnelleres Adress-Front-End, Ziel 150 MHz auf dem
-   FPGA-Stellvertreter.
+1. **v0.8:** die Validierung der neuen Trefferreaktion abschließen (DDR5-Tests
+   bestehen; die DDR4-Testbench wird vervollständigt).
 2. **Formaler (mathematischer) Beweis** der letzten Timing-Prüfung des
    Schedulers.
 3. **Jede DDR5-Befehlscodierung gegen den JEDEC-DDR5-Standard geprüft,** dann
    ein Lauf gegen das Modell eines Speicherherstellers.
 4. **DDR5-Physical-Interface (PHY):** die analoge I/O-Schicht, zugekauft oder
    separat entwickelt.
-5. **Silizium-Validierung.** Das aktuelle Hercoss-Board (Trenz TE0950) hat
+5. **Silizium-Validierung.** Das aktuelle Hercoss-Board hat
    keinen DDR-Speicher auf der programmierbaren Seite, daher braucht der erste
    Hardwarebeweis ein Board mit diesem Speicher oder den A1-Testchip.
 

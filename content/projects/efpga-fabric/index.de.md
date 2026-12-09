@@ -26,7 +26,7 @@ abhängig zu sein.
 ## Was erreicht wurde
 
 **Sie läuft.** Die erste Version der Fabric, `efpga_v0`, wurde in ein
-kommerzielles AMD-Versal-FPGA geladen und mit 25 MHz betrieben. Sie bestand
+ein kommerzielles FPGA geladen und mit 25 MHz betrieben. Sie bestand
 einen Selbsttest der Laufzeit-Rekonfiguration über JTAG: Die Fabric wurde im
 Betrieb umprogrammiert und verhielt sich jedes Mal korrekt.
 

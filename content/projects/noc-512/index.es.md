@@ -1,24 +1,27 @@
 ---
+build:
+  publishResources: false
 title: "NOC_512 — la red en chip que se repara sola del Exxo A1"
 layout: article
 weight: 3
-estado: "Una hora en silicio con todas las protecciones, incluida la de nunca bloquearse: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz) · control del router demostrado formalmente"
+estado: "Nunca bloquearse, probado en silicio: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando · una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — red en chip AXI4 de 512 bits que se repara sola, para el espacio, validada en silicio — Hercoss"
-summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,476 veces. Cada vez la red encontró su propio desvío en 150–161 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente, y la lógica que da respuesta a cada petición AXI4, pase lo que pase, ya corre en la versión en silicio a 255 MHz."
+summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,476 veces. Cada vez la red encontró su propio desvío en 150–157 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente, y la lógica que da respuesta a cada petición AXI4, pase lo que pase, ya está probada en silicio: cada slave bloqueado a propósito con tráfico a tope quedó aislado en cerca de 1 ms, y ningún master se quedó esperando."
 datos:
   - "≈ 289 mil mill. de ráfagas AXI4 en 1 h, 0 errores"
   - "405,476 nodos matados en esa hora"
-  - "Se cura en 150–161 ciclos, 0 palabras perdidas"
+  - "Se cura en 150–157 ciclos, 0 palabras perdidas"
   - "Router: 4 propiedades demostradas formalmente"
-  - "Lógica sin bloqueos en el silicio a 255 MHz"
+  - "Nunca bloquearse, probado en silicio: 36 / 36 casos"
   - "Timing cerrado a 255 MHz"
 ---
 
 {{< stats >}}
+{{< stat "36 / 36" "slaves bloqueados a propósito en silicio, cada uno aislado en cerca de 1 ms mientras todos los masters seguían corriendo" >}}
 {{< stat "≈ 289,000 M" "ráfagas AXI4 (289 mil millones) en una hora en silicio con todas las protecciones, cero errores" >}}
 {{< stat "405,476" "veces se mató y revivió un nodo en esa misma hora" >}}
-{{< stat "0" "palabras perdidas al curarse: cada curación en 150–161 ciclos, encontrada por la propia red" >}}
+{{< stat "0" "palabras perdidas al curarse: cada curación en 150–157 ciclos, encontrada por la propia red" >}}
 {{< stat "4 / 4" "propiedades del control del router demostradas formalmente, sin límite de profundidad" >}}
 {{< /stats >}}
 
@@ -48,7 +51,38 @@ hardware, sin tabla y sin software.**
 Hoy corre en silicio real y ha pasado horas de pruebas con inyección de fallos
 con cero errores.
 
-## Nuevo, 8 de diciembre: sin bloqueos en silicio, una hora, cero errores
+## Nuevo, 9 de diciembre: un master nunca se queda esperando, probado en silicio
+
+Una interconexión de producción tiene que responder **cada petición, pase lo
+que pase.** El 9 de diciembre NOC_512 lo demostró en la placa. La memoria
+detrás de cada uno de los cuatro nodos se bloqueó a propósito de tres formas
+distintas, una tras otra, mientras cuatro masters AXI4 y tres flujos corrían a
+tope, y luego volvió. **36 casos, 36 superados.**
+
+{{< fig "noc-hang36.es.svg" "Cada slave bloqueado de tres formas en silicio a 255 MHz con tráfico a tope: aislado en cerca de 1 ms, ningún master esperando, ningún error tras la recuperación." >}}
+
+| Corrida | Casos | Aislado tras | Masters esperando | Errores tras recuperar | Palabras de flujo perdidas |
+|---|---|---|---|---|---|
+| Semilla de tráfico 1 | 12 | 0.97–1.02 ms | **0** | **0** | **0** de 378 M paquetes |
+| Semilla de tráfico 77 | 12 | 0.97–1.03 ms | **0** | **0** | **0** de 378 M paquetes |
+| Tráfico sin pausas | 12 | 0.99–1.02 ms | **0** | **0** | **0** de 496 M paquetes |
+
+El límite de tiempo de la unidad de slave es de 1.03 ms en esta versión; lo
+elige el integrador del chip. La misma versión cierra timing a **255 MHz con
++0.044 ns de margen**, y pasa también todas las pruebas en placa anteriores.
+
+### El camino de vuelta a la normalidad
+
+Lo difícil de un diseño tolerante a fallos no es la falla, es **el camino de
+vuelta.** La prueba en placa se escribió primero como simulación. En su
+primera corrida la red hizo exactamente lo que debía mientras el slave estaba
+bloqueado, y luego mostró cientos de errores cuando el slave regresó: el
+aislamiento se levantaba a mitad de un paquete. La liberación se rediseñó para
+que espere el límite de un paquete y vacíe antes el lado de la red de ese
+puerto. La simulación pasó con cuatro configuraciones distintas, y **la placa
+pasó luego 36 de 36 casos al primer intento.**
+
+## Una hora, todas las protecciones, cero errores (8 de diciembre)
 
 La última versión lleva **todas las protecciones a la vez, más el orden AXI4,
 la búsqueda de rutas en hardware y la nueva lógica para nunca bloquearse**, y
@@ -56,55 +90,55 @@ aun así cierra timing a **255 MHz**, el mismo reloj que antes de esa lógica. E
 corrió una hora con tráfico completo mientras uno de sus switches de stream se
 mataba y revivía al azar, desde seguido hasta cada 20 ms.
 
-{{< fig "noc-soak6.es.svg" "Una hora en silicio con todas las protecciones activas, 255 MHz, placa TE0950. La última versión." >}}
+{{< fig "noc-soak6.es.svg" "Una hora en silicio con todas las protecciones activas, 255 MHz, placa propia. La última versión." >}}
 
 | En esa hora, en silicio | |
 |---|---|
 | Ráfagas AXI4 | **≈ 289 mil millones, cero errores** (24.08 mil millones de lotes de prueba × 12 ráfagas; la misma hora antes de la lógica sin bloqueos dio ≈ 294 mil millones) |
 | Paquetes de stream | **161 mil millones, cero errores** |
 | Nodo matado y revivido | **405,476 veces** |
-| Tiempo para curarse, siempre | **150–161 ciclos (0.59–0.63 µs)**, media de 150.8 ciclos, con el desvío encontrado por la propia red |
+| Tiempo para curarse, siempre | **150–157 ciclos (0.59–0.62 µs)**, media de 150.8 ciclos, con el desvío encontrado por la propia red |
 | Palabras perdidas al curarse | **0**: mientras tanto el guardián reconstruye cada palabra |
 
 ### La última versión, prueba por prueba
 
-Placa: Trenz TE0950 con una AMD Versal AI Edge VE2302. La autoprueba es una
+Placa: prototipo FPGA de nuestro laboratorio. La autoprueba es una
 red de 2 × 2 con cuatro masters AXI4, tres circuitos de stream y un stream
 protegido por dos rutas disjuntas, controlada por una herramienta Linux en la
 placa.
 
 | Lo que se le hace al chip | Resultado en silicio |
 |---|---|
+| Una petición a un nodo que no existe; luego cada slave bloqueado de tres formas con tráfico a tope y recuperado | **DECERR para el nodo inexistente; 36 de 36 casos superados** |
 | Tráfico AXI4 completo en cuatro masters y tres streams | **96 millones de ráfagas, 0 errores** |
 | Fallos de un bit en las unidades de datos, luego de dos bits | **10.5 millones corregidos; cada fallo doble detectado** |
 | Una de tres copias del estado de control equivocada en cada ciclo | **163 millones de ciclos con una copia mala, 48 millones de ráfagas, 0 errores**; repetido con una segunda semilla de tráfico |
 | Una ruta muerta, luego bits volteados, luego palabras dañadas dentro del receptor | **191 millones de palabras reconstruidas, 0 perdidas.** Con una ruta muerta *y* bits volteados sí se pierden palabras, y **cada una se cuenta** |
 | Un switch de stream matado con tráfico | El carril vuelve tras 150 ciclos, encontrado por la red, todo se devuelve después, **0 palabras perdidas** |
-| El switch matado y revivido al azar durante una hora | **405,476 muertes, cada curación en 150–161 ciclos, 0 palabras perdidas, 0 errores AXI4** |
+| El switch matado y revivido al azar durante una hora | **405,476 muertes, cada curación en 150–157 ciclos, 0 palabras perdidas, 0 errores AXI4** |
 
 ## Un master nunca se queda esperando
 
-Una interconexión de producción tiene que dar **una respuesta a cada
-petición, pase lo que pase.** NOC_512 ahora lo hace, en sus dos puentes, y
-mantiene el orden AXI4 por ID mientras lo hace.
+Una interconexión de producción debe dar **una respuesta a cada petición, pase
+lo que pase.** NOC_512 lo hace, en sus dos puentes, y mantiene el orden AXI4
+por ID mientras lo hace.
 
-{{< fig "noc-neverhang.es.svg" "Cada petición AXI4 recibe exactamente una respuesta, en orden AXI4, aunque un nodo, un slave o una dirección estén mal. Medido en simulación; la versión en silicio es lo siguiente." >}}
+{{< fig "noc-neverhang.es.svg" "Cada petición AXI4 recibe exactamente una respuesta, en orden AXI4, aunque un nodo, un slave o una dirección estén mal. Probado en silicio a 255 MHz; el límite por transacción, en simulación." >}}
 
-| Situación | Qué hace NOC_512 | Medido (simulación) |
+| Situación | Qué hace NOC_512 | Medido |
 |---|---|---|
-| Dirección sin nodo | La unidad master responde DECERR ella misma, con el número correcto de beats | Lectura de 4 beats: 4 beats DECERR, el último marcado como último |
-| Mismo ID AXI4 a dos nodos distintos | El segundo espera al primero: se respeta el orden AXI4 | **16 errores de orden sin él, 0 con él** |
-| Un nodo deja de responder | Tras un timeout el nodo entra en cuarentena: las peticiones abiertas reciben SLVERR, las respuestas tardías se descartan, las nuevas se responden al momento; vuelve solo cuando sana | SLVERR tras el timeout; **la siguiente petición respondida en 7 ciclos**; normal de nuevo cuando el nodo volvió |
-| Un slave se detiene a mitad de una ráfaga de lectura | Su unidad slave cierra el paquete al momento; la unidad master completa la ráfaga | 2 beats buenos + 2 SLVERR; el camino de vuelta libre para otros nodos |
-| Un slave deja de aceptar peticiones | Su unidad slave lo aísla y responde cada petición | **SLVERR en menos de 60 ciclos**; los demás nodos intactos |
+| Dirección sin nodo | La unidad de master responde DECERR ella misma, con el número correcto de beats | **Silicio:** DECERR en una lectura y en una escritura |
+| Mismo ID AXI4 hacia dos nodos distintos | La segunda espera a la primera: se mantiene el orden AXI4 | Simulación: **16 errores de orden sin él, 0 con él** |
+| Un slave deja de aceptar peticiones | Su unidad de slave lo aísla y responde cada petición con un error | **Silicio:** aislado tras 0.97–1.03 ms |
+| Un slave se detiene a mitad de una ráfaga de lectura | Su unidad de slave cierra el paquete; la unidad de master completa la ráfaga con beats de error | **Silicio:** aislado tras 0.97–1.02 ms |
+| Un slave acepta peticiones y nunca responde | El nodo entra en cuarentena: peticiones abiertas respondidas con error, respuestas tardías descartadas, nuevas respondidas al instante | **Silicio:** cuarentena en cada caso; siguiente petición respondida en **7 ciclos** (simulación) |
+| Un slave pierde una transacción y sigue respondiendo las demás | Cada transacción tiene su propio límite de tiempo; la perdida recibe su error | Simulación: error tras **259 ciclos**, límite 256; versión para placa en curso |
+| El slave se repara | Su dueño lo reinicia y lo pide de vuelta; la red lo readmite en el límite de un paquete | **Silicio:** cero errores tras cada una de las 36 recuperaciones |
 
-Cada camino tiene su propia prueba, diez fases, más la regresión completa.
-
-**Qué está probado en silicio y qué todavía no:** la lógica para nunca
-bloquearse está en la versión de 255 MHz y pasó todas las pruebas en placa y la
-prueba de una hora **sin una sola falsa alarma y sin frenar el tráfico.** Los
-casos de error en sí (un nodo que falta, un slave colgado) se muestran por ahora
-en simulación; lo siguiente es una prueba en placa que los provoque.
+**Qué está probado en silicio y qué todavía no:** las respuestas de error, el
+aislamiento y la cuarentena están probados en silicio a 255 MHz. El límite de
+tiempo por transacción está probado en simulación, y su versión para placa
+está en curso.
 
 ## Demostrado formalmente, no solo probado
 
@@ -170,7 +204,7 @@ también, y por último el chequeo de integridad de 544 bits del receptor de
 stream salió de su lazo crítico gracias a un precálculo algebraico,
 **verificado contra el cálculo completo para cada caso.**
 
-{{< fig "noc-closure.es.svg" "Peor holgura de cinco compilaciones seguidas a 255 MHz en la AMD Versal VE2302. La última cumple timing." >}}
+{{< fig "noc-closure.es.svg" "Peor holgura de cinco compilaciones seguidas a 255 MHz en una FPGA. La última cumple timing." >}}
 
 **Mismo comportamiento, bit a bit:** los resultados de la prueba de una hora no
 cambiaron y el diseño cumple 255 MHz. Para llegar ahí no se bajó el reloj.
@@ -181,7 +215,7 @@ Así se trata cada protección: **se ataca en hardware real, no solo en
 simulación.** Cuando el hardware no coincide con la simulación, primero se
 corrige la simulación.
 
-{{< fig "noc-nhtiming.es.svg" "Cinco compilaciones para devolver la lógica sin bloqueos a 255 MHz en la AMD Versal VE2302. La versión de 245 MHz pasó todas las simulaciones pero falló una prueba en placa." >}}
+{{< fig "noc-nhtiming.es.svg" "Seis compilaciones para devolver la lógica sin bloqueos a 255 MHz. La versión de 245 MHz pasó todas las simulaciones pero falló una prueba en placa; la más nueva, con la prueba de slaves bloqueados, cierra con +0.044 ns." >}}
 
 1. **La primera versión con la lógica nueva pasó todas las simulaciones** y
    cumplió timing a 245 MHz. En la placa, la prueba de triple redundancia, que
@@ -201,6 +235,8 @@ corrige la simulación.
 5. **En la placa a 255 MHz pasan todas las pruebas:** la de triple redundancia
    con 0 errores en 48 millones de ráfagas, y la de una hora con 405,476 nodos
    matados y ninguna palabra perdida.
+6. **El 9 de diciembre la versión más nueva cerró con +0.044 ns** y pasó la
+   nueva prueba en placa de slaves bloqueados: 36 de 36 casos.
 
 ## La red completa del A1, en simulación (5 × 5)
 
@@ -237,7 +273,7 @@ En el plan del A1 de 25 nodos, en simulación RTL:
 | Paso | Qué | Estado |
 |---|---|---|
 | P1a | Orden AXI4 por ID | **Hecho, en silicio** |
-| P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | **En la versión en silicio a 255 MHz, pasan todas las pruebas en placa**; lo siguiente, una prueba en placa de los casos de error |
+| P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | **Hecho, probado en silicio a 255 MHz** (36 de 36 casos); límite por transacción probado en simulación, versión para placa en curso |
 | P1c | Cortafuegos: regiones y permisos por master | Siguiente |
 | P2 | Operaciones atómicas en la red, multicast, interrupciones como mensajes, dos clases de QoS | Planeado |
 | P3 | Gestión dentro de banda: cada contador legible a través de la red, descubrimiento de topología, comandos a una hora global | Planeado |
@@ -422,8 +458,7 @@ verificación formal.**
 
 #### La prueba
 
-Una versión de 2 × 2 de NOC_512 funciona en una FPGA AMD Versal (Trenz TE0950,
-VE2302) a **255 MHz**, con tráfico de memoria en el plano de paquetes y dos
+Una versión de 2 × 2 de NOC_512 funciona en una FPGA en nuestro laboratorio a **255 MHz**, con tráfico de memoria en el plano de paquetes y dos
 circuitos de flujo en el plano de flujo, uno de ellos protegido. Un gancho de
 prueba **mata el switch de flujo de un nodo**: deja de enviar cualquier cosa,
 exactamente como un switch que ha fallado.
@@ -533,7 +568,7 @@ en este dispositivo pequeño junto con todo lo demás y espera uno más grande.
 
 | Etapa | Resultado |
 |---|---|
-| Router de paquetes, 512 bits | ~409 MHz fuera de contexto en el VE2302 |
+| Router de paquetes, 512 bits | ~409 MHz fuera de contexto en la FPGA del prototipo |
 | Plano de flujo | Techo de ~583 MHz fuera de contexto |
 | Primer silicio, 2 × 2 | Pasó a **250 MHz**, después a **350** y **375 MHz**; pruebas de una hora con cero errores |
 | Corrección de errores de extremo a extremo | Silicio a **375 MHz**: autoprueba, errores inyectados corregidos, prueba de una hora, cero errores |
@@ -548,7 +583,7 @@ en este dispositivo pequeño junto con todo lo demás y espera uno más grande.
 | **Lógica de autorreparación con triple redundancia completa** | Simulación en el chip completo de 25 nodos, síntesis a **344 MHz**, equivalencia formal con una sola copia |
 | **Todas las protecciones más búsqueda de rutas en hardware y orden AXI4** | Silicio a **255 MHz** tras cinco compilaciones de trabajo de timing: **≈ 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora, 405,476 nodos matados, cero errores** |
 | **Control del router demostrado formalmente** | Cuatro propiedades, sin límite de profundidad, demostradas de nuevo en 77 s |
-| **Nunca bloquearse** | DECERR, timeouts, cuarentena y slaves aislados: casos de error mostrados en simulación; la lógica corre en el silicio a 255 MHz, una hora con ≈ 289 mil millones de ráfagas AXI4 y 405,476 nodos matados, cero errores |
+| **Nunca bloquearse** | DECERR, timeouts, cuarentena y slaves aislados **probados en silicio**: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando, cero errores tras la recuperación |
 
 Cada paso siguió la misma regla: **simularlo, llevarlo a silicio, correrlo una
 hora y publicar el número.** Lo que todavía no cabe en nuestra placa se etiqueta
@@ -560,7 +595,7 @@ como simulación, no como resultado.
 |---|---|
 | Todas las protecciones con búsqueda de rutas en hardware y orden AXI4, 2 × 2, 255 MHz | **Medido en silicio** (una hora, cero errores) |
 | Control del router de paquetes (cuatro propiedades) | **Demostrado formalmente, sin límite de profundidad** |
-| Protecciones contra bloqueos (DECERR, timeouts, cuarentena, slaves aislados) | **En la versión en silicio**, pasan todas las pruebas en placa; los casos de error, en simulación; prueba en placa a continuación |
+| Protecciones para nunca bloquearse (DECERR, aislamiento, cuarentena) | **Probadas en silicio** (36 de 36 casos); límite por transacción en simulación, versión para placa en curso |
 | Plano de paquetes con todas sus protecciones, protección de flujos, reenrutamiento automático | **Medido en silicio** |
 | Autorreparación del plano de flujo, red de 2 × 2 con un desvío posible | **Medido en silicio** |
 | Lógica de autorreparación de un switch, básica y endurecida | **Verificada formalmente** dentro de la profundidad comprobada (32 / 24 ciclos; versión endurecida, 16 ciclos con inyección arbitraria de fallos) |
@@ -579,7 +614,7 @@ con una protección más ligera; el A1 endurecido contra radiación la usa
 completa.
 
 *Todas las cifras vienen de nuestras propias corridas. Las cifras en silicio son
-de un prototipo FPGA (AMD Versal VE2302 en una placa Trenz TE0950), no del chip
+de un prototipo FPGA, no del chip
 final.*
 
 ¿Le interesa el HERCOSS Exxo A1 o NOC_512?

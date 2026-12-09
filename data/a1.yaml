@@ -13,6 +13,7 @@ bloques:
       core can call a function on another directly, without the operating
       system in between.
     puntos:
+      - "On silicon in our own lab: prototype clock raised from 60 to 75 MHz on 9 December 2026, floating point included, 140 / 140 programs, about 17 % more performance."
       - "Runs standard 64-bit RISC-V software: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Up to 16 isolated Linux domains, or SMP groups, mixed freely."
       - "Core-to-core call: 1.35 µs round trip, about 5× faster than an empty Linux system call (2-CPU FPGA prototype)."
@@ -60,6 +61,7 @@ bloques:
       break today's classical cryptography during that time. The A1 carries a
       post-quantum engine for the newly standardised algorithms.
     puntos:
+      - "PQ_LSL security node on silicon: protected ML-KEM-1024 decapsulation in 2.86 ms, 35 / 35 NIST ACVP vectors matched, 1.57 million injected faults repaired in one hour, none missed (patent analysis in progress)."
       - "ML-KEM key exchange and ML-DSA signatures, plus AES-GCM."
       - "Hardware SHA-3 / SHAKE, the base of these standards: 129 MB/s from a Linux program without a driver, ~140× software (FPGA prototype)."
       - "The same signatures protect FPGA bitstreams: a captured uplink cannot inject logic."
@@ -77,6 +79,7 @@ bloques:
       converters on fixed-latency 512-bit lanes that run in parallel and
       arrive aligned.
     puntos:
+      - "Never hang, proven on silicon: 36 of 36 slaves hung on purpose under full traffic were fenced off in about 1 ms, no master left waiting (9 December 2026)."
       - "On FPGA silicon: 3.19 trillion AXI4 transfers in nine one-hour runs, zero errors; it heals itself around a dead switch in ≈0.6 µs, more than 810,000 times in silicon, without losing a word."
       - "Chip plan: 7.7 Tb/s on 19 protected circuits; a node can die under full traffic with no word lost (simulation)."
       - "Full AXI4 everywhere; 16 × 512-bit AXI4 ports to the FPGA fabric."
@@ -90,6 +93,7 @@ bloques:
       Three PCIe Gen5 x16 controllers, 48 lanes at 32 GT/s, for storage,
       accelerators or a host computer: about 1.5 Tb/s in each direction.
     puntos:
+      - "PCIE_G5 on silicon: 2802.2 MB/s at 16 GT/s on four lanes, every word checked; 253.3 billion words in ten minutes, none wrong (9 December 2026)."
       - "Gen5: 32 GT/s per lane."
       - "Hercoss's own controller, PCIE_G5: designed for PCI Express Gen1 to Gen5 (2.5 to 32 GT/s), 1 to 16 lanes, COTS and rad-hard from one source; physical layer on silicon at 4 × 16 Gb/s, one hour with zero errors; speed negotiation from 2.5 to 32 GT/s and equalization in simulation; compatibility testing against commercial devices is a later milestone."
       - "Bitstreams can also be loaded over PCIe."
@@ -104,6 +108,7 @@ bloques:
       PCIe. All Ethernet ports are time-sensitive (TSN) on one precise
       time base.
     puntos:
+      - "ETH_1T6 precision time on silicon: timestamps exact with FEC, the timing of all 312.8 billion frames per hour verified in hardware, zero errors."
       - "1 × 1.6TbE, or 2 × 800G, 4 × 400G, 8 × 200G on the PAM4 lanes."
       - "400G more on NRZ lanes: 1 × 400G, 4 × 100G, 8 × 50G or 16 × 25G / 10G."
       - "Common PTP / IEEE 802.1AS time base for every port."
@@ -175,7 +180,7 @@ fases:
     items:
       - estado: hecho
         titulo: "Own eFPGA fabric running on an FPGA"
-        texto: "The first version of the fabric runs inside an AMD Versal device and passes the runtime reconfiguration self-test."
+        texto: "The first version of the fabric runs inside an FPGA and passes the runtime reconfiguration self-test."
       - estado: hecho
         titulo: "Fabric test chip passes IHP's tape-out precheck"
         texto: "130 nm layout (IHP SG13G2, Frankfurt (Oder)), open-source flow; LVS, antenna and timing clean. GDS ready."
@@ -214,7 +219,7 @@ fases:
     items:
       - estado: plan
         titulo: "16-core cluster and 5 × 5 network on a large FPGA"
-        texto: "The full design no longer fits the current board; emulation moves to a larger Versal platform."
+        texto: "The full design no longer fits the current board; emulation moves to a larger FPGA platform."
       - estado: plan
         titulo: "Shuttle test chip at a European foundry"
         texto: "Cores, a fabric slice and transceivers on the advanced node, to measure frequency, area and single-event effects."

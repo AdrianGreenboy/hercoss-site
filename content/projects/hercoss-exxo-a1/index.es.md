@@ -225,18 +225,18 @@ diseño y qué sigue pendiente.
 
 | Qué | Evidencia | Estado |
 |---|---|---|
-| Núcleo de procesador RV128IMAC | Linux 6.6 SMP, coma flotante IEEE-754 de precisión simple y doble en silicio (140 / 140 programas), CoreMark 1.89–1.92 / MHz; SHA-3 de 33 a 129 MB/s en flujo en cinco días | Validado en FPGA |
+| Núcleo de procesador RV128IMAC | Procesador RISC-V de 128 bits: corre como RV128, RV64 o dos CPUs RV64; Linux 6.6 SMP, coma flotante IEEE-754 simple y doble en silicio (140/140 programas, más de 66 M de vectores bit a bit); reloj del prototipo de 60 a 75 MHz el 9 dic, cerca de un 17 % más de rendimiento; llamadas entre núcleos en 1.35 µs; SHA-3 en hardware hasta 129 MB/s desde Linux; decapsulación ML-KEM-1024 de 153.4 a 20.7 ms en tres días. | Validado en FPGA |
 | Llamadas entre núcleos | 1.35 µs ida y vuelta desde un programa de Linux (una llamada al sistema vacía: 6.6 µs) | Validado en FPGA |
 | Anillo de núcleos para 16 núcleos | Anillo de 17 estaciones a plena carga en silicio (un núcleo real, el acelerador SHA-3, 15 estaciones de tráfico): ~9 M de mensajes por corrida, 0 errores, 0 perdidos, 0 duplicados; prioridad de servicio fijada por software en ejecución, trabajo crítico un 36 % antes con el anillo saturado; el anillo direcciona 64 hilos de hardware | Validado en FPGA (17 estaciones); faltan 16 núcleos reales |
 | Lockstep que se repara solo | 24 / 24 fallos inyectados corregidos, 0 resultados corruptos | Validado en FPGA (núcleo anterior de 64 bits) |
 | Red en chip NOC_512 | Corridas de una hora a plena carga en cada nivel de protección, cero errores; 375 MHz sin protección, 255 MHz con todas las protecciones, la búsqueda de rutas en hardware y el orden AXI4 | Validado en FPGA |
 | Tolerancia a fallos de NOC_512 | 10.5 M de errores corregidos en vivo; estado corrompido en cada ciclo durante 159 M de ciclos con un resultado idéntico a una corrida sin fallos; 199 M de palabras/s reconstruidas sin perder ninguna; 14 autorreparaciones en ~10 µs, 0 palabras perdidas | Validado en FPGA (inyección de fallos, sin pruebas con haz) |
 | NOC_512, plan del chip de 5 × 5 | 7.73 Tb/s en 19 circuitos protegidos; 6 fallas de un nodo a plena carga con 0 palabras perdidas | Simulación |
-| Autorreparación de NOC_512 | En silicio, última versión, todas las protecciones: ≈ 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora, un nodo matado 405,476 veces, cada curación en 150–161 ciclos (0.59–0.63 µs) encontrada por la propia red, 0 palabras perdidas, 0 errores; control del router demostrado formalmente (sin límite de profundidad); cada petición AXI4 respondida, en orden (lógica en el silicio a 255 MHz; casos de error en simulación) | Validado en FPGA (2 × 2) |
-| Controlador de memoria DDRC_72 | DDR4 y DDR5 en un núcleo, dos carriles DDR5 independientes, espejado y reparación en campo; 139.3 MHz en el 58 % de la FPGA (3.5× la primera versión); 0 violaciones de timing JEDEC; 2,995 errores corregidos con 0 respuestas erróneas en una corrida DDR5 rad-hard | Simulación y síntesis FPGA |
+| Autorreparación de NOC_512 | Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de flujo. Nunca bloquearse, probado en silicio (9 dic): 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando. Una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores, 405,476 nodos matados curados en 150–157 ciclos. Control del router demostrado formalmente. | Validado en FPGA (2 × 2) |
+| Controlador de memoria DDRC_72 | Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC), versiones COTS y rad-hard desde un solo código. v0.7.1 publicada el 9 dic: regresión completa, 0 violaciones de timing JEDEC, 139 MHz en síntesis FPGA con el 59 % del dispositivo. v0.8 en validación: 18× menos lecturas para limpiar un impacto de partícula (preliminar). | Simulación y síntesis FPGA |
 | Infraestructura del SoC A1 | Clúster, crossbar, coherencia, mailbox, controlador de interrupciones, IOPMP; dos dominios Linux aislados | Validado en FPGA |
 | Ajuste de caché y prefetch | I-cache de 64 KiB: −69 % de fallos en Linux; prefetcher: copia en frío −32 %, lectura en frío −39 % | Medido en FPGA (núcleo anterior de 64 bits) |
-| Tejido eFPGA propio | Funciona dentro de un AMD Versal; autoprueba de reconfiguración en ejecución superada | Validado en FPGA |
+| Tejido eFPGA propio | Funciona dentro de una FPGA; autoprueba de reconfiguración en ejecución superada | Validado en FPGA |
 | Chip de prueba del tejido, IHP SG13G2 130 nm | Revisión previa oficial superada: LVS, antena y timing limpios | GDS listo para tape-out |
 | Área del bloque del tejido | 56,222 µm² por bloque de 8 LUT4, 616 bits de configuración | Medido del layout |
 | Celda de configuración DICE | 31.2 µm², DRC y LVS limpios; resiste un impacto de 1 pC (una celda estándar se invierte con 8.3 fC) | Layout aprobado; SEU en simulación |
@@ -245,11 +245,11 @@ diseño y qué sigue pendiente.
 | IP de red | MAC/PCS Ethernet de 25G y 40G contra una NIC comercial, prueba de 1 hora con cero errores; enlace SerDes de 103 Gb/s | Validado en FPGA |
 | NPU | Inferencia CNN INT8: 0.333 ms por imagen, ~3,000 inferencias/s | Validado en FPGA |
 | Acelerador AOCS | Control de actitud predictivo por modelo en hardware, 70 × 70 float32, idéntico bit a bit a la simulación | Validado en FPGA |
-| Controlador PCIe (PCIE_G5) | Silicio a 16 GT/s en 4 carriles: 2782.6 MB/s escritos, leídos y comprobados palabra por palabra, 0 erróneos, ×3.0 en dos días; variantes COTS y tolerante a radiación desde un código; 158.7 mil millones de palabras en diez minutos, 0 erróneas | Validado en FPGA |
+| Controlador PCIe (PCIE_G5) | Núcleo PCI Express Gen4/Gen5 propio en una variante COTS y una tolerante a radiación desde un solo código. Trece días después de la primera línea: 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles, paquetes pequeños +47 % en dos días, 253,300 millones de palabras comprobadas en diez minutos sin ninguna errónea. Diseñado para Gen4 y Gen5; pruebas de cumplimiento planeadas. | Validado en FPGA |
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
-| Capa de enlace 1.6TbE (ETH_1T6) | Silicio: MAC + PCS + FEC RS(544,514) + alineación de carriles; funciones MAC de producción (estadísticas, filtrado, PAUSE/PFC, señalización de fallas), todas las pruebas pasadas, 312.8 mil millones de tramas en una hora por cable externo, 0 errores; estructura de 16 carriles a 326.4 Gb/s, 1.08 billones de palabras, 0 diferencias. Emulación: receptor 1.6T completo, más de 780 millones de palabras de código, ~62 mil millones de bloques, ninguno equivocado sin marca | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
+| Capa de enlace 1.6TbE (ETH_1T6) | Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación. | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
 
 ## Lo que falta
 
@@ -264,29 +264,14 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
   en una FPGA más grande (ambas pasan en simulación), demostraciones no acotadas para la red (la red de 2 × 2 está verificada formalmente dentro de la profundidad comprobada), recuperación más rápida cuando fallan dos switches a
   la vez e integración con los núcleos RV128IMAC y periféricos reales.
 - **Cachés L2:** RTL aún por escribir.
-- **Controlador de memoria DDR4 / DDR5 ([DDRC_72](/es/projects/ddrc-72/)):**
-  la v0.7.0 tiene todas sus funciones para DDR4 y DDR5 y está validada en
-  simulación con 0 violaciones de timing JEDEC: dos carriles DDR5
-  independientes, ECC a nivel de chip, espejado, reparación en campo y una
-  versión rad-hard que se repara sola. 139.3 MHz en el 58 % de la FPGA en
-  síntesis. La validación en silicio necesita una placa con memoria DDR en el
-  lado programable, o el chip de prueba del A1.
+- **Controlador de memoria DDR4 / DDR5 ([DDRC_72](/es/projects/ddrc-72/)):** Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC), versiones COTS y rad-hard desde un solo código. v0.7.1 publicada el 9 dic: regresión completa, 0 violaciones de timing JEDEC, 139 MHz en síntesis FPGA con el 59 % del dispositivo. v0.8 en validación: 18× menos lecturas para limpiar un impacto de partícula (preliminar).
 - **Bloques analógicos y de señal mixta:** los SerDes PAM4 de 224G y NRZ de 32G,
   las capas físicas de PCIe Gen5 y DDR, los PLL y los front-ends de los ADC
   sigma-delta, por diseñar en casa o licenciar.
-- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** en silicio, las
-  funciones MAC de producción completas (estadísticas, filtrado de direcciones,
-  longitud de trama, control de flujo PAUSE y PFC, señalización de fallas;
-  312.8 mil millones de tramas en una hora por cable externo, cero errores,
-  6 de diciembre de 2026), el enlace a escala con corrección (312 mil millones de tramas en una hora, cero
-  errores) y la estructura completa de 16 carriles (326.4 Gb/s, 1.08 billones de
-  palabras, cero diferencias). El receptor 1.6T completo de dos flujos está
-  verificado de extremo a extremo en emulación (más de 780 millones de palabras
-  de código, cero errores silenciosos) y necesita un dispositivo más grande para
-  llegar a silicio; la conexión a transceptores reales es lo siguiente.
+- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
   acelerador AOCS ya están validados como bloques base.
-- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** empezó el 27 de noviembre de 2026. Doce días después mueve 2782.6 MB/s en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada, en una variante COTS y otra tolerante a radiación desde el mismo código. Diseñado para PCI Express Gen4 y Gen5; lo siguiente es la velocidad Gen5, la interoperación con dispositivos comerciales y las pruebas de cumplimiento.
+- **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** Núcleo PCI Express Gen4/Gen5 propio en una variante COTS y una tolerante a radiación desde un solo código. Trece días después de la primera línea: 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles, paquetes pequeños +47 % en dos días, 253,300 millones de palabras comprobadas en diez minutos sin ninguna errónea. Diseñado para Gen4 y Gen5; pruebas de cumplimiento planeadas.
 - **Periféricos restantes:** controlador MIPI en desarrollo.
 - **Escalar el tejido FPGA** del bloque del chip de prueba en 130 nm a 500,000
   LUT.

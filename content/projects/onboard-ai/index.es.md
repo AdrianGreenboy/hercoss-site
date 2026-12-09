@@ -44,7 +44,7 @@ completa (dos capas de convolución, pooling, una capa totalmente conectada y la
 decisión final) enteramente en hardware. Busca sus propios pesos e imágenes en
 memoria, así que el procesador solo la arranca y lee la respuesta.
 
-| Medido en silicio FPGA (AMD Versal VE2302) | Resultado |
+| Medido en silicio FPGA | Resultado |
 |---|---|
 | Tiempo por inferencia | **0.333 ms** |
 | Rendimiento | **~3,000 inferencias por segundo** |
@@ -66,7 +66,7 @@ procesador escribe unos punteros y un bit de inicio; el acelerador carga el
 problema desde memoria, itera hasta la solución en punto flotante de 32 bits y
 escribe el resultado de vuelta, mientras el procesador queda libre.
 
-| Medido en silicio FPGA (AMD Versal VE2302) | Resultado |
+| Medido en silicio FPGA | Resultado |
 |---|---|
 | Tamaño del problema | Matriz de 70 × 70, punto flotante IEEE-754 de 32 bits |
 | Paralelismo | 8 carriles trabajando a la vez |

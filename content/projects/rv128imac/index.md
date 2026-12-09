@@ -1,11 +1,14 @@
 ---
+build:
+  publishResources: false
 title: "RV128IMAC — the core of the Exxo A1, now with floating point"
 layout: rv128
 weight: 2
-estado: "On silicon: 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs (7 Dec 2026) · Processor core of the HERCOSS Exxo A1"
+estado: "On silicon at 75 MHz since 9 Dec 2026: a quarter more clock in three days, floating point included · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-bit RISC-V core with IEEE-754 floating point, running on silicon — Hercoss"
 summary: "A 128-bit RISC-V core that runs Linux, talks across CPUs in one instruction, and now computes in IEEE-754 floating point, proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
 datos:
+  - "75 MHz prototype clock since 9 Dec, ≈ +17 % performance"
   - "128-bit and 64-bit RISC-V in one core"
   - "IEEE-754 F + D on silicon: 140 / 140"
   - "66 M+ IEEE vectors bit-exact"
@@ -17,6 +20,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "+25 %" "more clock in three days: the prototype went from 60 to 75 MHz on 9 December, floating point included, 140 / 140 programs" >}}
 {{< stat "140 / 140" "test programs pass on silicon with the new single- and double-precision FPU (7 Dec 2026)" >}}
 {{< stat "66 M+" "IEEE-754 test vectors, every result and every exception flag bit-exact against the reference" >}}
 {{< stat "1.35 µs" "a Linux program calls a function on another CPU, about 5× faster than an empty system call" >}}
@@ -28,6 +32,36 @@ The core fabric and the innovations on this page are in the patent process.
 This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
+
+## New on 9 December: a quarter more clock in three days {#clock}
+
+**Two days after floating point reached silicon, the same system got a quarter
+more clock.** A deeper pipeline raised the CPU's own limit by about 24 %, and on
+9 December the whole prototype, FPU included, went **from 60 to 75 MHz**. Every
+one of the **140 test programs** passes again, and programs run **about 17 %
+faster** overall.
+
+{{< fig "rv-clock.svg" "7 December against 9 December 2026: the same system, floating point included, on silicon in our own lab." >}}
+
+| | 7 Dec 2026 | 9 Dec 2026 |
+|---|---|---|
+| Prototype clock | 60 MHz | **75 MHz** |
+| Timing margin left | 0.02 ns | **0.50 ns** (plus a 1 ns guard band) |
+| CPU alone, clock headroom | 91 MHz | **113 MHz** |
+| Test programs passing on silicon | 140 / 140 | **140 / 140** |
+| Net performance | baseline | **about 17 % higher** |
+| Logic used | 116,489 LUT | 119,749 LUT (+2.8 %) |
+
+A two-CPU configuration with the SHA-3 engine also closes timing at 75 MHz.
+
+**What comes next on the core:** one floating-point unit serving both hardware
+threads is in verification, so multi-core Linux gets floating point on every
+CPU for the area of one unit. Instructions for post-quantum arithmetic are in
+development, and a **data-independent timing mode** for multiplication and
+division, so that the time of an operation says nothing about its operands,
+was validated on silicon on 9 December. On the same board the core's ML-KEM-1024
+decapsulation went from 153.4 ms to **20.7 ms** in three days; the full story is
+on the [PQ_LSL page](/projects/pq-lsl/).
 
 ## New on 7 December: floating point, done properly {#fpu}
 
@@ -46,10 +80,10 @@ class, the base an operating system and real applications need.
 | Floating point on silicon | **140 / 140** test programs pass | F and D work on real hardware, integer side untouched |
 | IEEE-754 exactness | **66+ million** test vectors, bit-exact | Every result and every exception flag matches the reference |
 | FPU size | **11,908 LUT, 8 DSP** | Full F + D unit, about 8 % of the prototype FPGA |
-| FPU speed, standalone | **113 MHz** | Ready for higher chip clocks than the prototype's 60 MHz |
+| FPU speed, standalone | **113 MHz** | Ready for higher chip clocks than the prototype's 75 MHz |
 | Divide and square root | **3 to 33 cycles, 0 DSP** | Finishes early on exact results: faster and lower energy |
 | Fused multiply-add | **7 cycles, one per cycle** | Full throughput for 32-bit and 64-bit floats |
-| Prototype with FPU | **116,489 LUT (77.5 %)** | Room left for more accelerators |
+| Prototype with FPU, 75 MHz | **119,749 LUT (79.7 %)** | Room left for more accelerators |
 
 ### What the FPU achieves
 
@@ -71,6 +105,7 @@ class, the base an operating system and real applications need.
 
 | Date (2026) | Milestone | Proof |
 |---|---|---|
+| 9 Dec | **Prototype clock raised from 60 to 75 MHz** with a deeper pipeline, floating point included | **140 / 140 programs at 75 MHz; about 17 % more performance** |
 | 7 Dec | **Single and double precision floating point on silicon** | **140 / 140 programs** |
 | 6 Dec | Complete FPU: arithmetic, divide, square root, conversions, compares | 66+ million IEEE vectors bit-exact; 113 MHz standalone |
 | 5 Dec | Deeper pipeline step on silicon | About 1 ns more timing margin for the whole chip |
@@ -124,8 +159,7 @@ real bugs,** not just that the design passes its own tests.
 - **Core efficiency: 1.89 to 1.92 CoreMark/MHz**, and pipeline work raised the
   CPU's own clock limit by about 8 %, to 87–94 MHz standalone.
 
-*Every silicon figure on this page comes from the FPGA prototype of the Exxo A1
-(AMD Versal VE2302 on a TE0950 board) at 60 MHz. These clock rates are not the
+*Every silicon figure on this page comes from the FPGA prototype of the Exxo A1, at 60 MHz until 8 December and 75 MHz since. These clock rates are not the
 final chip's speed.*
 
 ## 2 December: twice the traffic, and the critical core still gets there first {#guaranteed}
@@ -398,8 +432,7 @@ What makes it different is not only the width:
 - **One core, three personalities:** 128-bit CPU, 64-bit CPU, or two 64-bit
   CPUs.
 
-Everything on this page runs on a working FPGA prototype: two CPUs on an
-AMD Versal board at 60 MHz, running Linux. **From first Linux boot to a
+Everything on this page runs on a working FPGA prototype: two CPUs on an FPGA board in our own lab, now at 75 MHz, running Linux. **From first Linux boot to a
 driverless hardware SHA-3 running 140× faster than software: two weeks, all
 on real silicon.**
 
@@ -628,12 +661,11 @@ call them immediately, with no rebuild and no reboot.
 | Board test suite | 214 / 214 self-checking programs (RV128, RV64, FreeRTOS, Zephyr, RTEMS, CoreMark, Forth) |
 | CoreMark 1.0 (64-bit mode) | 1.89 to 1.92 CoreMark/MHz |
 | Floating point, single and double precision (IEEE-754) | **140 / 140** programs on silicon; 66+ million vectors bit-exact; 11,908 LUT + 8 DSP; 113 MHz standalone |
-| Latest design with FPU | 116,489 LUT (77.5 % of the VE2302) |
-| Latest design: 2 CPUs + SHA-3 engine | 128.0 k LUTs (85 % of the VE2302); timing met with a 1.0 ns safety guard plus +0.444 ns to spare |
+| Latest design with FPU, 75 MHz | 119,749 LUT (79.7 % of the prototype FPGA) |
+| Latest design: 2 CPUs + SHA-3 engine | 128.0 k LUTs (85 % of the prototype FPGA); timing met with a 1.0 ns safety guard plus +0.444 ns to spare |
 
 {{< detalle "What are the limits of these numbers?" >}}
-They come from an FPGA prototype running at 60 MHz on an AMD Versal AI Edge
-VE2302. A fabricated chip will have a different clock, power and area; those
+They come from an FPGA prototype in our own lab, measured at 60 MHz; the prototype runs at 75 MHz since 9 December. A fabricated chip will have a different clock, power and area; those
 figures are not known yet, and absolute MB/s will change on the A1. The
 ×143 (×153 on an earlier bitstream) compares against the software algorithm
 on the same 60 MHz in-order CPU, not against other vendors' products or
@@ -753,7 +785,7 @@ built for FPGA: the chip flow (memory macros, test logic, timing and area in
 silicon) comes next.
 {{< /detalle >}}
 
-*Prototype on AMD Versal at 60 MHz. Figures measured on silicon unless
+*Prototype in our lab, 60 MHz until 8 December 2026, 75 MHz since. Figures measured on silicon unless
 marked. Patent process in progress.*
 
 Questions, collaboration or investment:

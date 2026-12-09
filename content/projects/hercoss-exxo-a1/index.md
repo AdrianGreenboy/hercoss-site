@@ -217,18 +217,18 @@ is in design, and what is still pending.
 
 | What | Evidence | Status |
 |---|---|---|
-| RV128IMAC processor core | Linux 6.6 SMP, IEEE-754 single and double precision on silicon (140 / 140 programs), CoreMark 1.89–1.92 / MHz; SHA-3 from a 33 to a 129 MB/s stream in five days | Validated on FPGA |
+| RV128IMAC processor core | 128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision on silicon (140/140 programs, 66 M+ vectors bit-exact); prototype clock raised from 60 to 75 MHz on 9 Dec, about 17 % more performance; core-to-core calls in 1.35 µs; hardware SHA-3 up to 129 MB/s from Linux; ML-KEM-1024 decapsulation 153.4 → 20.7 ms in three days. | Validated on FPGA |
 | Core-to-core calls | 1.35 µs round trip from a Linux program (an empty system call: 6.6 µs) | Validated on FPGA |
 | Core fabric for 16 cores | 17-station ring at full load on silicon (one real core, the SHA-3 accelerator, 15 traffic stations): ~9 M messages per run, 0 errors, 0 lost, 0 duplicated; service priority set by software at run time, critical job 36 % sooner on a saturated ring; ring addresses 64 hardware threads | Validated on FPGA (17 stations); 16 real cores pending |
 | Self-healing lockstep | 24 / 24 injected faults corrected, 0 corrupted results | Validated on FPGA (earlier 64-bit core) |
 | NOC_512 network-on-chip | One-hour runs at full load at every protection level, zero errors; 375 MHz unprotected, 255 MHz with every protection, the hardware route search and AXI4 ordering | Validated on FPGA |
 | NOC_512 fault tolerance | 10.5 M errors corrected live; state corrupted every cycle for 159 M cycles with a result identical to a fault-free run; 199 M words/s rebuilt with none lost; 14 self-repairs in ~10 µs, 0 words lost | Validated on FPGA (fault injection, not beam-tested) |
 | NOC_512, 5 × 5 chip plan | 7.73 Tb/s on 19 protected circuits; 6 single-node failures under full traffic with 0 words lost | Simulation |
-| NOC_512 self-healing | In silicon, latest build, every protection on: ≈ 289 bn AXI4 bursts and 161 bn stream packets in one hour, a node killed 405,476 times, every heal in 150–161 cycles (0.59–0.63 µs) found by the network itself, 0 words lost, 0 errors; router control formally proven (no depth limit); every AXI4 request answered, in order (logic in the 255 MHz silicon build; error cases in simulation) | Validated on FPGA (2 × 2) |
-| DDRC_72 memory controller | DDR4 and DDR5 in one core, two independent DDR5 lanes, mirroring and in-field repair; 139.3 MHz on 58 % of the FPGA (3.5× the first version); 0 JEDEC timing violations; 2,995 errors corrected with 0 wrong answers in a DDR5 rad-hard run | Simulation and FPGA synthesis |
+| NOC_512 self-healing | Self-repairing 512-bit AXI4 network on chip with packet and stream planes. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven. | Validated on FPGA (2 × 2) |
+| DDRC_72 memory controller | One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary). | Simulation and FPGA synthesis |
 | A1 SoC infrastructure | Cluster, crossbar, coherence, mailbox, interrupt controller, IOPMP; two isolated Linux domains | Validated on FPGA |
 | Cache and prefetch tuning | 64 KiB I-cache: −69 % misses in Linux; prefetcher: cold copy −32 %, cold read −39 % | Measured on FPGA (earlier 64-bit core) |
-| Own eFPGA fabric | Runs inside an AMD Versal; runtime reconfiguration self-test passed | Validated on FPGA |
+| Own eFPGA fabric | Runs inside an FPGA; runtime reconfiguration self-test passed | Validated on FPGA |
 | Fabric test chip, IHP SG13G2 130 nm | Official precheck passed: LVS, antenna and timing clean | GDS ready for tape-out |
 | Fabric tile area | 56,222 µm² per tile of 8 LUT4, 616 configuration bits | Measured from layout |
 | DICE configuration cell | 31.2 µm², DRC and LVS clean; holds a 1 pC strike (a standard cell flips at 8.3 fC) | Layout signed off; SEU in simulation |
@@ -237,11 +237,11 @@ is in design, and what is still pending.
 | Network IP | 25G and 40G Ethernet MAC/PCS against a commercial NIC, 1-hour soak with zero errors; 103 Gb/s SerDes link | Validated on FPGA |
 | NPU | INT8 CNN inference: 0.333 ms per image, ~3,000 inferences/s | Validated on FPGA |
 | AOCS accelerator | Model-predictive attitude control in hardware, 70 × 70 float32, bit-identical to simulation | Validated on FPGA |
-| PCIe controller (PCIE_G5) | Silicon at 16 GT/s on 4 lanes: 2782.6 MB/s written, read back and checked word by word, 0 wrong, ×3.0 in two days; COTS and radiation-tolerant variants from one source; 158.7 billion words in ten minutes, 0 wrong | Validated on FPGA |
+| PCIe controller (PCIE_G5) | Own PCI Express Gen4/Gen5 core in a COTS and a radiation-tolerant variant from one source. Thirteen days after the first line: 2802.2 MB/s on silicon at 16 GT/s on four lanes, small packets +47 % in two days, 253.3 billion words checked in ten minutes with none wrong. Designed for Gen4 and Gen5; compliance testing planned. | Validated on FPGA |
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |
-| 1.6TbE link layer (ETH_1T6) | Silicon: MAC + PCS + RS(544,514) FEC + lane alignment; production MAC feature set (statistics, filtering, PAUSE/PFC, fault signalling), all checks passed, 312.8 billion frames in one hour on an external wire, 0 errors; 16-lane structure at 326.4 Gb/s, 1.08 trillion words, 0 differences. Emulation: complete 1.6T receiver, 780 million+ codewords, ~62 billion blocks, none wrong without a flag | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
+| 1.6TbE link layer (ETH_1T6) | 1.6 Tb/s Ethernet with time you can prove: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time in one core. On silicon: timestamps exact with FEC (120.000 ns for every frame), timing of all 312.8 billion frames per hour self-verified in hardware, zero errors; one-step transparent clock in verification. | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
 
 ## Still pending
 
@@ -256,27 +256,14 @@ An honest list of what has to happen before the A1 is a chip:
   logic on a larger FPGA (both pass in simulation), unbounded proofs for the network (the 2 × 2 network is formally verified within the checked depth), faster recovery when two switches fail at
   once, and integration with the RV128IMAC cores and real peripherals.
 - **L2 caches:** RTL still to be written.
-- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** v0.7.0
-  is feature-complete for DDR4 and DDR5 and validated in simulation with 0
-  JEDEC timing violations: two independent DDR5 lanes, chip-level ECC,
-  mirroring, in-field repair and a self-healing rad-hard build. 139.3 MHz on
-  58 % of the FPGA in synthesis. Silicon validation needs a board with DDR
-  memory on the programmable side, or the A1 test chip.
+- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary).
 - **Analog and mixed-signal blocks:** the 224G PAM4 and 32G NRZ SerDes, PCIe
   Gen5 and DDR physical layers, PLLs and the sigma-delta ADC front ends, to be
   designed in-house or licensed.
-- **1.6TbE controller ([ETH_1T6](/projects/eth-1t6/)):** in silicon, the
-  complete production MAC feature set (statistics, address filtering, frame
-  length, PAUSE and PFC flow control, link fault signalling; 312.8 billion
-  frames in one hour on an external wire, zero errors, 6 December 2026), the
-  scaled correcting link (312 billion frames in one hour, zero errors) and the
-  full 16-lane structure (326.4 Gb/s, 1.08 trillion words, zero differences).
-  The complete two-flow 1.6T receiver is verified end to end in emulation
-  (780 million+ codewords, zero silent errors) and needs a larger device for
-  silicon; connection to real transceivers is next.
+- **1.6TbE controller ([ETH_1T6](/projects/eth-1t6/)):** 1.6 Tb/s Ethernet with time you can prove: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time in one core. On silicon: timestamps exact with FEC (120.000 ns for every frame), timing of all 312.8 billion frames per hour self-verified in hardware, zero errors; one-step transparent clock in verification.
 - **AI Engine and DSP cores:** architecture defined, RTL pending; the NPU
   and the AOCS accelerator are already validated as building blocks.
-- **PCIe controller ([PCIE_G5](/projects/pcie-g5/)):** started on 27 November 2026. Twelve days later it moves 2782.6 MB/s on silicon at 16 GT/s on four lanes, every word written, read back and checked, in a COTS and a radiation-tolerant variant from the same source. Designed for PCI Express Gen4 and Gen5; Gen5 speed, interoperation with commercial devices and compliance testing are next.
+- **PCIe controller ([PCIE_G5](/projects/pcie-g5/)):** Own PCI Express Gen4/Gen5 core in a COTS and a radiation-tolerant variant from one source. Thirteen days after the first line: 2802.2 MB/s on silicon at 16 GT/s on four lanes, small packets +47 % in two days, 253.3 billion words checked in ten minutes with none wrong. Designed for Gen4 and Gen5; compliance testing planned.
 - **Remaining peripherals:** MIPI controller in development.
 - **Scale the FPGA fabric** from the 130 nm test-chip tile to 500,000 LUTs.
 - **Chip implementation flow:** memory macros, test logic (DFT), timing and

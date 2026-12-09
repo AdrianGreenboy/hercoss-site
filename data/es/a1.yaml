@@ -11,6 +11,7 @@ bloques:
       como dos CPUs de 64 bits, y cualquier núcleo puede llamar a una función en
       otro directamente, sin el sistema operativo de por medio.
     puntos:
+      - "En silicio en nuestro laboratorio: reloj del prototipo de 60 a 75 MHz el 9 de diciembre de 2026, coma flotante incluida, 140 / 140 programas, cerca de un 17 % más de rendimiento."
       - "Ejecuta software RISC-V estándar de 64 bits: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Hasta 16 dominios Linux aislados, o grupos SMP, combinados libremente."
       - "Llamada entre núcleos: 1.35 µs ida y vuelta, unas 5× más rápida que una llamada al sistema vacía de Linux (prototipo FPGA de 2 CPUs)."
@@ -59,6 +60,7 @@ bloques:
       cuántica futura podría romper la criptografía clásica actual. El A1 lleva
       un motor post-cuántico para los algoritmos recién estandarizados.
     puntos:
+      - "Nodo de seguridad PQ_LSL en silicio: decapsulación ML-KEM-1024 protegida en 2.86 ms, 35 / 35 vectores ACVP de NIST coinciden, 1.57 millones de fallos inyectados reparados en una hora, ninguno escapado (análisis de patente en curso)."
       - "Intercambio de claves ML-KEM y firmas ML-DSA, además de AES-GCM."
       - "SHA-3 / SHAKE en hardware, la base de estos estándares: 129 MB/s desde un programa de Linux sin driver, ~140× el software (prototipo FPGA)."
       - "Las mismas firmas protegen los bitstreams de la FPGA: un enlace de subida interceptado no puede inyectar lógica."
@@ -76,6 +78,7 @@ bloques:
       1.6 Tb/s, PCIe Gen5 y convertidores rápidos, por carriles de 512 bits de
       latencia fija que corren en paralelo y llegan alineados.
     puntos:
+      - "Nunca bloquearse, probado en silicio: 36 de 36 slaves bloqueados a propósito con tráfico a tope quedaron aislados en cerca de 1 ms, ningún master esperando (9 de diciembre de 2026)."
       - "En silicio FPGA: 3.19 billones de transferencias AXI4 en nueve corridas de una hora, cero errores; se repara sola alrededor de un switch muerto en ≈0.6 µs, más de 810,000 veces en silicio, sin perder una palabra."
       - "Plan del chip: 7.7 Tb/s en 19 circuitos protegidos; un nodo puede morir a plena carga sin perder una palabra (simulación)."
       - "AXI4 completo en todas partes; 16 puertos AXI4 de 512 bits hacia el tejido FPGA."
@@ -90,6 +93,7 @@ bloques:
       almacenamiento, aceleradores o una computadora anfitriona: unos 1.5 Tb/s
       en cada sentido.
     puntos:
+      - "PCIE_G5 en silicio: 2802.2 MB/s a 16 GT/s en cuatro carriles, cada palabra comprobada; 253,300 millones de palabras en diez minutos, ninguna errónea (9 de diciembre de 2026)."
       - "Gen5: 32 GT/s por carril."
       - "Controlador propio de Hercoss, PCIE_G5: diseñado para PCI Express de Gen1 a Gen5 (2.5 a 32 GT/s), de 1 a 16 carriles, COTS y rad-hard del mismo código; la capa física funciona en silicio a 4 × 16 Gb/s, una hora con cero errores; negociación de velocidad de 2.5 a 32 GT/s y ecualización en simulación; las pruebas de compatibilidad con dispositivos comerciales son un hito posterior."
       - "Los bitstreams también se pueden cargar por PCIe."
@@ -104,6 +108,7 @@ bloques:
       de 400G y PCIe. Todos los puertos Ethernet son sensibles al tiempo (TSN)
       sobre una sola base de tiempo precisa.
     puntos:
+      - "Tiempo de precisión de ETH_1T6 en silicio: marcas de tiempo exactas con FEC, el tiempo de las 312,800 millones de tramas por hora verificado en hardware, cero errores."
       - "1 × 1.6TbE, o 2 × 800G, 4 × 400G, 8 × 200G en los carriles PAM4."
       - "400G más en carriles NRZ: 1 × 400G, 4 × 100G, 8 × 50G o 16 × 25G / 10G."
       - "Base de tiempo común PTP / IEEE 802.1AS para todos los puertos."
@@ -174,7 +179,7 @@ fases:
     items:
       - estado: hecho
         titulo: "Tejido eFPGA propio funcionando en una FPGA"
-        texto: "La primera versión del tejido corre dentro de un dispositivo AMD Versal y pasa la autoprueba de reconfiguración en tiempo de ejecución."
+        texto: "La primera versión del tejido corre dentro de una FPGA y pasa la autoprueba de reconfiguración en tiempo de ejecución."
       - estado: hecho
         titulo: "El chip de prueba del tejido pasa la revisión previa al tape-out de IHP"
         texto: "Layout en 130 nm (IHP SG13G2, Fráncfort del Óder), flujo de código abierto; LVS, antena y timing limpios. GDS listo."
@@ -213,7 +218,7 @@ fases:
     items:
       - estado: plan
         titulo: "Clúster de 16 núcleos y red de 5 × 5 en una FPGA grande"
-        texto: "El diseño completo ya no cabe en la placa actual; la emulación pasa a una plataforma Versal más grande."
+        texto: "El diseño completo ya no cabe en la placa actual; la emulación pasa a una plataforma FPGA más grande."
       - estado: plan
         titulo: "Chip de prueba en shuttle en una fundición europea"
         texto: "Núcleos, una porción del tejido y transceptores en el nodo avanzado, para medir frecuencia, área y efectos de evento único."

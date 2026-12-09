@@ -11,6 +11,7 @@ bloques:
       64-Bit-CPUs, und jeder Kern kann direkt eine Funktion auf einem anderen
       aufrufen, ohne das Betriebssystem dazwischen.
     puntos:
+      - "Auf Silizium im eigenen Labor: Prototyp-Takt am 9. Dezember 2026 von 60 auf 75 MHz, Gleitkomma inklusive, 140 / 140 Programme, etwa 17 % mehr Leistung."
       - "Führt standardkonforme 64-Bit-RISC-V-Software aus: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Bis zu 16 isolierte Linux-Domänen oder SMP-Gruppen, frei kombinierbar."
       - "Aufruf zwischen Kernen: 1,35 µs hin und zurück, etwa 5× schneller als ein leerer Linux-Systemaufruf (FPGA-Prototyp mit 2 CPUs)."
@@ -60,6 +61,7 @@ bloques:
       Der A1 trägt eine Post-Quanten-Engine für die neu standardisierten
       Algorithmen.
     puntos:
+      - "PQ_LSL-Sicherheitsknoten auf Silizium: geschützte ML-KEM-1024-Entkapselung in 2,86 ms, 35 / 35 NIST-ACVP-Vektoren getroffen, 1,57 Millionen eingespeiste Fehler in einer Stunde repariert, keiner übersehen (Patentanalyse läuft)."
       - "ML-KEM-Schlüsselaustausch und ML-DSA-Signaturen, dazu AES-GCM."
       - "SHA-3 / SHAKE in Hardware, die Basis dieser Standards: 129 MB/s aus einem Linux-Programm ohne Treiber, ~140× Software (FPGA-Prototyp)."
       - "Dieselben Signaturen schützen die FPGA-Bitstreams: Ein abgefangener Uplink kann keine Logik einschleusen."
@@ -77,6 +79,7 @@ bloques:
       Ethernet, PCIe Gen5 und schnelle Wandler auf 512-Bit-Lanes mit fester
       Latenz, die parallel laufen und ausgerichtet ankommen.
     puntos:
+      - "Nie hängen, auf Silizium bewiesen: 36 von 36 absichtlich blockierten Slaves unter voller Last in etwa 1 ms abgeschottet, kein Master wartet (9. Dezember 2026)."
       - "Auf FPGA-Silizium: 3,19 Billionen AXI4-Transfers in neun einstündigen Läufen, null Fehler; heilt sich selbst um einen ausgefallenen Switch herum in ≈0,6 µs, mehr als 810.000-mal auf Silizium, ohne ein Wort zu verlieren."
       - "Chipplan: 7,7 Tbit/s auf 19 geschützten Verbindungen; ein Knoten kann unter Volllast ausfallen, ohne dass ein Wort verloren geht (Simulation)."
       - "Durchgängig vollständiges AXI4; 16 AXI4-Ports mit 512 Bit zur FPGA-Fabric."
@@ -90,6 +93,7 @@ bloques:
       Drei PCIe-Gen5-x16-Controller, 48 Lanes mit 32 GT/s, für Speicher,
       Beschleuniger oder einen Host-Rechner: rund 1,5 Tbit/s pro Richtung.
     puntos:
+      - "PCIE_G5 auf Silizium: 2802,2 MB/s mit 16 GT/s auf vier Lanes, jedes Wort geprüft; 253,3 Milliarden Wörter in zehn Minuten, keines falsch (9. Dezember 2026)."
       - "Gen5: 32 GT/s pro Lane."
       - "Hercoss' eigener Controller PCIE_G5: ausgelegt für PCI Express Gen1 bis Gen5 (2,5 bis 32 GT/s), 1 bis 16 Lanes, COTS und Rad-hard aus einer Quelle; der Physical Layer läuft auf Silizium mit 4 × 16 Gbit/s, eine Stunde mit null Fehlern; Geschwindigkeitsaushandlung von 2,5 bis 32 GT/s und Equalization in der Simulation; Kompatibilitätstests mit kommerziellen Geräten sind ein späterer Meilenstein."
       - "Bitstreams lassen sich auch über PCIe laden."
@@ -104,6 +108,7 @@ bloques:
       400G-Ethernet und PCIe. Alle Ethernet-Ports sind zeitsensitiv (TSN) auf
       einer gemeinsamen präzisen Zeitbasis.
     puntos:
+      - "ETH_1T6-Präzisionszeit auf Silizium: Zeitstempel exakt mit FEC, die Zeit aller 312,8 Milliarden Frames pro Stunde in Hardware verifiziert, null Fehler."
       - "1 × 1.6TbE oder 2 × 800G, 4 × 400G, 8 × 200G auf den PAM4-Lanes."
       - "Weitere 400G auf NRZ-Lanes: 1 × 400G, 4 × 100G, 8 × 50G oder 16 × 25G / 10G."
       - "Gemeinsame PTP- / IEEE-802.1AS-Zeitbasis für alle Ports."
@@ -173,7 +178,7 @@ fases:
     items:
       - estado: hecho
         titulo: "Eigene eFPGA-Fabric läuft auf einem FPGA"
-        texto: "Die erste Version der Fabric läuft in einem AMD-Versal-Baustein und besteht den Selbsttest der Laufzeit-Rekonfiguration."
+        texto: "Die erste Version der Fabric läuft in einem FPGA und besteht den Selbsttest der Laufzeit-Rekonfiguration."
       - estado: hecho
         titulo: "Fabric-Testchip besteht den Tape-out-Precheck von IHP"
         texto: "130-nm-Layout (IHP SG13G2, Frankfurt (Oder)), Open-Source-Flow; LVS, Antenna und Timing sauber. GDS bereit."
@@ -212,7 +217,7 @@ fases:
     items:
       - estado: plan
         titulo: "16-Kern-Cluster und 5 × 5-Netz auf einem großen FPGA"
-        texto: "Das vollständige Design passt nicht mehr auf das aktuelle Board; die Emulation zieht auf eine größere Versal-Plattform um."
+        texto: "Das vollständige Design passt nicht mehr auf das aktuelle Board; die Emulation zieht auf eine größere FPGA-Plattform um."
       - estado: plan
         titulo: "Shuttle-Testchip bei einer europäischen Foundry"
         texto: "Kerne, ein Fabric-Ausschnitt und Transceiver im fortschrittlichen Knoten, um Takt, Fläche und Single-Event-Effekte zu messen."

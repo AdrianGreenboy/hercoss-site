@@ -24,7 +24,7 @@ Exxo A1 include reconfigurable logic without depending on an FPGA vendor.
 ## What has been achieved
 
 **It runs.** The first version of the fabric, `efpga_v0`, was loaded into a
-commercial AMD Versal FPGA and run at 25 MHz. It passed a runtime
+a commercial FPGA and run at 25 MHz. It passed a runtime
 reconfiguration self-test over JTAG: the fabric was reprogrammed while
 running and behaved correctly each time.
 

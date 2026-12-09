@@ -45,7 +45,7 @@ die abschließende Entscheidung) komplett in Hardware aus. Er holt seine Gewicht
 und Bilder selbst aus dem Speicher, sodass der Prozessor ihn nur startet und die
 Antwort liest.
 
-| Auf FPGA-Silizium gemessen (AMD Versal VE2302) | Ergebnis |
+| Auf FPGA-Silizium gemessen | Ergebnis |
 |---|---|
 | Zeit pro Inferenz | **0,333 ms** |
 | Durchsatz | **~3.000 Inferenzen pro Sekunde** |
@@ -67,7 +67,7 @@ löst. Der Prozessor schreibt ein paar Zeiger und ein Startbit; der Beschleunige
 lädt das Problem aus dem Speicher, iteriert in 32-Bit-Gleitkomma zur Lösung und
 schreibt das Ergebnis zurück, während der Prozessor frei bleibt.
 
-| Auf FPGA-Silizium gemessen (AMD Versal VE2302) | Ergebnis |
+| Auf FPGA-Silizium gemessen | Ergebnis |
 |---|---|
 | Problemgröße | 70 × 70-Matrix, 32-Bit-Gleitkomma nach IEEE 754 |
 | Parallelität | 8 Lanes arbeiten gleichzeitig |

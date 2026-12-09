@@ -44,7 +44,7 @@ network (two convolution layers, pooling, a fully connected layer and the
 final decision) entirely in hardware. It fetches its own weights and images
 from memory, so the processor only starts it and reads the answer.
 
-| Measured on FPGA silicon (AMD Versal VE2302) | Result |
+| Measured on FPGA silicon | Result |
 |---|---|
 | Time per inference | **0.333 ms** |
 | Throughput | **~3,000 inferences per second** |
@@ -66,7 +66,7 @@ The processor writes a few pointers and a start bit; the accelerator loads
 the problem from memory, iterates to the solution in 32-bit floating point
 and writes the result back, while the processor stays free.
 
-| Measured on FPGA silicon (AMD Versal VE2302) | Result |
+| Measured on FPGA silicon | Result |
 |---|---|
 | Problem size | 70 × 70 matrix, 32-bit IEEE-754 floating point |
 | Parallelism | 8 lanes working at once |

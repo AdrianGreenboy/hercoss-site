@@ -1,34 +1,121 @@
 ---
-title: "1.6T-Ethernet: ein serienreifer MAC, auf Silizium bewiesen"
+build:
+  publishResources: false
+title: "ETH_1T6 — 1,6-Tb/s-Ethernet mit einer Zeit, die sich beweisen lässt"
 layout: article
 weight: 6
-estado: "Vollständiger Serien-Funktionsumfang des MAC auf Silizium (6. Dez.) · Fehlerkorrektur und 16-Lane-1.6T-Struktur auf Silizium · volle 1.6T-Breite in Simulation und Emulation"
+estado: "IEEE-1588-Präzisionszeit auf Silizium (9. Dez.): Zeitstempel exakt mit FEC, die Zeit jedes Frames selbst verifiziert, 312,8 Milliarden Frames pro Stunde mit null Fehlern · One-Step Transparent Clock in Verifikation"
 hidecover: true
-seotitle: "1,6-Tbit/s-Ethernet-IP-Core (MAC, PCS und FEC), europäisch und eigenentwickelt — Hercoss"
-summary: "Hercoss' eigener vollständiger 1,6-Tbit/s-Ethernet-Link-Layer für den HERCOSS Exxo A1: MAC, PCS, Reed-Solomon-FEC und eine vollständige Software-Registerschnittstelle, von Grund auf neu geschrieben. Am 6. Dezember erhielt der Core alles, was ein Serienchip von einem Ethernet-MAC braucht (Verkehrsstatistik, Adressfilterung, maximale Framelänge, Flusssteuerung mit PAUSE und PFC, Link-Fehlersignalisierung), alles in einer Sitzung auf Silizium bewiesen, gefolgt von einer Stunde über ein externes Kabel: 312,8 Milliarden Frames, null Fehler. Auch Fehlerkorrektur und die 16-Lane-1.6T-Struktur laufen auf Silizium; das Timing schließt bei 300 MHz mit null fehlerhaften Pfaden."
+seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
+summary: "Die Ethernet-Schnittstelle des HERCOSS Exxo A1: ein Core vom Frame bis zur Lane, mit MAC, PCS, RS-FEC, Flusskontrolle und IEEE-1588-Präzisionszeit. Von einem leeren Blatt entworfen und im Besitz von Hercoss. Auf Silizium bleiben seine Zeitstempel mit aktivem FEC exakt, 120,000 ns für jeden Frame, und der Core prüft die Zeit jedes Frames in Hardware: 312,8 Milliarden Frames in einer Stunde, keiner mit falscher Zeit, null Fehler."
 datos:
-  - "Serien-Funktionsumfang des MAC auf Silizium (6. Dez.)"
-  - "312,8 Mrd. Frames in 1 h, 0 Fehler"
-  - "PAUSE + PFC: kein Frame verloren oder verfälscht"
-  - "16 Lanes auf Silizium: 326,4 Gbit/s"
-  - "Fehlerkorrektur auf Silizium: 108 Mrd. Codewörter"
-  - "300 MHz, 0 fehlerhafte Timing-Pfade"
+  - "IEEE-1588-Präzisionszeit auf Silizium"
+  - "Zeitstempel exakt mit FEC: 120,000 ns, min = max"
+  - "312,8 Mrd. Frames pro Stunde, 0 Fehler, 0 falsch getaktet"
+  - "65 Mio. Zeitstempel gegengeprüft, alle gleich"
+  - "129,2 Gb/s Nutzdaten auf dem Prototyp"
+  - "One-Step Transparent Clock in Verifikation"
 ---
 
 {{< stats >}}
-{{< stat "312,8 Mrd." "Frames in einer Stunde über ein externes Kabel mit allen MAC-Funktionen, null Fehler (Silizium, 6. Dez.)" >}}
-{{< stat "5 / 5" "Serienfunktionen des MAC in einer einzigen Sitzung auf Silizium bewiesen, jede Prüfung bestanden" >}}
-{{< stat "1 Billion+" "Lane-Wörter durch die 16-Lane-1.6T-Struktur auf Silizium, keines falsch" >}}
-{{< stat "0" "fehlerhafte Timing-Pfade bei 300 MHz auf dem Board" >}}
+{{< stat "0" "Frames mit falscher Zeit: der Core prüfte die Zeit aller 312,8 Milliarden Frames eines Stundenlaufs in Hardware" >}}
+{{< stat "120,000 ns" "Schleifenverzögerung jedes PTP-Frames mit aktivem FEC, Minimum gleich Maximum (6,667 ns Streuung ohne die Kompensation)" >}}
+{{< stat "312,8 Mrd." "Frames pro Stundenlauf auf Silizium, null Fehler, vier Releases in Folge" >}}
+{{< stat "65 Mio." "Zeitstempel gegen einen unabhängigen Pfad im Core geprüft, jeder gleich bis zum letzten Bit" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
 Die Architektur des Fehlerkorrektur-Empfängers ist neu, und ihr Patentverfahren
 läuft. Diese Seite zeigt, was der Core leistet; technische Details werden
-zurückgehalten, bis das Verfahren es erlaubt.
+zurückgehalten, bis das Verfahren es erlaubt. Die Ergebnisse der Präzisionszeit werden veröffentlicht, die Methoden dahinter nicht.
 {{< /aviso >}}
 
-## Neu am 6. Dezember: alles, was ein Serienchip von einem Ethernet-MAC braucht
+**Die Ethernet-Schnittstelle des HERCOSS Exxo A1. Ein Core vom Frame bis zur
+Lane: MAC, PCS, RS-FEC, Flusskontrolle und IEEE-1588-Präzisionszeit.** Von
+einem leeren Blatt entworfen, im Besitz von Hercoss, gebaut für die Fertigung.
+
+{{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+
+## Warum präzise Zeit zählt
+
+Schnelles Ethernet ist nicht mehr nur Geschwindigkeit. **5G- und 6G-Funk,
+Rechenzentrumsnetze, Industriesteuerung und Satelliten brauchen alle Knoten auf
+derselben Zeit, auf die Nanosekunde,** über dieselben Links, die die Daten
+tragen. Das ist genau dort schwer, wo Links am schnellsten sind:
+Vorwärtsfehlerkorrektur (FEC), die jeder Hochgeschwindigkeitslink braucht,
+stört das Timing der Frames, die sie schützt.
+
+**ETH_1T6 ist um dieses Problem herum gebaut.** Seine Zeitstempel bewegen sich
+nicht, wenn FEC aktiv ist. Und er verlangt nicht, dass man das glaubt: **der Core
+prüft sein eigenes Timing bei jedem Frame, in Hardware, im laufenden Betrieb.**
+
+## Neu am 9. Dezember: auf Silizium gemessen
+
+{{< fig "eth-sil9.de.svg" "Sechs Werte, auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
+
+- **312,8 Milliarden Frames in einer Stunde, null Fehler.** Wiederholt in vier
+  aufeinanderfolgenden Releases, mit und ohne FEC. Kein schlechter Frame, kein
+  schlechtes Codewort, die Ausrichtung nie verloren.
+- **129,2 Gb/s Nutzdaten** auf dem FPGA-Prototyp bei 300 MHz Core-Takt.
+- **Jede Funktion auf der Leitung geprüft:** Fehlereinspeisung und Erholung,
+  Link-Neustarts, PAUSE und prioritätsbasierte Flusskontrolle,
+  Adressfilterung, maximale Länge, Link-Fehlersignalisierung.
+- **Wenig Leistung als Entwurfsprinzip:** Stufen ohne Arbeit schalten nicht.
+  **In sechzig Millionen Leerlauftakten luden die abgeschalteten Stufen null
+  Mal.**
+
+## Präzisionszeit
+
+{{< fig "eth-ts.de.svg" "Schleifenverzögerung von PTP-Frames mit aktivem RS-FEC: 120,000 bis 126,667 ns ohne Kompensation, 120,000 ns für jeden Frame mit ihr. Auf Silizium gemessen." >}}
+
+- **Eine Hardware-Uhr** mit Auflösung unter einer Nanosekunde und feiner
+  Ratensteuerung, Zeitstempel in beiden Richtungen, ein Sekundenpuls als
+  Ausgang und Eingang.
+- **Exakt mit FEC.** Mit aktivem FEC und ausgeschalteter Kompensation streut
+  die gemessene Schleifenverzögerung von PTP-Frames über 6,667 ns. **Mit der
+  Kompensation von ETH_1T6 sind es 120,000 ns für jeden Frame: Minimum und
+  Maximum gleich.**
+- **Selbst verifiziert.** Der Core verifiziert die Sendezeit jedes Frames in
+  Hardware. **In einem Stundenlauf prüfte er alle 312,8 Milliarden Frames und
+  widersprach keinem.** Fünfundsechzig Millionen Zeitstempel wurden gegen einen
+  unabhängigen Pfad im selben Core geprüft: alle gleich, bis zum letzten Bit.
+- **One-Step Transparent Clock (in Verifikation).** Der Core schreibt die Zeit
+  in PTP-Frames, während sie durchlaufen, sodass ein Netz dieser Ports die Zeit
+  ohne Software im Pfad verteilt.
+
+## Gebaut für die Serie
+
+- **Ein Core, ein Eigentümer:** keine lizenzierten Blöcke darin.
+- Eine Registerbank mit Status, Zählern und Interrupt für jede Funktion.
+- Portables RTL: dasselbe Design heute auf dem FPGA und im A1-Silizium.
+- Eine Regressions-Suite und ein Hardware-Selbsttest, der auf dem echten Gerät
+  läuft.
+- **Jedes Release wird auf Silizium abgeschlossen, bevor das nächste beginnt.**
+
+## Roadmap
+
+{{< fig "eth-road9.de.svg" "Sieben Schritte: fünf auf Silizium bewiesen, die One-Step Transparent Clock in Verifikation, 1,6 Tb/s auf Silizium als Nächstes." >}}
+
+| Schritt | Stand |
+|---|---|
+| MAC, PCS, RS-FEC, Lane-Ausrichtung | **Auf Silizium bewiesen** |
+| Flusskontrolle, Statistik, Filter | **Auf Silizium bewiesen** |
+| IEEE-1588-Uhr und Zeitstempel | **Auf Silizium bewiesen** |
+| Zeitstempel exakt mit FEC | **Auf Silizium bewiesen** |
+| Selbst verifizierte Zeit jedes Frames | **Auf Silizium bewiesen** |
+| One-Step Transparent Clock | In Verifikation |
+| 1,6-Tb/s-Modus auf Silizium | Als Nächstes: braucht eine Plattform mit voller Rate |
+
+## Wo wir ehrlich sind
+
+Die Werte oben stammen von einem FPGA-Prototyp in einer 129-Gb/s-Konfiguration.
+**Der 1,6-Tb/s-Modus ist dasselbe Design in seiner breitesten Konfiguration; er
+läuft in der Simulation und geht auf einer Plattform, die ihn tragen kann, auf
+Silizium.** Auf dem Prototyp läuft das FEC als Fehlererkennung; der Korrektor
+ist in der Simulation verifiziert. Wir veröffentlichen, was wir gemessen haben,
+und sagen, was nicht.
+
+## 6. Dezember: alles, was ein Serienchip von einem Ethernet-MAC braucht
 
 Ein MAC, der nur Frames bewegt, ist eine Demonstration. Ein MAC, der in einem
 Chip ausgeliefert wird, muss außerdem zählen, filtern, begrenzen, pausieren und
@@ -36,7 +123,7 @@ melden. **Am 6. Dezember erhielt der Core diesen vollständigen
 Funktionsumfang, und alles wurde in einer einzigen Sitzung auf Silizium
 bewiesen.**
 
-{{< fig "eth-mac.de.svg" "Der Serien-Funktionsumfang des MAC auf der laufenden Verbindung auf Silizium, gefolgt von einer Stunde über ein externes Kabel. TE0950-Board, 300 MHz." >}}
+{{< fig "eth-mac.de.svg" "Der Serien-Funktionsumfang des MAC auf der laufenden Verbindung auf Silizium, gefolgt von einer Stunde über ein externes Kabel. eigenes Board, 300 MHz." >}}
 
 - **Vollständige Verkehrsstatistik:** Frame-Zähler, Größen und Fehlerklassen,
   die Zahlen, auf die sich Netzwerksoftware und Betreiber verlassen.
@@ -49,7 +136,7 @@ bewiesen.**
 - **Link-Fehlersignalisierung:** lokale und entfernte Fehler werden erkannt und
   gemeldet.
 
-| Ergebnis | Gemessen auf Silizium, TE0950-Board, 300 MHz |
+| Ergebnis | Gemessen auf Silizium, eigenes Board, 300 MHz |
 |---|---|
 | Funktionsprüfungen | **Jede Prüfung bestanden** |
 | Eine Stunde über ein externes Kabel | **312,8 Milliarden Frames, null Fehler** |
@@ -100,8 +187,7 @@ sodass Daten ohne Umwandlung zwischen dem Port und dem Rest des Chips fließen.
 
 ## Wie validiert wird
 
-- **Das Entwicklungsboard kann keine 1.6T-Leitungsrate fahren.** Sein FPGA, ein
-  AMD Versal VE2302, ist weit kleiner als der A1. Deshalb **wird jede Funktion
+- **Das Entwicklungsboard kann keine 1.6T-Leitungsrate fahren.** Sein FPGA ist weit kleiner als der A1. Deshalb **wird jede Funktion
   auf echtem Silizium in einer skalierten Konfiguration bewiesen, beim selben
   300-MHz-Takt.**
 - **Die volle 1.6T-Breite und die Lane-Struktur werden in Simulation und
@@ -140,7 +226,7 @@ nie als Siliziumzahl ausgegeben.
 {{< fig "eth-evidence.de.svg" "Zwei Arten von Belegen, getrennt gehalten: was auf Silizium lief, und was in Simulation und kompilierter Emulation des echten Designs festgestellt wurde." >}}
 
 Alles Folgende ist gemessen. Wir halten zwei Arten von Belegen sichtbar
-getrennt: was **auf Silizium** lief, auf einem AMD-Versal-FPGA, und was in
+getrennt: was **auf Silizium** lief, auf einem FPGA im eigenen Labor, und was in
 **Simulation oder kompilierter Emulation** des echten Designs festgestellt wurde.
 Eine Emulationszahl wird nie als Siliziumzahl ausgegeben.
 
@@ -167,7 +253,7 @@ Strömen.
 
 Die ersten Ergebnisse auf dieser Seite stammten aus einer skalierten
 8-Lane-Konfiguration. Die **16-Lane-Sendestruktur mit Lane-Ausrichtung** lief
-inzwischen auf demselben AMD-Versal-FPGA bei 300 MHz:
+inzwischen auf demselben FPGA im eigenen Labor bei 300 MHz:
 
 | Ergebnis | Gemessen auf Silizium |
 |---|---|
@@ -215,8 +301,8 @@ ist.
 
 - **Eine 1.660-fache Verbesserung in drei Tagen, ohne einen einzigen Decoder
   hinzuzufügen.**
-- **Unser eigenes Modell hat die Verbesserung vor jeder Messung vorhergesagt, und
-  die Messungen trafen die Vorhersagen, dreimal hintereinander.** Das Design wird
+- **Unser eigenes Modell lieferte die Verbesserung vor jeder Messung, und die
+Messungen stimmten damit überein, dreimal hintereinander.** Das Design wird
   von Zahlen gesteuert, nicht von Versuch und Irrtum.
 - Mit langen Fehlerbursts zusätzlich zur Worst-Case-Fehlerrate verlor die
   empfohlene Konfiguration weiterhin nichts.
@@ -266,7 +352,7 @@ unabhängige Verbindungen laufen parallel auf einer gewöhnlichen Workstation:
 
 ## Zuvor auf Silizium: die skalierte Verbindung (26. November)
 
-Der Core läuft heute auf echtem Silizium, einem AMD-Versal-FPGA, in einer
+Der Core läuft heute auf echtem Silizium, einem FPGA im eigenen Labor, in einer
 skalierten Konfiguration, die in den Baustein passt (ein FEC-Strom, 8 Lanes), bei
 300 MHz Systemtakt mit gemessener Timing-Reserve. Die komplette Kette läuft
 gleichzeitig: MAC, PCS, FEC und Lane-Ausrichtung.
@@ -351,8 +437,6 @@ Wir sagen lieber offen, was noch nicht fertig ist.
 
 - **Als Nächstes: die verbleibenden Konformitätspunkte auf der Empfangsseite
   und weitere Flächenreduktion für den Chip.**
-- **Als Nächstes: präzise Zeitstempel.** Hercoss hat bereits einen auf Silizium
-  bewiesenen PTP-Core; er kommt als Nächstes zum 1.6T-Core hinzu.
 - **1.6T-Silizium mit voller Rate braucht einen größeren Baustein oder den A1
   selbst.** Das Design ist in Simulation und Emulation dafür bereit.
 - **Die Ergebnisse des neuen Empfängers stammen aus Emulation und Simulation,

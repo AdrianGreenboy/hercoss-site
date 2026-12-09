@@ -1,27 +1,28 @@
 ---
-title: "PCIE_G5: un núcleo PCI Express Gen4/Gen5 para chips de producción, 2.78 GB/s en silicio"
+build:
+  publishResources: false
+title: "PCIE_G5: un núcleo PCI Express Gen4/Gen5 para chips de producción, 2.8 GB/s en silicio"
 layout: article
 weight: 8
-estado: "En desarrollo — 2782.6 MB/s en silicio a 16 GT/s en cuatro carriles, cada palabra comprobada · un núcleo, dos variantes: COTS y tolerante a radiación (8 dic 2026)"
+estado: "En desarrollo — 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles · paquetes pequeños +47 % en dos días · 253,300 millones de palabras comprobadas, cero erróneas · COTS y tolerante a radiación (9 dic 2026)"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
-summary: "Un núcleo PCI Express Gen4 escrito en doce días: 2.78 GB/s comprobados palabra por palabra en silicio, en una variante COTS y otra tolerante a radiación. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío. En la placa corre a 16 GT/s en cuatro carriles y mueve 2782.6 MB/s de datos escritos, leídos y comprobados palabra por palabra, sin una sola palabra errónea. La variante COTS usa los cuatro carriles para datos; la tolerante a radiación dedica un carril a paridad y reconstruye al vuelo un carril que falla, sin pedir los datos otra vez. El núcleo se mide a sí mismo, y cada salto de velocidad salió de una de sus mediciones."
+summary: "Un núcleo PCI Express Gen4 escrito en trece días: 2.8 GB/s en silicio, 253 mil millones de palabras comprobadas, cero erróneas. PCIE_G5 es el núcleo PCI Express Gen4/Gen5 propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío. En la placa corre a 16 GT/s en cuatro carriles y mueve 2802.2 MB/s de datos escritos, leídos y comprobados palabra por palabra. Viene en una variante COTS y una tolerante a radiación desde el mismo código, y se mide a sí mismo: cada paso de velocidad salió de una de sus propias mediciones."
 datos:
   - "Diseñado para PCI Express Gen4 y Gen5"
-  - "2782.6 MB/s en silicio, cada palabra comprobada"
-  - "×3.0 en dos días, cada paso en la placa"
-  - "COTS y tolerante a radiación desde un código"
-  - "158.7 mil mill. de palabras en 10 min, 0 erróneas"
-  - "Cargas de 512 bytes de extremo a extremo"
-  - "233 / 233 corridas de simulación pasan"
+  - "2802.2 MB/s en silicio, cada palabra comprobada"
+  - "Paquetes pequeños +47 % en dos días"
+  - "253,300 M de palabras en 10 min, 0 erróneas"
+  - "COTS y tolerante a radiación desde un solo código"
+  - "237 / 237 corridas de simulación pasan"
   - "Análisis de patente en curso"
 ---
 
 {{< stats >}}
-{{< stat "2.78 GB/s" "de datos escritos por el enlace a 16 GT/s en cuatro carriles, leídos y comprobados palabra por palabra en silicio, sin una palabra errónea" >}}
-{{< stat "× 3.0" "de rendimiento en dos días (de 918.9 a 2782.6 MB/s), cada paso medido en la placa" >}}
-{{< stat "2 en 1" "un núcleo, dos variantes desde el mismo código: COTS y tolerante a radiación" >}}
-{{< stat "158,700 M" "palabras (158.7 mil millones) escritas, leídas y comprobadas en diez minutos: cero erróneas" >}}
+{{< stat "2.8 GB/s" "en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada (2802.2 MB/s)" >}}
+{{< stat "253,300 M" "palabras comprobadas en diez minutos en silicio (253 mil millones): cero erróneas" >}}
+{{< stat "+47 %" "para paquetes pequeños en dos días (de 1147.6 a 1689.1 MB/s), cada paso en la placa" >}}
+{{< stat "13 días" "de un archivo vacío a 2.8 GB/s en silicio" >}}
 {{< /stats >}}
 
 {{< aviso "Análisis de patente en curso" >}}
@@ -29,56 +30,106 @@ Las funciones innovadoras de PCIE_G5 están en análisis de patente. Esta págin
 dice qué hacen y qué se midió, nunca cómo funcionan.
 {{< /aviso >}}
 
-## Nuevo, 8 de diciembre: 2.78 GB/s y un núcleo en dos variantes
+## Nuevo, 9 de diciembre: paquetes pequeños +47 %, 253 mil millones de palabras, cero erróneas
 
-**Doce días después de la primera línea de código, PCIE_G5 corre en silicio a
-16 GT/s en cuatro carriles y mueve 2782.6 MB/s de datos escritos, leídos y
-comprobados palabra por palabra, sin una sola palabra errónea.** Ahora existe
-en **dos variantes desde el mismo código**, elegidas con una palabra al
-compilar, y las dos están en silicio. Diseñado para PCI Express Gen4 y Gen5;
-las pruebas de cumplimiento están planeadas.
+**Trece días después de la primera línea de código, PCIE_G5 corre en silicio a
+16 GT/s en cuatro carriles y mueve 2802.2 MB/s de datos escritos, leídos y
+comprobados palabra por palabra.** En dos días el caso difícil, una mezcla de
+estrés de paquetes pequeños, pasó **de 1147.6 a 1689.1 MB/s (+47 %)**, y la
+corrida limpia más larga hasta ahora comprobó **253 mil millones de palabras sin
+una sola errónea.** Diseñado para PCI Express Gen4 y Gen5; las pruebas de
+cumplimiento están planeadas.
 
-{{< fig "pcie-variants.es.svg" "Un núcleo, dos variantes: COTS y tolerante a radiación, ambas medidas en silicio. Análisis de patente en curso." >}}
+{{< fig "pcie-prog10.es.svg" "Rendimiento en silicio del 4 al 9 de diciembre de 2026: las cargas de 512 bytes llegan a 2802.2 MB/s, la mezcla de paquetes pequeños a 1689.1 MB/s. Cada palabra escrita, leída y comprobada." >}}
+
+| Fecha | Qué cambió | Cargas de 512 bytes | Mezcla de paquetes pequeños |
+|---|---|---|---|
+| 4 dic | Primera función PCIe completa | – | 656.6 |
+| 6 dic | Lado de recepción rediseñado tras el perfilado | – | 918.9 |
+| 6 dic | Ruta de escritura más rápida en el completer | – | 969.8 |
+| 7 dic | Cargas de 512 bytes | 2037.5 | 1057.5 |
+| 7 dic | Variante COTS, cuatro carriles de datos | 2295.4 | 1151.1 |
+| 8 dic | Buffers en su tamaño medido | 2782.6 | 1147.6 |
+| 8 dic | Paquetes seguidos en el lado de recepción | 2773.6 | 1264.2 |
+| 9 dic | **Buffers dimensionados para paquetes pequeños; cuenta de créditos corregida** | **2802.2** | **1689.1** |
+
+- **Cargas grandes: de 656.6 a 2802.2 MB/s, un factor de 4.3 en cinco días.**
+- **Paquetes pequeños: +47 % en dos días;** un factor de 2.6 desde la primera
+  función completa.
+- **Ningún paquete espera créditos de control de flujo** en la variante COTS,
+  en ninguno de los dos tráficos. La mezcla pequeña son escrituras de 4 a 128
+  bytes, leídas en grupos; el tráfico de 512 bytes es lo que produce un motor
+  DMA.
+
+### Un núcleo, dos variantes
+
+{{< fig "pcie-variants.es.svg" "Un núcleo, dos variantes desde el mismo código: tolerante a radiación y COTS, ambas medidas en silicio el 9 de diciembre de 2026. Análisis de patente en curso." >}}
 
 | | Tolerante a radiación | COTS |
 |---|---|---|
-| Carriles con datos | 3 de 4 | **4 de 4** |
-| Cuarto carril | Paridad: reconstruye al momento un carril malo, nada se reenvía | Datos |
-| Rendimiento, tráfico de 512 bytes | **2037.5 MB/s** | **2782.6 MB/s** |
-| Rendimiento, mezcla de paquetes pequeños | 1057.5 MB/s | 1147.6 MB/s |
+| Carriles que llevan datos | 3 de 4 | **4 de 4** |
+| Cuarto carril | Paridad: reconstruye al instante un carril malo, nada se reenvía | Datos |
+| Rendimiento, cargas de 512 bytes | **2030.0 MB/s** | **2802.2 MB/s** |
+| Rendimiento, mezcla de paquetes pequeños | 1183.4 MB/s (+12 %) | **1689.1 MB/s** |
 
 - **Tolerante a radiación:** cuando un carril se daña (una perturbación en el
-  espacio, un conector al límite), sus datos se reconstruyen al momento con los
-  otros carriles. **El enlace no se detiene y nada se reenvía.**
+  espacio, un conector marginal), sus datos se reconstruyen al instante con los
+  otros carriles. **El enlace no se detiene y nada se reenvía.** Hoy: **2.0 GB/s,
+  ajuste en curso;** una versión con los tamaños de buffer de la variante COTS
+  está en el banco.
 - **COTS:** los cuatro carriles llevan datos, **un tercio más de espacio para
-  datos.** Un carril malo se maneja como es habitual en PCI Express, con
-  checksum y reenvío.
-- **Por qué importa:** un mismo diseño sirve a un mercado comercial y a uno
-  espacial. **La verificación, el software y los resultados de prueba se
-  comparten.** El software de la placa reporta qué variante está cargada.
+  la carga útil.**
+- **Por qué importa:** un solo diseño sirve a un mercado comercial y a uno
+  espacial. **Una palabra en la compilación elige la variante; la verificación,
+  el software y los resultados de prueba se comparten.**
 
-## 2.78 GB/s en silicio, cada paso medido
+### Lo nuevo de esta semana
 
-{{< fig "pcie-stair.es.svg" "Rendimiento en silicio, del 4 al 8 de diciembre de 2026: datos escritos por el enlace, leídos y comprobados palabra por palabra; cada byte contado una vez." >}}
+- **Paquetes seguidos.** El lado de recepción entrega el siguiente paquete en
+  el mismo ciclo de reloj después de la última palabra del anterior, y el
+  completer toma los datos de escritura sin pausa entre paquetes. Paquetes
+  pequeños: de 1147.6 a 1264.2 MB/s, probado con una corrida de diez minutos
+  con 190,600 millones de palabras y ninguna errónea. *Análisis de patente en
+  curso.*
+- **Buffers dimensionados para paquetes pequeños.** El barrido de buffers en
+  silicio se repitió con paquetes pequeños: un buffer tenía la mitad de lo que
+  ese tráfico necesita. Dimensionarlo según la medición dio **+34 % al
+  instante**, y los bloques de memoria no crecieron. *Análisis de patente en
+  curso.*
+- **Actualizaciones de control de flujo según la necesidad.** El receptor avisa
+  antes al emisor cuando está cerca de quedarse sin créditos, y calla en otro
+  caso: **+13 % con buffers muy pequeños**, y ni una actualización más en el
+  enlace cuando los buffers son grandes. Con los buffers del producto no cambia
+  nada; su valor está en configuraciones pequeñas de poca área. *Análisis de
+  patente en curso.*
+- **El núcleo mide qué tan llenos van sus propios ciclos de reloj.** *Análisis
+  de patente en curso.* Esa medición detuvo un gran rediseño, ver abajo.
 
-| Fecha | Qué cambió | MB/s |
-|---|---|---|
-| 4 dic | Primera función PCIe completa | 656.6 |
-| 6 dic | Recepción rediseñada tras el perfilado | 918.9 |
-| 6 dic | Ruta de escritura más rápida en el completer | 969.8 |
-| 7 dic | Cargas de 512 bytes | 2037.5 |
-| 7 dic | Variante COTS, cuatro carriles de datos | 2295.4 |
-| 8 dic | **Buffers en su tamaño medido** | **2782.6** |
+### Un fallo encontrado en revisión, antes de que lo viera un cliente
 
-- **De 918.9 a 2782.6 MB/s: un factor de 3.0 en dos días.** Desde la primera
-  función completa: **un factor de 4.2 en cuatro días.**
-- El tráfico son **escrituras de 512 bytes, cada una leída de vuelta,** como
-  mueve datos un motor DMA, y la cifra cuenta cada byte una vez. Con una
-  mezcla de estrés de paquetes pequeños (de 4 a 128 bytes) la variante COTS
-  mueve 1147.6 MB/s y la tolerante a radiación 1057.5 MB/s; la próxima versión
-  ataca los paquetes pequeños.
-- En la variante COTS **el enlace está ocupado el 82.6 % de sus ciclos de
-  reloj, y ningún paquete espera créditos de control de flujo.**
+Cuando la carga útil pasó de 128 a 512 bytes, un valor de la cuenta de créditos
+se quedó atrás. **Con cierta mezcla de longitudes de paquete el núcleo podría
+haber enviado más de lo que el otro extremo había ofrecido.** Nuestro propio
+tráfico nunca dio con esa mezcla, así que la placa nunca lo mostró; un
+dispositivo de otro fabricante sí podría.
+
+Se encontró en una revisión de código, **se reprodujo en un banco de prueba**
+(1,493 paquetes más allá de lo ofrecido), se corrigió y la corrección se midió
+en silicio: **velocidad completa, y 0 paquetes más allá de lo ofrecido en
+214,569 auditorías de créditos.** Arreglamos lo que las pruebas aún no ven, y
+luego hacemos que las pruebas lo vean.
+
+### Una medición que ahorró semanas
+
+{{< fig "pcie-fill10.es.svg" "Qué tan llenos van los ciclos de reloj que envía el núcleo, medido en silicio. La medición mostró que un rediseño planeado no valía la pena." >}}
+
+El núcleo ahora cuenta las palabras de cada paquete frente a los ciclos de
+reloj que las llevaron: **79.8 % llenos con paquetes pequeños y 89.1 % con
+cargas grandes** en la variante COTS, 86.6 % y 98.2 % en la tolerante a
+radiación. El siguiente paso planeado, varios paquetes por ciclo de reloj,
+habría exigido reconstruir toda la ruta de datos por 9 a 13 puntos de un enlace
+que no va lleno. **La medición lo detuvo.** El tiempo de ingeniería va donde una
+medición dice que rinde.
 
 ## Hecho como un núcleo de producción
 
@@ -109,7 +160,7 @@ Cada una lleva *análisis de patente en curso*.
   una versión ligera quita del producto la lógica de medición. Estimación de
   la herramienta: **cerca de un cuarto de watt en una FPGA** para el núcleo con
   su lógica de prueba; todavía no hay una cifra de chip.
-- **233 corridas de simulación en la regresión, todas pasan,** entre ellas el
+- **237 corridas de simulación en la regresión, todas pasan,** entre ellas el
   diseño completo de la placa en ambas variantes. **Pruebas de mutación:** se
   mete un error a propósito en el diseño y los bancos deben atraparlo, en cada
   función nueva.
@@ -149,7 +200,7 @@ simulación.
 
 {{< fig "pcie-a1.es.svg" "Dónde va PCIE_G5 en el HERCOSS Exxo A1: tres puertos Gen5 x16 entre la red de 512 bits del chip y el mundo exterior. Plan." >}}
 
-## De un archivo vacío a 2.78 GB/s en doce días
+## De un archivo vacío a 2.8 GB/s en trece días
 
 {{< fig "pcie-timeline.es.svg" "Cada paso medido en la placa, de la capa física el 27 de noviembre a una función PCI Express que funciona el 4 de diciembre, perfilada y rediseñada el 6 de diciembre." >}}
 
@@ -252,11 +303,24 @@ Cada función de fiabilidad también se comprobó al revés: **las pruebas se
 corrieron contra una copia rota a propósito de la función y tenían que fallar.**
 Y **un bloqueo mutuo encontrado en simulación nunca llegó al silicio.**
 
-## Diez minutos, 158.7 mil millones de palabras, cero erróneas
+## Diez minutos, 253,300 millones de palabras, cero erróneas
+
+{{< fig "pcie-soak10.es.svg" "La corrida de diez minutos de la variante COTS en silicio, 9 de diciembre de 2026: 253,300 millones de palabras, ninguna errónea." >}}
+
+**Corrida de diez minutos, variante COTS, mezcla de paquetes pequeños, 9 de
+diciembre de 2026. Todas las cifras en silicio:**
+
+- **253,316,197,948 palabras escritas, leídas y comprobadas: 0 erróneas.**
+- **967,269 interrupciones de ida y vuelta, 0 erróneas;** 0 reenvíos, 0
+  recuperaciones del enlace, 0 errores en los cuatro carriles.
+- **214,569 auditorías de créditos superadas, 0 fallidas.**
+- **Tasa de error de bit por debajo de 7.8 × 10⁻¹⁴** (95 % de confianza).
+- Las corridas limpias crecen con la velocidad: 137,900 → 172,700 → 190,600 →
+  **253,300 millones de palabras** en diez minutos, nunca una errónea.
 
 {{< fig "pcie-enum.es.svg" "En silicio: un host de prueba dentro de la FPGA encuentra, configura y usa la función PCIE_G5 por el enlace x4 real, como lo haría el driver de un computador." >}}
 
-Placa: Trenz TE0950 con una AMD Versal xcve2302. Cuatro carriles a
+Placa: prototipo FPGA de nuestro laboratorio. Cuatro carriles a
 16.0000 Gb/s, con los transceptores en loopback interno, así que el núcleo habla
 consigo mismo. Un host de prueba dentro de la FPGA hace lo que hace el driver de
 un computador: **encuentra el dispositivo, mide y coloca su ventana de memoria,
@@ -264,10 +328,10 @@ recorre la lista de capacidades, compara la velocidad y el ancho reportados (x4,
 16 GT/s) con el enlace real, programa la interrupción MSI y luego escribe y lee
 la memoria del dispositivo sin parar, comprobando cada palabra.**
 
-{{< fig "pcie-soak9.es.svg" "La prueba de diez minutos de la variante tolerante a radiación en silicio, 8 de diciembre de 2026." >}}
+{{< fig "pcie-soak9.es.svg" "Antes: la prueba de diez minutos de la variante tolerante a radiación en silicio, 8 de diciembre de 2026." >}}
 
-**Prueba de diez minutos, variante tolerante a radiación, 8 de diciembre de
-2026. Todas las cifras en silicio:**
+**Antes, variante tolerante a radiación, 8 de diciembre de 2026. Todas las
+cifras en silicio:**
 
 - **158,717,181,066 palabras escritas, leídas y comprobadas: 0 erróneas.**
 - **606,049 interrupciones de ida y vuelta, 0 erróneas.**
@@ -275,9 +339,8 @@ la memoria del dispositivo sin parar, comprobando cada palabra.**
 - **Tasa de error de bit por debajo de 7.8 × 10⁻¹⁴** (95 % de confianza).
 
 Versiones anteriores de la misma prueba: 98.5 mil millones de palabras el 4 de
-diciembre y 137.9 mil millones el 6 de diciembre, también con 0 erróneas. La
-prueba de la variante COTS seguía en curso al escribir esto; su resultado se
-publica cuando esté.
+diciembre y 137.9 mil millones el 6 de diciembre, también con 0 erróneas. La variante COTS
+superó luego esa cifra, ver arriba.
 
 **Autoprueba de la placa, 35 pasos con fallos inyectados:** las perturbaciones
 en el espacio de configuración se curan, las peticiones envenenadas y
@@ -336,7 +399,7 @@ solo cuando se pierde una respuesta.
 ### Primer silicio, 27 de noviembre: una hora, cero errores
 
 El 27 de noviembre de 2026, el mismo día en que empezó el desarrollo, PCIE_G5
-corrió en una placa Trenz TE0950 con un dispositivo AMD Versal: **cuatro
+corrió en un prototipo FPGA de nuestro laboratorio: **cuatro
 carriles a 16.0000 Gb/s cada uno (medido)**, con los transceptores en lazo
 interno. Todas las cifras de esta sección son **en silicio.**
 
@@ -395,7 +458,7 @@ para la versión del primer día.
 
 ### 16 carriles: de 13,456 rutas fallidas a cero
 
-{{< fig "pcie-t16.es.svg" "La capa física completa con entrenamiento y ecualización a 16 carriles en la AMD Versal xcve2302-1LP, fuera de contexto." >}}
+{{< fig "pcie-t16.es.svg" "La capa física completa con entrenamiento y ecualización a 16 carriles en la FPGA, fuera de contexto." >}}
 
 La capa física completa, con entrenamiento del enlace y ecualización, ahora
 **cierra timing en FPGA con 16 carriles a 250 MHz sin ninguna ruta fallida.**
@@ -426,30 +489,35 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Parte | Estado al 8 de diciembre de 2026 |
+| Elemento | Estado al 9 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
-| Capas física, de enlace de datos y de transacciones | **En silicio** |
+| Capas física, de enlace de datos y de transacción | **En silicio** |
 | Requester y completer, espacio de configuración, MSI | **En silicio** |
 | Max_Payload_Size | 512 bytes |
-| Variante COTS | **En silicio: 2782.6 MB/s** |
-| Variante tolerante a radiación (paridad de carril) | **En silicio: 2037.5 MB/s** |
-| Prueba larga, variante tolerante a radiación | 600 s, 158.7 mil millones de palabras, 0 erróneas |
-| Prueba larga, variante COTS | En curso al escribir esto |
-| Regresión | 233 corridas de simulación, todas pasan |
+| Variante COTS, cargas de 512 bytes | **En silicio: 2802.2 MB/s** |
+| Variante COTS, mezcla de paquetes pequeños | **En silicio: 1689.1 MB/s** |
+| Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2030.0 MB/s**, ajuste en curso |
+| Variante tolerante a radiación, mezcla pequeña | En silicio: 1183.4 MB/s |
+| Corrida limpia más larga (COTS) | 600 s, 253,300 millones de palabras, 0 erróneas |
+| Regresión | 237 corridas de simulación, todas pasan |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
+| Consumo | Cerca de un cuarto de vatio en una FPGA (estimación de la herramienta) |
 | Gen5 (32 GT/s) | Diseñado para ello, aún no en silicio |
 | Pruebas de cumplimiento | Planeadas |
 
-**Ritmo de ingeniería:** doce días de un archivo vacío a 2.78 GB/s en silicio.
+**Ritmo de ingeniería:** trece días de un archivo vacío a 2.8 GB/s en silicio;
+seis versiones en los últimos dos días. Una versión no pasó: era correcta pero
+2 % más lenta. La causa se encontró el mismo día con la propia medición de la
+placa, y la versión siguiente recuperó la velocidad.
 Cada versión de la tabla de rendimiento pasó por los mismos pasos: regresión
 completa, timing a 250 MHz, compilación, autoprueba y medición en la placa.
 
 ## Timing
 
-{{< fig "pcie-timing.es.svg" "Timing de la capa física en la AMD Versal xcve2302-1LP, fuera de contexto. En esta arquitectura Gen5 necesita unos 246 MHz y Gen4 unos 123 MHz." >}}
+{{< fig "pcie-timing.es.svg" "Timing de la capa física en la FPGA, fuera de contexto. En esta arquitectura Gen5 necesita unos 246 MHz y Gen4 unos 123 MHz." >}}
 
-En la AMD Versal xcve2302-1LP; **Gen5 necesita unos 246 MHz en esta
+En la FPGA; **Gen5 necesita unos 246 MHz en esta
 arquitectura.**
 
 - **Capa física:** 4 carriles a 265 MHz, **16 carriles a 250 MHz.**
@@ -472,9 +540,12 @@ arquitectura.**
   corrección de errores, configuración que se cura sola); **no se ha probado
   bajo radiación.**
 - **Las cifras de potencia son estimaciones de la herramienta en una FPGA.**
-- **Con paquetes pequeños el rendimiento es menor** (cerca de 1.1 GB/s); la
-  próxima versión lo ataca.
-- La prueba larga de la variante COTS seguía en curso al escribir esta página.
+- **El ajuste de buffers de la variante tolerante a radiación está en curso.**
+- **Las corridas limpias duran diez minutos cada una.** Faltan corridas más
+  largas (horas, días).
+- En estas mediciones **el enlace está ocupado el 66 % (paquetes pequeños) y el
+  83 % (cargas grandes) de sus ciclos de reloj;** el resto es el propio tráfico
+  de prueba, no el enlace.
 
 ## Hoja de ruta
 
@@ -489,15 +560,23 @@ arquitectura.**
    rediseñada: +40 %.
 5. **Hecho, 6–8 dic 2026:** cargas de 512 bytes, dos variantes desde un solo
    código, buffers dimensionados en silicio: **2782.6 MB/s.**
-6. **Siguiente:** varios paquetes por ciclo de reloj, para que los paquetes
-   pequeños usen el enlace tan bien como los grandes.
-7. **Una comparación medida de potencia:** versión de producto, versión sin el
-   perfilador, versión con clock gating de la herramienta.
-8. **Interoperación con un dispositivo PCI Express comercial.**
-9. **Gen5 (32 GT/s) en silicio.**
-10. **Interfaz AXI4 hacia el resto del
+6. **Hecho, 8–9 dic 2026:** paquetes seguidos, buffers para paquetes
+   pequeños, cuenta de créditos corregida: **paquetes pequeños +47 %, 253,300
+   millones de palabras comprobadas, cero erróneas.**
+7. **Ahora:** la variante tolerante a radiación con buffers dimensionados por
+   medición, como los tiene la variante COTS.
+8. **Siguiente:** quitar la espera dentro del núcleo que el perfilador muestra
+   entre el requester y la ruta de envío.
+9. **Varios paquetes por ciclo de reloj:** medido, y aplazado hasta que el
+   propio enlace sea el límite.
+10. **Una comparación de consumo medida:** versión de producto, versión sin el
+    perfilador, versión con clock gating de la herramienta.
+11. **Corridas limpias más largas** (horas).
+12. **Interoperación con un dispositivo PCI Express comercial.**
+13. **Gen5 (32 GT/s) en silicio.**
+14. **Interfaz AXI4 hacia el resto del
     [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/).**
-11. **Pruebas de cumplimiento.**
+15. **Pruebas de cumplimiento.**
 
 ## Parte de la familia IP de Hercoss
 
