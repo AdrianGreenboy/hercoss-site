@@ -67,13 +67,16 @@ PCI Express Gen4 and Gen5; compliance testing is planned.
 |---|---|---|
 | Lanes carrying data | 3 of 4 | **4 of 4** |
 | Fourth lane | Parity: rebuilds a bad lane at once, nothing sent again | Data |
-| Throughput, 512-byte payloads | **2030.0 MB/s** | **2802.2 MB/s** |
-| Throughput, small-packet mix | 1183.4 MB/s (+12 %) | **1689.1 MB/s** |
+| Throughput, 512-byte payloads | **2145.0 MB/s** | **2802.2 MB/s** |
+| Throughput, small-packet mix | 1461.1 MB/s (+38 %) | **1689.1 MB/s** |
 
 - **Radiation-tolerant:** when one lane goes bad (an upset in space, a marginal
   connector), its data is rebuilt from the other lanes at once. **The link does
-  not stop and nothing is sent again.** Today: **2.0 GB/s, tuning in
-  progress;** a build with the buffer sizes of the COTS variant is on the bench.
+  not stop and nothing is sent again.** On 9 December its buffers were sized by the same measurement: **+23 % with
+  small packets and +6 % with large payloads in one step, with no more memory
+  blocks.** Giving one lane in four to parity, it still moves **77 % (large
+  payloads) and 87 % (small packets)** of what the COTS variant moves, and no
+  packet waits for credits in either variant.
 - **COTS:** all four lanes carry data, **a third more room for payload.**
 - **Why it matters:** one design serves a commercial market and a space
   market. **One word in the build selects the variant; the verification, the
@@ -462,8 +465,8 @@ All results in this section are **in simulation**, 28 November 2026.
 | Max_Payload_Size | 512 bytes |
 | COTS variant, 512-byte payloads | **On silicon: 2802.2 MB/s** |
 | COTS variant, small-packet mix | **On silicon: 1689.1 MB/s** |
-| Radiation-tolerant variant, 512-byte payloads | **On silicon: 2030.0 MB/s**, tuning in progress |
-| Radiation-tolerant variant, small-packet mix | On silicon: 1183.4 MB/s |
+| Radiation-tolerant variant, 512-byte payloads | **On silicon: 2145.0 MB/s** |
+| Radiation-tolerant variant, small-packet mix | **On silicon: 1461.1 MB/s** |
 | Longest clean run (COTS) | 600 s, 253.3 billion words, 0 wrong |
 | Regression | 237 simulation runs, all pass |
 | Timing | Every block closes at 250 MHz on its own |
@@ -504,7 +507,6 @@ architecture.**
   correction, self-healing configuration); **it has not been tested under
   radiation.**
 - **The power figures are tool estimates on an FPGA.**
-- **The radiation-tolerant variant's buffer tuning is in progress.**
 - **The clean runs last ten minutes each.** Longer runs (hours, days) are still
   to do.
 - In these measurements **the link is busy in 66 % (small packets) and 83 %
@@ -526,8 +528,8 @@ architecture.**
 6. **Done, 8–9 Dec 2026:** packets back to back, buffers sized for small
    packets, credit accounting corrected: **small packets +47 %, 253.3 billion
    words checked, zero wrong.**
-7. **Now:** the radiation-tolerant variant with buffers sized by measurement,
-   as the COTS variant has them.
+7. **Done, 9 Dec 2026:** the radiation-tolerant variant with buffers sized by
+   measurement, as the COTS variant has them: **2145.0 and 1461.1 MB/s.**
 8. **Next:** remove the waiting inside the core that the profiler shows between
    the requester and the send path.
 9. **Several packets per clock cycle:** measured, and put back until the link

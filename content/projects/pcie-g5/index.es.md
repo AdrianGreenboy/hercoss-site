@@ -69,14 +69,16 @@ cumplimiento están planeadas.
 |---|---|---|
 | Carriles que llevan datos | 3 de 4 | **4 de 4** |
 | Cuarto carril | Paridad: reconstruye al instante un carril malo, nada se reenvía | Datos |
-| Rendimiento, cargas de 512 bytes | **2030.0 MB/s** | **2802.2 MB/s** |
-| Rendimiento, mezcla de paquetes pequeños | 1183.4 MB/s (+12 %) | **1689.1 MB/s** |
+| Rendimiento, cargas de 512 bytes | **2145.0 MB/s** | **2802.2 MB/s** |
+| Rendimiento, mezcla de paquetes pequeños | 1461.1 MB/s (+38 %) | **1689.1 MB/s** |
 
 - **Tolerante a radiación:** cuando un carril se daña (una perturbación en el
   espacio, un conector marginal), sus datos se reconstruyen al instante con los
-  otros carriles. **El enlace no se detiene y nada se reenvía.** Hoy: **2.0 GB/s,
-  ajuste en curso;** una versión con los tamaños de buffer de la variante COTS
-  está en el banco.
+  otros carriles. **El enlace no se detiene y nada se reenvía.** El 9 de diciembre sus buffers se dimensionaron con la misma medición:
+  **+23 % con paquetes pequeños y +6 % con cargas grandes en un solo paso, sin
+  más bloques de memoria.** Dando un carril de cada cuatro a la paridad, aún
+  mueve **el 77 % (cargas grandes) y el 87 % (paquetes pequeños)** de lo que
+  mueve la variante COTS, y ningún paquete espera créditos en ninguna de las dos.
 - **COTS:** los cuatro carriles llevan datos, **un tercio más de espacio para
   la carga útil.**
 - **Por qué importa:** un solo diseño sirve a un mercado comercial y a uno
@@ -497,8 +499,8 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 | Max_Payload_Size | 512 bytes |
 | Variante COTS, cargas de 512 bytes | **En silicio: 2802.2 MB/s** |
 | Variante COTS, mezcla de paquetes pequeños | **En silicio: 1689.1 MB/s** |
-| Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2030.0 MB/s**, ajuste en curso |
-| Variante tolerante a radiación, mezcla pequeña | En silicio: 1183.4 MB/s |
+| Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2145.0 MB/s** |
+| Variante tolerante a radiación, mezcla pequeña | **En silicio: 1461.1 MB/s** |
 | Corrida limpia más larga (COTS) | 600 s, 253,300 millones de palabras, 0 erróneas |
 | Regresión | 237 corridas de simulación, todas pasan |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
@@ -540,7 +542,6 @@ arquitectura.**
   corrección de errores, configuración que se cura sola); **no se ha probado
   bajo radiación.**
 - **Las cifras de potencia son estimaciones de la herramienta en una FPGA.**
-- **El ajuste de buffers de la variante tolerante a radiación está en curso.**
 - **Las corridas limpias duran diez minutos cada una.** Faltan corridas más
   largas (horas, días).
 - En estas mediciones **el enlace está ocupado el 66 % (paquetes pequeños) y el
@@ -563,8 +564,9 @@ arquitectura.**
 6. **Hecho, 8–9 dic 2026:** paquetes seguidos, buffers para paquetes
    pequeños, cuenta de créditos corregida: **paquetes pequeños +47 %, 253,300
    millones de palabras comprobadas, cero erróneas.**
-7. **Ahora:** la variante tolerante a radiación con buffers dimensionados por
-   medición, como los tiene la variante COTS.
+7. **Hecho, 9 dic 2026:** la variante tolerante a radiación con buffers
+   dimensionados por medición, como los tiene la variante COTS: **2145.0 y
+   1461.1 MB/s.**
 8. **Siguiente:** quitar la espera dentro del núcleo que el perfilador muestra
    entre el requester y la ruta de envío.
 9. **Varios paquetes por ciclo de reloj:** medido, y aplazado hasta que el

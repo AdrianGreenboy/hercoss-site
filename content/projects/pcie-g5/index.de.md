@@ -69,14 +69,17 @@ Konformitätstests sind geplant.
 |---|---|---|
 | Lanes mit Daten | 3 von 4 | **4 von 4** |
 | Vierte Lane | Parität: stellt eine schlechte Lane sofort wieder her, nichts neu gesendet | Daten |
-| Durchsatz, 512-Byte-Nutzlasten | **2030,0 MB/s** | **2802,2 MB/s** |
-| Durchsatz, Mix kleiner Pakete | 1183,4 MB/s (+12 %) | **1689,1 MB/s** |
+| Durchsatz, 512-Byte-Nutzlasten | **2145,0 MB/s** | **2802,2 MB/s** |
+| Durchsatz, Mix kleiner Pakete | 1461,1 MB/s (+38 %) | **1689,1 MB/s** |
 
 - **Strahlungstolerant:** Wenn eine Lane ausfällt (eine Störung im All, ein
   grenzwertiger Stecker), werden ihre Daten sofort aus den anderen Lanes
   wiederhergestellt. **Der Link hält nicht an, nichts wird neu gesendet.**
-  Heute: **2,0 GB/s, Abstimmung läuft;** ein Build mit den Puffergrößen der
-  COTS-Variante liegt auf dem Prüfstand.
+  Am 9. Dezember wurden ihre Puffer mit derselben Messung bemessen: **+23 % bei
+  kleinen Paketen und +6 % bei großen Nutzlasten in einem Schritt, ohne mehr
+  Speicherblöcke.** Obwohl sie eine von vier Lanes der Parität gibt, bewegt sie
+  noch **77 % (große Nutzlasten) und 87 % (kleine Pakete)** dessen, was die
+  COTS-Variante bewegt, und in keiner Variante wartet ein Paket auf Credits.
 - **COTS:** Alle vier Lanes tragen Daten, **ein Drittel mehr Platz für
   Nutzdaten.**
 - **Warum das zählt:** Ein Design bedient einen kommerziellen und einen
@@ -494,8 +497,8 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 | Max_Payload_Size | 512 Byte |
 | COTS-Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2802,2 MB/s** |
 | COTS-Variante, Mix kleiner Pakete | **Auf Silizium: 1689,1 MB/s** |
-| Strahlungstolerante Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2030,0 MB/s**, Abstimmung läuft |
-| Strahlungstolerante Variante, Mix kleiner Pakete | Auf Silizium: 1183,4 MB/s |
+| Strahlungstolerante Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2145,0 MB/s** |
+| Strahlungstolerante Variante, Mix kleiner Pakete | **Auf Silizium: 1461,1 MB/s** |
 | Längster sauberer Lauf (COTS) | 600 s, 253,3 Milliarden Wörter, 0 falsch |
 | Regression | 237 Simulationsläufe, alle bestanden |
 | Timing | Jeder Block schließt für sich bei 250 MHz |
@@ -538,7 +541,6 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
   Fehlerkorrektur, selbstheilende Konfiguration); **sie wurde nicht unter
   Strahlung getestet.**
 - **Die Leistungswerte sind Werkzeugschätzungen auf einem FPGA.**
-- **Die Pufferabstimmung der strahlungstoleranten Variante läuft.**
 - **Die sauberen Läufe dauern je zehn Minuten.** Längere Läufe (Stunden, Tage)
   stehen noch aus.
 - In diesen Messungen **ist der Link in 66 % (kleine Pakete) und 83 % (große
@@ -560,8 +562,9 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
 6. **Erledigt, 8.–9. Dez. 2026:** Pakete direkt hintereinander, Puffer für
    kleine Pakete, Credit-Buchhaltung korrigiert: **kleine Pakete +47 %, 253,3
    Milliarden Wörter geprüft, null falsch.**
-7. **Jetzt:** die strahlungstolerante Variante mit nach Messung bemessenen
-   Puffern, wie sie die COTS-Variante hat.
+7. **Erledigt, 9. Dez. 2026:** die strahlungstolerante Variante mit nach
+   Messung bemessenen Puffern, wie sie die COTS-Variante hat: **2145,0 und
+   1461,1 MB/s.**
 8. **Als Nächstes:** das Warten im Core entfernen, das der Profiler zwischen
    Requester und Sendepfad zeigt.
 9. **Mehrere Pakete pro Takt:** gemessen und zurückgestellt, bis der Link
