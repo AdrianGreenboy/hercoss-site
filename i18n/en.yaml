@@ -796,7 +796,7 @@ sp5: "of payload checked at 300 MHz through our own Ethernet MAC and PCS, exactl
 pb_eyebrow: "Verified before silicon · simulation, synthesis, formal proof"
 pb_title: "Proven before it reaches the board"
 pb1: "v0.7.1 of our DDR4 and DDR5 memory controller: full regression with 0 JEDEC timing violations, 3.5× faster than its first version on 59 % of the FPGA (synthesis)"
-pb2: "fewer memory reads to clean up a particle strike in v0.8, now in validation (DDR5 test, preliminary)"
+pb2: "fewer memory reads to clean up a particle strike in v0.8.2, released 10 December with every injected fault repaired (DDR5 test, simulation)"
 pb3: "router control properties of our network on chip formally proven, with no depth limit"
 pb_note: "Not yet silicon results: the memory controller is validated in simulation and FPGA synthesis on an FPGA; silicon validation needs a board with DDR memory or the A1 test chip."
 sp_b4: "918.9"

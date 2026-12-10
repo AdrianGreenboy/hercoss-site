@@ -796,7 +796,7 @@ sp5: "Nutzdaten bei 300 MHz durch unseren eigenen Ethernet-MAC und -PCS geprüft
 pb_eyebrow: "Vor dem Silizium verifiziert · Simulation, Synthese, formaler Beweis"
 pb_title: "Bewiesen, bevor es aufs Board kommt"
 pb1: "v0.7.1 unseres DDR4- und DDR5-Speichercontrollers: volle Regression mit 0 JEDEC-Timing-Verletzungen, 3,5× schneller als seine erste Version auf 59 % des FPGA (Synthese)"
-pb2: "weniger Speicherlesezugriffe, um einen Teilchentreffer zu bereinigen, in v0.8, jetzt in Validierung (DDR5-Test, vorläufig)"
+pb2: "weniger Speicherlesezugriffe, um einen Teilchentreffer zu bereinigen, in v0.8.2, veröffentlicht am 10. Dezember, jeder eingespeiste Fehler repariert (DDR5-Test, Simulation)"
 pb3: "Eigenschaften der Router-Steuerung unseres Network-on-Chip formal bewiesen, ohne Tiefenbegrenzung"
 pb_note: "Noch keine Siliziumergebnisse: Der Speichercontroller ist in Simulation und FPGA-Synthese auf einem FPGA validiert; die Silizium-Validierung braucht ein Board mit DDR-Speicher oder den A1-Testchip."
 sp_b4: "918,9"

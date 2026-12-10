@@ -29,7 +29,7 @@
 - nombre: "DDRC_72"
   cat: "Memory"
   estado: desarrollo
-  que: "One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary)."
+  que: "One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.8.2 released 10 Dec: 18× fewer reads to clean up a particle strike, every injected fault repaired, full regression with 0 JEDEC timing violations; 139 MHz in FPGA synthesis on 59 % of the device."
   a1: "External memory of the chip"
 - nombre: "NPU"
   cat: "AI and control"

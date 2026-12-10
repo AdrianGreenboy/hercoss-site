@@ -27,7 +27,7 @@
 - nombre: DDRC_72
   cat: Arbeitsspeicher
   estado: desarrollo
-  que: "Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.7.1 am 9. Dez. veröffentlicht: volle Regression, 0 JEDEC-Timing-Verletzungen, 139 MHz in der FPGA-Synthese auf 59 % des Bausteins. v0.8 in Validierung: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen (vorläufig)."
+  que: "Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.8.2 am 10. Dez. veröffentlicht: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen, jeder eingespeiste Fehler repariert, volle Regression mit 0 JEDEC-Timing-Verletzungen; 139 MHz in der FPGA-Synthese auf 59 % des Bausteins."
   a1: Externer Speicher des Chips
 - nombre: NPU
   cat: KI und Regelung

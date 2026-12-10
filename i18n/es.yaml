@@ -796,7 +796,7 @@ sp5: "de carga útil comprobada a 300 MHz por nuestro propio MAC y PCS Ethernet,
 pb_eyebrow: "Verificado antes del silicio · simulación, síntesis, demostración formal"
 pb_title: "Probado antes de llegar a la placa"
 pb1: "v0.7.1 de nuestro controlador de memoria DDR4 y DDR5: regresión completa con 0 violaciones de timing JEDEC, 3.5× más rápido que su primera versión con el 59 % de la FPGA (síntesis)"
-pb2: "menos lecturas de memoria para limpiar un impacto de partícula en la v0.8, ahora en validación (prueba DDR5, preliminar)"
+pb2: "menos lecturas de memoria para limpiar un impacto de partícula en la v0.8.2, publicada el 10 de diciembre con cada fallo inyectado reparado (prueba DDR5, simulación)"
 pb3: "propiedades del control del router de nuestra red en chip demostradas formalmente, sin límite de profundidad"
 pb_note: "Todavía no son resultados en silicio: el controlador de memoria está validado en simulación y síntesis FPGA en una FPGA; la validación en silicio necesita una placa con memoria DDR o el chip de prueba del A1."
 sp_b4: "918.9"

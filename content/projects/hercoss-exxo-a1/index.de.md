@@ -235,7 +235,7 @@ ist, was im Design ist und was noch aussteht.
 | Fehlertoleranz von NOC_512 | 10,5 Mio. Fehler live korrigiert; Zustand 159 Mio. Takte lang in jedem Takt verfälscht, mit einem Ergebnis identisch zu einem fehlerfreien Lauf; 199 Mio. Wörter/s rekonstruiert, keines verloren; 14 Selbstreparaturen in ~10 µs, 0 Wörter verloren | Auf FPGA validiert (Fehlerinjektion, kein Strahltest) |
 | NOC_512, 5 × 5-Chipplan | 7,73 Tbit/s auf 19 geschützten Verbindungen; 6 Einzelknotenausfälle unter Volllast mit 0 verlorenen Wörtern | Simulation |
 | Selbstheilung von NOC_512 | Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene. Nie hängen auf Silizium bewiesen (9. Dez.): 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet. Eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler, 405.476 getötete Knoten in 150–157 Takten geheilt. Router-Steuerung formal bewiesen. | Auf FPGA validiert (2 × 2) |
-| Speichercontroller DDRC_72 | Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.7.1 am 9. Dez. veröffentlicht: volle Regression, 0 JEDEC-Timing-Verletzungen, 139 MHz in der FPGA-Synthese auf 59 % des Bausteins. v0.8 in Validierung: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen (vorläufig). | Simulation und FPGA-Synthese |
+| Speichercontroller DDRC_72 | Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.8.2 am 10. Dez. veröffentlicht: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen, jeder eingespeiste Fehler repariert, volle Regression mit 0 JEDEC-Timing-Verletzungen; 139 MHz in der FPGA-Synthese auf 59 % des Bausteins. | Simulation und FPGA-Synthese |
 | A1-SoC-Infrastruktur | Cluster, Crossbar, Kohärenz, Mailbox, Interrupt-Controller, IOPMP; zwei isolierte Linux-Domänen | Auf FPGA validiert |
 | Cache- und Prefetch-Tuning | 64-KiB-I-Cache: −69 % Fehlzugriffe unter Linux; Prefetcher: kaltes Kopieren −32 %, kaltes Lesen −39 % | Auf FPGA gemessen (früherer 64-Bit-Kern) |
 | Eigene eFPGA-Fabric | Läuft in einem FPGA; Selbsttest der Laufzeit-Rekonfiguration bestanden | Auf FPGA validiert |
@@ -268,7 +268,7 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
   Erholung bei zwei gleichzeitig ausgefallenen Switches und Integration mit den
   RV128IMAC-Kernen und echter Peripherie.
 - **L2-Caches:** RTL muss noch geschrieben werden.
-- **DDR4-/DDR5-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.7.1 am 9. Dez. veröffentlicht: volle Regression, 0 JEDEC-Timing-Verletzungen, 139 MHz in der FPGA-Synthese auf 59 % des Bausteins. v0.8 in Validierung: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen (vorläufig).
+- **DDR4-/DDR5-Speichercontroller ([DDRC_72](/de/projects/ddrc-72/)):** Ein DDR4- und DDR5-Speichercontroller, bis 128 GiB (64 + 8 ECC-Bits), COTS- und Rad-hard-Build aus einer Quelle. v0.8.2 am 10. Dez. veröffentlicht: 18× weniger Lesezugriffe, um einen Teilchentreffer zu bereinigen, jeder eingespeiste Fehler repariert, volle Regression mit 0 JEDEC-Timing-Verletzungen; 139 MHz in der FPGA-Synthese auf 59 % des Bausteins.
 - **Analoge und Mixed-Signal-Blöcke:** die 224G-PAM4- und 32G-NRZ-SerDes, die
   physikalischen Schichten für PCIe Gen5 und DDR, PLLs und die Frontends der
   Sigma-Delta-ADCs, selbst zu entwickeln oder zu lizenzieren.

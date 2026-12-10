@@ -225,7 +225,7 @@ is in design, and what is still pending.
 | NOC_512 fault tolerance | 10.5 M errors corrected live; state corrupted every cycle for 159 M cycles with a result identical to a fault-free run; 199 M words/s rebuilt with none lost; 14 self-repairs in ~10 µs, 0 words lost | Validated on FPGA (fault injection, not beam-tested) |
 | NOC_512, 5 × 5 chip plan | 7.73 Tb/s on 19 protected circuits; 6 single-node failures under full traffic with 0 words lost | Simulation |
 | NOC_512 self-healing | Self-repairing 512-bit AXI4 network on chip with packet and stream planes. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven. | Validated on FPGA (2 × 2) |
-| DDRC_72 memory controller | One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary). | Simulation and FPGA synthesis |
+| DDRC_72 memory controller | One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.8.2 released 10 Dec: 18× fewer reads to clean up a particle strike, every injected fault repaired, full regression with 0 JEDEC timing violations; 139 MHz in FPGA synthesis on 59 % of the device. | Simulation and FPGA synthesis |
 | A1 SoC infrastructure | Cluster, crossbar, coherence, mailbox, interrupt controller, IOPMP; two isolated Linux domains | Validated on FPGA |
 | Cache and prefetch tuning | 64 KiB I-cache: −69 % misses in Linux; prefetcher: cold copy −32 %, cold read −39 % | Measured on FPGA (earlier 64-bit core) |
 | Own eFPGA fabric | Runs inside an FPGA; runtime reconfiguration self-test passed | Validated on FPGA |
@@ -256,7 +256,7 @@ An honest list of what has to happen before the A1 is a chip:
   logic on a larger FPGA (both pass in simulation), unbounded proofs for the network (the 2 × 2 network is formally verified within the checked depth), faster recovery when two switches fail at
   once, and integration with the RV128IMAC cores and real peripherals.
 - **L2 caches:** RTL still to be written.
-- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.7.1 released 9 Dec: full regression, 0 JEDEC timing violations, 139 MHz in FPGA synthesis on 59 % of the device. v0.8 in validation: 18× fewer reads to clean up a particle strike (preliminary).
+- **DDR4 / DDR5 memory controller ([DDRC_72](/projects/ddrc-72/)):** One DDR4 and DDR5 memory controller, up to 128 GiB (64 + 8 ECC bits), COTS and rad-hard builds from one source. v0.8.2 released 10 Dec: 18× fewer reads to clean up a particle strike, every injected fault repaired, full regression with 0 JEDEC timing violations; 139 MHz in FPGA synthesis on 59 % of the device.
 - **Analog and mixed-signal blocks:** the 224G PAM4 and 32G NRZ SerDes, PCIe
   Gen5 and DDR physical layers, PLLs and the sigma-delta ADC front ends, to be
   designed in-house or licensed.
