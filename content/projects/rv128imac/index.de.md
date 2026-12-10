@@ -38,17 +38,14 @@ sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 **RV128IMAC hat jetzt eigene Befehle für Gitterarithmetik, die Mathematik hinter
 den neuen Post-Quanten-Standards, und sie laufen auf Silizium.** Sie verarbeiten
 mehrere Koeffizienten eines Polynoms in einem Register. Am 10. Dezember 2026
-liefen die drei Kernschleifen von ML-KEM **3,5-, 4,0- und 1,65-mal schneller**
-als mit Standardbefehlen, mit Ergebnissen gleich dem Standardcode und dem
+liefen die drei Kernschleifen von ML-KEM **5,1-, 5,4- und 4,9-mal schneller** als mit Standardbefehlen, eine ganze Entkapselung 2,2-mal schneller, mit Ergebnissen gleich dem Standardcode und dem
 FIPS-203-Testvektor. Sie kosten etwa 3 % der Logik und keinen Takt, und jeder
 braucht gleich lang, egal welche Daten.
 
 {{< fig "rv-lattice.de.svg" "Die drei Kernschleifen von ML-KEM bei 75 MHz, Standard- gegen neue Befehle, im selben Lauf auf Silizium gemessen." >}}
 
-- **ML-KEM-1024-Entkapselung: 153,4 ms → 15,1 ms in vier Tagen, zehnmal
-  schneller,** alles auf dem Board gemessen.
-- **Pro Takt schlägt er einen herkömmlichen Anwendungskern:** 1,13 Millionen
-  Takte pro Entkapselung gegen 1,21 Millionen bei einem ARM Cortex-A72 mit
+- **ML-KEM-1024-Entkapselung: 153,4 ms → 9,35 ms in vier Tagen, sechzehnmal schneller,** alles auf dem Board gemessen.
+- **Pro Takt schlägt er einen herkömmlichen Anwendungskern:** 0,70 Millionen Takte pro Entkapselung gegen 1,21 Millionen bei einem ARM Cortex-A72 mit
   demselben einfachen C-Code. Der A72 ist auf dem Prototyp-Board trotzdem früher
   fertig, weil sein Takt dort dreizehnmal höher ist; auf das A1-Silizium
   übertragbar ist die Taktanzahl.
@@ -83,7 +80,7 @@ Post-Quanten-Arithmetik laufen seit 10. Dezember auf Silizium, und ein **datenun
 Zeitmodus** für Multiplikation und Division, damit die Dauer einer Operation
 nichts über ihre Operanden verrät, wurde am 9. Dezember auf Silizium
 validiert. Auf demselben Board sank die ML-KEM-1024-Entkapselung des Kerns in
-vier Tagen von 153,4 ms auf **15,1 ms**; die ganze Geschichte steht auf der
+vier Tagen von 153,4 ms auf **9,35 ms**; die ganze Geschichte steht auf der
 [PQ_LSL-Seite](/de/projects/pq-lsl/).
 
 ## Neu am 7. Dezember: Gleitkomma, richtig gemacht {#fpu}

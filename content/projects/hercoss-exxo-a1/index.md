@@ -217,7 +217,7 @@ is in design, and what is still pending.
 
 | What | Evidence | Status |
 |---|---|---|
-| RV128IMAC processor core | 128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision on silicon (140/140 programs, 66 M+ vectors bit-exact); prototype clock raised from 60 to 75 MHz on 9 Dec, about 17 % more performance; core-to-core calls in 1.35 µs; hardware SHA-3 up to 129 MB/s from Linux; post-quantum lattice instructions on silicon: ML-KEM-1024 decapsulation 153.4 → 15.1 ms in four days. | Validated on FPGA |
+| RV128IMAC processor core | 128-bit RISC-V processor: runs as RV128, RV64 or two RV64 CPUs; Linux 6.6 SMP, IEEE-754 single and double precision on silicon (140/140 programs, 66 M+ vectors bit-exact); prototype clock raised from 60 to 75 MHz on 9 Dec, about 17 % more performance; core-to-core calls in 1.35 µs; hardware SHA-3 up to 129 MB/s from Linux; post-quantum lattice instructions on silicon: ML-KEM-1024 decapsulation 153.4 → 9.35 ms in four days (16×). | Validated on FPGA |
 | Core-to-core calls | 1.35 µs round trip from a Linux program (an empty system call: 6.6 µs) | Validated on FPGA |
 | Core fabric for 16 cores | 17-station ring at full load on silicon (one real core, the SHA-3 accelerator, 15 traffic stations): ~9 M messages per run, 0 errors, 0 lost, 0 duplicated; service priority set by software at run time, critical job 36 % sooner on a saturated ring; ring addresses 64 hardware threads | Validated on FPGA (17 stations); 16 real cores pending |
 | Self-healing lockstep | 24 / 24 injected faults corrected, 0 corrupted results | Validated on FPGA (earlier 64-bit core) |

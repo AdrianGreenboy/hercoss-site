@@ -9,7 +9,7 @@ hidecover: true
 seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM-1024 en silicio — Hercoss"
 summary: "Un núcleo que guarda las claves secretas del chip, comprueba cada paso que da y se repara solo cuando la radiación lo golpea. La versión 0.17.4 corre en silicio en nuestro laboratorio a 250 MHz: una decapsulación ML-KEM-1024 protegida completa en 2.86 ms, 35 de 35 vectores ACVP de NIST coinciden, y una hora con 1.57 millones de fallos inyectados reparados y ninguno escapado."
 datos:
-  - "Procesador con instrucciones de retículos en silicio: ML-KEM 10× en cuatro días"
+  - "Procesador con instrucciones de retículos en silicio: ML-KEM 16× en cuatro días"
   - "Decapsulación ML-KEM-1024 en silicio, 250 MHz"
   - "35 / 35 vectores ACVP de NIST coinciden"
   - "2.86 ms por decapsulación protegida"
@@ -19,7 +19,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "10×" "más rápido ML-KEM-1024 en nuestro propio procesador en cuatro días, con nuevas instrucciones de retículos en silicio (de 153.4 a 15.1 ms)" >}}
+{{< stat "16×" "más rápido ML-KEM-1024 en nuestro propio procesador en cuatro días, con nuevas instrucciones de retículos en silicio (de 153.4 a 9.35 ms)" >}}
 {{< stat "35 / 35" "vectores ACVP de NIST de decapsulación que coinciden en silicio, 5 de ellos con textos cifrados alterados" >}}
 {{< stat "2.86 ms" "por decapsulación ML-KEM-1024 protegida, el mismo tiempo con entradas válidas o alteradas" >}}
 {{< stat "1.57 M" "fallos inyectados a propósito y reparados en una hora, ninguno escapó a las comprobaciones" >}}
@@ -129,25 +129,24 @@ un demostrador de laboratorio:
 El propio procesador del A1, el [RV128IMAC](/es/projects/rv128imac/), hace la
 mitad pública del trabajo: encapsulación hacia otras partes, verificación de
 firmas en la cadena de arranque, manejo de protocolos. **En cuatro días de
-mediciones en la placa su decapsulación ML-KEM-1024 pasó de 153.4 ms a 15.1 ms:
-diez veces más rápida.**
+mediciones en la placa su decapsulación ML-KEM-1024 pasó de 153.4 ms a 9.35 ms: dieciséis veces más rápida.**
 
-{{< fig "pq-rvprog.es.svg" "Tiempo de decapsulación ML-KEM-1024 en el RV128IMAC, seis mediciones en silicio: de 153.4 ms a 15.1 ms en cuatro días." >}}
+{{< fig "pq-rvprog.es.svg" "Tiempo de decapsulación ML-KEM-1024 en el RV128IMAC, siete mediciones en silicio: de 153.4 ms a 9.35 ms en cuatro días." >}}
 
 - Software de nivel de referencia: 69.9 ms.
 - Hashing trasladado al nodo Keccak del chip, llamado desde un proceso Linux con
   una sola instrucción: 28.4 ms.
 - Aritmética sin divisiones: 25.8 ms.
 - El procesador compilado a 75 MHz: 20.7 ms.
-- **Nuevas instrucciones para aritmética de retículos: 15.1 ms.**
+- Nuevas instrucciones para aritmética de retículos: 15.1 ms.
+- **Software reconstruido alrededor de esas instrucciones: 9.35 ms.**
 
 De este trabajo salieron tres novedades para el procesador, **las tres
 corriendo en silicio:**
 
 - **Nuevas instrucciones para aritmética de retículos.** Procesan varios
   coeficientes de un polinomio en un registro. Validadas en silicio el 10 de
-  diciembre de 2026: los tres bucles centrales de ML-KEM corren **3.5, 4.0 y
-  1.65 veces más rápido,** con resultados iguales al código estándar y al vector
+  diciembre de 2026: los tres bucles centrales de ML-KEM corren **5.1, 5.4 y 4.9 veces más rápido,** y una decapsulación completa **2.2 veces más rápido,** con resultados iguales al código estándar y al vector
   de prueba de FIPS 203. Cuestan cerca del 3 % de la lógica y nada de velocidad
   de reloj, y cada una tarda lo mismo sean cuales sean sus datos.
 - **Un modo de tiempo independiente de los datos** para multiplicación y
@@ -159,13 +158,12 @@ corriendo en silicio:**
 {{< fig "pq-rvinstr.es.svg" "Los tres bucles centrales de ML-KEM en el RV128IMAC a 75 MHz, instrucciones estándar frente a nuevas, medidos en la misma corrida en silicio." >}}
 
 **Por ciclo de reloj, nuestro procesador ya hace más trabajo post-cuántico que
-un núcleo de aplicación convencional.** Con estas instrucciones necesita 1.13
-millones de ciclos de reloj para una decapsulación ML-KEM-1024; un ARM
+un núcleo de aplicación convencional.** Con estas instrucciones necesita 0.70 millones de ciclos de reloj para una decapsulación ML-KEM-1024; un ARM
 Cortex-A72 con el mismo código C simple necesita 1.21 millones. El A72 aún
 termina antes en la placa del prototipo, porque allí su reloj es trece veces más
 rápido; la cifra que se traslada al silicio del A1 es el número de ciclos.
 
-{{< fig "pq-cycles.es.svg" "Ciclos de reloj por decapsulación ML-KEM-1024, mismo código C simple: 1.13 millones en el RV128IMAC con instrucciones de retículos, 1.21 millones en un ARM Cortex-A72." >}}
+{{< fig "pq-cycles.es.svg" "Ciclos de reloj por decapsulación ML-KEM-1024, mismo código C simple: 0.70 millones en el RV128IMAC con instrucciones de retículos, 1.21 millones en un ARM Cortex-A72." >}}
 
 ## Por qué el A1 necesita seguridad post-cuántica
 

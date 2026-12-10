@@ -2,7 +2,7 @@
 - nombre: RV128IMAC
   cat: Prozessoren
   estado: validado
-  que: "128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma in einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Prototyp-Takt am 9. Dez. von 60 auf 75 MHz, etwa 17 % mehr Leistung; Aufrufe zwischen Kernen in 1,35 µs; Hardware-SHA-3 bis 129 MB/s aus Linux; Post-Quanten-Gitterbefehle auf Silizium: ML-KEM-1024-Entkapselung in vier Tagen von 153,4 auf 15,1 ms."
+  que: "128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma in einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Prototyp-Takt am 9. Dez. von 60 auf 75 MHz, etwa 17 % mehr Leistung; Aufrufe zwischen Kernen in 1,35 µs; Hardware-SHA-3 bis 129 MB/s aus Linux; Post-Quanten-Gitterbefehle auf Silizium: ML-KEM-1024-Entkapselung in vier Tagen von 153,4 auf 9,35 ms (16×)."
   a1: Die 16 Prozessoren des A1
 - nombre: RV32IM
   cat: Prozessoren

@@ -9,7 +9,7 @@ hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM-1024 on silicon — Hercoss"
 summary: "A core that keeps the chip's secret keys, checks every step it takes, and repairs itself when radiation hits. Version 0.17.4 runs on silicon in our own lab at 250 MHz: a full protected ML-KEM-1024 decapsulation in 2.86 ms, 35 of 35 NIST ACVP vectors matched, and one hour with 1.57 million injected faults repaired and none missed."
 datos:
-  - "Processor with lattice instructions on silicon: ML-KEM 10× in four days"
+  - "Processor with lattice instructions on silicon: ML-KEM 16× in four days"
   - "ML-KEM-1024 decapsulation on silicon, 250 MHz"
   - "35 / 35 NIST ACVP vectors matched"
   - "2.86 ms per protected decapsulation"
@@ -19,7 +19,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "10×" "faster ML-KEM-1024 on our own processor in four days, with new lattice instructions running on silicon (153.4 → 15.1 ms)" >}}
+{{< stat "16×" "faster ML-KEM-1024 on our own processor in four days, with new lattice instructions running on silicon (153.4 → 9.35 ms)" >}}
 {{< stat "35 / 35" "NIST ACVP decapsulation vectors matched on silicon, 5 of them with tampered ciphertexts" >}}
 {{< stat "2.86 ms" "per protected ML-KEM-1024 decapsulation, the same time for valid and tampered inputs" >}}
 {{< stat "1.57 M" "faults injected on purpose and repaired in one hour, none missed by the checks" >}}
@@ -125,25 +125,24 @@ laboratory demonstrator:
 The A1's own processor, the [RV128IMAC](/projects/rv128imac/), does the public
 half of the work: encapsulation towards other parties, signature verification
 in the boot chain, protocol handling. **In four days of measurement on the
-board its ML-KEM-1024 decapsulation went from 153.4 ms to 15.1 ms: ten times
-faster.**
+board its ML-KEM-1024 decapsulation went from 153.4 ms to 9.35 ms: sixteen times faster.**
 
-{{< fig "pq-rvprog.svg" "ML-KEM-1024 decapsulation time on the RV128IMAC, six measurements on silicon: from 153.4 ms to 15.1 ms in four days." >}}
+{{< fig "pq-rvprog.svg" "ML-KEM-1024 decapsulation time on the RV128IMAC, seven measurements on silicon: from 153.4 ms to 9.35 ms in four days." >}}
 
 - Reference-level software: 69.9 ms.
 - Hashing moved to the chip's Keccak node, called from a Linux process with one
   instruction: 28.4 ms.
 - Arithmetic without divisions: 25.8 ms.
 - A 75 MHz build of the processor: 20.7 ms.
-- **New instructions for lattice arithmetic: 15.1 ms.**
+- New instructions for lattice arithmetic: 15.1 ms.
+- **Software rebuilt around those instructions: 9.35 ms.**
 
 Three additions to the processor came out of this work, **all three running on
 silicon:**
 
 - **New instructions for lattice arithmetic.** They process several
   coefficients of a polynomial in one register. Validated on silicon on
-  10 December 2026: the three core loops of ML-KEM run **3.5, 4.0 and 1.65 times
-  faster,** with results equal to the standard code and to the FIPS 203 test
+  10 December 2026: the three core loops of ML-KEM run **5.1, 5.4 and 4.9 times faster,** and a whole decapsulation **2.2 times faster,** with results equal to the standard code and to the FIPS 203 test
   vector. They cost about 3 % of the logic and no clock speed, and every one
   takes the same time whatever its data.
 - **A data-independent timing mode** for multiplication and division, so that
@@ -155,13 +154,12 @@ silicon:**
 {{< fig "pq-rvinstr.svg" "The three core loops of ML-KEM on the RV128IMAC at 75 MHz, standard against new instructions, measured in the same run on silicon." >}}
 
 **Per clock cycle, our processor now does more post-quantum work than a
-conventional application core.** With these instructions it needs 1.13 million
-clock cycles for an ML-KEM-1024 decapsulation; an ARM Cortex-A72 running the
+conventional application core.** With these instructions it needs 0.70 million clock cycles for an ML-KEM-1024 decapsulation; an ARM Cortex-A72 running the
 same plain C code needs 1.21 million. The A72 still finishes sooner on the
 prototype board, because its clock is thirteen times faster there; the figure
 that carries over to the A1's silicon is the cycle count.
 
-{{< fig "pq-cycles.svg" "Clock cycles per ML-KEM-1024 decapsulation, same plain C code: 1.13 million on the RV128IMAC with lattice instructions, 1.21 million on an ARM Cortex-A72." >}}
+{{< fig "pq-cycles.svg" "Clock cycles per ML-KEM-1024 decapsulation, same plain C code: 0.70 million on the RV128IMAC with lattice instructions, 1.21 million on an ARM Cortex-A72." >}}
 
 ## Why the A1 needs post-quantum security
 
