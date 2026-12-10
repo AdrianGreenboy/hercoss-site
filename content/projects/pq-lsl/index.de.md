@@ -4,11 +4,12 @@ build:
 title: "PQ_LSL: der Post-Quanten-Sicherheitsknoten des HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "PQ_LSL v0.17.4 · auf Silizium mit 250 MHz · NIST-ACVP-Vektoren 35/35 · Patentanalyse läuft · Stand 9. Dezember 2026"
+estado: "PQ_LSL v0.17.4 · auf Silizium mit 250 MHz · NIST-ACVP-Vektoren 35/35 · Prozessor mit Gitterbefehlen auf Silizium · Patentanalyse läuft · Stand 10. Dezember 2026"
 hidecover: true
 seotitle: "PQ_LSL: Post-Quanten-Sicherheitsknoten für Raumfahrt-Hardware, ML-KEM-1024 auf Silizium — Hercoss"
 summary: "Ein Core, der die geheimen Schlüssel des Chips hütet, jeden seiner Schritte prüft und sich selbst repariert, wenn Strahlung trifft. Version 0.17.4 läuft im eigenen Labor auf Silizium mit 250 MHz: eine vollständige geschützte ML-KEM-1024-Entkapselung in 2,86 ms, 35 von 35 NIST-ACVP-Vektoren getroffen und eine Stunde mit 1,57 Millionen eingespeisten, reparierten Fehlern, keiner übersehen."
 datos:
+  - "Prozessor mit Gitterbefehlen auf Silizium: ML-KEM 10× in vier Tagen"
   - "ML-KEM-1024-Entkapselung auf Silizium, 250 MHz"
   - "35 / 35 NIST-ACVP-Vektoren getroffen"
   - "2,86 ms pro geschützter Entkapselung"
@@ -18,10 +19,10 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "10×" "schnelleres ML-KEM-1024 auf unserem eigenen Prozessor in vier Tagen, mit neuen Gitterbefehlen auf Silizium (153,4 → 15,1 ms)" >}}
 {{< stat "35 / 35" "NIST-ACVP-Entkapselungsvektoren auf Silizium getroffen, 5 davon mit manipulierten Chiffraten" >}}
 {{< stat "2,86 ms" "pro geschützter ML-KEM-1024-Entkapselung, gleiche Zeit bei gültiger und manipulierter Eingabe" >}}
 {{< stat "1,57 Mio." "absichtlich eingespeiste Fehler in einer Stunde repariert, keiner von den Prüfungen übersehen" >}}
-{{< stat "9 Tage" "vom ersten Modell der Idee bis zu einem Core, der auf Silizium die NIST-Vektoren trifft" >}}
 {{< /stats >}}
 
 {{< aviso "Patentanalyse läuft" >}}
@@ -104,30 +105,68 @@ durch Software.**
 
 {{< fig "pq-node.de.svg" "Der Sicherheitsknoten des HERCOSS Exxo A1 auf öffentlicher Ebene: was hineingeht, was herauskommt und was nie herauskommt." >}}
 
+## Ein Serien-Core, auf wenig Leistung ausgelegt
+
+PQ_LSL ist geschrieben als **Core für einen Chip, der gefertigt wird,** nicht als
+Labordemonstrator:
+
+- **Jede Version wird wie ein Release abgeschlossen:** Regression in der
+  Simulation, 250-MHz-Build, die NIST-Vektoren auf dem Board, ein Selbsttest und
+  ein Stundentest mit absichtlich eingespeisten Fehlern. Erst wenn alles besteht,
+  geht es weiter.
+- **Die Serien-Netzliste steht auf der Roadmap,** ohne Testzugang und mit der
+  vollen Bus-Schnittstelle des HERCOSS Exxo A1 (Versionen 0.18 bis 0.21).
+- **Wenig Leistung als Entwurfsprinzip.** Eine Struktur erledigt, wofür sonst
+  drei getrennte Schutzschichten nötig sind, und drei Schutzschichten kosten
+  Fläche, Takt und Leistung. Die neuen Prozessorbefehle kosten etwa 3 % der Logik
+  und keinen Takt. Fläche und Leistung auf einem Siliziumprozess kommen mit der
+  Synthese auf der Roadmap.
+- **Konstante Zeit, wo es zählt:** eine geschützte Entkapselung dauert bei
+  gültiger und manipulierter Eingabe gleich 2,86 ms, und jeder neue
+  Prozessorbefehl braucht gleich lang, egal welche Daten.
+
 ## Auch der Prozessor lernt Post-Quanten
 
 Der eigene Prozessor des A1, der [RV128IMAC](/de/projects/rv128imac/),
 erledigt die öffentliche Hälfte: Kapselung gegenüber anderen Parteien,
-Signaturprüfung in der Bootkette, Protokollverarbeitung. **In drei Tagen
+Signaturprüfung in der Bootkette, Protokollverarbeitung. **In vier Tagen
 Messung auf dem Board sank seine ML-KEM-1024-Entkapselung von 153,4 ms auf
-20,7 ms, 7,4-mal weniger Zeit.**
+15,1 ms: zehnmal schneller.**
 
-{{< fig "pq-rvprog.de.svg" "ML-KEM-1024-Entkapselungszeit auf dem RV128IMAC, fünf Messungen auf Silizium." >}}
+{{< fig "pq-rvprog.de.svg" "ML-KEM-1024-Entkapselungszeit auf dem RV128IMAC, sechs Messungen auf Silizium: von 153,4 ms auf 15,1 ms in vier Tagen." >}}
 
 - Software auf Referenzniveau: 69,9 ms.
 - Hashing in den Keccak-Knoten des Chips verlagert, aus einem Linux-Prozess mit
   einem Befehl aufgerufen: 28,4 ms.
 - Arithmetik ohne Divisionen: 25,8 ms.
-- Ein 75-MHz-Build des Prozessors: **20,7 ms.**
+- Ein 75-MHz-Build des Prozessors: 20,7 ms.
+- **Neue Befehle für Gitterarithmetik: 15,1 ms.**
 
-Aus dieser Arbeit entstanden zwei Erweiterungen des Prozessors:
+Aus dieser Arbeit entstanden drei Erweiterungen des Prozessors, **alle drei
+laufen auf Silizium:**
 
+- **Neue Befehle für Gitterarithmetik.** Sie verarbeiten mehrere Koeffizienten
+  eines Polynoms in einem Register. Am 10. Dezember 2026 auf Silizium validiert:
+  die drei Kernschleifen von ML-KEM laufen **3,5-, 4,0- und 1,65-mal schneller,**
+  mit Ergebnissen gleich dem Standardcode und dem FIPS-203-Testvektor. Sie
+  kosten etwa 3 % der Logik und keinen Takt, und jeder braucht gleich lang, egal
+  welche Daten.
 - **Ein datenunabhängiger Zeitmodus** für Multiplikation und Division, sodass
-  die Dauer einer Operation nichts über ihre Operanden verrät. **Am
-  9. Dezember 2026 auf Silizium validiert.**
-- **Neue Befehle für Gitterarithmetik,** die mehrere Koeffizienten eines
-  Polynoms in einem Register verarbeiten. Heute in der Simulation; als Nächstes
-  auf dem Board.
+  die Dauer einer Operation nichts über ihre Operanden verrät. Am 9. Dezember
+  2026 auf Silizium validiert.
+- **Hashing als Dienst des Chips:** die Keccak-Engine ist eine Station, die jeder
+  Kern ohne Treiber aufrufen kann.
+
+{{< fig "pq-rvinstr.de.svg" "Die drei Kernschleifen von ML-KEM auf dem RV128IMAC bei 75 MHz, Standard- gegen neue Befehle, im selben Lauf auf Silizium gemessen." >}}
+
+**Pro Takt leistet unser Prozessor jetzt mehr Post-Quanten-Arbeit als ein
+herkömmlicher Anwendungskern.** Mit diesen Befehlen braucht er 1,13 Millionen
+Takte für eine ML-KEM-1024-Entkapselung; ein ARM Cortex-A72 mit demselben
+einfachen C-Code braucht 1,21 Millionen. Der A72 ist auf dem Prototyp-Board
+trotzdem früher fertig, weil sein Takt dort dreizehnmal höher ist; die Zahl, die
+auf das A1-Silizium übertragbar ist, ist die Taktanzahl.
+
+{{< fig "pq-cycles.de.svg" "Takte pro ML-KEM-1024-Entkapselung, derselbe einfache C-Code: 1,13 Millionen auf dem RV128IMAC mit Gitterbefehlen, 1,21 Millionen auf einem ARM Cortex-A72." >}}
 
 ## Warum der A1 Post-Quanten-Sicherheit braucht
 

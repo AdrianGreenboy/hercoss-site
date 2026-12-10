@@ -33,6 +33,27 @@ Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
 
+## Neu am 10. Dezember: Post-Quanten-Befehle auf Silizium {#lattice}
+
+**RV128IMAC hat jetzt eigene Befehle für Gitterarithmetik, die Mathematik hinter
+den neuen Post-Quanten-Standards, und sie laufen auf Silizium.** Sie verarbeiten
+mehrere Koeffizienten eines Polynoms in einem Register. Am 10. Dezember 2026
+liefen die drei Kernschleifen von ML-KEM **3,5-, 4,0- und 1,65-mal schneller**
+als mit Standardbefehlen, mit Ergebnissen gleich dem Standardcode und dem
+FIPS-203-Testvektor. Sie kosten etwa 3 % der Logik und keinen Takt, und jeder
+braucht gleich lang, egal welche Daten.
+
+{{< fig "rv-lattice.de.svg" "Die drei Kernschleifen von ML-KEM bei 75 MHz, Standard- gegen neue Befehle, im selben Lauf auf Silizium gemessen." >}}
+
+- **ML-KEM-1024-Entkapselung: 153,4 ms → 15,1 ms in vier Tagen, zehnmal
+  schneller,** alles auf dem Board gemessen.
+- **Pro Takt schlägt er einen herkömmlichen Anwendungskern:** 1,13 Millionen
+  Takte pro Entkapselung gegen 1,21 Millionen bei einem ARM Cortex-A72 mit
+  demselben einfachen C-Code. Der A72 ist auf dem Prototyp-Board trotzdem früher
+  fertig, weil sein Takt dort dreizehnmal höher ist; auf das A1-Silizium
+  übertragbar ist die Taktanzahl.
+- Die ganze Geschichte steht auf der [PQ_LSL-Seite](/de/projects/pq-lsl/).
+
 ## Neu am 9. Dezember: ein Viertel mehr Takt in drei Tagen {#clock}
 
 **Zwei Tage nachdem Gleitkomma auf Silizium kam, bekam dasselbe System ein
@@ -58,11 +79,11 @@ Auch eine Zwei-CPU-Konfiguration mit der SHA-3-Engine schließt das Timing bei
 **Was als Nächstes am Kern kommt:** eine Gleitkomma-Einheit für beide
 Hardware-Threads ist in der Verifikation, damit Mehrkern-Linux auf jeder CPU
 Gleitkomma bekommt, für die Fläche einer Einheit. Befehle für
-Post-Quanten-Arithmetik sind in Entwicklung, und ein **datenunabhängiger
+Post-Quanten-Arithmetik laufen seit 10. Dezember auf Silizium, und ein **datenunabhängiger
 Zeitmodus** für Multiplikation und Division, damit die Dauer einer Operation
 nichts über ihre Operanden verrät, wurde am 9. Dezember auf Silizium
 validiert. Auf demselben Board sank die ML-KEM-1024-Entkapselung des Kerns in
-drei Tagen von 153,4 ms auf **20,7 ms**; die ganze Geschichte steht auf der
+vier Tagen von 153,4 ms auf **15,1 ms**; die ganze Geschichte steht auf der
 [PQ_LSL-Seite](/de/projects/pq-lsl/).
 
 ## Neu am 7. Dezember: Gleitkomma, richtig gemacht {#fpu}

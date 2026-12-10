@@ -227,7 +227,7 @@ ist, was im Design ist und was noch aussteht.
 
 | Was | Beleg | Status |
 |---|---|---|
-| Prozessorkern RV128IMAC | 128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma in einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Prototyp-Takt am 9. Dez. von 60 auf 75 MHz, etwa 17 % mehr Leistung; Aufrufe zwischen Kernen in 1,35 µs; Hardware-SHA-3 bis 129 MB/s aus Linux; ML-KEM-1024-Entkapselung in drei Tagen von 153,4 auf 20,7 ms. | Auf FPGA validiert |
+| Prozessorkern RV128IMAC | 128-Bit-RISC-V-Prozessor: läuft als RV128, RV64 oder zwei RV64-CPUs; Linux 6.6 SMP, IEEE-754-Gleitkomma in einfacher und doppelter Genauigkeit auf Silizium (140/140 Programme, über 66 Mio. Vektoren bitgenau); Prototyp-Takt am 9. Dez. von 60 auf 75 MHz, etwa 17 % mehr Leistung; Aufrufe zwischen Kernen in 1,35 µs; Hardware-SHA-3 bis 129 MB/s aus Linux; Post-Quanten-Gitterbefehle auf Silizium: ML-KEM-1024-Entkapselung in vier Tagen von 153,4 auf 15,1 ms. | Auf FPGA validiert |
 | Aufrufe zwischen Kernen | 1,35 µs hin und zurück aus einem Linux-Programm (ein leerer Systemaufruf: 6,6 µs) | Auf FPGA validiert |
 | Kern-Ring für 16 Kerne | Ring mit 17 Stationen unter Volllast auf Silizium (ein echter Kern, der SHA-3-Beschleuniger, 15 Verkehrsstationen): ~9 Mio. Nachrichten pro Lauf, 0 Fehler, 0 verloren, 0 doppelt; Dienstpriorität per Software zur Laufzeit, kritische Aufgabe 36 % früher auf gesättigtem Ring; Ring adressiert 64 Hardware-Threads | Auf FPGA validiert (17 Stationen); 16 echte Kerne ausstehend |
 | Selbstheilender Lockstep | 24 / 24 injizierte Fehler korrigiert, 0 verfälschte Ergebnisse | Auf FPGA validiert (früherer 64-Bit-Kern) |

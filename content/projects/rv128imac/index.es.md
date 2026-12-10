@@ -33,6 +33,28 @@ patente. Esta página muestra lo que logran y por qué importan; cómo funcionan
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
 
+## Nuevo, 10 de diciembre: instrucciones post-cuánticas en silicio {#lattice}
+
+**El RV128IMAC tiene ya sus propias instrucciones para aritmética de retículos,
+las matemáticas de los nuevos estándares post-cuánticos, y corren en silicio.**
+Procesan varios coeficientes de un polinomio en un registro. El 10 de diciembre
+de 2026 los tres bucles centrales de ML-KEM corrieron **3.5, 4.0 y 1.65 veces más
+rápido** que con instrucciones estándar, con resultados iguales al código
+estándar y al vector de prueba de FIPS 203. Cuestan cerca del 3 % de la lógica y
+nada de velocidad de reloj, y cada una tarda lo mismo sean cuales sean sus
+datos.
+
+{{< fig "rv-lattice.es.svg" "Los tres bucles centrales de ML-KEM a 75 MHz, instrucciones estándar frente a nuevas, medidos en la misma corrida en silicio." >}}
+
+- **Decapsulación ML-KEM-1024: de 153.4 ms a 15.1 ms en cuatro días, diez veces
+  más rápida,** todo medido en la placa.
+- **Por ciclo de reloj supera a un núcleo de aplicación convencional:** 1.13
+  millones de ciclos por decapsulación, frente a 1.21 millones de un ARM
+  Cortex-A72 con el mismo código C simple. El A72 aún termina antes en la placa
+  del prototipo, donde su reloj es trece veces más rápido; lo que se traslada al
+  silicio del A1 es el número de ciclos.
+- La historia completa está en la [página de PQ_LSL](/es/projects/pq-lsl/).
+
 ## Nuevo, 9 de diciembre: un cuarto más de reloj en tres días {#clock}
 
 **Dos días después de que la coma flotante llegara al silicio, el mismo sistema
@@ -57,11 +79,11 @@ Una configuración de dos CPUs con el motor SHA-3 también cierra timing a 75 MH
 **Lo que viene en el núcleo:** una unidad de coma flotante que sirve a los dos
 hilos de hardware está en verificación, para que Linux multinúcleo tenga coma
 flotante en cada CPU por el área de una sola unidad. Las instrucciones para
-aritmética post-cuántica están en desarrollo, y un **modo de tiempo
+aritmética post-cuántica están en silicio desde el 10 de diciembre, y un **modo de tiempo
 independiente de los datos** para multiplicación y división, para que el tiempo
 de una operación no diga nada de sus operandos, se validó en silicio el 9 de
 diciembre. En la misma placa la decapsulación ML-KEM-1024 del núcleo pasó de
-153.4 ms a **20.7 ms** en tres días; la historia completa está en la
+153.4 ms a **15.1 ms** en cuatro días; la historia completa está en la
 [página de PQ_LSL](/es/projects/pq-lsl/).
 
 ## Nuevo, 7 de diciembre: coma flotante bien hecha {#fpu}

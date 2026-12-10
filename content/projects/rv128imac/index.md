@@ -33,6 +33,27 @@ This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
 
+## New on 10 December: post-quantum instructions on silicon {#lattice}
+
+**RV128IMAC now has its own instructions for lattice arithmetic, the maths
+behind the new post-quantum standards, and they run on silicon.** They process
+several coefficients of a polynomial in one register. On 10 December 2026 the
+three core loops of ML-KEM ran **3.5, 4.0 and 1.65 times faster** than with
+standard instructions, with results equal to the standard code and to the
+FIPS 203 test vector. They cost about 3 % of the logic and no clock speed, and
+every one takes the same time whatever its data.
+
+{{< fig "rv-lattice.svg" "The three core loops of ML-KEM at 75 MHz, standard against new instructions, measured in the same run on silicon." >}}
+
+- **ML-KEM-1024 decapsulation: 153.4 ms → 15.1 ms in four days, ten times
+  faster,** all measured on the board.
+- **Per clock cycle it beats a conventional application core:** 1.13 million
+  cycles per decapsulation, against 1.21 million for an ARM Cortex-A72 running
+  the same plain C code. The A72 still finishes sooner on the prototype board,
+  where its clock is thirteen times faster; the cycle count is what carries over
+  to the A1's silicon.
+- The full story is on the [PQ_LSL page](/projects/pq-lsl/).
+
 ## New on 9 December: a quarter more clock in three days {#clock}
 
 **Two days after floating point reached silicon, the same system got a quarter
@@ -56,11 +77,10 @@ A two-CPU configuration with the SHA-3 engine also closes timing at 75 MHz.
 
 **What comes next on the core:** one floating-point unit serving both hardware
 threads is in verification, so multi-core Linux gets floating point on every
-CPU for the area of one unit. Instructions for post-quantum arithmetic are in
-development, and a **data-independent timing mode** for multiplication and
+CPU for the area of one unit. Instructions for post-quantum arithmetic are on silicon since 10 December, and a **data-independent timing mode** for multiplication and
 division, so that the time of an operation says nothing about its operands,
 was validated on silicon on 9 December. On the same board the core's ML-KEM-1024
-decapsulation went from 153.4 ms to **20.7 ms** in three days; the full story is
+decapsulation went from 153.4 ms to **15.1 ms** in four days; the full story is
 on the [PQ_LSL page](/projects/pq-lsl/).
 
 ## New on 7 December: floating point, done properly {#fpu}
