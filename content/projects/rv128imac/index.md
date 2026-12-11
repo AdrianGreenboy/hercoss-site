@@ -50,6 +50,11 @@ every one takes the same time whatever its data.
   where its clock is thirteen times faster; the cycle count is what carries over
   to the A1's silicon.
 - The full story is on the [PQ_LSL page](/projects/pq-lsl/).
+- **Next:** a second set of instructions for the rest of ML-KEM (byte formats,
+  compression, noise sampling) is verified in simulation, board run next; ML-DSA
+  support is designed.
+
+{{< fig "rv-pqsteps.svg" "The processor's post-quantum instructions: on silicon, in simulation, designed." >}}
 
 ## New on 9 December: a quarter more clock in three days {#clock}
 

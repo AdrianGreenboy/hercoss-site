@@ -4,7 +4,7 @@ build:
 title: "PQ_LSL: der Post-Quanten-Sicherheitsknoten des HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "PQ_LSL v0.17.4 · auf Silizium mit 250 MHz · NIST-ACVP-Vektoren 35/35 · Prozessor mit Gitterbefehlen auf Silizium · Patentanalyse läuft · Stand 10. Dezember 2026"
+estado: "PQ_LSL v0.17.4 · auf Silizium mit 250 MHz · NIST-ACVP-Vektoren 35/35 · Prozessor mit Gitterbefehlen auf Silizium · Patentanalyse läuft · Stand 11. Dezember 2026"
 hidecover: true
 seotitle: "PQ_LSL: Post-Quanten-Sicherheitsknoten für Raumfahrt-Hardware, ML-KEM-1024 auf Silizium — Hercoss"
 summary: "Ein Core, der die geheimen Schlüssel des Chips hütet, jeden seiner Schritte prüft und sich selbst repariert, wenn Strahlung trifft. Version 0.17.4 läuft im eigenen Labor auf Silizium mit 250 MHz: eine vollständige geschützte ML-KEM-1024-Entkapselung in 2,86 ms, 35 von 35 NIST-ACVP-Vektoren getroffen und eine Stunde mit 1,57 Millionen eingespeisten, reparierten Fehlern, keiner übersehen."
@@ -168,6 +168,19 @@ auf das A1-Silizium übertragbar ist, ist die Taktanzahl.
 
 {{< fig "pq-cycles.de.svg" "Takte pro ML-KEM-1024-Entkapselung, derselbe einfache C-Code: 0,70 Millionen auf dem RV128IMAC mit Gitterbefehlen, 1,21 Millionen auf einem ARM Cortex-A72." >}}
 
+**Als Nächstes für den Prozessor.** Ein zweiter Befehlssatz deckt den Rest von
+ML-KEM ab: die Byteformate, in denen Schlüssel und Chiffrate reisen,
+Kompression und Dekompression und die Rauschabtastung. Damit **bleibt ein
+Polynom in den Registern des Prozessors, von den Bytes, in denen es ankommt,
+bis zu den Bytes, in denen es geht.** Er ist in der Simulation gegen die
+Definitionen von FIPS 203 für jedes Format und jeden Wert verifiziert, mit
+gleicher Ausführungszeit für jede Eingabe, und besteht die NIST-Testvektoren
+über den neuen Pfad; die Messung auf dem Board folgt. Danach derselbe Ansatz für
+ML-DSA, damit der A1 Post-Quanten-Signaturen in seiner Bootkette auf dem
+eigenen Prozessor prüft: dieser Schritt ist entworfen, noch nicht gebaut.
+
+{{< fig "pq-steps.de.svg" "Die Post-Quanten-Befehle des Prozessors: vier Schritte auf Silizium, drei in der Simulation verifiziert, drei für ML-DSA entworfen." >}}
+
 ## Warum der A1 Post-Quanten-Sicherheit braucht
 
 {{< fig "pq-threats.de.svg" "Die drei Bedrohungen, die ein Raumfahrtchip mit zehnjähriger Mission überstehen muss, und der eine Sicherheitsknoten, der sie gemeinsam angeht." >}}
@@ -233,6 +246,9 @@ Fläche und Leistung, und die Recherche zum Stand der Technik für das Patent.
   Dritten bewertet.
 - **Das Treffen der NIST-Vektoren ist eine Korrektheitsprüfung durch
   Hercoss.** Es ist keine Zertifizierung.
+- **Der zweite Befehlssatz des Prozessors** (Byteformate, Kompression,
+  Abtastung) ist nur in der Simulation verifiziert; er lief noch nicht auf dem
+  Board. ML-DSA-Unterstützung im Prozessor ist ein Entwurf, keine Hardware.
 
 ## Geistiges Eigentum
 

@@ -51,6 +51,11 @@ datos.
   del prototipo, donde su reloj es trece veces más rápido; lo que se traslada al
   silicio del A1 es el número de ciclos.
 - La historia completa está en la [página de PQ_LSL](/es/projects/pq-lsl/).
+- **Lo siguiente:** un segundo conjunto de instrucciones para el resto de ML-KEM
+  (formatos de bytes, compresión, muestreo de ruido) está verificado en
+  simulación, la placa sigue; el soporte de ML-DSA está diseñado.
+
+{{< fig "rv-pqsteps.es.svg" "Las instrucciones post-cuánticas del procesador: en silicio, en simulación, diseñadas." >}}
 
 ## Nuevo, 9 de diciembre: un cuarto más de reloj en tres días {#clock}
 

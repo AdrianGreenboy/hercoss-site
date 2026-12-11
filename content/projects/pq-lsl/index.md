@@ -4,7 +4,7 @@ build:
 title: "PQ_LSL: the post-quantum security node of the HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "PQ_LSL v0.17.4 · on silicon at 250 MHz · NIST ACVP vectors 35/35 · processor with lattice instructions on silicon · patent analysis in progress · last update 10 December 2026"
+estado: "PQ_LSL v0.17.4 · on silicon at 250 MHz · NIST ACVP vectors 35/35 · processor with lattice instructions on silicon · patent analysis in progress · last update 11 December 2026"
 hidecover: true
 seotitle: "PQ_LSL: post-quantum security node for space hardware, ML-KEM-1024 on silicon — Hercoss"
 summary: "A core that keeps the chip's secret keys, checks every step it takes, and repairs itself when radiation hits. Version 0.17.4 runs on silicon in our own lab at 250 MHz: a full protected ML-KEM-1024 decapsulation in 2.86 ms, 35 of 35 NIST ACVP vectors matched, and one hour with 1.57 million injected faults repaired and none missed."
@@ -161,6 +161,19 @@ that carries over to the A1's silicon is the cycle count.
 
 {{< fig "pq-cycles.svg" "Clock cycles per ML-KEM-1024 decapsulation, same plain C code: 0.70 million on the RV128IMAC with lattice instructions, 1.21 million on an ARM Cortex-A72." >}}
 
+**Next for the processor.** A second set of instructions covers the rest of
+ML-KEM: the byte formats in which keys and ciphertexts travel, compression and
+decompression, and the noise sampling. With it, **a polynomial stays in the
+processor's registers from the bytes it arrives in to the bytes it leaves in.**
+It is verified in simulation against the definitions of FIPS 203 for every
+format and every value, with the same execution time for every input, and
+passes NIST's test vectors through the new path; the board measurement comes
+next. After that, the same approach for ML-DSA, so that the A1 checks
+post-quantum signatures in its boot chain on its own processor: that step is
+designed and not yet built.
+
+{{< fig "pq-steps.svg" "The processor's post-quantum instructions: four steps on silicon, three verified in simulation, three for ML-DSA designed." >}}
+
 ## Why the A1 needs post-quantum security
 
 {{< fig "pq-threats.svg" "The three threats a space chip with a ten-year mission has to survive, and the single security node that addresses them together." >}}
@@ -224,6 +237,9 @@ and the prior-art search for the patent.
   party.
 - **Matching NIST's vectors is a correctness check done by Hercoss.** It is not
   a certification.
+- **The processor's second set of instructions** (byte formats, compression,
+  sampling) is verified in simulation only; it has not run on the board yet.
+  ML-DSA support on the processor is a design, not hardware.
 
 ## Intellectual property
 

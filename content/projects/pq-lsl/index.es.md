@@ -4,7 +4,7 @@ build:
 title: "PQ_LSL: el nodo de seguridad post-cuántica del HERCOSS Exxo A1"
 layout: article
 weight: 9
-estado: "PQ_LSL v0.17.4 · en silicio a 250 MHz · vectores ACVP de NIST 35/35 · procesador con instrucciones de retículos en silicio · análisis de patente en curso · actualizado el 10 de diciembre de 2026"
+estado: "PQ_LSL v0.17.4 · en silicio a 250 MHz · vectores ACVP de NIST 35/35 · procesador con instrucciones de retículos en silicio · análisis de patente en curso · actualizado el 11 de diciembre de 2026"
 hidecover: true
 seotitle: "PQ_LSL: nodo de seguridad post-cuántica para hardware espacial, ML-KEM-1024 en silicio — Hercoss"
 summary: "Un núcleo que guarda las claves secretas del chip, comprueba cada paso que da y se repara solo cuando la radiación lo golpea. La versión 0.17.4 corre en silicio en nuestro laboratorio a 250 MHz: una decapsulación ML-KEM-1024 protegida completa en 2.86 ms, 35 de 35 vectores ACVP de NIST coinciden, y una hora con 1.57 millones de fallos inyectados reparados y ninguno escapado."
@@ -165,6 +165,19 @@ rápido; la cifra que se traslada al silicio del A1 es el número de ciclos.
 
 {{< fig "pq-cycles.es.svg" "Ciclos de reloj por decapsulación ML-KEM-1024, mismo código C simple: 0.70 millones en el RV128IMAC con instrucciones de retículos, 1.21 millones en un ARM Cortex-A72." >}}
 
+**Lo siguiente para el procesador.** Un segundo conjunto de instrucciones
+cubre el resto de ML-KEM: los formatos de bytes en que viajan las claves y los
+textos cifrados, la compresión y descompresión, y el muestreo de ruido. Con él,
+**un polinomio se queda en los registros del procesador desde los bytes en que
+llega hasta los bytes en que sale.** Está verificado en simulación contra las
+definiciones de FIPS 203 para cada formato y cada valor, con el mismo tiempo de
+ejecución para cada entrada, y pasa los vectores de prueba de NIST por la nueva
+ruta; la medición en la placa viene después. Luego, el mismo enfoque para
+ML-DSA, para que el A1 verifique firmas post-cuánticas en su cadena de arranque
+con su propio procesador: ese paso está diseñado y aún no construido.
+
+{{< fig "pq-steps.es.svg" "Las instrucciones post-cuánticas del procesador: cuatro pasos en silicio, tres verificados en simulación, tres para ML-DSA diseñados." >}}
+
 ## Por qué el A1 necesita seguridad post-cuántica
 
 {{< fig "pq-threats.es.svg" "Las tres amenazas que debe sobrevivir un chip espacial con una misión de diez años, y el único nodo de seguridad que las enfrenta juntas." >}}
@@ -229,6 +242,9 @@ obtener área y consumo, y la búsqueda de estado de la técnica para la patente
   tercero.
 - **Coincidir con los vectores de NIST es una comprobación de corrección hecha
   por Hercoss.** No es una certificación.
+- **El segundo conjunto de instrucciones del procesador** (formatos de bytes,
+  compresión, muestreo) está verificado solo en simulación; aún no ha corrido en
+  la placa. El soporte de ML-DSA en el procesador es un diseño, no hardware.
 
 ## Propiedad intelectual
 

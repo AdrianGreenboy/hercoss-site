@@ -50,6 +50,11 @@ braucht gleich lang, egal welche Daten.
   fertig, weil sein Takt dort dreizehnmal höher ist; auf das A1-Silizium
   übertragbar ist die Taktanzahl.
 - Die ganze Geschichte steht auf der [PQ_LSL-Seite](/de/projects/pq-lsl/).
+- **Als Nächstes:** ein zweiter Befehlssatz für den Rest von ML-KEM
+  (Byteformate, Kompression, Rauschabtastung) ist in der Simulation verifiziert,
+  der Board-Lauf folgt; ML-DSA-Unterstützung ist entworfen.
+
+{{< fig "rv-pqsteps.de.svg" "Die Post-Quanten-Befehle des Prozessors: auf Silizium, in Simulation, entworfen." >}}
 
 ## Neu am 9. Dezember: ein Viertel mehr Takt in drei Tagen {#clock}
 
