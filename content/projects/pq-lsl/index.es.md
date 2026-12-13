@@ -178,6 +178,33 @@ con su propio procesador: ese paso está diseñado y aún no construido.
 
 {{< fig "pq-steps.es.svg" "Las instrucciones post-cuánticas del procesador: cuatro pasos en silicio, tres verificados en simulación, tres para ML-DSA diseñados." >}}
 
+## Hacia dónde vamos: lo post-cuántico como servicio del chip
+
+El trabajo post-cuántico lleva a hardware las dos mitades costosas de los nuevos
+estándares de NIST: **el hashing y la aritmética polinómica de la criptografía
+de retículos.** Las transformadas a las que apuntan las nuevas instrucciones del
+procesador ocupaban el 63 % de una decapsulación en software, medido en la
+placa.
+
+{{< fig "pq-system.es.svg" "Siguiente etapa: un núcleo post-cuántico dedicado que sirve a Linux por el anillo HERCOSS, aislado de las aplicaciones que protege. En diseño." >}}
+
+| Bloque | Estado |
+|---|---|
+| Motor SHA-3 / SHAKE en el anillo | **En silicio:** de 123 a 150 veces el software en la misma CPU, desde un proceso Linux |
+| Instrucciones de retículos y tiempo independiente de los datos | **En silicio:** decapsulación ML-KEM-1024 en 9.35 ms en el procesador |
+| Formatos de bytes, compresión, muestreo de ruido | Verificado en simulación; la placa sigue |
+| Núcleo post-cuántico dedicado que sirve a Linux por el anillo | En diseño; el intercambio de claves completo se medirá de extremo a extremo en silicio |
+| Los dos hilos del núcleo post-cuántico calculando a la vez | En diseño; apunta a cerca del doble de rendimiento por núcleo con poca área extra |
+
+**Por qué importa.** NIST publicó los primeros estándares post-cuánticos, ML-KEM
+(FIPS 203) y ML-DSA (FIPS 204), en agosto de 2024. Los datos grabados hoy podrán
+descifrarse cuando maduren los computadores cuánticos, así que la migración
+empieza ya. Los nuevos algoritmos son más pesados que RSA y las curvas
+elípticas; **un núcleo que los ejecute rápido, en tiempo constante y aislado de
+las aplicaciones que protege** es lo que necesitarán satélites, redes y
+dispositivos de borde. Nuestra meta es el núcleo RISC-V más rápido para
+criptografía post-cuántica.
+
 ## Por qué el A1 necesita seguridad post-cuántica
 
 {{< fig "pq-threats.es.svg" "Las tres amenazas que debe sobrevivir un chip espacial con una misión de diez años, y el único nodo de seguridad que las enfrenta juntas." >}}

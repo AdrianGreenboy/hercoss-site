@@ -4,10 +4,11 @@ build:
 title: "RV128IMAC — el núcleo del Exxo A1, ahora con coma flotante"
 layout: rv128
 weight: 2
-estado: "En silicio a 75 MHz desde el 9 dic 2026: un cuarto más de reloj en tres días, coma flotante incluida · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
+estado: "13 dic 2026: una unidad de coma flotante compartida por los dos hilos de hardware, en silicio · 75 MHz desde el 9 dic · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
 seotitle: "RV128IMAC — núcleo RISC-V de 128 bits con coma flotante IEEE-754, funcionando en silicio — Hercoss"
 summary: "Un núcleo RISC-V de 128 bits que corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
 datos:
+  - "Una FPU para los dos hilos de hardware, en silicio (13 dic)"
   - "Reloj del prototipo a 75 MHz desde el 9 dic, ≈ +17 % de rendimiento"
   - "RISC-V de 128 y 64 bits en un núcleo"
   - "IEEE-754 F + D en silicio: 140 / 140"
@@ -32,6 +33,98 @@ El anillo de núcleos y las innovaciones de esta página están en proceso de
 patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 13 de diciembre: una FPU, dos hilos, en silicio {#fpushare}
+
+**Los dos hilos de hardware de un núcleo RV128IMACFD calculan ya en coma
+flotante al mismo tiempo, con una sola unidad compartida, en silicio.** Los 140
+programas de prueba y 7 de 7 pruebas específicas de dos hilos pasan a 75 MHz.
+El segundo hilo obtiene precisión simple y doble IEEE-754 completa por **1,085
+LUT más, el 0.7 % de la FPGA,** y sin perder reloj.
+
+{{< fig "rv-fpushare.es.svg" "Una unidad de coma flotante sirviendo a los dos hilos de hardware de un núcleo, medida en silicio el 13 de diciembre de 2026." >}}
+
+- **Por qué importa:** Linux multinúcleo tiene coma flotante en cada hilo por el
+  área de una sola unidad. El área es costo de silicio y consumo en reposo, en
+  órbita y en tierra.
+- **Cada operación lleva una etiqueta,** así que una operación interrumpida
+  nunca se confunde con la siguiente; esas mismas etiquetas permiten que una
+  unidad sirva a dos hilos. Varias operaciones en curso a la vez es el siguiente
+  paso.
+- **Coma flotante que no cuesta nada si no se usa:** la unidad se puede apagar
+  cuando ningún programa la necesita, despierta dentro de un paso que el sistema
+  operativo hace de todos modos, y los programas solo enteros nunca la
+  encienden.
+
+## Hacia dónde vamos: un sistema de procesador de alta gama {#next}
+
+**La siguiente etapa convierte un núcleo probado en un sistema de procesador de
+alta gama completo:** dos núcleos RV128IMACFD trabajando a la vez, cada uno
+capaz de dividirse en dos hilos de 64 bits, aislados entre sí y protegidos
+contra fallos de memoria.
+
+{{< fig "rv-system.es.svg" "La siguiente etapa: dos núcleos RV128IMACFD, uno con dos sistemas operativos aislados y otro sirviendo criptografía post-cuántica, unidos solo por el anillo HERCOSS. En curso." >}}
+
+| Parte del sistema | Papel |
+|---|---|
+| Núcleo 0, hilo A | Linux, solo o junto con el hilo B como un Linux multinúcleo |
+| Núcleo 0, hilo B | Un segundo Linux o un programa de tiempo real, aislado del hilo A |
+| Núcleo 1 | Motor post-cuántico: intercambio de claves y firmas como servicio |
+| Anillo HERCOSS | **El único camino entre los núcleos:** sin memoria compartida, solo mensajes |
+
+| Capacidad que se añade | Por qué importa | Probado en |
+|---|---|---|
+| Protección de memoria entre hilos | Dos sistemas operativos en un núcleo no pueden tocar la memoria del otro | Simulación, luego silicio |
+| Memorias con corrección de errores y aviso | **Un bit invertido se corrige o se avisa, nunca se usa en silencio:** el estándar para espacio, automoción y servidores | Simulación con fallos inyectados |
+| Linux con coma flotante en cada hilo; dos Linux lado a lado | Cargas mixtas en un chip, cada una en su dominio protegido | Silicio |
+| Servicio post-cuántico entre núcleos | Un programa Linux obtiene claves seguras ante cuánticos del otro núcleo sin salir del suyo | Silicio, medido de extremo a extremo |
+| Puerto de depuración, prueba formal del conjunto de instrucciones, suite oficial de cumplimiento | Lo que revisan los licenciatarios antes de adoptar un núcleo | Simulación y herramientas formales |
+| Nuevas técnicas de tolerancia a fallos y aislamiento | En evaluación para protección por patente; detalles tras la presentación | Simulación |
+
+### Por qué estas pruebas son tan exhaustivas
+
+{{< fig "rv-verify.es.svg" "Cada función pasa las mismas tres pruebas antes de contar: el modelo de referencia, los fallos sembrados y el silicio." >}}
+
+Cada función se comprueba en simulación contra un modelo de referencia
+independiente, instrucción por instrucción, con tiempos de memoria aleatorios y
+errores sembrados a propósito. **Una función cuenta como verificada solo cuando
+se detectan todos los errores sembrados;** luego el silicio lo confirma en la
+placa del prototipo. Donde el sistema completo es mayor que la FPGA del
+prototipo (dos núcleos completos con todas las protecciones), se prueba en
+simulación exhaustiva y se muestra en la placa por partes; el sistema completo
+está dimensionado para el chip HERCOSS Exxo A1. El orden de la hoja de ruta es
+fijo, y **las fechas se anuncian solo cuando cada paso pasa en silicio.**
+
+## Por qué HERCOSS construye núcleos tan potentes {#why}
+
+{{< fig "rv-why.es.svg" "Tres necesidades que hoy vienen de chips separados, integradas en una familia de núcleos." >}}
+
+Satélites, centros de datos, vehículos y redes seguras necesitan hoy tres cosas
+en un solo chip a la vez: **muchos dominios de software aislados, tolerancia a
+fallos de hardware y criptografía que sobreviva a los computadores cuánticos.**
+Hoy vienen de chips separados o bloques añadidos, cada uno con su costo en área,
+consumo, latencia y superficie de ataque.
+
+HERCOSS integra las tres en una familia de núcleos, unidos por un anillo que los
+mantiene aparte por diseño. Esa es la intención detrás del RV128IMACFD y del
+nodo de seguridad PQ_LSL:
+
+- **Rendimiento donde decide una misión:** un procesador que corre Linux, llama
+  a otra CPU con una instrucción, calcula en IEEE-754 y ejecuta aritmética
+  post-cuántica en hardware, medido en silicio en cada paso.
+- **Fiabilidad como regla de diseño, no como añadido:** los errores se corrigen
+  o se avisan, nunca se usan en silencio, desde las memorias hasta el anillo.
+- **Seguridad que dura toda la vida del hardware:** un satélite lanzado en esta
+  década debe seguir protegiendo sus enlaces cuando lleguen los computadores
+  cuánticos.
+- **Soberanía:** cada núcleo está escrito desde un archivo vacío y es propiedad
+  de Hercoss, sin ningún procesador licenciado dentro.
+
+**Este no es un procesador convencional.** Se construye con un objetivo: ser el
+procesador más rápido capaz de ir de la Tierra al espacio, tolerante a la
+radiación por diseño, y nuestra meta en trabajo post-cuántico es el núcleo
+RISC-V más rápido para criptografía post-cuántica. Cada cifra de esta página
+está medida; el objetivo es hacia donde trabajan las mediciones.
 
 ## Nuevo, 10 de diciembre: instrucciones post-cuánticas en silicio {#lattice}
 
@@ -133,6 +226,9 @@ necesitan un sistema operativo y las aplicaciones reales.
 
 | Fecha (2026) | Hito | Prueba |
 |---|---|---|
+| 13 dic | **Una unidad de coma flotante compartida por los dos hilos de hardware, en silicio** | **140 / 140 programas y 7 / 7 pruebas de dos hilos a 75 MHz; 0.7 % más de área** |
+| 11 dic | Segundo conjunto de instrucciones post-cuánticas (formatos de bytes, compresión, muestreo) | Verificado en simulación contra FIPS 203; la placa sigue |
+| 10 dic | **Instrucciones de aritmética de retículos en silicio** | **Decapsulación ML-KEM-1024 en 9.35 ms, 16× más rápida que la primera medición** |
 | 9 dic | **Reloj del prototipo de 60 a 75 MHz** con un pipeline más profundo, coma flotante incluida | **140 / 140 programas a 75 MHz; cerca de un 17 % más de rendimiento** |
 | 7 dic | **Coma flotante de precisión simple y doble en silicio** | **140 / 140 programas** |
 | 6 dic | FPU completa: aritmética, división, raíz cuadrada, conversiones, comparaciones | Más de 66 millones de vectores IEEE bit a bit; 113 MHz sola |

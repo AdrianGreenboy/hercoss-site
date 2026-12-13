@@ -174,6 +174,31 @@ designed and not yet built.
 
 {{< fig "pq-steps.svg" "The processor's post-quantum instructions: four steps on silicon, three verified in simulation, three for ML-DSA designed." >}}
 
+## Where this is going: post-quantum as a service of the chip
+
+The post-quantum work moves the two expensive halves of the new NIST standards
+into hardware: **hashing, and the polynomial arithmetic of lattice
+cryptography.** The transforms that the new processor instructions target took
+63 % of a key decapsulation in software, measured on the board.
+
+{{< fig "pq-system.svg" "Next stage: a dedicated post-quantum core serving Linux over the HERCOSS ring, isolated from the applications it protects. In design." >}}
+
+| Building block | Status |
+|---|---|
+| SHA-3 / SHAKE engine on the ring | **On silicon:** 123 to 150 times software on the same CPU, from a Linux process |
+| Lattice arithmetic instructions and data-independent timing | **On silicon:** ML-KEM-1024 decapsulation 9.35 ms on the processor |
+| Byte formats, compression, noise sampling | Verified in simulation; board run next |
+| Dedicated post-quantum core serving Linux over the ring | In design; the full key exchange will be measured end to end on silicon |
+| Both threads of the post-quantum core computing at once | In design; aims at about twice the throughput per core for little extra area |
+
+**Why it matters.** NIST published the first post-quantum standards, ML-KEM
+(FIPS 203) and ML-DSA (FIPS 204), in August 2024. Data recorded today can be
+decrypted once quantum computers mature, so the migration starts now. The new
+algorithms are heavier than RSA and elliptic curves; **a core that runs them
+fast, in constant time and isolated from the applications it protects** is what
+satellites, networks and edge devices will need. Our target is the fastest
+RISC-V core for post-quantum cryptography.
+
 ## Why the A1 needs post-quantum security
 
 {{< fig "pq-threats.svg" "The three threats a space chip with a ten-year mission has to survive, and the single security node that addresses them together." >}}

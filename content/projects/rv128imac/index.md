@@ -4,10 +4,11 @@ build:
 title: "RV128IMAC — the core of the Exxo A1, now with floating point"
 layout: rv128
 weight: 2
-estado: "On silicon at 75 MHz since 9 Dec 2026: a quarter more clock in three days, floating point included · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
+estado: "13 Dec 2026: one floating-point unit shared by both hardware threads, on silicon · 75 MHz since 9 Dec · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-bit RISC-V core with IEEE-754 floating point, running on silicon — Hercoss"
 summary: "A 128-bit RISC-V core that runs Linux, talks across CPUs in one instruction, and now computes in IEEE-754 floating point, proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
 datos:
+  - "One FPU for both hardware threads, on silicon (13 Dec)"
   - "75 MHz prototype clock since 9 Dec, ≈ +17 % performance"
   - "128-bit and 64-bit RISC-V in one core"
   - "IEEE-754 F + D on silicon: 140 / 140"
@@ -32,6 +33,93 @@ The core fabric and the innovations on this page are in the patent process.
 This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
+
+## New on 13 December: one FPU, two threads, on silicon {#fpushare}
+
+**Both hardware threads of an RV128IMACFD core now compute in floating point at
+the same time, on a single shared unit, on silicon.** All 140 test programs and
+7 of 7 dedicated two-thread tests pass at 75 MHz. The second thread gets full
+IEEE-754 single and double precision for **1,085 more LUT, 0.7 % of the FPGA,**
+and no loss of clock.
+
+{{< fig "rv-fpushare.svg" "One floating-point unit serving both hardware threads of one core, measured on silicon on 13 December 2026." >}}
+
+- **Why it matters:** multi-core Linux gets floating point on every thread for
+  the area of one unit. Area is silicon cost and leakage power, in orbit and on
+  the ground.
+- **Every operation carries a tag,** so an interrupted operation can never be
+  confused with the next one; the same tags are what let one unit serve two
+  threads. Several operations in flight at once is the next step.
+- **Floating point that costs nothing when unused:** the unit can be switched
+  off whenever no program needs it, it wakes inside a step the operating system
+  performs anyway, and integer-only programs never power it.
+
+## Where this is going: a high-end processor system {#next}
+
+**The next stage turns a proven core into a complete high-end processor
+system:** two RV128IMACFD cores working at once, each able to split into two
+64-bit threads, isolated from each other and protected against memory faults.
+
+{{< fig "rv-system.svg" "The next stage: two RV128IMACFD cores, one running two isolated operating systems, the other serving post-quantum cryptography, joined only by the HERCOSS ring. In progress." >}}
+
+| Part of the system | Role |
+|---|---|
+| Core 0, thread A | Linux, alone or together with thread B as one multi-core Linux |
+| Core 0, thread B | A second Linux or a real-time program, walled off from thread A |
+| Core 1 | Post-quantum engine: key exchange and signatures offered as a service |
+| HERCOSS ring | **The only path between the cores:** no shared memory, messages only |
+
+| Capability being added | Why it matters | Proven in |
+|---|---|---|
+| Memory protection between threads | Two operating systems on one core cannot touch each other's memory | Simulation, then silicon |
+| Error-correcting memories with error reporting | **A flipped bit is corrected or reported, never silently used:** the bar for space, automotive and servers | Simulation with injected faults |
+| Linux with floating point on every thread; two Linux side by side | Mixed workloads on one chip, each in its own protected domain | Silicon |
+| Post-quantum service between cores | A Linux program gets quantum-safe keys from the other core without leaving its own | Silicon, measured end to end |
+| Debug port, formal proof of the instruction set, official compliance suite | What licensees check before they adopt a core | Simulation and formal tools |
+| New fault-tolerance and isolation techniques | Under evaluation for patent protection; details after filing | Simulation |
+
+### Why these tests are so exhaustive
+
+{{< fig "rv-verify.svg" "Every feature passes the same three proofs before it counts: the reference model, planted faults, and silicon." >}}
+
+Every feature is checked in simulation against an independent reference model,
+instruction by instruction, with randomized memory timing and deliberately
+planted bugs. **A feature counts as verified only when every planted bug is
+caught;** silicon then confirms it on the prototype board. Where the full system
+is larger than the prototype FPGA (two complete cores with every protection), it
+is proven in exhaustive simulation and shown on the board in parts; the full
+system is sized for the HERCOSS Exxo A1 chip. The order of the roadmap is fixed,
+and **dates are announced only when each step passes silicon.**
+
+## Why HERCOSS builds cores this powerful {#why}
+
+{{< fig "rv-why.svg" "Three needs that today come from separate chips, built into one core family." >}}
+
+Satellites, data centres, vehicles and secure networks now need three things on
+one chip at once: **many isolated software domains, tolerance of hardware
+faults, and cryptography that survives quantum computers.** Today they come
+from separate chips or add-on blocks, each with its own cost in area, power,
+latency and attack surface.
+
+HERCOSS builds all three into one core family, joined by a ring that keeps
+cores apart by design. That is the intention behind the RV128IMACFD and the
+PQ_LSL security node:
+
+- **Performance where it decides a mission:** a processor that runs Linux,
+  calls another CPU in one instruction, computes in IEEE-754 and executes
+  post-quantum arithmetic in hardware, measured on silicon at every step.
+- **Reliability as a design rule, not an add-on:** errors are corrected or
+  reported, never silently used, from the memories to the ring.
+- **Security that lasts the life of the hardware:** a satellite launched this
+  decade must still protect its links when quantum computers arrive.
+- **Sovereignty:** every core is written from an empty file and owned by
+  Hercoss, with no licensed processor inside.
+
+**This is not a conventional processor.** It is being built with one goal: to
+be the fastest processor that can go from Earth to space, radiation-tolerant by
+design, and our target for post-quantum work is the fastest RISC-V core for
+post-quantum cryptography. Every figure on this page is measured; the goal is
+what the measurements are working towards.
 
 ## New on 10 December: post-quantum instructions on silicon {#lattice}
 
@@ -127,6 +215,9 @@ class, the base an operating system and real applications need.
 
 | Date (2026) | Milestone | Proof |
 |---|---|---|
+| 13 Dec | **One floating-point unit shared by both hardware threads, on silicon** | **140 / 140 programs and 7 / 7 two-thread tests at 75 MHz; 0.7 % more area** |
+| 11 Dec | Second post-quantum instruction set (byte formats, compression, sampling) | Verified in simulation against FIPS 203; board run next |
+| 10 Dec | **Lattice arithmetic instructions on silicon** | **ML-KEM-1024 decapsulation 9.35 ms, 16× faster than the first measurement** |
 | 9 Dec | **Prototype clock raised from 60 to 75 MHz** with a deeper pipeline, floating point included | **140 / 140 programs at 75 MHz; about 17 % more performance** |
 | 7 Dec | **Single and double precision floating point on silicon** | **140 / 140 programs** |
 | 6 Dec | Complete FPU: arithmetic, divide, square root, conversions, compares | 66+ million IEEE vectors bit-exact; 113 MHz standalone |

@@ -181,6 +181,32 @@ eigenen Prozessor prüft: dieser Schritt ist entworfen, noch nicht gebaut.
 
 {{< fig "pq-steps.de.svg" "Die Post-Quanten-Befehle des Prozessors: vier Schritte auf Silizium, drei in der Simulation verifiziert, drei für ML-DSA entworfen." >}}
 
+## Wohin es geht: Post-Quanten als Dienst des Chips
+
+Die Post-Quanten-Arbeit bringt die zwei teuren Hälften der neuen NIST-Standards
+in Hardware: **Hashing und die Polynomarithmetik der Gitterkryptografie.** Die
+Transformationen, auf die die neuen Prozessorbefehle zielen, machten 63 % einer
+Entkapselung in Software aus, auf dem Board gemessen.
+
+{{< fig "pq-system.de.svg" "Nächste Stufe: ein eigener Post-Quanten-Kern bedient Linux über den HERCOSS-Ring, isoliert von den Anwendungen, die er schützt. Im Entwurf." >}}
+
+| Baustein | Stand |
+|---|---|
+| SHA-3-/SHAKE-Engine am Ring | **Auf Silizium:** 123- bis 150-mal Software auf derselben CPU, aus einem Linux-Prozess |
+| Gitterbefehle und datenunabhängige Zeit | **Auf Silizium:** ML-KEM-1024-Entkapselung in 9,35 ms auf dem Prozessor |
+| Byteformate, Kompression, Rauschabtastung | In der Simulation verifiziert; Board-Lauf folgt |
+| Eigener Post-Quanten-Kern, der Linux über den Ring bedient | Im Entwurf; der ganze Schlüsselaustausch wird Ende zu Ende auf Silizium gemessen |
+| Beide Threads des Post-Quanten-Kerns rechnen zugleich | Im Entwurf; zielt auf etwa doppelten Durchsatz pro Kern für wenig Fläche |
+
+**Warum das zählt.** NIST hat die ersten Post-Quanten-Standards, ML-KEM
+(FIPS 203) und ML-DSA (FIPS 204), im August 2024 veröffentlicht. Heute
+aufgezeichnete Daten lassen sich entschlüsseln, sobald Quantencomputer reif
+sind, also beginnt die Migration jetzt. Die neuen Algorithmen sind schwerer als
+RSA und elliptische Kurven; **ein Kern, der sie schnell, in konstanter Zeit und
+isoliert von den geschützten Anwendungen ausführt,** ist das, was Satelliten,
+Netze und Edge-Geräte brauchen werden. Unser Ziel ist der schnellste RISC-V-Kern
+für Post-Quanten-Kryptografie.
+
 ## Warum der A1 Post-Quanten-Sicherheit braucht
 
 {{< fig "pq-threats.de.svg" "Die drei Bedrohungen, die ein Raumfahrtchip mit zehnjähriger Mission überstehen muss, und der eine Sicherheitsknoten, der sie gemeinsam angeht." >}}

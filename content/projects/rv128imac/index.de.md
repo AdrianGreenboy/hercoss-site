@@ -4,10 +4,11 @@ build:
 title: "RV128IMAC — der Kern des Exxo A1, jetzt mit Gleitkomma"
 layout: rv128
 weight: 2
-estado: "Auf Silizium mit 75 MHz seit 9. Dez. 2026: ein Viertel mehr Takt in drei Tagen, Gleitkomma inklusive · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
+estado: "13. Dez. 2026: eine Gleitkomma-Einheit für beide Hardware-Threads, auf Silizium · 75 MHz seit 9. Dez. · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-Bit-RISC-V-Kern mit IEEE-754-Gleitkomma, auf Silizium — Hercoss"
 summary: "Ein 128-Bit-RISC-V-Kern, der Linux ausführt, mit einem Befehl über CPUs hinweg spricht und jetzt in IEEE-754-Gleitkomma rechnet, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
 datos:
+  - "Eine FPU für beide Hardware-Threads, auf Silizium (13. Dez.)"
   - "75 MHz Prototyp-Takt seit 9. Dez., ≈ +17 % Leistung"
   - "128- und 64-Bit-RISC-V in einem Kern"
   - "IEEE-754 F + D auf Silizium: 140 / 140"
@@ -32,6 +33,100 @@ Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
 Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
+
+## Neu am 13. Dezember: eine FPU, zwei Threads, auf Silizium {#fpushare}
+
+**Beide Hardware-Threads eines RV128IMACFD-Kerns rechnen jetzt gleichzeitig in
+Gleitkomma, auf einer einzigen geteilten Einheit, auf Silizium.** Alle 140
+Testprogramme und 7 von 7 eigenen Zwei-Thread-Tests bestehen bei 75 MHz. Der
+zweite Thread bekommt volle IEEE-754-Genauigkeit, einfach und doppelt, für
+**1.085 LUT mehr, 0,7 % des FPGA,** und ohne Taktverlust.
+
+{{< fig "rv-fpushare.de.svg" "Eine Gleitkomma-Einheit bedient beide Hardware-Threads eines Kerns, am 13. Dezember 2026 auf Silizium gemessen." >}}
+
+- **Warum das zählt:** Mehrkern-Linux bekommt Gleitkomma auf jedem Thread für
+  die Fläche einer Einheit. Fläche ist Siliziumkosten und Ruheleistung, im Orbit
+  wie am Boden.
+- **Jede Operation trägt eine Marke,** sodass eine unterbrochene Operation nie
+  mit der nächsten verwechselt wird; dieselben Marken lassen eine Einheit zwei
+  Threads bedienen. Mehrere Operationen gleichzeitig unterwegs ist der nächste
+  Schritt.
+- **Gleitkomma, das nichts kostet, wenn es nicht gebraucht wird:** die Einheit
+  lässt sich abschalten, wenn kein Programm sie braucht, sie wacht in einem
+  Schritt auf, den das Betriebssystem ohnehin macht, und reine
+  Ganzzahlprogramme schalten sie nie ein.
+
+## Wohin es geht: ein High-End-Prozessorsystem {#next}
+
+**Die nächste Stufe macht aus einem bewiesenen Kern ein vollständiges
+High-End-Prozessorsystem:** zwei RV128IMACFD-Kerne arbeiten zugleich, jeder
+kann sich in zwei 64-Bit-Threads teilen, voneinander isoliert und gegen
+Speicherfehler geschützt.
+
+{{< fig "rv-system.de.svg" "Die nächste Stufe: zwei RV128IMACFD-Kerne, einer mit zwei isolierten Betriebssystemen, der andere als Post-Quanten-Dienst, verbunden nur über den HERCOSS-Ring. In Arbeit." >}}
+
+| Teil des Systems | Rolle |
+|---|---|
+| Kern 0, Thread A | Linux, allein oder mit Thread B als ein Mehrkern-Linux |
+| Kern 0, Thread B | Ein zweites Linux oder ein Echtzeitprogramm, von Thread A abgeschottet |
+| Kern 1 | Post-Quanten-Engine: Schlüsselaustausch und Signaturen als Dienst |
+| HERCOSS-Ring | **Der einzige Weg zwischen den Kernen:** kein geteilter Speicher, nur Nachrichten |
+
+| Neue Fähigkeit | Warum sie zählt | Bewiesen in |
+|---|---|---|
+| Speicherschutz zwischen Threads | Zwei Betriebssysteme auf einem Kern können den Speicher des anderen nicht berühren | Simulation, dann Silizium |
+| Fehlerkorrigierende Speicher mit Fehlermeldung | **Ein gekipptes Bit wird korrigiert oder gemeldet, nie stillschweigend benutzt:** der Maßstab für Raumfahrt, Automobil und Server | Simulation mit eingespeisten Fehlern |
+| Linux mit Gleitkomma auf jedem Thread; zwei Linux nebeneinander | Gemischte Lasten auf einem Chip, jede in ihrer geschützten Domäne | Silizium |
+| Post-Quanten-Dienst zwischen Kernen | Ein Linux-Programm bekommt quantensichere Schlüssel vom anderen Kern, ohne den eigenen zu verlassen | Silizium, Ende zu Ende gemessen |
+| Debug-Port, formaler Beweis des Befehlssatzes, offizielle Konformitäts-Suite | Was Lizenznehmer prüfen, bevor sie einen Kern übernehmen | Simulation und formale Werkzeuge |
+| Neue Techniken für Fehlertoleranz und Isolation | In Prüfung für Patentschutz; Details nach der Anmeldung | Simulation |
+
+### Warum diese Tests so erschöpfend sind
+
+{{< fig "rv-verify.de.svg" "Jede Funktion besteht dieselben drei Beweise, bevor sie zählt: Referenzmodell, gepflanzte Fehler und Silizium." >}}
+
+Jede Funktion wird in der Simulation Befehl für Befehl gegen ein unabhängiges
+Referenzmodell geprüft, mit zufälligem Speichertiming und absichtlich
+gepflanzten Fehlern. **Eine Funktion gilt erst als verifiziert, wenn jeder
+gepflanzte Fehler gefunden wird;** danach bestätigt Silizium sie auf dem
+Prototyp-Board. Wo das ganze System größer ist als das Prototyp-FPGA (zwei
+vollständige Kerne mit allen Schutzfunktionen), wird es in erschöpfender
+Simulation bewiesen und auf dem Board in Teilen gezeigt; das ganze System ist
+für den HERCOSS Exxo A1 bemessen. Die Reihenfolge der Roadmap ist fest, und
+**Termine werden erst genannt, wenn ein Schritt auf Silizium besteht.**
+
+## Warum HERCOSS so leistungsfähige Kerne baut {#why}
+
+{{< fig "rv-why.de.svg" "Drei Anforderungen, die heute von getrennten Chips kommen, in einer Kernfamilie vereint." >}}
+
+Satelliten, Rechenzentren, Fahrzeuge und sichere Netze brauchen heute drei
+Dinge zugleich auf einem Chip: **viele isolierte Software-Domänen, Toleranz
+gegen Hardwarefehler und Kryptografie, die Quantencomputer übersteht.** Heute
+kommen sie von getrennten Chips oder Zusatzblöcken, jeder mit eigenen Kosten an
+Fläche, Leistung, Latenz und Angriffsfläche.
+
+HERCOSS baut alle drei in eine Kernfamilie, verbunden durch einen Ring, der die
+Kerne konstruktiv trennt. Das ist die Absicht hinter dem RV128IMACFD und dem
+PQ_LSL-Sicherheitsknoten:
+
+- **Leistung, wo sie über eine Mission entscheidet:** ein Prozessor, der Linux
+  ausführt, eine andere CPU mit einem Befehl aufruft, in IEEE-754 rechnet und
+  Post-Quanten-Arithmetik in Hardware ausführt, bei jedem Schritt auf Silizium
+  gemessen.
+- **Zuverlässigkeit als Entwurfsregel, nicht als Zusatz:** Fehler werden
+  korrigiert oder gemeldet, nie stillschweigend benutzt, von den Speichern bis
+  zum Ring.
+- **Sicherheit für die ganze Lebensdauer der Hardware:** ein Satellit, der in
+  diesem Jahrzehnt startet, muss seine Verbindungen noch schützen, wenn
+  Quantencomputer kommen.
+- **Souveränität:** jeder Kern ist aus einer leeren Datei geschrieben und im
+  Besitz von Hercoss, ohne lizenzierten Prozessor darin.
+
+**Das ist kein herkömmlicher Prozessor.** Er wird mit einem Ziel gebaut: der
+schnellste Prozessor zu sein, der von der Erde ins All gehen kann,
+strahlungstolerant ausgelegt, und unser Ziel für Post-Quanten-Arbeit ist der
+schnellste RISC-V-Kern für Post-Quanten-Kryptografie. Jede Zahl auf dieser
+Seite ist gemessen; das Ziel ist, worauf die Messungen hinarbeiten.
 
 ## Neu am 10. Dezember: Post-Quanten-Befehle auf Silizium {#lattice}
 
@@ -132,6 +227,9 @@ die ein Betriebssystem und echte Anwendungen brauchen.
 
 | Datum (2026) | Meilenstein | Beweis |
 |---|---|---|
+| 13. Dez. | **Eine Gleitkomma-Einheit für beide Hardware-Threads, auf Silizium** | **140 / 140 Programme und 7 / 7 Zwei-Thread-Tests bei 75 MHz; 0,7 % mehr Fläche** |
+| 11. Dez. | Zweiter Post-Quanten-Befehlssatz (Byteformate, Kompression, Abtastung) | In der Simulation gegen FIPS 203 verifiziert; Board-Lauf folgt |
+| 10. Dez. | **Befehle für Gitterarithmetik auf Silizium** | **ML-KEM-1024-Entkapselung in 9,35 ms, 16× schneller als die erste Messung** |
 | 9. Dez. | **Prototyp-Takt von 60 auf 75 MHz** mit tieferer Pipeline, Gleitkomma inklusive | **140 / 140 Programme bei 75 MHz; etwa 17 % mehr Leistung** |
 | 7. Dez. | **Gleitkomma mit einfacher und doppelter Genauigkeit auf Silizium** | **140 / 140 Programme** |
 | 6. Dez. | Vollständige FPU: Arithmetik, Division, Quadratwurzel, Umwandlungen, Vergleiche | Über 66 Millionen IEEE-Vektoren bitgenau; 113 MHz allein |
