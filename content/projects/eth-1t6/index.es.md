@@ -1,27 +1,27 @@
 ---
 build:
   publishResources: false
-title: "ETH_1T6 — Ethernet a 1.6 Tb/s, con un tiempo que se puede demostrar"
+title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "Tiempo de precisión IEEE 1588 en silicio (9 dic): marcas de tiempo exactas con FEC, el tiempo de cada trama autoverificado, 312,800 millones de tramas por hora con cero errores · reloj transparente de un paso en verificación"
+estado: "13 dic 2026: reloj de hora del día en hardware enganchado hasta el último bit (resolución de 15 fs), Sync de grandmaster de un paso en silicio · 312,800 millones de tramas por hora, ninguna mala · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
-summary: "La interfaz Ethernet del HERCOSS Exxo A1: un núcleo de la trama al carril, con MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588. Diseñado desde una hoja en blanco y propiedad de Hercoss. En silicio sus marcas de tiempo se mantienen exactas con FEC activo, 120.000 ns para cada trama, y el núcleo comprueba en hardware el tiempo de cada trama: 312,800 millones de tramas en una hora, ninguna con tiempo erróneo, cero errores."
+summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
 datos:
-  - "Tiempo de precisión IEEE 1588 en silicio"
-  - "Marcas exactas con FEC: 120.000 ns, mín = máx"
-  - "312,800 M tramas por hora, 0 errores, 0 a destiempo"
-  - "65 M marcas contrastadas, todas iguales"
-  - "129.2 Gb/s de carga útil en el prototipo"
-  - "Reloj transparente de un paso en verificación"
+  - "312,800 M tramas por hora en silicio, 0 malas"
+  - "Reloj de hardware con resolución de 15 fs, hora del día enganchada hasta el último bit"
+  - "Marcas de tiempo de un paso y Sync de grandmaster a velocidad de línea"
+  - "Hora de salida conocida antes de construir la trama: 0 fallos"
+  - "Un diseño: 200G, 400G, 800G, 1.6T"
+  - "21 bancos de prueba automáticos"
 ---
 
 {{< stats >}}
-{{< stat "0" "tramas con tiempo erróneo: el núcleo comprobó en hardware el tiempo de las 312,800 millones de tramas de una corrida de una hora" >}}
-{{< stat "120.000 ns" "de retardo de lazo para cada trama PTP con FEC activo, mínimo igual a máximo (6.667 ns de dispersión sin la compensación)" >}}
-{{< stat "312,800 M" "tramas por corrida de una hora en silicio, cero errores, cuatro versiones seguidas" >}}
-{{< stat "65 M" "marcas de tiempo contrastadas con una ruta independiente del núcleo, todas iguales hasta el último bit" >}}
+{{< stat "312,800 M" "tramas en una prueba de una hora en silicio a carga completa, cada una comprobada" >}}
+{{< stat "0" "tramas malas en cada prueba de una hora, con y sin corrección de errores" >}}
+{{< stat "15 fs" "resolución del reloj de hardware; la hora del día está enganchada a él hasta el último bit" >}}
+{{< stat "21" "bancos de prueba automáticos comparan cada byte con un modelo de referencia independiente" >}}
 {{< /stats >}}
 
 {{< aviso "Patente en proceso" >}}
@@ -30,9 +30,16 @@ patente está en curso. Esta página muestra lo que logra el núcleo; los detall
 de la tecnología se reservan hasta que ese proceso lo permita. Los resultados del tiempo de precisión se publican; los métodos detrás de ellos no.
 {{< /aviso >}}
 
-**La interfaz Ethernet del HERCOSS Exxo A1. Un núcleo de la trama al carril:
-MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588.** Diseñado
-desde una hoja en blanco, propiedad de Hercoss, hecho para fabricarse.
+**ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las
+capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por
+segundo, diseñado desde una hoja en blanco.** En nuestro laboratorio, con
+métodos propios, pasó pruebas de una hora a carga completa, **312,800 millones
+de tramas y ninguna mala,** junto con sincronización de tiempo IEEE 1588 de
+nivel nanosegundo hecha por completo en hardware. Su lógica solo conmuta cuando
+fluye tráfico, así que un enlace ocioso o poco usado casi no consume energía
+dinámica.
+
+{{< fig "eth-hero13.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
 
 {{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
 
@@ -50,422 +57,158 @@ se mueven cuando el FEC está activo. Y no pide que se crea esa afirmación:
 **el núcleo comprueba su propio tiempo en cada trama, en hardware, mientras
 corre.**
 
-## Nuevo, 9 de diciembre: medido en silicio
+## Qué hace
 
-{{< fig "eth-sil9.es.svg" "Seis cifras medidas en silicio en nuestro laboratorio, diciembre de 2026." >}}
+ETH_1T6 convierte un flujo de paquetes en una línea Ethernet de 1.6 Tb/s y de
+vuelta, comprueba cada trama y marca el tiempo en las tramas que llevan relojes.
 
-- **312,800 millones de tramas en una hora, cero errores.** Repetido en cuatro
-  versiones seguidas, con y sin FEC. Ni una trama mala, ni una palabra de código
-  mala, la alineación nunca se perdió.
-- **129.2 Gb/s de carga útil** en el prototipo FPGA con un reloj de núcleo de
-  300 MHz.
-- **Cada función ejercitada en el cable:** inyección de errores y recuperación,
-  reinicios del enlace, PAUSE y control de flujo por prioridad, filtrado de
-  direcciones, longitud máxima, señalización de fallos del enlace.
-- **Bajo consumo por diseño:** las etapas sin trabajo dejan de conmutar. **En
-  sesenta millones de ciclos ociosos las etapas desactivadas cargaron cero
-  veces.**
+- **MAC:** codificación y decodificación de tramas, generación y comprobación de
+  FCS, estadísticas, filtrado de direcciones, longitud máxima, control de flujo
+  (PAUSE y PFC por prioridad), señalización de fallos del enlace.
+- **PCS y FEC:** codificación de línea, aleatorización y corrección de errores
+  Reed–Solomon, para las tasas de error de la óptica de 200G por carril.
+- **Tiempo de precisión IEEE 1588 / 802.1AS:** un reloj de hardware, un reloj de
+  hora del día en hardware, marcas de tiempo al transmitir y recibir, y
+  operación de un paso: el núcleo escribe la hora en la propia trama al salir, a
+  velocidad de línea, para relojes transparentes y mensajes Sync de grandmaster,
+  sobre Ethernet, UDP/IPv4 y UDP/IPv6.
+- **Autocomprobación:** una guardia de transmisión verifica la salida del propio
+  núcleo, así un fallo dentro del chip se detecta antes de llegar a la red.
+- **Ancho escalable:** un diseño cubre puertos de 200G, 400G, 800G y 1.6T.
 
-## Tiempo de precisión
+## Probado en nuestro laboratorio
+
+Cada resultado de abajo se midió en silicio en nuestro laboratorio, con métodos
+propios, a carga completa de línea, con cero errores salvo que una cifra diga
+otra cosa.
+
+{{< fig "eth-sil13.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+
+| Fecha (2026) | Hito | Resultado medido |
+|---|---|---|
+| 13 dic | **Reloj de hora del día en hardware** | Enganchado al reloj de hardware hasta el último bit (15 fs) en **2,000 de 2,000 muestras,** pasando cambios de segundo, cambios de frecuencia y saltos de tiempo |
+| 13 dic | **Sync de un paso (grandmaster)** | **21.7 millones de mensajes Sync** marcados en vuelo; cada checksum UDP sigue correcto |
+| 12 dic | Prueba de una hora, reloj transparente de un paso | **312,800 millones de tramas, 0 malas;** 156,400 millones de mensajes PTP editados en cada sentido; 104,300 millones de checksums UDP actualizados, todos correctos |
+| 12 dic | Hora de salida conocida de antemano | 312,800 millones de tramas, cada hora de salida conocida antes de codificar y comprobada al salir: **0 fallos** |
+| 11 dic | Autoprueba con tráfico completo | 451.8 millones de tramas por fase, 0 malas; un error de línea inyectado detectado exactamente una vez; estadísticas, filtrado, PAUSE, PFC y fallo de enlace pasan |
+| dic | Prueba de una hora con FEC Reed–Solomon | **312,700 millones de tramas, 0 palabras de código malas** |
+| dic | Consumo proporcional a la actividad | En más de 60 millones de ciclos ociosos, **ninguna etapa de registros conmutó** |
+
+## Tiempo de precisión, escrito en la trama a velocidad de línea
+
+{{< fig "eth-onestep.es.svg" "Marcas de tiempo de un paso: la hora exacta se escribe en cada trama PTP al salir, con su checksum UDP válido. Ilustración del resultado, no del método." >}}
+
+- **Marcas de un paso con cualquier ancho:** varias tramas por ciclo, en ambos
+  sentidos, cada una corregida en vuelo con su checksum UDP válido, a velocidad
+  de línea completa.
+- **Hora de grandmaster en hardware:** la hora del día se escribe en los
+  mensajes Sync al salir, desde un reloj enganchado al reloj de hardware hasta
+  el último bit. **Los 15 fs son la resolución del reloj de hardware** y la
+  exactitud de ese enganche.
+- **Exacto con FEC:** con la corrección de errores activa, el retardo de lazo
+  medido de las tramas PTP es de 120.000 ns para cada trama, mínimo igual a
+  máximo (6.667 ns de dispersión sin la compensación).
 
 {{< fig "eth-ts.es.svg" "Retardo de lazo de tramas PTP con RS-FEC activo: de 120.000 a 126.667 ns sin compensación, 120.000 ns para cada trama con ella. Medido en silicio." >}}
 
-- **Un reloj de hardware** con resolución por debajo del nanosegundo y control
-  fino de frecuencia, marcas de tiempo en ambas direcciones, salida y entrada de
-  pulso por segundo.
-- **Exacto con FEC.** Con FEC activo y la compensación apagada, el retardo de
-  lazo medido de las tramas PTP se dispersa en 6.667 ns. **Con la compensación
-  de ETH_1T6 es de 120.000 ns para cada trama: mínimo y máximo iguales.**
-- **Autoverificado.** El núcleo verifica en hardware el tiempo de transmisión de
-  cada trama. **En una corrida de una hora comprobó las 312,800 millones de
-  tramas y no discrepó con ninguna.** Sesenta y cinco millones de marcas de
-  tiempo se contrastaron con una ruta independiente del mismo núcleo: todas
-  iguales, hasta el último bit.
-- **Reloj transparente de un paso (en verificación).** El núcleo escribe el
-  tiempo en las tramas PTP mientras pasan, así una red de estos puertos
-  distribuye la hora sin software en el camino.
+## En verificación, aún no en silicio
+
+Estos resultados vienen de nuestra suite de **21 bancos de prueba automáticos,**
+cada uno comparando cada byte que produce el núcleo con un modelo de referencia
+independiente.
+
+{{< fig "eth-simv13.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
+
+- **Ancho completo de 1.6 Tb/s:** la configuración más ancha, con varias tramas
+  por ciclo, corre cada prueba de marcas de un paso byte a byte con **cero
+  diferencias.**
+- **Doble ancho** (el doble de la configuración validada en silicio): cierra
+  timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** sin
+  ninguna ruta crítica dominante.
+- **Guardia de transmisión muestreada (diciembre de 2026):** una nueva
+  autocomprobación de bajo consumo; cada trama de prueba buena y corrupta
+  recibió el veredicto correcto.
+
+La validación en silicio de las configuraciones más anchas sigue en el chip de
+prueba A1 y en prototipos mayores.
+
+## Lo nuevo
+
+- **Sabe cuándo saldrá una trama antes de construirla.** La hora exacta de
+  salida de cada trama se conoce a la entrada del núcleo; en silicio, 312,800
+  millones de ellas, **0 fallos.** Eso hace posibles las marcas de un paso a
+  1.6 Tb/s sin buffers extra.
+- **Marcas de un paso con cualquier ancho,** en ambos sentidos, a velocidad de
+  línea completa.
+- **Hora de grandmaster en hardware,** enganchada al reloj de hardware hasta el
+  último bit.
+- **Consumo que sigue al tráfico.** Las etapas de registros solo conmutan
+  mientras pasan tramas; un enlace ocioso casi no consume energía dinámica.
+- **Un chip que se comprueba a sí mismo.** Una guardia de transmisión verifica
+  la salida del propio núcleo; la nueva guardia muestreada lo hace con una
+  fracción del área.
+- **Un diseño, cuatro velocidades de puerto:** de 200G a 1.6T desde el mismo
+  código verificado.
+
+## Hasta dónde llega
+
+{{< fig "eth-scale.es.svg" "Un código verificado para cuatro velocidades de puerto, y la canalización después. 1.6 Tb/s es la meta de la arquitectura, verificada en simulación a ancho completo." >}}
+
+El mismo núcleo sirve **un enlace de 200G en un satélite, uno de 400G u 800G en
+una estación terrena y un puerto de 1.6T en un switch de centro de datos,** con
+el mismo tiempo de precisión en todos: la sincronía que necesitan la radio 5G y
+6G, las redes de centros de datos, el control industrial y las constelaciones de
+satélites. El siguiente paso, la canalización, permite que un núcleo corra **un
+puerto de 1.6T o hasta ocho puertos de 200G.**
 
 ## Hecho para producción
 
-- **Un núcleo, un dueño:** sin bloques licenciados dentro.
-- Un banco de registros con estado, contadores e interrupción para cada función.
-- RTL portable: el mismo diseño en FPGA hoy y en el silicio del A1.
-- Una suite de regresión y una autoprueba de hardware que corre en el
-  dispositivo real.
-- **Cada versión se cierra en silicio antes de empezar la siguiente.**
+ETH_1T6 está escrito para un chip de producción, no para un demostrador de
+laboratorio.
 
-## Hoja de ruta
+- **Bajo consumo por construcción:** la desactivación por actividad detiene las
+  etapas entre tramas (60 millones de ciclos ociosos, cero conmutación en
+  silicio); la guardia muestreada sustituye un segundo receptor completo por un
+  comprobador pequeño que despierta para una trama a la vez.
+- **Código portable:** descripción de hardware simple y neutral, el mismo código
+  para prototipos FPGA y para un proceso ASIC.
+- **Autoprueba integrada:** generador de tráfico, comprobador y contadores en el
+  diseño, para probar cada pieza fabricada a velocidad en la línea de
+  producción.
+- **Huella configurable:** funciones como las marcas de grandmaster o la guardia
+  completa pueden omitirse donde un producto no las necesita; la variante del A1
+  tolerante a radiación conserva la guardia completa.
+- **Disciplina de verificación:** 21 bancos automáticos contra modelos de
+  referencia independientes, en cada cambio, más pruebas de una hora en silicio.
 
-{{< fig "eth-road9.es.svg" "Siete pasos: cinco probados en silicio, el reloj transparente de un paso en verificación, 1.6 Tb/s en silicio después." >}}
+## Lo siguiente
 
-| Paso | Estado |
-|---|---|
-| MAC, PCS, RS-FEC, alineación de carriles | **Probado en silicio** |
-| Control de flujo, estadísticas, filtros | **Probado en silicio** |
-| Reloj y marcas de tiempo IEEE 1588 | **Probado en silicio** |
-| Marcas de tiempo exactas con FEC | **Probado en silicio** |
-| Tiempo de cada trama autoverificado | **Probado en silicio** |
-| Reloj transparente de un paso | En verificación |
-| Modo 1.6 Tb/s en silicio | Siguiente: necesita una plataforma de tasa completa |
+{{< fig "eth-road13.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
+
+1. **Esenciales de MAC de producción:** relleno automático, separación entre
+   paquetes programable, inserción y retirada de VLAN, estadísticas RMON por
+   tamaño.
+2. **Energy Efficient Ethernet** (reposo de bajo consumo), unido a la
+   desactivación por actividad existente.
+3. **Time-Sensitive Networking:** interrupción de tramas (IEEE 802.3br) y
+   planificación consciente del tiempo (IEEE 802.1Qbv) sobre el reloj de
+   hardware.
+4. **Descarga de checksums IPv4, TCP y UDP.**
+5. **Canalización:** un puerto de 1.6T o hasta ocho de 200G desde el mismo
+   núcleo.
+6. **MACsec (IEEE 802.1AE):** cifrado a velocidad de línea.
+7. **Validación en silicio de la configuración de ancho completo** en el chip de
+   prueba A1.
 
 ## Dónde somos honestos
 
-Las cifras de arriba vienen de un prototipo FPGA en una configuración de
-129 Gb/s. **El modo de 1.6 Tb/s es el mismo diseño en su configuración más
-ancha; corre en simulación e irá al silicio en una plataforma que pueda
-llevarlo.** En el prototipo el FEC funciona como detección de errores; el
-corrector está verificado en simulación. Publicamos lo que hemos medido, y
-decimos lo que no.
-
-## 6 de diciembre: todo lo que un chip de producción necesita de un MAC Ethernet
-
-Un MAC que solo mueve tramas es una demostración. Un MAC que va dentro de un
-chip también tiene que contar, filtrar, vigilar, pausar y reportar. **El 6 de
-diciembre el núcleo ganó ese conjunto completo de funciones, y todo se probó en
-silicio en una sola sesión.**
-
-{{< fig "eth-mac.es.svg" "Las funciones MAC de producción en el enlace en funcionamiento en silicio, seguidas de una hora por un cable externo. Placa propia, 300 MHz." >}}
-
-- **Estadísticas de tráfico completas:** conteo de tramas, tamaños y clases de
-  error, los números en los que confían el software de red y los operadores.
-- **Filtrado de direcciones:** unicast, multicast y broadcast.
-- **Aplicación de la longitud máxima de trama.**
-- **Control de flujo, PAUSE clásico y PFC por prioridad:** el enlace se pausó y
-  se reanudó **sin perder ni dañar una sola trama.** El control de flujo por
-  prioridad es la base de las redes sin pérdidas de los centros de datos y de
-  los clústeres de IA.
-- **Señalización de fallas del enlace:** las fallas locales y remotas se
-  detectan y se reportan.
-
-| Resultado | Medido en silicio, placa propia, 300 MHz |
-|---|---|
-| Pruebas de funciones | **Todas pasaron** |
-| Una hora por un cable externo | **312.8 mil millones de tramas, cero errores** |
-| Carga útil durante esa hora | **129 Gb/s** |
-
-Las corridas en silicio verifican la contabilidad exacta trama por trama: un
-resultado solo cuenta cuando los números de ambos extremos cuadran.
-
-## De los datos que entran a los carriles 1.6T que salen
-
-{{< fig "eth-path.es.svg" "Todo lo que hay entre los datos del chip y los 16 carriles de línea es diseño propio de Hercoss. Verde: probado en silicio en la configuración a escala. Azul: emulación." >}}
-
-El núcleo Ethernet 1.6T de HERCOSS es un **núcleo IP completo de capa de enlace
-Ethernet para 1.6 terabits por segundo**, la generación más nueva de Ethernet,
-escrito desde cero por Hercoss para el chip
-[HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/). Cubre todo lo que hay entre
-los datos del chip y los carriles ópticos o eléctricos:
-
-- **MAC:** manejo de tramas, con las funciones de producción de arriba.
-- **PCS:** codificación de línea y reparto en los carriles, con enganche,
-  corrección de desfase y reordenamiento automáticos.
-- **RS-FEC:** corrección de errores Reed-Solomon. Repara palabras de código
-  dañadas hasta el límite del código estándar y marca con fiabilidad todo lo
-  que lo exceda. Sus motores tienen control de ahorro de energía.
-- **Interfaz de registros para software:** contadores, eventos y control
-  completo desde software.
-
-**Es escalable por diseño:** el mismo código corre desde una configuración de
-prueba angosta hasta el ancho 1.6T completo. **No es un envoltorio de IP de
-terceros. Cada bloque es nuestro.**
-
-## Por qué importa
-
-Ethernet 1.6T es el enlace al que **se están moviendo ahora los clústeres de IA y
-los centros de datos.** A esa velocidad, la lógica que forma, protege y alinea
-los datos es uno de los bloques digitales más difíciles de un chip, y **muy
-pocas empresas tienen su propia implementación.** Tener el núcleo propio
-significa que el A1 **no depende de licencias de terceros para su interfaz más
-rápida.**
-
-A 1.6 Tb/s un controlador ya no puede manejar una trama a la vez: cada ciclo de
-reloj lleva 4,096 bits, suficiente para que varias tramas completas empiecen y
-terminen dentro del mismo ciclo. El núcleo está hecho para eso desde el
-principio, y su ancho coincide con ocho carriles de la red
-[NOC_512](/es/projects/noc-512/), así que los datos pasan entre el puerto y el
-resto del chip sin conversión.
-
-{{< fig "eth-cycle.svg" "Un ciclo de reloj a 1.6 Tb/s: 4,096 bits, ocho carriles de red, varias tramas. Conceptual." >}}
-
-## Cómo se valida
-
-- **La placa de desarrollo no puede correr a la tasa de línea de 1.6T.** Su FPGA es mucho más pequeña que el A1. Por eso **cada función se
-  prueba en silicio real en una configuración a escala, con el mismo reloj de
-  300 MHz.**
-- **El ancho 1.6T completo y la estructura de carriles se prueban en simulación
-  y emulación**, con el mismo código que va a silicio.
-- **Cada versión pasa largas campañas de pruebas automatizadas** antes de llegar
-  a la placa.
-
-Mantenemos los dos tipos de evidencia claramente separados: un número de
-emulación nunca se presenta como un número de silicio.
-
-## Seis hitos, de noviembre al 6 de diciembre
-
-{{< fig "eth-milestones.es.svg" "Del primer silicio a un MAC de producción. Cada corrida de una hora: cero errores." >}}
-
-| Cuándo | Hito | Resultado |
-|---|---|---|
-| Nov 2026 | **Primer silicio** | 236.8 Gb/s en la primera pasada, luego 258.3 Gb/s de carga útil verificada a 300 MHz; una hora: unos 626 mil millones de tramas, cero errores |
-| Nov 2026 | **Interfaz completa de registros para software en silicio** | Incluido un lazo por cable externo, errores de línea inducidos y recuperación; una hora: 626 mil millones de tramas, cero errores |
-| Nov 2026 | **Estructura de carriles 1.6T en silicio** | Dos flujos, 16 carriles: 326.4 Gb/s de línea verificados bit a bit; una hora: más de 1 billón de palabras de carril, ninguna equivocada |
-| Dic 2026 | **Corrección de errores en silicio** | Errores corregidos hasta el límite del estándar, lo que lo excede se marca con fiabilidad; una hora: 313 mil millones de tramas y 108 mil millones de palabras de código, cero errores |
-| Dic 2026 | **Control de ahorro de energía** de los motores de corrección | Verificado en emulación |
-| 6 dic 2026 | **Funciones MAC de producción en silicio** | Estadísticas, filtrado, longitud de trama, PAUSE y PFC, señalización de fallas: todas las pruebas pasaron; una hora por cable externo: 312.8 mil millones de tramas, cero errores, 129 Gb/s de carga útil |
-
-## Calidad de ingeniería
-
-- **El timing cierra a 300 MHz en la placa con cero rutas fallidas**, tras una
-  ronda de limpieza dedicada. Los problemas se encontraron con las herramientas
-  de análisis propias de Hercoss y **se corrigieron en el diseño, no se
-  escondieron bajando el reloj.**
-- **Cada función tiene su propio banco de pruebas automatizado en todos los
-  anchos soportados**, y las corridas en silicio verifican la contabilidad exacta
-  trama por trama.
-
-## A fondo: el receptor con corrección de errores (2 de diciembre)
-
-{{< fig "eth-evidence.es.svg" "Dos tipos de evidencia, por separado: lo que corrió en silicio y lo que se estableció en simulación y en emulación compilada del diseño real." >}}
-
-Todo lo que sigue está medido. Mantenemos visiblemente separados dos tipos de
-evidencia: lo que corrió **en silicio**, en una FPGA en nuestro laboratorio, y lo que se
-estableció en **simulación o en emulación compilada** del diseño real. Un número
-de emulación nunca se presenta como un número de silicio.
-
-### En silicio: el motor de corrección rehecho, de vuelta
-
-El motor de corrección se reescribió durante el trabajo de arquitectura del
-receptor que se describe más abajo. El enlace a escala con corrección se
-reconstruyó con él y volvió a correr en la FPGA a 300 MHz. **Medido en silicio
-el 1 de diciembre:**
-
-| Resultado | Medido en silicio |
-|---|---|
-| Prueba de resistencia de una hora, corrección activa | **312.8 mil millones de tramas, 108 mil millones de palabras de código, cero errores** |
-| Palabras de código dañadas | De 1 a 15 símbolos dañados: **todas reparadas**. 16: detectadas y marcadas |
-| Protección al reiniciar | Tras cada pérdida y recuperación de los carriles, el receptor marca sus primeras palabras en lugar de fiarse de ellas: **visto en silicio en 4 de 4 reinicios forzados**, seguidos de 452 millones de tramas limpias |
-
-Los conteos de tramas y de palabras de código coinciden con la corrida del
-diseño anterior salvo por un error de redondeo, así que **la reescritura no costó
-nada** en la configuración a escala. Esta versión en silicio es el enlace a escala
-de un flujo, no el receptor completo de dos flujos.
-
-### En silicio: la estructura completa de 16 carriles
-
-Los primeros resultados de esta página venían de una configuración a escala de 8
-carriles. La **estructura de transmisión de 16 carriles con alineación** corrió
-después en la misma FPGA de laboratorio propio a 300 MHz:
-
-| Resultado | Medido en silicio |
-|---|---|
-| Datos revisados en la estructura de 16 carriles | **326.4 Gb/s** |
-| Prueba de resistencia | **1.08 billones de palabras comparadas, cero diferencias** |
-| Manejo de carriles | Los 16 carriles enganchados, alineados y reordenados automáticamente |
-
-### El receptor 1.6T completo, verificado de extremo a extremo
-
-Es la estructura completa de recepción 1.6T: dos flujos de corrección de errores,
-16 carriles, cuatro palabras de código a la vez, con corrección de errores.
-**Todo esto es simulación o emulación, no silicio:**
-
-| Resultado | Cómo se estableció |
-|---|---|
-| Cada ruta de corrección coincide con un decodificador de referencia independiente | 55,000 palabras de código aleatorias, con un decodificador escrito aparte del diseño; cada conteo idéntico |
-| 30 configuraciones de estrés pasan | Errores aleatorios, ráfagas, palabras destruidas, cables desconectados y reenganche, tres anchos de ruta de datos, uno y dos flujos |
-| **Más de 780 millones de palabras de código por el enlace completo** | Emulación compilada del diseño real, de transmisión a recepción |
-| **Unos 62 mil millones de bloques de datos entregados; ninguno equivocado sin marca** | Cada bloque es el que se envió o está marcado como error. Cero excepciones |
-
-La última fila es la propiedad que más importa en un enlace: **el receptor puede
-rendirse con datos que no tienen arreglo, pero nunca entrega datos corruptos como
-buenos.** Se cumplió en todas las corridas, incluidas las sobrecargadas a
-propósito muy por encima del punto de diseño.
-
-### Una nueva arquitectura de receptor, medida y no estimada
-
-A 1.6T un receptor tiene que reparar un flujo continuo de palabras de código
-dañadas. La respuesta convencional es añadir más decodificadores completos, lo
-que cuesta área y energía. **Nuestro receptor toma otro camino (patente en
-proceso), y medimos lo que aporta.**
-
-La condición de prueba es **el peor caso para el que está diseñado el enlace**,
-no uno cómodo: errores aleatorios en la línea con una tasa de error de bit de
-2.4 × 10⁻⁴ antes de corregir, el nivel para el que se especifica esta clase de
-FEC.
-
-{{< fig "eth-rx.es.svg" "Palabras de código que el receptor no pudo atender a tiempo, con la tasa de error de peor caso para la que está diseñado el enlace. Emulación." >}}
-
-| Medido por emulación | Palabras de código que el receptor no pudo atender a tiempo |
-|---|---|
-| Punto de partida, tres días antes | 1 de cada 4,800 |
-| Tras el trabajo de arquitectura, **mismo número de decodificadores** | **1 de cada 8,000,000** |
-| Configuración recomendada, en el punto de diseño | **Ninguna en 464 millones**, en cinco canales de error distintos |
-
-- **Una mejora de 1,660 veces en tres días, sin añadir un solo decodificador.**
-- **Nuestro propio modelo dio la mejora antes de cada medición, y las mediciones
-coincidieron con él, tres veces seguidas.** El diseño se
-  guía por números, no por prueba y error.
-- Con largas ráfagas de errores añadidas encima de la tasa de error de peor caso,
-  la configuración recomendada siguió sin perder nada.
-- **Nuevo el 1 de diciembre: probado con el modelo de ráfagas de la propia
-  industria.** Además de nuestro perfil de estrés, ahora inyectamos el modelo de
-  ráfagas de errores que usa el grupo de trabajo IEEE 802.3 para carriles de
-  200 Gb/s (propagación de errores en el ecualizador del receptor, ajuste de peor
-  caso), con las dos formas de compartir un carril físico y con precodificación.
-  **La configuración recomendada no perdió nada en 96 millones de palabras de
-  código.**
-- **Nuevo el 2 de diciembre: más allá del punto de diseño, el margen está
-  medido, no supuesto.** Subimos la tasa de errores de línea por encima de lo que
-  admite la especificación de este FEC (emulación, 32 millones de palabras de
-  código por fila):
-
-  | Errores de línea | Configuración recomendada | Una configuración más pequeña, de menos área |
-  |---|---|---|
-  | Punto de diseño, aleatorios | Ninguna perdida | 1 en 8,000,000 |
-  | 10 % por encima, aleatorios | **Ninguna perdida** | No probada |
-  | 22 % por encima, aleatorios más ráfagas del IEEE | **Ninguna perdida** | 1 en 94,000 |
-  | 22 % por encima, todo aleatorio | 1 en 2,300,000 | 1 en 2,000 |
-
-  La configuración pequeña se desploma justo después del punto de diseño; la
-  recomendada sigue funcionando, y cuando por fin empieza a rendirse, marca cada
-  bloque afectado. **En ninguna fila se entregó nada equivocado.**
-- Según nuestro propio análisis, un receptor convencional necesitaría varias
-  veces más decodificadores completos para llegar al mismo resultado.
-
-### Cumple su velocidad sobre FPGA real
-
-El motor de corrección completo, en la configuración recomendada, se colocó y
-enrutó por sí solo en la FPGA de evaluación: es una implementación real, no una
-estimación. **Cumple 300 MHz.** Ocupa por sí solo unas tres cuartas partes de ese
-dispositivo pequeño, y por eso el receptor completo necesita uno más grande (ver
-"Lo que aún falta").
-
-### Un método de verificación hecho para este problema
-
-Los eventos raros no se pueden estudiar con simulación normal: a unos pocos
-ciclos de enlace por segundo, un evento de uno en un millón tardaría meses en
-verse una vez. Así que construimos una **emulación compilada del diseño real**, la
-misma fuente que va al silicio, no un modelo de ella, que corre **unas 2,400 veces
-más rápido** que la simulación: 8,400 ciclos de enlace por segundo por núcleo de
-procesador. Muchos enlaces independientes corren en paralelo en una estación de
-trabajo normal: **32 millones de palabras de código en alrededor de una hora.**
-Eso es lo que convirtió "estimamos" en "medimos".
-
-## Antes en silicio: el enlace a escala (26 de noviembre)
-
-El núcleo funciona hoy en silicio real, una FPGA en nuestro laboratorio, en una
-configuración a escala que cabe en el dispositivo (un flujo FEC, 8 carriles), con
-un reloj de sistema de 300 MHz y margen de timing medido. La cadena completa
-funciona a la vez: MAC, PCS, FEC y alineación de carriles.
-
-{{< fig "eth-hour.svg" "Una hora a plena carga en la placa FPGA, con contadores independientes en ambos extremos del enlace." >}}
-
-| Resultado | Medido en silicio |
-|---|---|
-| Carga útil sostenida | **129 Gb/s** a través de MAC + PCS + FEC + alineación de carriles |
-| Corrida de resistencia de una hora | **312 mil millones de tramas, cero errores** |
-| Palabras de código revisadas en esa hora | **108 mil millones, cero malas** |
-| Corrección de errores | **De 1 a 15 errores de símbolo por palabra de código: todos corregidos, ninguna trama perdida** |
-| Más allá del límite del código | 16 errores de símbolo: detectados y señalados, nunca entregados como datos buenos |
-| Varias palabras de código dañadas a la vez | **Reparadas juntas, a velocidad completa** |
-| Manejo de carriles | Carriles mezclados, desplazados y desfasados a propósito: enganchados y reordenados automáticamente |
-| Timing | Cierra a 300 MHz con margen medido |
-
-### Corrige errores, en hardware, a toda velocidad
-
-Inyectamos errores a propósito en el enlace en funcionamiento, desde software,
-con control total sobre cuántos símbolos se dañan y dónde. Con la corrección
-activa, los daños que destruirían tramas se reparan al vuelo: el receptor reporta
-las palabras de código reparadas y la aplicación no pierde nada. El rendimiento
-no cambia.
-
-### Conoce su propio límite
-
-{{< fig "eth-fec.svg" "Errores de símbolo inyectados por palabra de código en el enlace en funcionamiento. De 1 a 15: reparados. 16: declarada incorregible, nunca entregada." >}}
-
-El código puede reparar hasta 15 errores de símbolo por palabra de código.
-Probamos cada caso, 1, 2, 3 … 15: todos reparados. Con 16 el núcleo hace
-exactamente lo que debe: declara la palabra de código incorregible y marca los
-datos como inválidos. **En ninguna prueba se entregaron datos corruptos como
-válidos.**
-
-### Aguanta cuando los errores llegan en ráfagas
-
-Los enlaces reales no fallan una palabra de código a la vez. En silicio dañamos
-dos palabras de código en el mismo instante y lo repetimos diez veces seguidas:
-**cada palabra de código se reparó, sin perder ninguna trama.** Un receptor
-compacto que aguanta las ráfagas tolera muchos más errores de lo que su tamaño
-sugiere.
-
-{{< fig "eth-burst.svg" "Dos palabras de código dañadas en el mismo instante, diez rondas seguidas, en el enlace en funcionamiento en silicio." >}}
-
-### Sigue el estándar bit a bit
-
-{{< fig "eth-vectors.svg" "La ruta de transmisión reproduce exactamente los vectores de prueba de referencia oficiales." >}}
-
-La ruta de transmisión reproduce exactamente los vectores de prueba de
-referencia oficiales del IEEE 802.3 para 200G, 400G y 800G, y los vectores de
-ejemplo publicados del borrador del estándar 1.6T (P802.3dj).
-
-## Cómo llegamos aquí
-
-| Paso | Hito |
-|---|---|
-| MAC | Controlador de tramas completo y verificado en simulación con cuatro anchos de ruta de datos, incluido el ancho completo de 1.6 Tb/s; de la primera línea a un diseño limpio en timing en una sola sesión de trabajo |
-| MAC + PCS en silicio | 236.8 Gb/s en la primera pasada; luego, a un cuarto del ancho final, 258.3 Gb/s de carga útil, exactamente la cifra teórica; unos 626 mil millones de tramas en una hora, cero errores |
-| Interfaz de registros en silicio | Interfaz completa de registros, lazo por cable externo, errores de línea inducidos y recuperación; 626 mil millones de tramas en una hora, cero errores |
-| Capa de enlace completa en silicio | Corrección de errores y alineación de carriles añadidas: 129 Gb/s a través de la cadena completa, 312 mil millones de tramas en una hora, cero errores |
-| Ráfagas de errores en silicio | Dos palabras de código dañadas a la vez, diez veces seguidas: todas reparadas a velocidad completa, ninguna trama perdida |
-| Estructura de 16 carriles en silicio | 326.4 Gb/s por la estructura de transmisión completa de 16 carriles con alineación; 1.08 billones de palabras comparadas, cero diferencias |
-| Receptor 1.6T completo (emulación) | Más de 780 millones de palabras de código, unos 62 mil millones de bloques de datos, ninguno equivocado sin marca |
-| Nueva arquitectura de receptor (emulación) | Palabras sin atender a tiempo: de 1 en 4,800 a 1 en 8,000,000 con los mismos decodificadores; ninguna en 464 millones en la configuración recomendada en el punto de diseño, incluido el modelo de ráfagas del IEEE, y ninguna con un 10 % más de errores de línea |
-| Motor de corrección rehecho en silicio | Enlace a escala reconstruido, a 300 MHz: 312.8 mil millones de tramas y 108 mil millones de palabras de código en una hora, cero errores; protección al reiniciar vista en 4 de 4 reinicios forzados |
-| Ahorro de energía (emulación) | Control de ahorro de energía de los motores de corrección, verificado en emulación |
-| Funciones MAC de producción en silicio (6 dic) | Estadísticas, filtrado de direcciones, longitud de trama, PAUSE y PFC, señalización de fallas: todas las pruebas pasaron; una hora por cable externo: 312.8 mil millones de tramas, cero errores, 129 Gb/s de carga útil |
-| Limpieza de timing | 300 MHz en la placa con cero rutas fallidas, corregido en el diseño, sin bajar el reloj |
-
-{{< detalle "¿Por qué el rendimiento más reciente es menor que el anterior?" >}}
-La corrida anterior de 258.3 Gb/s llevaba el controlador de tramas y las
-primeras etapas del PCS. La corrida más reciente lleva la capa de enlace
-completa, incluidos el decodificador Reed-Solomon y la alineación de carriles, en
-una configuración a escala para caber en la misma FPGA. Ambas se miden a 300 MHz
-en la misma placa. La tasa de la ruta de datos completa de 1.6 Tb/s se
-establecerá en el propio chip A1.
-{{< /detalle >}}
-
-## Lo que aún falta
-
-Creemos en decir lo que todavía no está hecho.
-
-- **Siguiente: los puntos de conformidad que faltan en el lado de recepción, y
-  más reducción de área para el chip.**
-- **El silicio a tasa completa de 1.6T requiere un dispositivo más grande o el
-  propio A1.** El diseño está listo para ello en simulación y emulación.
-- **Los resultados del nuevo receptor son emulación y simulación, no silicio.**
-  El receptor 1.6T completo con corrección es más grande que nuestra FPGA de
-  evaluación. Se demostrará en silicio en un dispositivo más grande o en el
-  chip A1, que es también donde se establecerá su velocidad completa.
-- **En silicio hoy:** las funciones MAC de producción, la interfaz de registros
-  para software, el enlace a escala con corrección y el motor de corrección
-  rehecho, y la estructura completa de 16 carriles, todo en configuraciones a
-  escala a 300 MHz.
-- **"Ninguna en 464 millones" es una cota, no cero:** muestra que la pérdida en
-  el punto de diseño está por debajo de aproximadamente 1 en 150 millones (95 % de
-  confianza), sumando cinco canales de error: errores aleatorios (32 millones),
-  nuestras propias ráfagas largas (336 millones) y tres variantes del modelo de
-  ráfagas del IEEE (96 millones). Por canal la cota es más débil; solo para
-  errores aleatorios, 1 en 10 millones.
-- **Más allá del punto de diseño, la configuración recomendada sí acaba perdiendo
-  palabras de código:** 14 de 32 millones con un 22 % más de errores aleatorios.
-  Todas quedaron marcadas.
-- **Los canales de ráfagas son nuestro propio perfil de estrés y un modelo
-  publicado.** Ninguno de los dos es una medición de un transceptor real. La
-  emulación está lista para reproducir un perfil de errores medido en cuanto haya
-  uno disponible.
-- **Los casos más allá del punto de diseño son pruebas de estrés que elegimos
-  nosotros**, no condiciones de prueba normativas.
-- **El canal de prueba es interno** al dispositivo, un cable externo corto en la
-  placa, o la emulación. La conexión a transceptores ópticos o eléctricos es el
-  siguiente paso de integración.
+Las cifras en silicio vienen de una configuración más estrecha del mismo diseño,
+en nuestro laboratorio. **1.6 Tb/s es la meta de la arquitectura: está
+verificada en simulación a ancho completo, aún no medida en silicio.** Los
+conteos sin errores vienen de corridas de una hora con el tráfico propio del
+núcleo, a carga completa. Los 15 fs son la resolución del reloj de hardware, no
+la exactitud de tiempo de red de extremo a extremo. La guardia muestreada está
+verificada solo en simulación por ahora.
 
 ## El método
 

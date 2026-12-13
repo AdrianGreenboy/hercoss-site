@@ -251,7 +251,7 @@ ist, was im Design ist und was noch aussteht.
 | Digitales HF-Frontend | DDC- und DUC-Ketten, bitgenau in sechs Domänen | Auf FPGA validiert |
 | Post-Quanten-Krypto | Beschleuniger für ML-KEM und ML-DSA | Auf FPGA validiert |
 | SHA-3 / SHAKE in Hardware | 129 MB/s aus einem Linux-Prozess ohne Treiber, ~140× Software auf derselben CPU | Auf FPGA validiert |
-| 1.6TbE-Link-Layer (ETH_1T6) | 1,6-Tb/s-Ethernet mit einer Zeit, die sich beweisen lässt: MAC, PCS, RS-FEC, Flusskontrolle und IEEE-1588-Präzisionszeit in einem Core. Auf Silizium: Zeitstempel exakt mit FEC (120,000 ns für jeden Frame), die Zeit aller 312,8 Milliarden Frames pro Stunde in Hardware selbst verifiziert, null Fehler; One-Step Transparent Clock in Verifikation. | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
+| 1.6TbE-Link-Layer (ETH_1T6) | 1,6-Tb/s-Ethernet-Core: MAC, PCS, Reed–Solomon-FEC und IEEE-1588-Präzisionszeit in einem Design für Ports von 200G bis 1.6T. Auf Silizium im eigenen Labor: 312,8 Milliarden Frames pro Stunde ohne schlechten Frame, One-Step Transparent Clock und Grandmaster-Sync mit Leitungsrate, Tageszeit bis aufs letzte Bit an eine 15-fs-Hardware-Uhr gekoppelt; volle 1,6-Tb/s-Breite in der Simulation verifiziert. | Auf FPGA validiert (skaliert + 16-Lane-Struktur); vollständiger Empfänger in der Emulation |
 
 ## Was noch aussteht
 
@@ -272,7 +272,7 @@ Eine ehrliche Liste dessen, was geschehen muss, bevor der A1 ein Chip ist:
 - **Analoge und Mixed-Signal-Blöcke:** die 224G-PAM4- und 32G-NRZ-SerDes, die
   physikalischen Schichten für PCIe Gen5 und DDR, PLLs und die Frontends der
   Sigma-Delta-ADCs, selbst zu entwickeln oder zu lizenzieren.
-- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** 1,6-Tb/s-Ethernet mit einer Zeit, die sich beweisen lässt: MAC, PCS, RS-FEC, Flusskontrolle und IEEE-1588-Präzisionszeit in einem Core. Auf Silizium: Zeitstempel exakt mit FEC (120,000 ns für jeden Frame), die Zeit aller 312,8 Milliarden Frames pro Stunde in Hardware selbst verifiziert, null Fehler; One-Step Transparent Clock in Verifikation.
+- **1.6TbE-Controller ([ETH_1T6](/de/projects/eth-1t6/)):** 1,6-Tb/s-Ethernet-Core: MAC, PCS, Reed–Solomon-FEC und IEEE-1588-Präzisionszeit in einem Design für Ports von 200G bis 1.6T. Auf Silizium im eigenen Labor: 312,8 Milliarden Frames pro Stunde ohne schlechten Frame, One-Step Transparent Clock und Grandmaster-Sync mit Leitungsrate, Tageszeit bis aufs letzte Bit an eine 15-fs-Hardware-Uhr gekoppelt; volle 1,6-Tb/s-Breite in der Simulation verifiziert.
 - **AI Engine und DSP-Kerne:** Architektur festgelegt, RTL ausstehend; die NPU
   und der AOCS-Beschleuniger sind bereits als Bausteine validiert.
 - **PCIe-Controller ([PCIE_G5](/de/projects/pcie-g5/)):** Eigener PCI-Express-Gen4/Gen5-Core als COTS- und strahlungstolerante Variante aus einer Quelle. Dreizehn Tage nach der ersten Zeile: 2802,2 MB/s auf Silizium mit 16 GT/s auf vier Lanes, kleine Pakete +47 % in zwei Tagen, 253,3 Milliarden Wörter in zehn Minuten geprüft, keines falsch. Entwickelt für Gen4 und Gen5; Konformitätstests geplant.

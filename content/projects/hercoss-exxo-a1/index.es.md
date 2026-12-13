@@ -249,7 +249,7 @@ diseño y qué sigue pendiente.
 | Front-end digital de RF | Cadenas DDC y DUC, idénticas bit a bit en seis dominios | Validado en FPGA |
 | Criptografía post-cuántica | Aceleradores ML-KEM y ML-DSA | Validado en FPGA |
 | SHA-3 / SHAKE en hardware | 129 MB/s desde un proceso de Linux sin driver, ~140× el software en la misma CPU | Validado en FPGA |
-| Capa de enlace 1.6TbE (ETH_1T6) | Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación. | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
+| Capa de enlace 1.6TbE (ETH_1T6) | Núcleo Ethernet de 1.6 Tb/s: MAC, PCS, FEC Reed–Solomon y tiempo de precisión IEEE 1588 en un diseño para puertos de 200G a 1.6T. En silicio en nuestro laboratorio: 312,800 millones de tramas por hora sin ninguna mala, reloj transparente y Sync de grandmaster de un paso a velocidad de línea, hora del día enganchada a un reloj de hardware de 15 fs hasta el último bit; ancho completo de 1.6 Tb/s verificado en simulación. | Validado en FPGA (a escala + estructura de 16 carriles); receptor completo en emulación |
 
 ## Lo que falta
 
@@ -268,7 +268,7 @@ Una lista honesta de lo que tiene que pasar antes de que el A1 sea un chip:
 - **Bloques analógicos y de señal mixta:** los SerDes PAM4 de 224G y NRZ de 32G,
   las capas físicas de PCIe Gen5 y DDR, los PLL y los front-ends de los ADC
   sigma-delta, por diseñar en casa o licenciar.
-- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación.
+- **Controlador 1.6TbE ([ETH_1T6](/es/projects/eth-1t6/)):** Núcleo Ethernet de 1.6 Tb/s: MAC, PCS, FEC Reed–Solomon y tiempo de precisión IEEE 1588 en un diseño para puertos de 200G a 1.6T. En silicio en nuestro laboratorio: 312,800 millones de tramas por hora sin ninguna mala, reloj transparente y Sync de grandmaster de un paso a velocidad de línea, hora del día enganchada a un reloj de hardware de 15 fs hasta el último bit; ancho completo de 1.6 Tb/s verificado en simulación.
 - **AI Engine y núcleos DSP:** arquitectura definida, RTL pendiente; la NPU y el
   acelerador AOCS ya están validados como bloques base.
 - **Controlador PCIe ([PCIE_G5](/es/projects/pcie-g5/)):** Núcleo PCI Express Gen4/Gen5 propio en una variante COTS y una tolerante a radiación desde un solo código. Trece días después de la primera línea: 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles, paquetes pequeños +47 % en dos días, 253,300 millones de palabras comprobadas en diez minutos sin ninguna errónea. Diseñado para Gen4 y Gen5; pruebas de cumplimiento planeadas.

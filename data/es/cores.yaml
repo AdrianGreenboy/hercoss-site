@@ -57,7 +57,7 @@
 - nombre: ETH_1T6
   cat: Enlaces
   estado: validado
-  que: "Ethernet a 1.6 Tb/s con un tiempo que se puede demostrar: MAC, PCS, RS-FEC, control de flujo y tiempo de precisión IEEE 1588 en un núcleo. En silicio: marcas de tiempo exactas con FEC (120.000 ns para cada trama), el tiempo de las 312,800 millones de tramas por hora autoverificado en hardware, cero errores; reloj transparente de un paso en verificación."
+  que: "Núcleo Ethernet de 1.6 Tb/s: MAC, PCS, FEC Reed–Solomon y tiempo de precisión IEEE 1588 en un diseño para puertos de 200G a 1.6T. En silicio en nuestro laboratorio: 312,800 millones de tramas por hora sin ninguna mala, reloj transparente y Sync de grandmaster de un paso a velocidad de línea, hora del día enganchada a un reloj de hardware de 15 fs hasta el último bit; ancho completo de 1.6 Tb/s verificado en simulación."
   a1: El puerto 1.6TbE
 - nombre: SERDES_256G v1.0
   cat: Enlaces

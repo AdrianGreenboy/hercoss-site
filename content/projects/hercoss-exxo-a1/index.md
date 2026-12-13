@@ -241,7 +241,7 @@ is in design, and what is still pending.
 | RF digital front-end | DDC and DUC chains, bit-exact in six domains | Validated on FPGA |
 | Post-quantum crypto | ML-KEM and ML-DSA accelerators | Validated on FPGA |
 | Hardware SHA-3 / SHAKE | 129 MB/s from a Linux process without a driver, ~140× software on the same CPU | Validated on FPGA |
-| 1.6TbE link layer (ETH_1T6) | 1.6 Tb/s Ethernet with time you can prove: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time in one core. On silicon: timestamps exact with FEC (120.000 ns for every frame), timing of all 312.8 billion frames per hour self-verified in hardware, zero errors; one-step transparent clock in verification. | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
+| 1.6TbE link layer (ETH_1T6) | 1.6 Tb/s Ethernet core: MAC, PCS, Reed–Solomon FEC and IEEE 1588 precision time in one design for 200G to 1.6T ports. On silicon in our lab: 312.8 billion frames per hour with zero bad frames, one-step transparent clock and grandmaster Sync at line rate, time of day locked to a 15 fs hardware clock to the last bit; full 1.6 Tb/s width verified in simulation. | Validated on FPGA (scaled + 16-lane structure); full receiver in emulation |
 
 ## Still pending
 
@@ -260,7 +260,7 @@ An honest list of what has to happen before the A1 is a chip:
 - **Analog and mixed-signal blocks:** the 224G PAM4 and 32G NRZ SerDes, PCIe
   Gen5 and DDR physical layers, PLLs and the sigma-delta ADC front ends, to be
   designed in-house or licensed.
-- **1.6TbE controller ([ETH_1T6](/projects/eth-1t6/)):** 1.6 Tb/s Ethernet with time you can prove: MAC, PCS, RS-FEC, flow control and IEEE 1588 precision time in one core. On silicon: timestamps exact with FEC (120.000 ns for every frame), timing of all 312.8 billion frames per hour self-verified in hardware, zero errors; one-step transparent clock in verification.
+- **1.6TbE controller ([ETH_1T6](/projects/eth-1t6/)):** 1.6 Tb/s Ethernet core: MAC, PCS, Reed–Solomon FEC and IEEE 1588 precision time in one design for 200G to 1.6T ports. On silicon in our lab: 312.8 billion frames per hour with zero bad frames, one-step transparent clock and grandmaster Sync at line rate, time of day locked to a 15 fs hardware clock to the last bit; full 1.6 Tb/s width verified in simulation.
 - **AI Engine and DSP cores:** architecture defined, RTL pending; the NPU
   and the AOCS accelerator are already validated as building blocks.
 - **PCIe controller ([PCIE_G5](/projects/pcie-g5/)):** Own PCI Express Gen4/Gen5 core in a COTS and a radiation-tolerant variant from one source. Thirteen days after the first line: 2802.2 MB/s on silicon at 16 GT/s on four lanes, small packets +47 % in two days, 253.3 billion words checked in ten minutes with none wrong. Designed for Gen4 and Gen5; compliance testing planned.
