@@ -24,6 +24,11 @@
   estado: validado
   que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de flujo. Nunca bloquearse, probado en silicio (9 dic): 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando. Una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores, 405,476 nodos matados curados en 150–157 ciclos. Control del router demostrado formalmente."
   a1: Une todos los bloques del chip
+- nombre: "Motor de redes P4"
+  cat: "Interconexión"
+  estado: desarrollo
+  que: "Motor de procesamiento de paquetes P4 reprogramable: satélites y constelaciones cambian enrutamiento, seguridad y prioridades por subida de software; cualquier interfaz del chip de entrada y de salida. Meta de diseño un paquete por ciclo; en simulación del sistema completo, la validación en silicio sigue."
+  a1: "Motor de redes programables"
 - nombre: DDRC_72
   cat: Memoria
   estado: desarrollo

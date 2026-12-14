@@ -26,6 +26,11 @@
   estado: validado
   que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven."
   a1: "Joins every block of the chip"
+- nombre: "P4 Networking Engine"
+  cat: "Interconnect"
+  estado: desarrollo
+  que: "Reprogrammable P4 packet-processing engine: satellites and constellations change routing, security and priorities by software upload; any interface of the chip in, any out. Design target one packet per clock; in full-system simulation, silicon validation next."
+  a1: "Programmable networking engine"
 - nombre: "DDRC_72"
   cat: "Memory"
   estado: desarrollo
