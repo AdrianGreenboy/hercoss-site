@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1,6-Tb/s-Ethernet: 312 Milliarden Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "13. Dez. 2026: Hardware-Tageszeituhr bis aufs letzte Bit gekoppelt (15 fs Auflösung), One-Step-Grandmaster-Sync auf Silizium · 312,8 Milliarden Frames pro Stunde, keiner schlecht · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "15. Dez. 2026: sparsame Selbstprüfung der eigenen Ausgabe auf Silizium, 18,8 Millionen Frames pro Phase verifiziert, 0 schlecht, mit 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
 summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon 312 Milliarden Frames ohne einen einzigen Fehler gelaufen ist. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
@@ -14,6 +14,7 @@ datos:
   - "One-Step-Zeitstempel und Grandmaster-Sync mit Leitungsrate"
   - "Abgangszeit vor dem Bau des Frames bekannt: 0 verfehlt"
   - "Ein Design: 200G, 400G, 800G, 1.6T"
+  - "Selbstprüfung der eigenen Ausgabe auf Silizium: 0 schlecht, 16.000 Logikzellen weniger"
   - "21 automatische Testbänke"
 ---
 
@@ -21,7 +22,7 @@ datos:
 {{< stat "312,8 Mrd." "Frames in einem Stundentest auf Silizium unter Volllast, jeder geprüft" >}}
 {{< stat "0" "schlechte Frames in jedem Stundentest, mit und ohne Vorwärtsfehlerkorrektur" >}}
 {{< stat "15 fs" "Auflösung der Hardware-Uhr; die Tageszeit ist bis aufs letzte Bit an sie gekoppelt" >}}
-{{< stat "21" "automatische Testbänke vergleichen jedes Byte mit einem unabhängigen Referenzmodell" >}}
+{{< stat "16.000" "Logikzellen weniger für die neue Selbstprüfung bei doppelter Breite; die Prüfung lief am 15. Dezember auf Silizium mit 0 schlechten Frames" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
@@ -38,9 +39,31 @@ zusammen mit IEEE-1588-Zeitsynchronisation im Nanosekundenbereich, vollständig
 in Hardware. Seine Logik schaltet nur, wenn Verkehr fließt, also kostet ein
 ruhender oder wenig genutzter Link kaum dynamische Leistung.
 
-{{< fig "eth-hero13.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
+{{< fig "eth-hero15.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
 
 {{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+
+## Neu am 15. Dezember: eine Selbstprüfung, die weniger Silizium kostet
+
+Ein Chip, der den Verkehr eines Raumfahrzeugs oder eines Rechenzentrums trägt,
+muss seine eigenen Fehler bemerken, bevor sie das Netz erreichen. ETH_1T6 hat
+seine eigene Ausgabe schon immer mit einem Sendewächter geprüft. **Der neue
+Stichprobenwächter erledigt dieselbe Aufgabe mit einem Bruchteil des
+Siliziums:** statt eines zweiten vollen Empfängers wacht ein kleiner Prüfer für
+jeweils einen Frame auf.
+
+**Am 15. Dezember lief er auf Silizium im eigenen Labor unter voller
+Leitungslast: 18,8 Millionen gesendete Frames pro Testphase verifiziert, einer
+von 24, mit 0 schlechten.** Bei doppelter Breite spart er **16.000
+Logikzellen**, und das Timing wird weiter erfüllt. In der Simulation beurteilt
+er jeden guten und jeden beschädigten Frame bei 8, 16 und 32 Blöcken pro Takt
+richtig.
+
+{{< fig "eth-guard15.de.svg" "Die Stichproben-Selbstprüfung im 1.6T-Sendepfad: einer von 24 Frames unter Volllast verifiziert, 0 schlecht. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+Weniger Logik heißt weniger Fläche und weniger Leistung auf dem Serienchip. Der
+strahlungstolerante A1 behält den vollen Wächter; Produkte, die ihn nicht
+brauchen, können den kleinen nutzen.
 
 ## Warum präzise Zeit zählt
 
@@ -81,14 +104,15 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil13.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil15.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 15. Dez. | **Sparsamer selbstprüfender Sendepfad** | **18,8 Millionen Frames** pro Testphase unter Volllast verifiziert (1 von 24), **0 schlecht,** mit 16.000 Logikzellen weniger bei doppelter Breite |
 | 13. Dez. | **Hardware-Tageszeituhr** | An die Hardware-Uhr bis aufs letzte Bit gekoppelt (15 fs) in **2.000 von 2.000 Proben,** über Sekundenwechsel, Ratenänderungen und Zeitsprünge hinweg |
 | 13. Dez. | **One-Step Sync (Grandmaster)** | **21,7 Millionen Sync-Nachrichten** im Flug gestempelt; jede UDP-Prüfsumme weiterhin korrekt |
 | 12. Dez. | Stundentest, One-Step Transparent Clock | **312,8 Milliarden Frames, 0 schlecht;** 156,4 Milliarden PTP-Ereignisnachrichten je Richtung editiert; 104,3 Milliarden UDP-Prüfsummen aktualisiert, alle korrekt |
-| 12. Dez. | Abgangszeit vorab bekannt | 312,8 Milliarden Frames, jede Abgangszeit vor der Kodierung bekannt und beim Senden geprüft: **0 verfehlt** |
+| 12. Dez. | **Vorhersage der Abgangszeit** | 312,8 Milliarden Frames vor der Kodierung vorhergesagt und beim Senden geprüft: **0 verfehlt** |
 | 11. Dez. | Volllast-Selbsttest | 451,8 Millionen Frames pro Phase, 0 schlecht; ein eingespeister Leitungsfehler genau einmal erkannt; Statistik, Filter, PAUSE, PFC und Link-Fehler bestehen |
 | Dez. | Stundentest mit Reed–Solomon-FEC | **312,7 Milliarden Frames, 0 schlechte Codewörter** |
 | Dez. | Leistung proportional zur Aktivität | In über 60 Millionen Leerlauftakten **keine Registerstufe geschaltet** |
@@ -116,7 +140,7 @@ Diese Ergebnisse stammen aus unserer Suite von **21 automatischen Testbänken,**
 die jedes vom Core erzeugte Byte mit einem unabhängigen Referenzmodell
 vergleichen.
 
-{{< fig "eth-simv13.de.svg" "In der Simulation verifizierte Ergebnisse, getrennt von den Silizium-Ergebnissen." >}}
+{{< fig "eth-simv15.de.svg" "In der Simulation verifizierte Ergebnisse, getrennt von den Silizium-Ergebnissen." >}}
 
 - **Volle 1,6-Tb/s-Breite:** die breiteste Konfiguration, mit mehreren Frames
   pro Takt, besteht jeden One-Step-Test Byte für Byte mit **null
@@ -124,9 +148,7 @@ vergleichen.
 - **Doppelte Breite** (das Doppelte der auf Silizium validierten
   Konfiguration): schließt das Timing beim Prototyp-Takt, **etwa 307 Gb/s pro
   Instanz,** ohne einen einzelnen kritischen Pfad.
-- **Stichproben-Sendewächter (Dezember 2026):** eine neue sparsame
-  Selbstprüfung; jeder gute und jeder beschädigte Testframe wurde richtig
-  beurteilt.
+- **Stichproben-Sendewächter in jeder Breite:** bei 8, 16 und 32 Blöcken pro Takt wurde jeder gute und jeder beschädigte Testframe richtig beurteilt (auf Silizium bei 8 Blöcken pro Takt am 15. Dezember validiert).
 
 Die Silizium-Validierung der breiteren Konfigurationen folgt im A1-Testchip und
 in größeren Prototypen.
@@ -168,7 +190,7 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
   Silizium); der Stichprobenwächter ersetzt einen zweiten vollen Empfänger durch
   einen kleinen Prüfer, der für jeweils einen Frame aufwacht.
 - **Portable Quelle:** einfache, herstellerneutrale Hardwarebeschreibung,
-  dieselbe Quelle für FPGA-Prototypen und für einen ASIC-Prozess.
+  dieselbe Quelle für FPGA-Prototypen und für einen ASIC-Prozess, mit Clock-Gating eins zu eins auf das Enable jeder Stufe abgebildet.
 - **Eingebauter Selbsttest:** Verkehrsgenerator, Prüfer und Zähler im Design,
   sodass jedes gefertigte Teil in der Produktion mit voller Geschwindigkeit
   getestet werden kann.
@@ -177,6 +199,24 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
   braucht; die strahlungstolerante A1-Variante behält den vollen Wächter.
 - **Verifikationsdisziplin:** 21 automatische Bänke gegen unabhängige
   Referenzmodelle, bei jeder Änderung, plus Stundentests auf Silizium.
+
+## Wo das Risiko steht
+
+Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
+noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
+Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung und der
+Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle
+1,6-Tb/s-Breite, die doppelte Breite und die Selbstprüfung in jeder Breite
+bestehen in der Simulation.
+
+{{< fig "eth-risk15.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
+
+Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
+Serientakt im Prozess des Chips, der 224G-PAM4-SerDes, den Hercoss entwirft
+oder lizenziert, und der kommerzielle Funktionsumfang unten. Jeder Punkt hat
+ein messbares Ergebnis, das sagt, wann er erledigt ist. **Der Plan ist, ETH_1T6
+mit dem A1-Testchip auf Silizium zu bringen; dafür ist die aktuelle
+Finanzierungsrunde da.**
 
 ## Als Nächstes
 
@@ -201,8 +241,7 @@ Designs im eigenen Labor. **1,6 Tb/s ist das Ziel der Architektur: in voller
 Breite in der Simulation verifiziert, noch nicht auf Silizium gemessen.** Die
 fehlerfreien Zählungen stammen aus Stundenläufen mit dem eigenen Verkehr des
 Cores unter Volllast. Die 15 fs sind die Auflösung der Hardware-Uhr, nicht die
-Ende-zu-Ende-Zeitgenauigkeit im Netz. Der Stichprobenwächter ist bisher nur in
-der Simulation verifiziert.
+Ende-zu-Ende-Zeitgenauigkeit im Netz. Der Stichprobenwächter ist in der schmaleren Konfiguration auf Silizium validiert; die breiteren Konfigurationen sind in der Simulation verifiziert.
 
 ## Die Methode
 

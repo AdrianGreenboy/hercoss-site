@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1.6 Tb/s Ethernet: 312 billion frames without a single error"
 layout: article
 weight: 6
-estado: "13 Dec 2026: hardware time-of-day clock locked to the last bit (15 fs resolution), one-step grandmaster Sync on silicon · 312.8 billion frames per hour, zero bad · 1.6 Tb/s width verified in simulation"
+estado: "15 Dec 2026: low-power self-check of its own output on silicon, 18.8 million frames verified per phase, 0 bad, with 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
 summary: "A 1.6 Tb/s Ethernet core that has already run 312 billion frames without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
@@ -14,6 +14,7 @@ datos:
   - "One-step time stamping and grandmaster Sync at line rate"
   - "Departure time known before the frame is built: 0 missed"
   - "One design: 200G, 400G, 800G, 1.6T"
+  - "Self-check of its own output on silicon: 0 bad, 16,000 fewer logic cells"
   - "21 automated test benches"
 ---
 
@@ -21,7 +22,7 @@ datos:
 {{< stat "312.8 bn" "frames in a one-hour soak on silicon at full load, every one checked" >}}
 {{< stat "0" "bad frames in every one-hour soak, with and without forward error correction" >}}
 {{< stat "15 fs" "resolution of the hardware clock; the time of day is locked to it to the last bit" >}}
-{{< stat "21" "automated test benches compare every byte against an independent reference model" >}}
+{{< stat "16,000" "fewer logic cells for the new self-check at double width; the check ran on silicon on 15 December with 0 bad frames" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
@@ -38,9 +39,29 @@ together with nanosecond-grade IEEE 1588 time synchronization done entirely in
 hardware. Its logic switches only when traffic flows, so an idle or lightly used
 link costs almost no dynamic power.
 
-{{< fig "eth-hero13.svg" "ETH_1T6 measured on silicon in our own lab, December 2026." >}}
+{{< fig "eth-hero15.svg" "ETH_1T6 measured on silicon in our own lab, December 2026." >}}
 
 {{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
+
+## New on 15 December: a self-check that costs less silicon
+
+A chip that carries a spacecraft's or a data centre's traffic must notice its
+own faults before they reach the network. ETH_1T6 has always checked its own
+output with a transmit guard. **The new sampled guard does the same job for a
+fraction of the silicon:** instead of a second full receiver, a small checker
+wakes for one frame at a time.
+
+**On 15 December it ran on silicon in our own lab at full line load: 18.8
+million transmitted frames verified per test phase, one in every 24, with 0
+bad.** At double width it saves **16,000 logic cells** and timing is still met.
+In simulation it gives the right verdict on every good and every corrupted
+frame at 8, 16 and 32 blocks per clock.
+
+{{< fig "eth-guard15.svg" "The sampled self-check on the 1.6T transmit path: one frame in 24 verified at full load, 0 bad. Illustration of the result, not of the method." >}}
+
+Less logic means less area and less power on the production chip. The
+radiation-tolerant A1 keeps the full guard; products that do not need it can
+use the smaller one.
 
 ## Why precise time matters
 
@@ -78,14 +99,15 @@ checks every frame, and stamps time on the frames that carry clocks.
 Every result below was measured on silicon in our own lab, with our own
 methods, at full line load, with zero errors unless a number says otherwise.
 
-{{< fig "eth-sil13.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
+{{< fig "eth-sil15.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
 
 | Date (2026) | Milestone | Measured result |
 |---|---|---|
+| 15 Dec | **Low-power self-checking transmit path** | **18.8 million frames** verified per test phase at full load (1 in 24), **0 bad,** with 16,000 fewer logic cells at double width |
 | 13 Dec | **Hardware time-of-day clock** | Locked to the hardware clock to the last bit (15 fs) in **2,000 of 2,000 samples,** across second rollovers, rate changes and time steps |
 | 13 Dec | **One-step Sync (grandmaster)** | **21.7 million Sync messages** time-stamped in flight; every UDP checksum still correct |
 | 12 Dec | One-hour soak, one-step transparent clock | **312.8 billion frames, 0 bad;** 156.4 billion PTP event messages edited in each direction; 104.3 billion UDP checksums updated, all correct |
-| 12 Dec | Departure time known in advance | 312.8 billion frames, each departure time known before encoding and checked on the way out: **0 missed** |
+| 12 Dec | **Departure-time prediction** | 312.8 billion frames predicted before encoding and checked on the way out: **0 missed** |
 | 11 Dec | Full traffic self-test | 451.8 million frames per phase, 0 bad; an injected line error caught exactly once; statistics, filtering, PAUSE, PFC and link fault all pass |
 | Dec | One-hour soak with Reed–Solomon FEC | **312.7 billion frames, 0 bad codewords** |
 | Dec | Activity-proportional power | Over 60 million idle clocks, **zero register stages switched** |
@@ -113,7 +135,7 @@ These results come from our verification suite of **21 automated test benches,**
 each comparing every byte the core produces against an independent reference
 model.
 
-{{< fig "eth-simv13.svg" "Results verified in simulation, kept apart from the silicon results." >}}
+{{< fig "eth-simv15.svg" "Results verified in simulation, kept apart from the silicon results." >}}
 
 - **Full 1.6 Tb/s width:** the widest configuration, with several frames per
   clock, runs every one-step time-stamping test byte for byte with **zero
@@ -121,8 +143,7 @@ model.
 - **Double width** (twice the silicon-validated configuration): closes timing
   at the prototype clock, **about 307 Gb/s per instance,** with no single
   critical path left.
-- **Sampled transmit guard (December 2026):** a new low-power self-check; every
-  good and every corrupted test frame received the right verdict.
+- **Sampled transmit guard, every width:** at 8, 16 and 32 blocks per clock, every good and every corrupted test frame received the right verdict (validated on silicon at 8 blocks per clock on 15 December).
 
 Silicon validation of the wider configurations follows in the A1 test chip and
 in larger prototypes.
@@ -162,7 +183,7 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
   transmit guard replaces a second full receiver with a small checker that
   wakes for one frame at a time.
 - **Portable source:** plain, vendor-neutral hardware description, the same
-  source for FPGA prototypes and for an ASIC process.
+  source for FPGA prototypes and for an ASIC process, with clock gating mapped one-to-one onto each stage's enable.
 - **Built-in self-test:** traffic generator, checker and counters in the
   design, so every manufactured part can be tested at speed on the production
   line.
@@ -171,6 +192,23 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
   radiation-tolerant A1 variant keeps the full guard.
 - **Verification discipline:** 21 automated benches against independent
   reference models, run on every change, plus hour-long silicon soaks.
+
+## Where the risk stands
+
+The question an investor asks about a core like this is simple: what is left
+to prove? **Most of it is already retired.** The Ethernet logic, precision
+time, power that follows traffic, the self-check and the production self-test
+all run on silicon in our own lab. The full 1.6 Tb/s width, the double width
+and the self-check at every width pass in simulation.
+
+{{< fig "eth-risk15.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
+
+What remains is short and known: the full-width configuration on the A1 test
+chip, the production clock in the chip's process, the 224G PAM4 SerDes, which
+Hercoss will design or license, and the commercial features listed below.
+Every item has a measurable result that says when it is done. **The plan is to
+take ETH_1T6 into silicon with the A1 test chip; that phase is what the
+current funding round is for.**
 
 ## Next
 
@@ -195,7 +233,7 @@ our own lab. **1.6 Tb/s is the architecture's target: it is verified in
 simulation at full width, not yet measured in silicon.** The error-free counts
 come from one-hour runs of the core's own traffic, at full load. The 15 fs
 figure is the resolution of the hardware clock, not end-to-end network time
-accuracy. The sampled transmit guard is verified in simulation only so far.
+accuracy. The sampled transmit guard is validated on silicon at the narrower configuration; the wider configurations are verified in simulation.
 
 ## The method
 

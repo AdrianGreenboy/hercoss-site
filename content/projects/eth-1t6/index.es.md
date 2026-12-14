@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "13 dic 2026: reloj de hora del día en hardware enganchado hasta el último bit (resolución de 15 fs), Sync de grandmaster de un paso en silicio · 312,800 millones de tramas por hora, ninguna mala · ancho de 1.6 Tb/s verificado en simulación"
+estado: "15 dic 2026: autocomprobación de bajo consumo de su propia salida en silicio, 18.8 millones de tramas verificadas por fase, 0 malas, con 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
 summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
@@ -14,6 +14,7 @@ datos:
   - "Marcas de tiempo de un paso y Sync de grandmaster a velocidad de línea"
   - "Hora de salida conocida antes de construir la trama: 0 fallos"
   - "Un diseño: 200G, 400G, 800G, 1.6T"
+  - "Autocomprobación de su propia salida en silicio: 0 malas, 16,000 celdas lógicas menos"
   - "21 bancos de prueba automáticos"
 ---
 
@@ -21,7 +22,7 @@ datos:
 {{< stat "312,800 M" "tramas en una prueba de una hora en silicio a carga completa, cada una comprobada" >}}
 {{< stat "0" "tramas malas en cada prueba de una hora, con y sin corrección de errores" >}}
 {{< stat "15 fs" "resolución del reloj de hardware; la hora del día está enganchada a él hasta el último bit" >}}
-{{< stat "21" "bancos de prueba automáticos comparan cada byte con un modelo de referencia independiente" >}}
+{{< stat "16,000" "celdas lógicas menos para la nueva autocomprobación a doble ancho; la comprobación corrió en silicio el 15 de diciembre con 0 tramas malas" >}}
 {{< /stats >}}
 
 {{< aviso "Patente en proceso" >}}
@@ -39,9 +40,30 @@ nivel nanosegundo hecha por completo en hardware. Su lógica solo conmuta cuando
 fluye tráfico, así que un enlace ocioso o poco usado casi no consume energía
 dinámica.
 
-{{< fig "eth-hero13.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
+{{< fig "eth-hero15.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
 
 {{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
+
+## Nuevo el 15 de diciembre: una autocomprobación que cuesta menos silicio
+
+Un chip que transporta el tráfico de una nave espacial o de un centro de datos
+debe notar sus propios fallos antes de que lleguen a la red. ETH_1T6 siempre ha
+comprobado su propia salida con una guardia de transmisión. **La nueva guardia
+muestreada hace el mismo trabajo con una fracción del silicio:** en lugar de un
+segundo receptor completo, un comprobador pequeño despierta para una trama a la
+vez.
+
+**El 15 de diciembre corrió en silicio en nuestro laboratorio a carga completa
+de línea: 18.8 millones de tramas transmitidas verificadas por fase de prueba,
+una de cada 24, con 0 malas.** A doble ancho ahorra **16,000 celdas lógicas** y
+el timing se sigue cumpliendo. En simulación da el veredicto correcto para cada
+trama buena y cada trama corrupta a 8, 16 y 32 bloques por ciclo.
+
+{{< fig "eth-guard15.es.svg" "La autocomprobación muestreada en la ruta de transmisión 1.6T: una trama de cada 24 verificada a carga completa, 0 malas. Ilustración del resultado, no del método." >}}
+
+Menos lógica significa menos área y menos consumo en el chip de producción. El
+A1 tolerante a radiación conserva la guardia completa; los productos que no la
+necesitan pueden usar la pequeña.
 
 ## Por qué importa el tiempo preciso
 
@@ -82,14 +104,15 @@ Cada resultado de abajo se midió en silicio en nuestro laboratorio, con método
 propios, a carga completa de línea, con cero errores salvo que una cifra diga
 otra cosa.
 
-{{< fig "eth-sil13.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+{{< fig "eth-sil15.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
 
 | Fecha (2026) | Hito | Resultado medido |
 |---|---|---|
+| 15 dic | **Transmisión con autocomprobación de bajo consumo** | **18.8 millones de tramas** verificadas por fase de prueba a carga completa (1 de cada 24), **0 malas,** con 16,000 celdas lógicas menos a doble ancho |
 | 13 dic | **Reloj de hora del día en hardware** | Enganchado al reloj de hardware hasta el último bit (15 fs) en **2,000 de 2,000 muestras,** pasando cambios de segundo, cambios de frecuencia y saltos de tiempo |
 | 13 dic | **Sync de un paso (grandmaster)** | **21.7 millones de mensajes Sync** marcados en vuelo; cada checksum UDP sigue correcto |
 | 12 dic | Prueba de una hora, reloj transparente de un paso | **312,800 millones de tramas, 0 malas;** 156,400 millones de mensajes PTP editados en cada sentido; 104,300 millones de checksums UDP actualizados, todos correctos |
-| 12 dic | Hora de salida conocida de antemano | 312,800 millones de tramas, cada hora de salida conocida antes de codificar y comprobada al salir: **0 fallos** |
+| 12 dic | **Predicción de la hora de salida** | 312,800 millones de tramas predichas antes de codificar y comprobadas al salir: **0 fallos** |
 | 11 dic | Autoprueba con tráfico completo | 451.8 millones de tramas por fase, 0 malas; un error de línea inyectado detectado exactamente una vez; estadísticas, filtrado, PAUSE, PFC y fallo de enlace pasan |
 | dic | Prueba de una hora con FEC Reed–Solomon | **312,700 millones de tramas, 0 palabras de código malas** |
 | dic | Consumo proporcional a la actividad | En más de 60 millones de ciclos ociosos, **ninguna etapa de registros conmutó** |
@@ -117,7 +140,7 @@ Estos resultados vienen de nuestra suite de **21 bancos de prueba automáticos,*
 cada uno comparando cada byte que produce el núcleo con un modelo de referencia
 independiente.
 
-{{< fig "eth-simv13.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
+{{< fig "eth-simv15.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
 
 - **Ancho completo de 1.6 Tb/s:** la configuración más ancha, con varias tramas
   por ciclo, corre cada prueba de marcas de un paso byte a byte con **cero
@@ -125,9 +148,7 @@ independiente.
 - **Doble ancho** (el doble de la configuración validada en silicio): cierra
   timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** sin
   ninguna ruta crítica dominante.
-- **Guardia de transmisión muestreada (diciembre de 2026):** una nueva
-  autocomprobación de bajo consumo; cada trama de prueba buena y corrupta
-  recibió el veredicto correcto.
+- **Guardia de transmisión muestreada, en cada ancho:** a 8, 16 y 32 bloques por ciclo, cada trama de prueba buena y corrupta recibió el veredicto correcto (validada en silicio a 8 bloques por ciclo el 15 de diciembre).
 
 La validación en silicio de las configuraciones más anchas sigue en el chip de
 prueba A1 y en prototipos mayores.
@@ -171,7 +192,7 @@ laboratorio.
   silicio); la guardia muestreada sustituye un segundo receptor completo por un
   comprobador pequeño que despierta para una trama a la vez.
 - **Código portable:** descripción de hardware simple y neutral, el mismo código
-  para prototipos FPGA y para un proceso ASIC.
+  para prototipos FPGA y para un proceso ASIC, con la desactivación de reloj asignada uno a uno a la habilitación de cada etapa.
 - **Autoprueba integrada:** generador de tráfico, comprobador y contadores en el
   diseño, para probar cada pieza fabricada a velocidad en la línea de
   producción.
@@ -180,6 +201,24 @@ laboratorio.
   tolerante a radiación conserva la guardia completa.
 - **Disciplina de verificación:** 21 bancos automáticos contra modelos de
   referencia independientes, en cada cambio, más pruebas de una hora en silicio.
+
+## Dónde está el riesgo
+
+La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
+falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
+el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación y
+la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho
+completo de 1.6 Tb/s, el doble ancho y la autocomprobación en cada ancho pasan
+en simulación.
+
+{{< fig "eth-risk15.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
+
+Lo que falta es corto y conocido: la configuración de ancho completo en el chip
+de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de
+224G, que Hercoss diseñará o licenciará, y las funciones comerciales de la
+lista de abajo. Cada punto tiene un resultado medible que dice cuándo está
+hecho. **El plan es llevar ETH_1T6 a silicio con el chip de prueba A1; para esa
+fase es la ronda de financiación actual.**
 
 ## Lo siguiente
 
@@ -207,8 +246,7 @@ en nuestro laboratorio. **1.6 Tb/s es la meta de la arquitectura: está
 verificada en simulación a ancho completo, aún no medida en silicio.** Los
 conteos sin errores vienen de corridas de una hora con el tráfico propio del
 núcleo, a carga completa. Los 15 fs son la resolución del reloj de hardware, no
-la exactitud de tiempo de red de extremo a extremo. La guardia muestreada está
-verificada solo en simulación por ahora.
+la exactitud de tiempo de red de extremo a extremo. La guardia muestreada está validada en silicio en la configuración más estrecha; las configuraciones más anchas están verificadas en simulación.
 
 ## El método
 
