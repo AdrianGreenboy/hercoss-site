@@ -1,13 +1,14 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — der Kern des Exxo A1, jetzt mit Gleitkomma"
+title: "RV128IMAC — der Kern des Exxo A1: Gleitkomma und Speicherschutz auf Silizium"
 layout: rv128
 weight: 2
-estado: "13. Dez. 2026: eine Gleitkomma-Einheit für beide Hardware-Threads, auf Silizium · 75 MHz seit 9. Dez. · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
+estado: "15. Dez. 2026: Speicherschutz zwischen Threads und Betriebssystemen auf Silizium, 35 / 35 Prüfungen, Linux 20 / 20 · 13. Dez.: eine Gleitkomma-Einheit für beide Hardware-Threads · 75 MHz seit 9. Dez. · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-Bit-RISC-V-Kern mit IEEE-754-Gleitkomma, auf Silizium — Hercoss"
 summary: "Ein 128-Bit-RISC-V-Kern, der Linux ausführt, mit einem Befehl über CPUs hinweg spricht und jetzt in IEEE-754-Gleitkomma rechnet, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
 datos:
+  - "Speicherschutz pro Thread auf Silizium (15. Dez.): 35 / 35, Linux 20 / 20"
   - "Eine FPU für beide Hardware-Threads, auf Silizium (13. Dez.)"
   - "75 MHz Prototyp-Takt seit 9. Dez., ≈ +17 % Leistung"
   - "128- und 64-Bit-RISC-V in einem Kern"
@@ -21,6 +22,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "35 / 35" "Speicherschutz-Prüfungen bestehen auf Silizium; Linux startet 20 / 20, jeder Thread in seinem eigenen Speicher abgeschottet (15. Dez.)" >}}
 {{< stat "+25 %" "mehr Takt in drei Tagen: der Prototyp ging am 9. Dezember von 60 auf 75 MHz, Gleitkomma inklusive, 140 / 140 Programme" >}}
 {{< stat "140 / 140" "Testprogramme auf Silizium bestanden, mit der neuen FPU für einfache und doppelte Genauigkeit (7. Dez. 2026)" >}}
 {{< stat "66 Mio.+" "IEEE-754-Testvektoren, jedes Ergebnis und jedes Ausnahme-Flag bitgenau wie die Referenz" >}}
@@ -33,6 +35,57 @@ Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
 Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
 sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
 {{< /aviso >}}
+
+## Neu am 15. Dezember: jeder Thread in seinem eigenen Speicher abgeschottet, auf Silizium {#memprot}
+
+**Zwei Betriebssysteme können sich jetzt einen RV128IMACFD-Kern teilen, ohne
+den Speicher des anderen berühren zu können, auf Silizium.** Jeder
+Hardware-Thread erhält 16 eigene geschützte Speicherbereiche. Alle 35
+Schutzprüfungen bestehen, und Linux startet 20 von 20 Mal auf zwei Threads mit
+aktivem Schutz. Die Standard-RISC-V-Linux-Firmware erkennt ihn unverändert.
+
+{{< fig "rv-memprot15.de.svg" "Speicherschutz zwischen den beiden Hardware-Threads eines Kerns, auf Silizium am 15. Dezember 2026. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+- **Warum es zählt:** ein Satellit kann seine Flugsoftware und eine
+  Nutzlastanwendung, ein Fahrzeug seine Sicherheitsfunktionen und sein
+  Infotainment auf einem Kern betreiben, jedes in seinem eigenen Speicher
+  abgeschottet. Ein Fehler oder Angriff im einen erreicht das andere nicht.
+- **Isolation ohne Geschwindigkeitsverlust:** der Schutz kostet **2,5 % mehr
+  Fläche, der Takt bleibt bei 75 MHz.**
+- **Standard, nicht exotisch:** die vorhandene RISC-V-Linux-Firmware nutzt ihn,
+  wie er ist; keine spezielle Software nötig.
+- **Am selben Tag begonnen: fehlerkorrigierende Speicher.** Caches,
+  Registerdateien und Adressübersetzung werden ein gekipptes Bit korrigieren
+  oder über die Standard-RISC-V-Fehlermeldeschnittstelle melden, nie
+  stillschweigend benutzen. Die Arbeit beginnt in der Simulation mit
+  eingespeisten Fehlern und geht auf Silizium, wo es passt.
+
+Die neuen Fehlertoleranz- und Isolationstechniken hinter dieser Arbeit werden
+für einen Patentschutz geprüft; wie sie funktionieren, wird nach der Anmeldung
+beschrieben.
+
+## Der Kern auf einen Blick {#glance}
+
+{{< fig "rv-glance15.de.svg" "Ein RV128IMACFD-Kern und der HERCOSS-Ring (Patentverfahren läuft). Alles im schattierten Kasten läuft heute auf Silizium." >}}
+
+Der Ring verbindet den Kern mit Beschleunigern und anderen CPUs ohne
+Software-Schicht dazwischen. Alle Zahlen unten stammen vom FPGA-Prototyp des
+Exxo A1 im eigenen Labor; sie sind **nicht der Takt des finalen Chips.**
+
+{{< fig "rv-numbers15.de.svg" "Kennzahlen des RV128IMACFD, auf dem FPGA-Prototyp gemessen." >}}
+
+| Bereich | Ergebnis | Was es bedeutet |
+|---|---|---|
+| Speicherschutz | **16 Bereiche pro Thread; 35 / 35 Prüfungen; Linux 20 / 20** | Jeder Thread oder jedes Betriebssystem in seinem eigenen Speicher abgeschottet |
+| Kosten des Speicherschutzes | **+2,5 % Fläche, gleiche 75 MHz** | Isolation ohne Taktverlust |
+| Gleitkomma auf beiden Threads | **7 / 7 Zwei-Thread-Tests, 140 / 140 Programme** | Beide Threads rechnen gleichzeitig in Gleitkomma auf einer geteilten Einheit |
+| Kosten einer geteilten FPU | **+0,7 % Fläche, gleiche 75 MHz** | Ein zweiter Thread erhält Gleitkomma fast ohne Fläche |
+| FPU-Größe | 11.908 LUT, 8 DSP | Eine vollständige F + D-Einheit |
+| FPU-Takt allein | **113 MHz** | Bereit für höhere Chip-Takte als die des Prototyps |
+| Division und Quadratwurzel | 3 bis 33 Takte, 0 DSP | Endet früh bei exakten Ergebnissen: schneller und sparsamer |
+| Fused Multiply-Add | 7 Takte, ein Ergebnis pro Takt | Voller Durchsatz für f32 und f64 |
+| Taktreserve der CPU | 91 → 113 MHz allein | Eine tiefere Pipeline hob die eigene Grenze der CPU um etwa 24 % |
+| Gesparte Fläche durch Ring-Kreditleihe | 6.160 LUT | Gleiche Geschwindigkeit, etwa 5 % des Prototyps |
 
 ## Neu am 13. Dezember: eine FPU, zwei Threads, auf Silizium {#fpushare}
 
@@ -74,8 +127,8 @@ Speicherfehler geschützt.
 
 | Neue Fähigkeit | Warum sie zählt | Bewiesen in |
 |---|---|---|
-| Speicherschutz zwischen Threads | Zwei Betriebssysteme auf einem Kern können den Speicher des anderen nicht berühren | Simulation, dann Silizium |
-| Fehlerkorrigierende Speicher mit Fehlermeldung | **Ein gekipptes Bit wird korrigiert oder gemeldet, nie stillschweigend benutzt:** der Maßstab für Raumfahrt, Automobil und Server | Simulation mit eingespeisten Fehlern |
+| Speicherschutz zwischen Threads | Zwei Betriebssysteme auf einem Kern können den Speicher des anderen nicht berühren | **Auf Silizium seit 15. Dezember** |
+| Fehlerkorrigierende Speicher (Caches, Registerdateien, Adressübersetzung) mit Fehlermeldung | **Ein gekipptes Bit wird korrigiert oder über die Standard-RISC-V-Fehlermeldeschnittstelle gemeldet, nie stillschweigend benutzt:** der Maßstab für Raumfahrt, Automobil und Server | In Entwicklung seit 15. Dezember: Simulation mit eingespeisten Fehlern, dann Silizium, wo es passt |
 | Linux mit Gleitkomma auf jedem Thread; zwei Linux nebeneinander | Gemischte Lasten auf einem Chip, jede in ihrer geschützten Domäne | Silizium |
 | Post-Quanten-Dienst zwischen Kernen | Ein Linux-Programm bekommt quantensichere Schlüssel vom anderen Kern, ohne den eigenen zu verlassen | Silizium, Ende zu Ende gemessen |
 | Debug-Port, formaler Beweis des Befehlssatzes, offizielle Konformitäts-Suite | Was Lizenznehmer prüfen, bevor sie einen Kern übernehmen | Simulation und formale Werkzeuge |
@@ -221,13 +274,15 @@ die ein Betriebssystem und echte Anwendungen brauchen.
   kann. Dieselben Markierungen erlauben künftig, dass eine FPU zwei
   Hardware-Threads bedient oder mehrere Operationen gleichzeitig unterwegs hat.
 
-## Fünf Wochen, jeder Schritt auf dem Prototyp bewiesen
+## Sechs Wochen, jeder Schritt auf dem Prototyp bewiesen
 
-{{< fig "rv-journey5.de.svg" "Vom ersten Silizium zum Gleitkomma. Jeder Schritt auf dem FPGA-Prototyp bewiesen, bevor der nächste begann." >}}
+{{< fig "rv-journey15.de.svg" "Vom ersten Silizium zum geschützten Gleitkomma-Kern. Grün: auf Silizium; blau: in der Simulation verifiziert." >}}
 
 | Datum (2026) | Meilenstein | Beweis |
 |---|---|---|
+| 15. Dez. | **Speicherschutz zwischen Threads und Betriebssystemen, auf Silizium** | **Alle 35 Schutzprüfungen bestehen; Linux startet 20 / 20 auf zwei Threads; 2,5 % mehr Fläche, gleiche 75 MHz** |
 | 13. Dez. | **Eine Gleitkomma-Einheit für beide Hardware-Threads, auf Silizium** | **140 / 140 Programme und 7 / 7 Zwei-Thread-Tests bei 75 MHz; 0,7 % mehr Fläche** |
+| 12. Dez. | Multiplikation und Division in konstanter Zeit, wie Kryptografie es verlangt | In der Simulation verifiziert; volle Regression grün, jede Ebene gegen das Referenzmodell |
 | 11. Dez. | Zweiter Post-Quanten-Befehlssatz (Byteformate, Kompression, Abtastung) | In der Simulation gegen FIPS 203 verifiziert; Board-Lauf folgt |
 | 10. Dez. | **Befehle für Gitterarithmetik auf Silizium** | **ML-KEM-1024-Entkapselung in 9,35 ms, 16× schneller als die erste Messung** |
 | 9. Dez. | **Prototyp-Takt von 60 auf 75 MHz** mit tieferer Pipeline, Gleitkomma inklusive | **140 / 140 Programme bei 75 MHz; etwa 17 % mehr Leistung** |

@@ -1,13 +1,14 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — el núcleo del Exxo A1, ahora con coma flotante"
+title: "RV128IMAC — el núcleo del Exxo A1: coma flotante y protección de memoria en silicio"
 layout: rv128
 weight: 2
-estado: "13 dic 2026: una unidad de coma flotante compartida por los dos hilos de hardware, en silicio · 75 MHz desde el 9 dic · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
+estado: "15 dic 2026: protección de memoria entre hilos y sistemas operativos en silicio, 35 / 35 comprobaciones, Linux 20 / 20 · 13 dic: una unidad de coma flotante compartida por los dos hilos · 75 MHz desde el 9 dic · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
 seotitle: "RV128IMAC — núcleo RISC-V de 128 bits con coma flotante IEEE-754, funcionando en silicio — Hercoss"
 summary: "Un núcleo RISC-V de 128 bits que corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
 datos:
+  - "Protección de memoria por hilo en silicio (15 dic): 35 / 35, Linux 20 / 20"
   - "Una FPU para los dos hilos de hardware, en silicio (13 dic)"
   - "Reloj del prototipo a 75 MHz desde el 9 dic, ≈ +17 % de rendimiento"
   - "RISC-V de 128 y 64 bits en un núcleo"
@@ -21,6 +22,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "35 / 35" "comprobaciones de protección de memoria pasan en silicio; Linux arranca 20 / 20 con cada hilo aislado en su propia memoria (15 dic)" >}}
 {{< stat "+25 %" "más reloj en tres días: el prototipo pasó de 60 a 75 MHz el 9 de diciembre, coma flotante incluida, 140 / 140 programas" >}}
 {{< stat "140 / 140" "programas de prueba pasan en silicio con la nueva FPU de precisión simple y doble (7 dic 2026)" >}}
 {{< stat "66 M+" "vectores de prueba IEEE-754, cada resultado y cada bandera de excepción idénticos bit a bit a la referencia" >}}
@@ -33,6 +35,57 @@ El anillo de núcleos y las innovaciones de esta página están en proceso de
 patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
 dentro se publicará cuando ese proceso lo permita.
 {{< /aviso >}}
+
+## Nuevo, 15 de diciembre: cada hilo aislado en su propia memoria, en silicio {#memprot}
+
+**Dos sistemas operativos ya pueden compartir un núcleo RV128IMACFD sin poder
+tocar la memoria del otro, en silicio.** Cada hilo de hardware tiene 16
+regiones de memoria protegidas propias. Las 35 comprobaciones de protección
+pasan, y Linux arranca 20 de 20 veces en dos hilos con la protección activa. El
+firmware estándar de Linux para RISC-V la reconoce sin cambios.
+
+{{< fig "rv-memprot15.es.svg" "Protección de memoria entre los dos hilos de hardware de un núcleo, en silicio el 15 de diciembre de 2026. Ilustración del resultado, no del método." >}}
+
+- **Por qué importa:** un satélite puede correr su software de vuelo y una
+  aplicación de carga útil, o un vehículo sus funciones de seguridad y su
+  entretenimiento, en un solo núcleo, cada uno aislado en su propia memoria. Un
+  fallo o un ataque en uno no puede alcanzar al otro.
+- **Aislamiento sin perder velocidad:** la protección cuesta **2.5 % más de
+  área, y el reloj se mantiene en 75 MHz.**
+- **Estándar, no exótico:** el firmware existente de Linux para RISC-V la usa
+  tal cual; no hace falta software especial.
+- **Empezó el mismo día: memorias con corrección de errores.** Cachés, bancos
+  de registros y traducción de direcciones corregirán un bit invertido o lo
+  reportarán por la interfaz estándar de errores de RISC-V, nunca lo usarán en
+  silencio. El trabajo empieza en simulación con fallos inyectados y pasa a
+  silicio donde quepa.
+
+Las nuevas técnicas de tolerancia a fallos y aislamiento detrás de este trabajo
+están en evaluación para protección por patente; cómo funcionan se describirá
+después de presentarla.
+
+## El núcleo de un vistazo {#glance}
+
+{{< fig "rv-glance15.es.svg" "Un núcleo RV128IMACFD y el anillo HERCOSS (proceso de patente en curso). Todo lo que está dentro del recuadro sombreado corre hoy en silicio." >}}
+
+El anillo conecta el núcleo con aceleradores y con otras CPU sin ninguna capa de
+software en medio. Todas las cifras de abajo vienen del prototipo FPGA del Exxo
+A1 en nuestro laboratorio; **no son el reloj del chip final.**
+
+{{< fig "rv-numbers15.es.svg" "Cifras clave del RV128IMACFD, medidas en el prototipo FPGA." >}}
+
+| Área | Resultado | Qué significa |
+|---|---|---|
+| Protección de memoria | **16 regiones por hilo; 35 / 35 comprobaciones; Linux 20 / 20** | Cada hilo o sistema operativo aislado en su propia memoria |
+| Costo de la protección de memoria | **+2.5 % de área, mismos 75 MHz** | Aislamiento sin perder velocidad de reloj |
+| Coma flotante en los dos hilos | **7 / 7 pruebas de dos hilos, 140 / 140 programas** | Los dos hilos calculan en coma flotante a la vez en una unidad compartida |
+| Costo de compartir una FPU | **+0.7 % de área, mismos 75 MHz** | Un segundo hilo obtiene coma flotante casi sin área |
+| Tamaño de la FPU | 11,908 LUT, 8 DSP | Una unidad F + D completa |
+| Velocidad de la FPU sola | **113 MHz** | Lista para relojes de chip más altos que los del prototipo |
+| División y raíz cuadrada | 3 a 33 ciclos, 0 DSP | Termina antes con resultados exactos: más rápida y con menos energía |
+| Multiplicación-suma fusionada | 7 ciclos, un resultado por ciclo | Rendimiento completo en f32 y f64 |
+| Margen de reloj de la CPU | 91 → 113 MHz por sí sola | Un pipeline más profundo subió el límite propio de la CPU cerca de 24 % |
+| Área ahorrada con el préstamo de créditos del anillo | 6,160 LUT | Misma velocidad, cerca del 5 % del prototipo |
 
 ## Nuevo, 13 de diciembre: una FPU, dos hilos, en silicio {#fpushare}
 
@@ -74,8 +127,8 @@ contra fallos de memoria.
 
 | Capacidad que se añade | Por qué importa | Probado en |
 |---|---|---|
-| Protección de memoria entre hilos | Dos sistemas operativos en un núcleo no pueden tocar la memoria del otro | Simulación, luego silicio |
-| Memorias con corrección de errores y aviso | **Un bit invertido se corrige o se avisa, nunca se usa en silencio:** el estándar para espacio, automoción y servidores | Simulación con fallos inyectados |
+| Protección de memoria entre hilos | Dos sistemas operativos en un núcleo no pueden tocar la memoria del otro | **En silicio desde el 15 de diciembre** |
+| Memorias con corrección de errores (cachés, bancos de registros, traducción de direcciones) y aviso | **Un bit invertido se corrige o se avisa por la interfaz estándar de errores de RISC-V, nunca se usa en silencio:** el estándar para espacio, automoción y servidores | En diseño desde el 15 de diciembre: simulación con fallos inyectados, luego silicio donde quepa |
 | Linux con coma flotante en cada hilo; dos Linux lado a lado | Cargas mixtas en un chip, cada una en su dominio protegido | Silicio |
 | Servicio post-cuántico entre núcleos | Un programa Linux obtiene claves seguras ante cuánticos del otro núcleo sin salir del suyo | Silicio, medido de extremo a extremo |
 | Puerto de depuración, prueba formal del conjunto de instrucciones, suite oficial de cumplimiento | Lo que revisan los licenciatarios antes de adoptar un núcleo | Simulación y herramientas formales |
@@ -220,13 +273,15 @@ necesitan un sistema operativo y las aplicaciones reales.
   la siguiente. Las mismas etiquetas permitirán que una FPU sirva a dos hilos
   de hardware o mantenga varias operaciones en curso.
 
-## Cinco semanas, cada paso probado en el prototipo
+## Seis semanas, cada paso probado en el prototipo
 
-{{< fig "rv-journey5.es.svg" "Del primer silicio a la coma flotante. Cada paso probado en el prototipo FPGA antes de empezar el siguiente." >}}
+{{< fig "rv-journey15.es.svg" "Del primer silicio a un núcleo protegido con coma flotante. Verde: en silicio; azul: verificado en simulación." >}}
 
 | Fecha (2026) | Hito | Prueba |
 |---|---|---|
+| 15 dic | **Protección de memoria entre hilos y sistemas operativos, en silicio** | **Las 35 comprobaciones de protección pasan; Linux arranca 20 / 20 en dos hilos; 2.5 % más de área, mismos 75 MHz** |
 | 13 dic | **Una unidad de coma flotante compartida por los dos hilos de hardware, en silicio** | **140 / 140 programas y 7 / 7 pruebas de dos hilos a 75 MHz; 0.7 % más de área** |
+| 12 dic | Multiplicación y división de tiempo constante, como exige la criptografía | Verificado en simulación; regresión completa en verde, cada capa contra el modelo de referencia |
 | 11 dic | Segundo conjunto de instrucciones post-cuánticas (formatos de bytes, compresión, muestreo) | Verificado en simulación contra FIPS 203; la placa sigue |
 | 10 dic | **Instrucciones de aritmética de retículos en silicio** | **Decapsulación ML-KEM-1024 en 9.35 ms, 16× más rápida que la primera medición** |
 | 9 dic | **Reloj del prototipo de 60 a 75 MHz** con un pipeline más profundo, coma flotante incluida | **140 / 140 programas a 75 MHz; cerca de un 17 % más de rendimiento** |

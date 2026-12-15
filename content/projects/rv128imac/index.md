@@ -1,13 +1,14 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — the core of the Exxo A1, now with floating point"
+title: "RV128IMAC — the core of the Exxo A1: floating point and memory protection on silicon"
 layout: rv128
 weight: 2
-estado: "13 Dec 2026: one floating-point unit shared by both hardware threads, on silicon · 75 MHz since 9 Dec · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
+estado: "15 Dec 2026: memory protection between threads and operating systems on silicon, 35 / 35 checks, Linux 20 / 20 · 13 Dec: one floating-point unit shared by both hardware threads · 75 MHz since 9 Dec · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-bit RISC-V core with IEEE-754 floating point, running on silicon — Hercoss"
 summary: "A 128-bit RISC-V core that runs Linux, talks across CPUs in one instruction, and now computes in IEEE-754 floating point, proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
 datos:
+  - "Memory protection per thread on silicon (15 Dec): 35 / 35, Linux 20 / 20"
   - "One FPU for both hardware threads, on silicon (13 Dec)"
   - "75 MHz prototype clock since 9 Dec, ≈ +17 % performance"
   - "128-bit and 64-bit RISC-V in one core"
@@ -21,6 +22,7 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "35 / 35" "memory-protection checks pass on silicon; Linux boots 20 / 20 with each thread walled into its own memory (15 Dec)" >}}
 {{< stat "+25 %" "more clock in three days: the prototype went from 60 to 75 MHz on 9 December, floating point included, 140 / 140 programs" >}}
 {{< stat "140 / 140" "test programs pass on silicon with the new single- and double-precision FPU (7 Dec 2026)" >}}
 {{< stat "66 M+" "IEEE-754 test vectors, every result and every exception flag bit-exact against the reference" >}}
@@ -33,6 +35,56 @@ The core fabric and the innovations on this page are in the patent process.
 This page shows what they achieve and why they matter; how they work
 internally will be published once that process allows it.
 {{< /aviso >}}
+
+## New on 15 December: each thread walled into its own memory, on silicon {#memprot}
+
+**Two operating systems can now share one RV128IMACFD core without being able
+to touch each other's memory, on silicon.** Each hardware thread gets 16
+protected memory regions of its own. All 35 protection checks pass, and Linux
+boots 20 of 20 times on two threads with the protection on. The standard RISC-V
+Linux firmware recognises it unchanged.
+
+{{< fig "rv-memprot15.svg" "Memory protection between the two hardware threads of one core, on silicon on 15 December 2026. Illustration of the result, not of the method." >}}
+
+- **Why it matters:** a satellite can run its flight software and a payload
+  application, or a vehicle its safety functions and its infotainment, on one
+  core, each walled into its own memory. A fault or an attack in one cannot
+  reach the other.
+- **Isolation without giving up speed:** the protection costs **2.5 % more
+  area, and the clock stays at 75 MHz.**
+- **Standard, not exotic:** the existing RISC-V Linux firmware uses it as it
+  is; no special software is needed.
+- **Started the same day: error-correcting memories.** Caches, register files
+  and address translation will correct a flipped bit or report it through the
+  standard RISC-V error-reporting interface, never use it silently. The work
+  starts in simulation with injected faults, then moves to silicon where it
+  fits.
+
+The new fault-tolerance and isolation techniques behind this work are under
+evaluation for patent protection; how they work will be described after filing.
+
+## The core at a glance {#glance}
+
+{{< fig "rv-glance15.svg" "One RV128IMACFD core and the HERCOSS ring (patent process in progress). Everything inside the shaded box runs on silicon today." >}}
+
+The ring connects the core to accelerators and to other CPUs without any
+software layer in between. All figures below come from the FPGA prototype of
+the Exxo A1 in our own lab; they are **not the final chip's clock.**
+
+{{< fig "rv-numbers15.svg" "Key numbers of the RV128IMACFD, measured on the FPGA prototype." >}}
+
+| Area | Result | What it means |
+|---|---|---|
+| Memory protection | **16 regions per thread; 35 / 35 checks; Linux 20 / 20** | Each thread or operating system walled into its own memory |
+| Cost of memory protection | **+2.5 % area, same 75 MHz** | Isolation without giving up clock speed |
+| Floating point on both threads | **7 / 7 two-thread tests, 140 / 140 programs** | Both threads compute in floating point at once on one shared unit |
+| Cost of sharing one FPU | **+0.7 % area, same 75 MHz** | A second thread gets floating point for almost no area |
+| FPU size | 11,908 LUT, 8 DSP | A complete F + D unit |
+| FPU speed, standalone | **113 MHz** | Ready for higher chip clocks than the prototype's |
+| Divide and square root | 3 to 33 cycles, 0 DSP | Finishes early on exact results: faster and lower energy |
+| Fused multiply-add | 7 cycles, one result per cycle | Full throughput for f32 and f64 |
+| Clock headroom of the CPU | 91 → 113 MHz standalone | A deeper pipeline raised the CPU's own limit by about 24 % |
+| Area saved by ring credit lending | 6,160 LUT | Same speed, about 5 % of the prototype |
 
 ## New on 13 December: one FPU, two threads, on silicon {#fpushare}
 
@@ -71,8 +123,8 @@ system:** two RV128IMACFD cores working at once, each able to split into two
 
 | Capability being added | Why it matters | Proven in |
 |---|---|---|
-| Memory protection between threads | Two operating systems on one core cannot touch each other's memory | Simulation, then silicon |
-| Error-correcting memories with error reporting | **A flipped bit is corrected or reported, never silently used:** the bar for space, automotive and servers | Simulation with injected faults |
+| Memory protection between threads | Two operating systems on one core cannot touch each other's memory | **On silicon since 15 December** |
+| Error-correcting memories (caches, register files, address translation) with error reporting | **A flipped bit is corrected or reported through the standard RISC-V error-reporting interface, never silently used:** the bar for space, automotive and servers | In design since 15 December: simulation with injected faults, then silicon where it fits |
 | Linux with floating point on every thread; two Linux side by side | Mixed workloads on one chip, each in its own protected domain | Silicon |
 | Post-quantum service between cores | A Linux program gets quantum-safe keys from the other core without leaving its own | Silicon, measured end to end |
 | Debug port, formal proof of the instruction set, official compliance suite | What licensees check before they adopt a core | Simulation and formal tools |
@@ -209,13 +261,15 @@ class, the base an operating system and real applications need.
   will let one FPU serve two hardware threads, or keep several operations in
   flight.
 
-## Five weeks, every step proven on the prototype
+## Six weeks, every step proven on the prototype
 
-{{< fig "rv-journey5.svg" "From first silicon to floating point. Every step proven on the FPGA prototype before the next one started." >}}
+{{< fig "rv-journey15.svg" "From first silicon to a protected, floating-point core. Green: on silicon; blue: verified in simulation." >}}
 
 | Date (2026) | Milestone | Proof |
 |---|---|---|
+| 15 Dec | **Memory protection between threads and operating systems, on silicon** | **All 35 protection checks pass; Linux boots 20 / 20 on two threads; 2.5 % more area, same 75 MHz** |
 | 13 Dec | **One floating-point unit shared by both hardware threads, on silicon** | **140 / 140 programs and 7 / 7 two-thread tests at 75 MHz; 0.7 % more area** |
+| 12 Dec | Constant-time multiply and divide, as cryptography requires | Verified in simulation; full regression green, every layer against the reference model |
 | 11 Dec | Second post-quantum instruction set (byte formats, compression, sampling) | Verified in simulation against FIPS 203; board run next |
 | 10 Dec | **Lattice arithmetic instructions on silicon** | **ML-KEM-1024 decapsulation 9.35 ms, 16× faster than the first measurement** |
 | 9 Dec | **Prototype clock raised from 60 to 75 MHz** with a deeper pipeline, floating point included | **140 / 140 programs at 75 MHz; about 17 % more performance** |
