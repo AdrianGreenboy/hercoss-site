@@ -4,11 +4,13 @@ build:
 title: "NOC_512 — das selbstheilende Network-on-Chip des Exxo A1"
 layout: article
 weight: 3
-estado: "Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
+estado: "16. Dez. 2026, v0.67: Timing bei 250 MHz mit null fehlschlagenden Pfaden; Stundentest auf Silizium, 255 Milliarden AXI4-Bursts, 0 Fehler, Firewall scharf; Router-ECC auf Silizium · Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — selbstheilendes 512-Bit-AXI4-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
 summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.476-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–157 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und die Logik, die jeder AXI4-Anfrage eine Antwort gibt, was auch schiefgeht, ist jetzt auf Silizium bewiesen: jeder absichtlich blockierte Slave wurde unter voller Last in etwa 1 ms abgeschottet, und kein Master musste je warten."
 datos:
+  - "v0.67: 250 MHz, null fehlschlagende Pfade"
+  - "255 Mrd. AXI4-Bursts in 1 h, 0 Fehler (v0.67)"
   - "≈ 289 Mrd. AXI4-Bursts in 1 h, 0 Fehler"
   - "405.476 getötete Knoten in dieser Stunde"
   - "Heilt in 150–157 Takten, 0 Wörter verloren"
@@ -18,6 +20,8 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "0" "fehlschlagende Timing-Pfade bei 250 MHz für die voll gehärtete v0.67, mit einer Stunde auf Silizium und null Fehlern (16. Dez.)" >}}
+{{< stat "180,7 Mio." "Takte mit einer verfälschten Kopie des Steuerzustands überstanden, 0 Fehler" >}}
 {{< stat "36 / 36" "Slaves auf Silizium absichtlich blockiert, jeder in etwa 1 ms abgeschottet, während alle Master weiterliefen" >}}
 {{< stat "≈ 289 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
 {{< stat "405.476" "Mal wurde in derselben Stunde ein Knoten getötet und wiederbelebt" >}}
@@ -49,6 +53,95 @@ das Netz selbst in Hardware erledigt, ohne Tabelle und ohne Software.**
 
 Es läuft heute auf echtem Silizium und hat stundenlange Tests mit
 Fehlerinjektion ohne einen Fehler bestanden.
+
+## Neu am 16. Dezember: v0.67, jeder Router schützt jetzt seinen eigenen Speicher {#v067}
+
+**NOC_512 v0.67 schließt das Timing bei 250 MHz mit null fehlschlagenden
+Pfaden und besteht einen vollen Stundentest auf Silizium mit null Fehlern.**
+Die Version bringt fehlerkorrigierenden Speicher in jedem Router mit
+Hintergrund-Scrubbing, einen optionalen vollen Dreifach-Redundanzmodus und
+einen schnelleren Entscheidungspfad in jeder Netzwerkschnittstelle. Sie kostet
+**etwa 1 % mehr Logik und keinen einzigen Takt Durchsatz:** der Test bewegte
+denselben Verkehr wie die Vorversion beim selben Takt. Die Hardware-Firewall
+war die ganze Zeit an jedem Port scharf.
+
+{{< fig "noc-v067.de.svg" "NOC_512 v0.67 auf FPGA-Silizium im eigenen Labor: ein 2 × 2 Selbsttest-Mesh mit vier AXI4-Mastern, vier Speichern, drei Streams und scharfer Firewall." >}}
+
+Jeder Board-Test der Version bestand:
+
+{{< fig "noc-tests67.de.svg" "Die neun Board-Tests von v0.67, alle auf FPGA-Silizium bestanden." >}}
+
+| Test | Was er tut | Ergebnis |
+|---|---|---|
+| Stundentest | Alle Master und Streams unter Volllast für 3.600 s | **255,0 Milliarden AXI4-Bursts,** 158,3 und 118,7 Milliarden Stream-Pakete, **0 Fehler** |
+| Dreifache Redundanz | Eine Kopie des Steuerzustands in jedem Takt verfälscht | **180,7 Millionen Takte mit falscher Kopie, 0 Fehler** |
+| ECC | Ein- und Zwei-Bit-Fehler in Flits eingespeist | **10,5 Millionen Flits korrigiert,** jeder Doppelfehler erkannt |
+| Hängt nie | Slaves auf drei Arten blockiert, Reads still verloren | 12 Hängefälle und 4 verlorene Reads: **jede Anfrage beantwortet, kein Master hat gewartet** |
+| Umleitung | Ein Pfad unter Verkehr getrennt, dann repariert | Verkehr auf eine Ersatzroute und zurück, **kein Wort verloren** |
+| Firewall | Zugriffskontrolle unter Zufallsverkehr | **Auf Silizium validiert:** 200.000 zufällige Anfragen wie konfiguriert beantwortet, kein verweigerter Schreibzugriff erreichte den Speicher |
+| Router-Speicher | Fehlerzähler des neuen Router-ECC nach dem Test | **0** |
+
+### Timing-Schluss aus Daten
+
+Der neue Schutz kostete zuerst Timing: das Design verfehlte 250 MHz um bis zu
+0,207 ns. Statt zu raten, wurde jeder Build Pfad für Pfad mit einem eigenen
+Werkzeug kartiert, das genau zeigte, wohin jede Änderung den Engpass
+verschoben hatte. **Zwei Versionen später wurden aus 1.417 fehlschlagenden
+Pfaden null.**
+
+{{< fig "noc-endpoints67.de.svg" "Von 1.417 fehlschlagenden Pfaden auf null in zwei Versionen, bei 250 MHz." >}}
+
+Drei strukturelle Änderungen schafften es, und jede wurde vor dem Gang auf
+Silizium Takt für Takt in der Simulation gegen die Vorversion geprüft, mit
+identischen Ergebnissen in jeder Regression. Die ungeschützte Paketebene lief
+auf demselben Silizium mit bis zu 375 MHz; das voll gehärtete Netz läuft auf
+dieser sparsamen FPGA-Geschwindigkeitsklasse mit 250 MHz.
+
+### 25 Blöcke, ein Netz
+
+Jeder Block des A1 spricht über NOC_512: die 16 RV128IMAC-Kerne, die
+FPGA-Fabric, drei PCIe-Gen5-x16-Ports, 1,6-Tb/s- und 400-Gb/s-Ethernet, das
+KI-Array, die Wandler und RF, der externe Speicher und der Boot- und
+Krypto-Knoten.
+
+{{< fig "noc-floor67.de.svg" "25 Blöcke, ein Netz: der Exxo-A1-Grundriss auf NOC_512. Das volle 5 × 5 Mesh läuft in der Simulation." >}}
+
+Zwei Ebenen laufen nebeneinander auf demselben Mesh. Die **Paketebene** trägt
+vollständige AXI4-Transaktionen zwischen jedem Master und jedem Slave, mit
+Ende-zu-Ende-ECC auf jedem Flit; bei 250 MHz bewegt ein 512-Bit-Link **128 Gb/s
+in jede Richtung.** Die **Stream-Ebene** trägt Spuren mit Leitungsrate für
+Ethernet, PCIe, Wandler und KI, im Betrieb umkonfigurierbar und über disjunkte
+Pfade geschützt: **57 Spuren, 7,73 Tb/s Nutzdaten** im A1-Plan.
+
+### Serienfunktionen heute
+
+| Funktion | Was sie dem Chip gibt | Status |
+|---|---|---|
+| Volles AXI4, 512-Bit-Daten, 64-Bit-Adressen | Jeder Master zu jedem Slave, Bursts bis 256 Beats | Silizium |
+| Reihenfolge pro ID in jeder Netzwerkschnittstelle | Transaktionen mit einer ID überholen sich nie | Silizium |
+| Ende-zu-Ende-ECC auf Header und Daten | Ein-Bit-Fehler korrigiert, Zwei-Bit-Fehler erkannt | Silizium |
+| ECC auf dem Routing-Zustand jedes Routers, mit Scrubbing | Störungen in gespeicherten Routen im Hintergrund gefunden und korrigiert | **Silizium (v0.67)** |
+| Dreifach redundanter Steuerzustand | Arbeitet mit einer verfälschten Kopie weiter | Silizium |
+| Volle Dreifach-Redundanz pro Blockfamilie | Auch Voter und Logik verdreifacht, pro Familie wählbar | Simulation |
+| Hängt nie | Fehlende Knoten, Timeouts, Quarantäne, blockierte Slaves abgeschottet | Silizium |
+| Hardware-Firewall | Zugriffskontrolle zwischen Sicherheitsdomänen, geschlossener Start | **Auf Silizium validiert** |
+| Leitungsvermittelte Stream-Ebene, über disjunkte Pfade geschützt | Spuren mit Leitungsrate; toter Pfad oder gekippte Bits kosten kein Datenwort | Silizium |
+| Automatische Umleitung und Routensuche in Hardware | Neue Route in etwa 150 Takten, wenn ein Knoten stirbt, ohne Software | Silizium |
+| Steuereigenschaften des Routers | Credits, Credit-Rückgabe, Paketform, kein Flit aus dem Nichts | **Formal bewiesen (unbeschränkt)** |
+| Volles 5 × 5 A1-Mesh | Alle 25 Blöcke, Knotenausfall-Kampagnen | Simulation: ein toter Knoten, kein Wort verloren |
+
+### Als Nächstes: P2, die Systemdienste
+
+Mit Transport, Schutz und Sicherheit an ihrem Platz fügt Phase P2 die Dienste
+hinzu, die NOC_512 zum Nervensystem des Chips machen statt nur zu seiner
+Verdrahtung.
+
+{{< fig "noc-p2.de.svg" "Phase P2: die vier Systemdienste, die als Nächstes kommen." >}}
+
+Jeder Dienst wird nach demselben Standard gebaut wie der Rest des Netzes: beim
+Build zuschaltbar, Takt für Takt gegen die Vorversion verifiziert und auf
+Silizium validiert. Parallel werden die formalen Beweise des Routers auf den
+neuen Schutz des Routing-Zustands erweitert.
 
 ## Neu am 9. Dezember: ein Master wartet nie, auf Silizium bewiesen
 
@@ -274,8 +367,8 @@ Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
 |---|---|---|
 | P1a | AXI4-Reihenfolge pro ID | **Fertig, auf Silizium** |
 | P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | **Fertig, auf Silizium bei 255 MHz bewiesen** (36 von 36 Fällen); Zeitlimit pro Transaktion in der Simulation bewiesen, Board-Build läuft |
-| P1c | Firewall: Bereiche und Rechte pro Master | Als Nächstes |
-| P2 | Atomare Operationen im Netz, Multicast, Interrupts als Nachrichten, zwei QoS-Klassen | Geplant |
+| P1c | Firewall: Zugriffskontrolle zwischen Sicherheitsdomänen | **Auf Silizium validiert** (v0.67) |
+| P2 | Quality of Service, Interrupts und Doorbells als Nachrichten, atomare Operationen, Multicast-Schreibzugriffe | **Als Nächstes** |
 | P3 | Management im Band: jeder Zähler über das Netz lesbar, Topologie-Erkennung, Befehle zu einer globalen Zeit | Geplant |
 | P4 | Paketrouten um tote Router herum | Geplant |
 
@@ -383,7 +476,7 @@ jedem Takt in allen 25 Switches verfälschten Kopie Wort für Wort identisch.**
   zweiten Takt, während die Daten mit voller Geschwindigkeit weiterlaufen. Das
   kostet ein paar Takte Reparaturzeit und bringt Timing-Reserve.
 - **Etwa 4,6-mal die Logik der einfachen Kopie, und keine Geschwindigkeit
-  verloren.** Sie ist für die strahlungsgehärtete Variante des A1 gedacht; die
+  verloren.** Sie ist für die strahlungstolerante Variante des A1 gedacht; die
   kommerzielle Variante kann die einfache Kopie verwenden. Ein Design, pro
   Variante wählbar.
 - **Der Datenpfad bleibt in jeder Version unberührt:** Datenwörter laufen nie
@@ -601,6 +694,8 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 | A1-Netz mit 25 Knoten, zwei gleichzeitige Ausfälle, gehärtete Selbstheilungslogik | Simulation und Synthese |
 | Gesamtes Netz (2 × 2): keine Schleifen, keine Daten ans falsche Ziel, vollständige Rückkehr nach Hause nach Ausfällen | **Formal verifiziert** (begrenzte Prüfungen von 20 bis 44 Takten) |
 | Vollständig dreifach redundante Selbstheilungslogik | Simulation auf dem Gesamtchip, Synthese (344 MHz), **formal geprüft** äquivalent zur einfachen Kopie (16 Takte) |
+| v0.67: Router-ECC, Firewall, schnellere Schnittstellen, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler, null fehlschlagende Timing-Pfade) |
+| Volle Dreifach-Redundanz pro Blockfamilie | Simulation |
 | Strahlungstests | Noch nicht durchgeführt. Die Fehlerinjektion zeigt Toleranz gegenüber den Fehlern, die wir injizieren, nicht mehr. **Es wird keine Strahlungsqualifikation behauptet** |
 | ASIC-Implementierung | Teil des Chipprogramms HERCOSS Exxo A1 |
 
@@ -609,7 +704,7 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 NOC_512 ist das Rückgrat des [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/): Es
 verbindet die sechzehn RV128IMAC-Kerne, die FPGA-Fabric, die Engines für KI und
 Lageregelung, den Speicher und alle I/O. Der kommerzielle A1 kann das Netz mit
-leichterem Schutz betreiben; der strahlungsgehärtete A1 nutzt ihn vollständig.
+leichterem Schutz betreiben; der strahlungstolerante A1 nutzt ihn vollständig.
 
 *Alle Werte stammen aus unseren eigenen Läufen. Silizium-Werte stammen von einem
 FPGA-Prototyp, nicht vom

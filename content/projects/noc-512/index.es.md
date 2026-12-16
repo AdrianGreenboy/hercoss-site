@@ -4,11 +4,13 @@ build:
 title: "NOC_512 — la red en chip que se repara sola del Exxo A1"
 layout: article
 weight: 3
-estado: "Nunca bloquearse, probado en silicio: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando · una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz)"
+estado: "16 dic 2026, v0.67: timing cerrado a 250 MHz con cero rutas fallidas; una hora en silicio, 255,000 millones de ráfagas AXI4, 0 errores, firewall armado; ECC de router en silicio · Nunca bloquearse, probado en silicio: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando · una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — red en chip AXI4 de 512 bits que se repara sola, para el espacio, validada en silicio — Hercoss"
 summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,476 veces. Cada vez la red encontró su propio desvío en 150–157 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente, y la lógica que da respuesta a cada petición AXI4, pase lo que pase, ya está probada en silicio: cada slave bloqueado a propósito con tráfico a tope quedó aislado en cerca de 1 ms, y ningún master se quedó esperando."
 datos:
+  - "v0.67: 250 MHz, cero rutas fallidas"
+  - "255 mil mill. de ráfagas AXI4 en 1 h, 0 errores (v0.67)"
   - "≈ 289 mil mill. de ráfagas AXI4 en 1 h, 0 errores"
   - "405,476 nodos matados en esa hora"
   - "Se cura en 150–157 ciclos, 0 palabras perdidas"
@@ -18,6 +20,8 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "0" "rutas de timing fallidas a 250 MHz en la v0.67 completamente protegida, con una hora en silicio y cero errores (16 dic)" >}}
+{{< stat "180.7 M" "ciclos superados con una copia del estado de control corrupta, 0 errores" >}}
 {{< stat "36 / 36" "slaves bloqueados a propósito en silicio, cada uno aislado en cerca de 1 ms mientras todos los masters seguían corriendo" >}}
 {{< stat "≈ 289,000 M" "ráfagas AXI4 (289 mil millones) en una hora en silicio con todas las protecciones, cero errores" >}}
 {{< stat "405,476" "veces se mató y revivió un nodo en esa misma hora" >}}
@@ -50,6 +54,95 @@ hardware, sin tabla y sin software.**
 
 Hoy corre en silicio real y ha pasado horas de pruebas con inyección de fallos
 con cero errores.
+
+## Nuevo, 16 de diciembre: v0.67, cada router protege ahora su propia memoria {#v067}
+
+**NOC_512 v0.67 cierra timing a 250 MHz con cero rutas fallidas y pasa una
+prueba continua de una hora en silicio con cero errores.** La versión añade
+almacenamiento con corrección de errores dentro de cada router, con limpieza
+en segundo plano, un modo opcional de triple redundancia completa y una ruta
+de decisión más rápida en cada interfaz de red. Cuesta **cerca de 1 % más de
+lógica y ni un solo ciclo de rendimiento:** la prueba movió el mismo tráfico
+que la versión anterior al mismo reloj. El firewall de hardware estuvo armado
+en cada puerto todo el tiempo.
+
+{{< fig "noc-v067.es.svg" "NOC_512 v0.67 en silicio FPGA en nuestro laboratorio: una malla de autoprueba de 2 × 2 con cuatro maestros AXI4, cuatro memorias, tres flujos y el firewall armado." >}}
+
+Todas las pruebas en placa de la versión pasaron:
+
+{{< fig "noc-tests67.es.svg" "Las nueve pruebas en placa de v0.67, todas aprobadas en silicio FPGA." >}}
+
+| Prueba | Qué hace | Resultado |
+|---|---|---|
+| Una hora continua | Todos los maestros y flujos a carga completa durante 3,600 s | **255,000 millones de ráfagas AXI4,** 158,300 y 118,700 millones de paquetes de flujo, **0 errores** |
+| Triple redundancia | Una copia del estado de control corrompida en cada ciclo | **180.7 millones de ciclos con una copia errónea, 0 errores** |
+| ECC | Fallos de uno y dos bits inyectados en flits | **10.5 millones de flits corregidos,** cada doble fallo detectado |
+| Nunca se cuelga | Slaves colgados de tres formas, lecturas perdidas en silencio | 12 casos de cuelgue y 4 lecturas perdidas: **cada petición respondida, ningún maestro esperó** |
+| Re-ruteo | Una ruta cortada con tráfico y luego reparada | El tráfico pasó a una ruta de reserva y volvió, **ninguna palabra perdida** |
+| Firewall | Control de acceso con tráfico aleatorio | **Validado en silicio:** 200,000 peticiones aleatorias respondidas según la configuración, ninguna escritura denegada llegó a memoria |
+| Memoria de routers | Contador de errores del nuevo ECC de router tras la prueba | **0** |
+
+### Cierre de timing guiado por datos
+
+La nueva protección costó timing al principio: el diseño fallaba 250 MHz por
+hasta 0.207 ns. En lugar de adivinar, cada build se mapeó ruta por ruta con una
+herramienta propia, que mostró exactamente adónde había movido cada cambio el
+cuello de botella. **Dos versiones después, 1,417 rutas fallidas se volvieron
+cero.**
+
+{{< fig "noc-endpoints67.es.svg" "De 1,417 rutas fallidas a cero en dos versiones, a 250 MHz." >}}
+
+Lo lograron tres cambios estructurales, y cada uno se comprobó ciclo a ciclo
+contra la versión anterior en simulación, con resultados idénticos en cada
+regresión, antes de ir a silicio. El plano de paquetes sin protección ha
+corrido en el mismo silicio hasta 375 MHz; la red completamente protegida corre
+a 250 MHz en este grado de velocidad FPGA de bajo consumo.
+
+### 25 bloques, una red
+
+Cada bloque del A1 se comunica por NOC_512: los 16 núcleos RV128IMAC, el tejido
+FPGA, tres puertos PCIe Gen5 x16, Ethernet de 1.6 Tb/s y 400 Gb/s, el arreglo
+de IA, los convertidores y RF, la memoria externa y el nodo de arranque y
+criptografía.
+
+{{< fig "noc-floor67.es.svg" "25 bloques, una red: el plano del Exxo A1 sobre NOC_512. La malla completa de 5 × 5 corre en simulación." >}}
+
+Dos planos trabajan lado a lado en la misma malla. El **plano de paquetes**
+lleva transacciones AXI4 completas entre cualquier maestro y cualquier esclavo,
+con ECC de extremo a extremo en cada flit; a 250 MHz un enlace de 512 bits
+mueve **128 Gb/s en cada sentido.** El **plano de flujos** lleva carriles a
+velocidad de línea para Ethernet, PCIe, convertidores e IA, reconfigurables con
+el chip en marcha y protegidos por rutas disjuntas: **57 carriles, 7.73 Tb/s de
+datos útiles** en el plan del A1.
+
+### Funciones de producción hoy
+
+| Función | Qué le da al chip | Estado |
+|---|---|---|
+| AXI4 completo, datos de 512 bits, direcciones de 64 bits | Cualquier maestro a cualquier esclavo, ráfagas de hasta 256 beats | Silicio |
+| Orden por ID en cada interfaz de red | Las transacciones con un mismo ID nunca se adelantan | Silicio |
+| ECC de extremo a extremo en cabecera y datos | Errores de un bit corregidos, de dos bits detectados | Silicio |
+| ECC en el estado de ruteo de cada router, con limpieza | Alteraciones en rutas guardadas se encuentran y corrigen en segundo plano | **Silicio (v0.67)** |
+| Estado de control triplemente redundante | Sigue funcionando con una copia corrupta | Silicio |
+| Opción de triple redundancia completa por familia de bloques | Votadores y lógica también triplicados, a elegir por familia | Simulación |
+| Nunca se cuelga | Nodos ausentes, tiempos límite, cuarentena, slaves colgados aislados | Silicio |
+| Firewall de hardware | Control de acceso entre dominios de seguridad, arranque cerrado | **Validado en silicio** |
+| Plano de flujos por circuitos, protegido por rutas disjuntas | Carriles a velocidad de línea; una ruta muerta o bits invertidos no cuestan ninguna palabra | Silicio |
+| Re-ruteo automático y búsqueda de rutas en hardware | Una ruta nueva en unos 150 ciclos cuando muere un nodo, sin software | Silicio |
+| Propiedades de control del router | Créditos, retorno de créditos, forma del paquete, ningún flit de la nada | **Demostradas formalmente (sin límite)** |
+| Malla completa del A1 de 5 × 5 | Los 25 bloques, campañas de nodos muertos | Simulación: un nodo muerto, ninguna palabra perdida |
+
+### Siguiente: P2, los servicios del sistema
+
+Con transporte, protección y seguridad listos, la fase P2 añade los servicios
+que hacen de NOC_512 el sistema nervioso del chip y no solo su cableado.
+
+{{< fig "noc-p2.es.svg" "Fase P2: los cuatro servicios del sistema que vienen." >}}
+
+Cada servicio se construye con el mismo estándar que el resto de la red:
+activable al compilar, verificado ciclo a ciclo contra la versión anterior y
+validado en silicio. En paralelo, las demostraciones formales del router se
+están extendiendo a la nueva protección del estado de ruteo.
 
 ## Nuevo, 9 de diciembre: un master nunca se queda esperando, probado en silicio
 
@@ -274,8 +367,8 @@ En el plan del A1 de 25 nodos, en simulación RTL:
 |---|---|---|
 | P1a | Orden AXI4 por ID | **Hecho, en silicio** |
 | P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | **Hecho, probado en silicio a 255 MHz** (36 de 36 casos); límite por transacción probado en simulación, versión para placa en curso |
-| P1c | Cortafuegos: regiones y permisos por master | Siguiente |
-| P2 | Operaciones atómicas en la red, multicast, interrupciones como mensajes, dos clases de QoS | Planeado |
+| P1c | Firewall: control de acceso entre dominios de seguridad | **Validado en silicio** (v0.67) |
+| P2 | Calidad de servicio, interrupciones y timbres como mensajes, operaciones atómicas, escrituras multicast | **Siguiente** |
 | P3 | Gestión dentro de banda: cada contador legible a través de la red, descubrimiento de topología, comandos a una hora global | Planeado |
 | P4 | Rutas de paquetes alrededor de routers muertos | Planeado |
 
@@ -384,7 +477,7 @@ idénticos palabra por palabra.**
   de reloj mientras los datos siguen moviéndose a velocidad completa. Cuesta
   unos pocos ciclos de tiempo de reparación y compra margen de timing.
 - **Unas 4.6 veces la lógica de una sola copia, y sin perder velocidad.** Está
-  pensada para la variante endurecida contra radiación del A1; la variante
+  pensada para la variante tolerante a radiación del A1; la variante
   comercial puede usar una sola copia. Un solo diseño, seleccionable por
   variante.
 - **La ruta de datos no se toca en ninguna versión:** las palabras de datos
@@ -602,6 +695,8 @@ como simulación, no como resultado.
 | Red del A1 de 25 nodos, dos fallas simultáneas, lógica de autorreparación endurecida | Simulación y síntesis |
 | Red completa (2 × 2): sin lazos, sin datos al destino equivocado, regreso completo a casa tras las fallas | **Verificada formalmente** (verificaciones acotadas de 20 a 44 ciclos de reloj) |
 | Lógica de autorreparación con triple redundancia completa | Simulación en el chip completo, síntesis (344 MHz), **comprobada formalmente** como equivalente a una sola copia (16 ciclos) |
+| v0.67: ECC de router, firewall, interfaces más rápidas, 2 × 2, 250 MHz | **Medido en silicio** (una hora, cero errores, cero rutas de timing fallidas) |
+| Opción de triple redundancia completa por familia de bloques | Simulación |
 | Pruebas de radiación | Aún no realizadas. La inyección de fallos muestra tolerancia a los fallos que inyectamos, nada más. **No se afirma ninguna calificación contra radiación** |
 | Implementación ASIC | Parte del programa del chip HERCOSS Exxo A1 |
 
@@ -610,7 +705,7 @@ como simulación, no como resultado.
 NOC_512 es la columna vertebral del [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/):
 une los dieciséis núcleos RV128IMAC, el tejido FPGA, los motores de IA y de
 control de actitud, la memoria y toda la E/S. El A1 comercial puede correr la red
-con una protección más ligera; el A1 endurecido contra radiación la usa
+con una protección más ligera; el A1 tolerante a radiación la usa
 completa.
 
 *Todas las cifras vienen de nuestras propias corridas. Las cifras en silicio son
