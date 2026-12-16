@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "15 dic 2026: autocomprobación de bajo consumo de su propia salida en silicio, 18.8 millones de tramas verificadas por fase, 0 malas, con 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
+estado: "16 dic 2026: un enlace que se audita a sí mismo y relleno automático, en silicio (15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
 summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
@@ -15,13 +15,15 @@ datos:
   - "Hora de salida conocida antes de construir la trama: 0 fallos"
   - "Un diseño: 200G, 400G, 800G, 1.6T"
   - "Autocomprobación de su propia salida en silicio: 0 malas, 16,000 celdas lógicas menos"
-  - "21 bancos de prueba automáticos"
+  - "Enlace que se audita solo, en silicio: 15 de 15 contadores iguales en 43.4 M tramas"
+  - "29 corridas de prueba automáticas"
 ---
 
 {{< stats >}}
 {{< stat "312,800 M" "tramas en una prueba de una hora en silicio a carga completa, cada una comprobada" >}}
 {{< stat "0" "tramas malas en cada prueba de una hora, con y sin corrección de errores" >}}
 {{< stat "15 fs" "resolución del reloj de hardware; la hora del día está enganchada a él hasta el último bit" >}}
+{{< stat "15 / 15" "contadores de transmisión iguales a sus gemelos de recepción en 43.4 millones de tramas: un enlace que se audita a sí mismo, en silicio (16 dic)" >}}
 {{< stat "16,000" "celdas lógicas menos para la nueva autocomprobación a doble ancho; la comprobación corrió en silicio el 15 de diciembre con 0 tramas malas" >}}
 {{< /stats >}}
 
@@ -40,9 +42,34 @@ nivel nanosegundo hecha por completo en hardware. Su lógica solo conmuta cuando
 fluye tráfico, así que un enlace ocioso o poco usado casi no consume energía
 dinámica.
 
-{{< fig "eth-hero15.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
+{{< fig "eth-hero16.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
 
 {{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
+
+## Nuevo el 16 de diciembre: un enlace que se audita a sí mismo {#audit}
+
+**Cada contador de transmisión de ETH_1T6 tiene ahora un gemelo de recepción, y
+en un enlace sano los dos deben coincidir exactamente.** En silicio, en nuestro
+laboratorio, coincidieron: **los 15 contadores** (tramas, bytes, clases de
+dirección, tramas etiquetadas y nueve clases de tamaño) **iguales a sus gemelos
+hasta la última cuenta en 43.4 millones de tramas.**
+
+{{< fig "eth-audit16.es.svg" "Contadores de transmisión y sus gemelos de recepción, 15 de 15 iguales en 43.4 millones de tramas, en silicio el 16 de diciembre de 2026." >}}
+
+Si una dirección falla, la diferencia la señala de inmediato, **sin equipo de
+prueba.** Para un operador significa encontrar fallos solo con los contadores;
+para un satélite, un enlace que puede informar de su propia salud desde órbita.
+
+**El mismo día pasó en silicio el relleno automático de tramas cortas.** El
+núcleo completa por sí mismo las tramas de 1 a 59 bytes hasta el mínimo
+Ethernet: **28.6 millones de tramas cortas a carga completa, con y sin pausas
+de flujo, cada byte de ellas y de sus vecinas comprobado, 0 errores.**
+
+{{< fig "eth-pad16.es.svg" "Tramas cortas rellenadas hasta el mínimo Ethernet a carga completa, en silicio el 16 de diciembre de 2026." >}}
+
+Ambas funciones forman parte del primer paso de la hoja de ruta, lo esencial
+que todo MAC comercial debe tener. Se entregaron y validaron en silicio en un
+solo día.
 
 ## Nuevo el 15 de diciembre: una autocomprobación que cuesta menos silicio
 
@@ -84,8 +111,7 @@ corre.**
 ETH_1T6 convierte un flujo de paquetes en una línea Ethernet de 1.6 Tb/s y de
 vuelta, comprueba cada trama y marca el tiempo en las tramas que llevan relojes.
 
-- **MAC:** codificación y decodificación de tramas, generación y comprobación de
-  FCS, estadísticas, filtrado de direcciones, longitud máxima, control de flujo
+- **MAC:** codificación y decodificación de tramas, generación y comprobación de FCS, relleno automático de tramas cortas, estadísticas de transmisión y recepción, filtrado de direcciones, longitud máxima, control de flujo
   (PAUSE y PFC por prioridad), señalización de fallos del enlace.
 - **PCS y FEC:** codificación de línea, aleatorización y corrección de errores
   Reed–Solomon, para las tasas de error de la óptica de 200G por carril.
@@ -104,10 +130,12 @@ Cada resultado de abajo se midió en silicio en nuestro laboratorio, con método
 propios, a carga completa de línea, con cero errores salvo que una cifra diga
 otra cosa.
 
-{{< fig "eth-sil15.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+{{< fig "eth-sil16.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
 
 | Fecha (2026) | Hito | Resultado medido |
 |---|---|---|
+| 16 dic | **Relleno automático de tramas cortas** | **28.6 millones de tramas** de 1 a 59 bytes rellenadas al mínimo Ethernet a carga completa, con y sin pausas de flujo; cada byte de ellas y de sus vecinas comprobado, **0 errores** |
+| 16 dic | **Un enlace que se audita a sí mismo** | En **43.4 millones de tramas,** los **15 contadores de transmisión** (tramas, bytes, clases de dirección, tramas etiquetadas, nueve clases de tamaño) iguales a sus gemelos de recepción hasta la última cuenta |
 | 15 dic | **Transmisión con autocomprobación de bajo consumo** | **18.8 millones de tramas** verificadas por fase de prueba a carga completa (1 de cada 24), **0 malas,** con 16,000 celdas lógicas menos a doble ancho |
 | 13 dic | **Reloj de hora del día en hardware** | Enganchado al reloj de hardware hasta el último bit (15 fs) en **2,000 de 2,000 muestras,** pasando cambios de segundo, cambios de frecuencia y saltos de tiempo |
 | 13 dic | **Sync de un paso (grandmaster)** | **21.7 millones de mensajes Sync** marcados en vuelo; cada checksum UDP sigue correcto |
@@ -136,18 +164,16 @@ otra cosa.
 
 ## En verificación, aún no en silicio
 
-Estos resultados vienen de nuestra suite de **21 bancos de prueba automáticos,**
+Estos resultados vienen de nuestra suite de **29 corridas de prueba automáticas,**
 cada uno comparando cada byte que produce el núcleo con un modelo de referencia
 independiente.
 
-{{< fig "eth-simv15.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
+{{< fig "eth-simv16.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
 
 - **Ancho completo de 1.6 Tb/s:** la configuración más ancha, con varias tramas
   por ciclo, corre cada prueba de marcas de un paso byte a byte con **cero
   diferencias.**
-- **Doble ancho** (el doble de la configuración validada en silicio): cierra
-  timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** sin
-  ninguna ruta crítica dominante.
+- **Doble ancho** (el doble de la configuración validada en silicio): cerró timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** con las funciones del 15 de diciembre; las funciones añadidas el 16 de diciembre se están reajustando a este ancho.
 - **Guardia de transmisión muestreada, en cada ancho:** a 8, 16 y 32 bloques por ciclo, cada trama de prueba buena y corrupta recibió el veredicto correcto (validada en silicio a 8 bloques por ciclo el 15 de diciembre).
 
 La validación en silicio de las configuraciones más anchas sigue en el chip de
@@ -199,19 +225,16 @@ laboratorio.
 - **Huella configurable:** funciones como las marcas de grandmaster o la guardia
   completa pueden omitirse donde un producto no las necesita; la variante del A1
   tolerante a radiación conserva la guardia completa.
-- **Disciplina de verificación:** 21 bancos automáticos contra modelos de
+- **Disciplina de verificación:** 29 corridas automáticas contra modelos de
   referencia independientes, en cada cambio, más pruebas de una hora en silicio.
 
 ## Dónde está el riesgo
 
 La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
 falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
-el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación y
-la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho
-completo de 1.6 Tb/s, el doble ancho y la autocomprobación en cada ancho pasan
-en simulación.
+el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cerró timing con las funciones del 15 de diciembre.
 
-{{< fig "eth-risk15.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
+{{< fig "eth-risk16.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
 
 Lo que falta es corto y conocido: la configuración de ancho completo en el chip
 de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de
@@ -222,11 +245,9 @@ fase es la ronda de financiación actual.**
 
 ## Lo siguiente
 
-{{< fig "eth-road13.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
+{{< fig "eth-road16.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
 
-1. **Esenciales de MAC de producción:** relleno automático, separación entre
-   paquetes programable, inserción y retirada de VLAN, estadísticas RMON por
-   tamaño.
+1. **Esenciales de MAC de producción.** Hecho y validado en silicio el 16 de diciembre: relleno automático y estadísticas de transmisión por tamaño. Siguiente: manejo de etiquetas VLAN y separación entre paquetes programable.
 2. **Energy Efficient Ethernet** (reposo de bajo consumo), unido a la
    desactivación por actividad existente.
 3. **Time-Sensitive Networking:** interrupción de tramas (IEEE 802.3br) y

@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1,6-Tb/s-Ethernet: 312 Milliarden Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "15. Dez. 2026: sparsame Selbstprüfung der eigenen Ausgabe auf Silizium, 18,8 Millionen Frames pro Phase verifiziert, 0 schlecht, mit 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "16. Dez. 2026: eine Verbindung, die sich selbst prüft, und automatisches Auffüllen, auf Silizium (15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
 summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon 312 Milliarden Frames ohne einen einzigen Fehler gelaufen ist. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
@@ -15,13 +15,15 @@ datos:
   - "Abgangszeit vor dem Bau des Frames bekannt: 0 verfehlt"
   - "Ein Design: 200G, 400G, 800G, 1.6T"
   - "Selbstprüfung der eigenen Ausgabe auf Silizium: 0 schlecht, 16.000 Logikzellen weniger"
-  - "21 automatische Testbänke"
+  - "Selbstprüfende Verbindung auf Silizium: 15 von 15 Zählern gleich über 43,4 Mio. Frames"
+  - "29 automatische Testläufe"
 ---
 
 {{< stats >}}
 {{< stat "312,8 Mrd." "Frames in einem Stundentest auf Silizium unter Volllast, jeder geprüft" >}}
 {{< stat "0" "schlechte Frames in jedem Stundentest, mit und ohne Vorwärtsfehlerkorrektur" >}}
 {{< stat "15 fs" "Auflösung der Hardware-Uhr; die Tageszeit ist bis aufs letzte Bit an sie gekoppelt" >}}
+{{< stat "15 / 15" "Sendezähler gleich ihren Empfangszwillingen über 43,4 Millionen Frames: eine Verbindung, die sich selbst prüft, auf Silizium (16. Dez.)" >}}
 {{< stat "16.000" "Logikzellen weniger für die neue Selbstprüfung bei doppelter Breite; die Prüfung lief am 15. Dezember auf Silizium mit 0 schlechten Frames" >}}
 {{< /stats >}}
 
@@ -39,9 +41,35 @@ zusammen mit IEEE-1588-Zeitsynchronisation im Nanosekundenbereich, vollständig
 in Hardware. Seine Logik schaltet nur, wenn Verkehr fließt, also kostet ein
 ruhender oder wenig genutzter Link kaum dynamische Leistung.
 
-{{< fig "eth-hero15.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
+{{< fig "eth-hero16.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
 
 {{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+
+## Neu am 16. Dezember: eine Verbindung, die sich selbst prüft {#audit}
+
+**Jeder Sendezähler von ETH_1T6 hat jetzt einen Empfangszwilling, und auf einer
+gesunden Verbindung müssen beide exakt übereinstimmen.** Auf Silizium im
+eigenen Labor taten sie das: **alle 15 Zähler** (Frames, Bytes, Adressklassen,
+getaggte Frames und neun Größenklassen) **gleich ihren Zwillingen bis zur
+letzten Zählung über 43,4 Millionen Frames.**
+
+{{< fig "eth-audit16.de.svg" "Sendezähler und ihre Empfangszwillinge, 15 von 15 gleich über 43,4 Millionen Frames, auf Silizium am 16. Dezember 2026." >}}
+
+Geht eine Richtung je schief, zeigt die Abweichung sie sofort an, **ohne
+Messgerät.** Für einen Betreiber heißt das: Fehler allein aus den Zählern
+finden; für einen Satelliten: eine Verbindung, die ihren Zustand aus dem Orbit
+selbst meldet.
+
+**Am selben Tag bestand das automatische Auffüllen kurzer Frames auf
+Silizium.** Frames von 1 bis 59 Bytes füllt der Core selbst bis zum
+Ethernet-Minimum auf: **28,6 Millionen kurze Frames unter Volllast, mit und
+ohne Flussunterbrechungen, jedes Byte in ihnen und ihren Nachbarn geprüft, 0
+falsch.**
+
+{{< fig "eth-pad16.de.svg" "Kurze Frames unter Volllast auf das Ethernet-Minimum aufgefüllt, auf Silizium am 16. Dezember 2026." >}}
+
+Beides gehört zum ersten Schritt der Roadmap, dem, was jeder kommerzielle MAC
+haben muss. Beides wurde an einem Tag geliefert und auf Silizium validiert.
 
 ## Neu am 15. Dezember: eine Selbstprüfung, die weniger Silizium kostet
 
@@ -83,8 +111,7 @@ prüft sein eigenes Timing bei jedem Frame, in Hardware, im laufenden Betrieb.**
 ETH_1T6 macht aus einem Paketstrom eine 1,6-Tb/s-Ethernet-Leitung und zurück,
 prüft jeden Frame und stempelt die Zeit auf die Frames, die Uhren tragen.
 
-- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung,
-  Statistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
+- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung, automatisches Auffüllen kurzer Frames, Sende- und Empfangsstatistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
   Priorität), Link-Fehlersignalisierung.
 - **PCS und FEC:** Leitungskodierung, Verwürfelung und
   Reed–Solomon-Vorwärtsfehlerkorrektur, für die Fehlerraten von Optiken mit
@@ -104,10 +131,12 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil15.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil16.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 16. Dez. | **Automatisches Auffüllen kurzer Frames** | **28,6 Millionen Frames** von 1 bis 59 Bytes unter Volllast auf das Ethernet-Minimum aufgefüllt, mit und ohne Flussunterbrechungen; jedes Byte in ihnen und ihren Nachbarn geprüft, **0 falsch** |
+| 16. Dez. | **Eine Verbindung, die sich selbst prüft** | Über **43,4 Millionen Frames** alle **15 Sendezähler** (Frames, Bytes, Adressklassen, getaggte Frames, neun Größenklassen) gleich ihren Empfangszwillingen bis zur letzten Zählung |
 | 15. Dez. | **Sparsamer selbstprüfender Sendepfad** | **18,8 Millionen Frames** pro Testphase unter Volllast verifiziert (1 von 24), **0 schlecht,** mit 16.000 Logikzellen weniger bei doppelter Breite |
 | 13. Dez. | **Hardware-Tageszeituhr** | An die Hardware-Uhr bis aufs letzte Bit gekoppelt (15 fs) in **2.000 von 2.000 Proben,** über Sekundenwechsel, Ratenänderungen und Zeitsprünge hinweg |
 | 13. Dez. | **One-Step Sync (Grandmaster)** | **21,7 Millionen Sync-Nachrichten** im Flug gestempelt; jede UDP-Prüfsumme weiterhin korrekt |
@@ -136,18 +165,17 @@ anderes sagt.
 
 ## In Verifikation, noch nicht auf Silizium
 
-Diese Ergebnisse stammen aus unserer Suite von **21 automatischen Testbänken,**
+Diese Ergebnisse stammen aus unserer Suite von **29 automatischen Testläufen,**
 die jedes vom Core erzeugte Byte mit einem unabhängigen Referenzmodell
 vergleichen.
 
-{{< fig "eth-simv15.de.svg" "In der Simulation verifizierte Ergebnisse, getrennt von den Silizium-Ergebnissen." >}}
+{{< fig "eth-simv16.de.svg" "In der Simulation verifizierte Ergebnisse, getrennt von den Silizium-Ergebnissen." >}}
 
 - **Volle 1,6-Tb/s-Breite:** die breiteste Konfiguration, mit mehreren Frames
   pro Takt, besteht jeden One-Step-Test Byte für Byte mit **null
   Abweichungen.**
 - **Doppelte Breite** (das Doppelte der auf Silizium validierten
-  Konfiguration): schließt das Timing beim Prototyp-Takt, **etwa 307 Gb/s pro
-  Instanz,** ohne einen einzelnen kritischen Pfad.
+  Konfiguration): schloss das Timing beim Prototyp-Takt, **etwa 307 Gb/s pro Instanz,** mit dem Funktionsumfang vom 15. Dezember; die am 16. Dezember ergänzten Funktionen werden bei dieser Breite neu getimt.
 - **Stichproben-Sendewächter in jeder Breite:** bei 8, 16 und 32 Blöcken pro Takt wurde jeder gute und jeder beschädigte Testframe richtig beurteilt (auf Silizium bei 8 Blöcken pro Takt am 15. Dezember validiert).
 
 Die Silizium-Validierung der breiteren Konfigurationen folgt im A1-Testchip und
@@ -197,19 +225,16 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
 - **Konfigurierbarer Umfang:** Funktionen wie Grandmaster-Zeitstempel oder der
   volle Sendewächter können weggelassen werden, wo ein Produkt sie nicht
   braucht; die strahlungstolerante A1-Variante behält den vollen Wächter.
-- **Verifikationsdisziplin:** 21 automatische Bänke gegen unabhängige
+- **Verifikationsdisziplin:** 29 automatische Testläufe gegen unabhängige
   Referenzmodelle, bei jeder Änderung, plus Stundentests auf Silizium.
 
 ## Wo das Risiko steht
 
 Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
-Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung und der
-Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle
-1,6-Tb/s-Breite, die doppelte Breite und die Selbstprüfung in jeder Breite
-bestehen in der Simulation.
+Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schloss das Timing mit dem Stand vom 15. Dezember.
 
-{{< fig "eth-risk15.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
+{{< fig "eth-risk16.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
 
 Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
 Serientakt im Prozess des Chips, der 224G-PAM4-SerDes, den Hercoss entwirft
@@ -220,10 +245,9 @@ Finanzierungsrunde da.**
 
 ## Als Nächstes
 
-{{< fig "eth-road13.de.svg" "Die nächsten Releases in Reihenfolge, bis zur vollen Breite auf dem A1-Testchip." >}}
+{{< fig "eth-road16.de.svg" "Die nächsten Releases in Reihenfolge, bis zur vollen Breite auf dem A1-Testchip." >}}
 
-1. **Serien-MAC-Grundlagen:** automatisches Auffüllen, programmierbarer
-   Paketabstand, VLAN einfügen und entfernen, RMON-Größenstatistik.
+1. **Serien-MAC-Grundlagen.** Erledigt und am 16. Dezember auf Silizium validiert: automatisches Auffüllen und Sende-Größenstatistik. Als Nächstes: VLAN-Tag-Behandlung und ein programmierbarer Paketabstand.
 2. **Energy Efficient Ethernet** (sparsamer Leerlauf), verbunden mit dem
    vorhandenen Aktivitäts-Gating.
 3. **Time-Sensitive Networking:** Frame Preemption (IEEE 802.3br) und
