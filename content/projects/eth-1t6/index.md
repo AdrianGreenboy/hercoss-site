@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1.6 Tb/s Ethernet: 312 billion frames without a single error"
 layout: article
 weight: 6
-estado: "16 Dec 2026: a link that audits itself and automatic padding, on silicon (15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
+estado: "16 Dec 2026: VLAN tag removal, a link that audits itself and automatic padding, on silicon (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
 summary: "A 1.6 Tb/s Ethernet core that has already run 312 billion frames without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
@@ -16,7 +16,8 @@ datos:
   - "One design: 200G, 400G, 800G, 1.6T"
   - "Self-check of its own output on silicon: 0 bad, 16,000 fewer logic cells"
   - "Self-auditing link on silicon: 15 of 15 counters equal over 43.4 M frames"
-  - "29 automated test runs"
+  - "VLAN tags removed on receive, on silicon: 81.5 M frames, 0 wrong"
+  - "36 automated test runs"
 ---
 
 {{< stats >}}
@@ -66,8 +67,17 @@ byte of them and of their neighbours checked, 0 wrong.**
 
 {{< fig "eth-pad16.svg" "Short frames padded to the Ethernet minimum at full load, on silicon on 16 December 2026." >}}
 
-Both are part of the first roadmap step, the essentials every commercial MAC
-must have. They were delivered and validated on silicon in one day.
+**Later that day, VLAN tag removal on receive passed on silicon too.** The
+core lifts the VLAN tag out of every tagged frame and hands its value to the
+host beside the frame, so software never has to parse it: **81.5 million tagged
+frames at full load, with and without flow stalls, every remaining byte
+checked, 0 wrong, and every tag value read correctly.**
+
+{{< fig "eth-vlan16.svg" "VLAN tags lifted out on receive and handed to the host beside their frames, on silicon on 16 December 2026. Illustration of the result, not of the method." >}}
+
+All three are part of the first roadmap step, the essentials every commercial
+MAC must have. **Three production features, delivered and validated on
+silicon in one day.**
 
 ## New on 15 December: a self-check that costs less silicon
 
@@ -106,7 +116,7 @@ timing on every frame, in hardware, while it runs.**
 ETH_1T6 turns a stream of packets into a 1.6 Tb/s Ethernet line and back,
 checks every frame, and stamps time on the frames that carry clocks.
 
-- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
+- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, VLAN tag removal on receive, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
   (PAUSE and per-priority PFC), link-fault signalling.
 - **PCS and FEC:** line coding, scrambling and Reed–Solomon forward error
   correction, for the error rates of 200G-per-lane optics.
@@ -124,10 +134,11 @@ checks every frame, and stamps time on the frames that carry clocks.
 Every result below was measured on silicon in our own lab, with our own
 methods, at full line load, with zero errors unless a number says otherwise.
 
-{{< fig "eth-sil16.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
+{{< fig "eth-sil16v.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
 
 | Date (2026) | Milestone | Measured result |
 |---|---|---|
+| 16 Dec | **VLAN tag removal on receive** | **81.5 million tagged frames** at full load, with and without flow stalls: every tag removed and handed to the host beside its frame, every remaining byte checked, **0 wrong;** all tag values read correctly |
 | 16 Dec | **Automatic padding of short frames** | **28.6 million frames** of 1 to 59 bytes padded to the Ethernet minimum at full load, with and without flow stalls; every byte of them and of their neighbours checked, **0 wrong** |
 | 16 Dec | **A link that audits itself** | Over **43.4 million frames,** all **15 transmit counters** (frames, bytes, address classes, tagged frames, nine size classes) equal to their receive twins to the last count |
 | 15 Dec | **Low-power self-checking transmit path** | **18.8 million frames** verified per test phase at full load (1 in 24), **0 bad,** with 16,000 fewer logic cells at double width |
@@ -158,7 +169,7 @@ methods, at full line load, with zero errors unless a number says otherwise.
 
 ## In verification, not yet in silicon
 
-These results come from our verification suite of **29 automated test runs,**
+These results come from our verification suite of **36 automated test runs,**
 each comparing every byte the core produces against an independent reference
 model.
 
@@ -215,16 +226,16 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
 - **Configurable footprint:** features such as grandmaster time stamping or the
   full transmit guard can be left out where a product does not need them; the
   radiation-tolerant A1 variant keeps the full guard.
-- **Verification discipline:** 29 automated test runs against independent
+- **Verification discipline:** 36 automated test runs against independent
   reference models, run on every change, plus hour-long silicon soaks.
 
 ## Where the risk stands
 
 The question an investor asks about a core like this is simple: what is left
 to prove? **Most of it is already retired.** The Ethernet logic, precision
-time, power that follows traffic, the self-check, the self-auditing counters, automatic padding and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closed timing with the 15 December feature set.
+time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closed timing with the 15 December feature set.
 
-{{< fig "eth-risk16.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
+{{< fig "eth-risk16v.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
 
 What remains is short and known: the full-width configuration on the A1 test
 chip, the production clock in the chip's process, the 224G PAM4 SerDes, which
@@ -237,7 +248,7 @@ current funding round is for.**
 
 {{< fig "eth-road16.svg" "The next releases, in order, ending with the full-width configuration on the A1 test chip." >}}
 
-1. **Production MAC essentials.** Done and validated on silicon on 16 December: automatic padding and transmit size statistics. Next: VLAN tag handling and a programmable inter-packet gap.
+1. **Production MAC essentials.** Done and validated on silicon on 16 December: automatic padding, transmit size statistics and VLAN tag removal on receive. Next: VLAN tag insertion and a programmable inter-packet gap.
 2. **Energy Efficient Ethernet** (low-power idle), tied into the existing
    activity gating.
 3. **Time-Sensitive Networking:** frame preemption (IEEE 802.3br) and

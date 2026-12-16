@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "16 dic 2026: un enlace que se audita a sí mismo y relleno automático, en silicio (15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
+estado: "16 dic 2026: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático, en silicio (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
 summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
@@ -16,7 +16,8 @@ datos:
   - "Un diseño: 200G, 400G, 800G, 1.6T"
   - "Autocomprobación de su propia salida en silicio: 0 malas, 16,000 celdas lógicas menos"
   - "Enlace que se audita solo, en silicio: 15 de 15 contadores iguales en 43.4 M tramas"
-  - "29 corridas de prueba automáticas"
+  - "Etiquetas VLAN retiradas en recepción, en silicio: 81.5 M tramas, 0 errores"
+  - "36 corridas de prueba automáticas"
 ---
 
 {{< stats >}}
@@ -67,9 +68,18 @@ de flujo, cada byte de ellas y de sus vecinas comprobado, 0 errores.**
 
 {{< fig "eth-pad16.es.svg" "Tramas cortas rellenadas hasta el mínimo Ethernet a carga completa, en silicio el 16 de diciembre de 2026." >}}
 
-Ambas funciones forman parte del primer paso de la hoja de ruta, lo esencial
-que todo MAC comercial debe tener. Se entregaron y validaron en silicio en un
-solo día.
+**Más tarde ese día pasó también en silicio la retirada de etiquetas VLAN en
+recepción.** El núcleo saca la etiqueta VLAN de cada trama etiquetada y entrega
+su valor al host junto a la trama, así el software nunca tiene que analizarla:
+**81.5 millones de tramas etiquetadas a carga completa, con y sin pausas de
+flujo, cada byte restante comprobado, 0 errores, y cada valor de etiqueta leído
+correctamente.**
+
+{{< fig "eth-vlan16.es.svg" "Etiquetas VLAN retiradas en recepción y entregadas al host junto a sus tramas, en silicio el 16 de diciembre de 2026. Ilustración del resultado, no del método." >}}
+
+Las tres funciones forman parte del primer paso de la hoja de ruta, lo esencial
+que todo MAC comercial debe tener. **Tres funciones de producción, entregadas y
+validadas en silicio en un solo día.**
 
 ## Nuevo el 15 de diciembre: una autocomprobación que cuesta menos silicio
 
@@ -111,7 +121,7 @@ corre.**
 ETH_1T6 convierte un flujo de paquetes en una línea Ethernet de 1.6 Tb/s y de
 vuelta, comprueba cada trama y marca el tiempo en las tramas que llevan relojes.
 
-- **MAC:** codificación y decodificación de tramas, generación y comprobación de FCS, relleno automático de tramas cortas, estadísticas de transmisión y recepción, filtrado de direcciones, longitud máxima, control de flujo
+- **MAC:** codificación y decodificación de tramas, generación y comprobación de FCS, relleno automático de tramas cortas, retirada de etiquetas VLAN en recepción, estadísticas de transmisión y recepción, filtrado de direcciones, longitud máxima, control de flujo
   (PAUSE y PFC por prioridad), señalización de fallos del enlace.
 - **PCS y FEC:** codificación de línea, aleatorización y corrección de errores
   Reed–Solomon, para las tasas de error de la óptica de 200G por carril.
@@ -130,10 +140,11 @@ Cada resultado de abajo se midió en silicio en nuestro laboratorio, con método
 propios, a carga completa de línea, con cero errores salvo que una cifra diga
 otra cosa.
 
-{{< fig "eth-sil16.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+{{< fig "eth-sil16v.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
 
 | Fecha (2026) | Hito | Resultado medido |
 |---|---|---|
+| 16 dic | **Retirada de etiquetas VLAN en recepción** | **81.5 millones de tramas etiquetadas** a carga completa, con y sin pausas de flujo: cada etiqueta retirada y entregada al host junto a su trama, cada byte restante comprobado, **0 errores;** todos los valores de etiqueta leídos correctamente |
 | 16 dic | **Relleno automático de tramas cortas** | **28.6 millones de tramas** de 1 a 59 bytes rellenadas al mínimo Ethernet a carga completa, con y sin pausas de flujo; cada byte de ellas y de sus vecinas comprobado, **0 errores** |
 | 16 dic | **Un enlace que se audita a sí mismo** | En **43.4 millones de tramas,** los **15 contadores de transmisión** (tramas, bytes, clases de dirección, tramas etiquetadas, nueve clases de tamaño) iguales a sus gemelos de recepción hasta la última cuenta |
 | 15 dic | **Transmisión con autocomprobación de bajo consumo** | **18.8 millones de tramas** verificadas por fase de prueba a carga completa (1 de cada 24), **0 malas,** con 16,000 celdas lógicas menos a doble ancho |
@@ -164,7 +175,7 @@ otra cosa.
 
 ## En verificación, aún no en silicio
 
-Estos resultados vienen de nuestra suite de **29 corridas de prueba automáticas,**
+Estos resultados vienen de nuestra suite de **36 corridas de prueba automáticas,**
 cada uno comparando cada byte que produce el núcleo con un modelo de referencia
 independiente.
 
@@ -225,16 +236,16 @@ laboratorio.
 - **Huella configurable:** funciones como las marcas de grandmaster o la guardia
   completa pueden omitirse donde un producto no las necesita; la variante del A1
   tolerante a radiación conserva la guardia completa.
-- **Disciplina de verificación:** 29 corridas automáticas contra modelos de
+- **Disciplina de verificación:** 36 corridas automáticas contra modelos de
   referencia independientes, en cada cambio, más pruebas de una hora en silicio.
 
 ## Dónde está el riesgo
 
 La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
 falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
-el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cerró timing con las funciones del 15 de diciembre.
+el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cerró timing con las funciones del 15 de diciembre.
 
-{{< fig "eth-risk16.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
+{{< fig "eth-risk16v.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
 
 Lo que falta es corto y conocido: la configuración de ancho completo en el chip
 de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de
@@ -247,7 +258,7 @@ fase es la ronda de financiación actual.**
 
 {{< fig "eth-road16.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
 
-1. **Esenciales de MAC de producción.** Hecho y validado en silicio el 16 de diciembre: relleno automático y estadísticas de transmisión por tamaño. Siguiente: manejo de etiquetas VLAN y separación entre paquetes programable.
+1. **Esenciales de MAC de producción.** Hecho y validado en silicio el 16 de diciembre: relleno automático, estadísticas de transmisión por tamaño y retirada de etiquetas VLAN en recepción. Siguiente: inserción de etiquetas VLAN y separación entre paquetes programable.
 2. **Energy Efficient Ethernet** (reposo de bajo consumo), unido a la
    desactivación por actividad existente.
 3. **Time-Sensitive Networking:** interrupción de tramas (IEEE 802.3br) y

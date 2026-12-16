@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1,6-Tb/s-Ethernet: 312 Milliarden Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "16. Dez. 2026: eine Verbindung, die sich selbst prüft, und automatisches Auffüllen, auf Silizium (15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "16. Dez. 2026: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen, auf Silizium (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
 summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon 312 Milliarden Frames ohne einen einzigen Fehler gelaufen ist. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
@@ -16,7 +16,8 @@ datos:
   - "Ein Design: 200G, 400G, 800G, 1.6T"
   - "Selbstprüfung der eigenen Ausgabe auf Silizium: 0 schlecht, 16.000 Logikzellen weniger"
   - "Selbstprüfende Verbindung auf Silizium: 15 von 15 Zählern gleich über 43,4 Mio. Frames"
-  - "29 automatische Testläufe"
+  - "VLAN-Tags beim Empfang entfernt, auf Silizium: 81,5 Mio. Frames, 0 falsch"
+  - "36 automatische Testläufe"
 ---
 
 {{< stats >}}
@@ -68,8 +69,18 @@ falsch.**
 
 {{< fig "eth-pad16.de.svg" "Kurze Frames unter Volllast auf das Ethernet-Minimum aufgefüllt, auf Silizium am 16. Dezember 2026." >}}
 
-Beides gehört zum ersten Schritt der Roadmap, dem, was jeder kommerzielle MAC
-haben muss. Beides wurde an einem Tag geliefert und auf Silizium validiert.
+**Später am selben Tag bestand auch die VLAN-Tag-Entfernung beim Empfang auf
+Silizium.** Der Core hebt den VLAN-Tag aus jedem getaggten Frame und übergibt
+seinen Wert neben dem Frame an den Host, sodass die Software ihn nie parsen
+muss: **81,5 Millionen getaggte Frames unter Volllast, mit und ohne
+Flussunterbrechungen, jedes übrige Byte geprüft, 0 falsch, und jeder Tag-Wert
+richtig gelesen.**
+
+{{< fig "eth-vlan16.de.svg" "VLAN-Tags beim Empfang herausgehoben und neben ihren Frames an den Host übergeben, auf Silizium am 16. Dezember 2026. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+Alle drei gehören zum ersten Schritt der Roadmap, dem, was jeder kommerzielle
+MAC haben muss. **Drei Serienfunktionen, an einem Tag geliefert und auf
+Silizium validiert.**
 
 ## Neu am 15. Dezember: eine Selbstprüfung, die weniger Silizium kostet
 
@@ -111,7 +122,7 @@ prüft sein eigenes Timing bei jedem Frame, in Hardware, im laufenden Betrieb.**
 ETH_1T6 macht aus einem Paketstrom eine 1,6-Tb/s-Ethernet-Leitung und zurück,
 prüft jeden Frame und stempelt die Zeit auf die Frames, die Uhren tragen.
 
-- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung, automatisches Auffüllen kurzer Frames, Sende- und Empfangsstatistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
+- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung, automatisches Auffüllen kurzer Frames, VLAN-Tag-Entfernung beim Empfang, Sende- und Empfangsstatistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
   Priorität), Link-Fehlersignalisierung.
 - **PCS und FEC:** Leitungskodierung, Verwürfelung und
   Reed–Solomon-Vorwärtsfehlerkorrektur, für die Fehlerraten von Optiken mit
@@ -131,10 +142,11 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil16.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil16v.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 16. Dez. | **VLAN-Tag-Entfernung beim Empfang** | **81,5 Millionen getaggte Frames** unter Volllast, mit und ohne Flussunterbrechungen: jeder Tag entfernt und neben seinem Frame an den Host übergeben, jedes übrige Byte geprüft, **0 falsch;** alle Tag-Werte richtig gelesen |
 | 16. Dez. | **Automatisches Auffüllen kurzer Frames** | **28,6 Millionen Frames** von 1 bis 59 Bytes unter Volllast auf das Ethernet-Minimum aufgefüllt, mit und ohne Flussunterbrechungen; jedes Byte in ihnen und ihren Nachbarn geprüft, **0 falsch** |
 | 16. Dez. | **Eine Verbindung, die sich selbst prüft** | Über **43,4 Millionen Frames** alle **15 Sendezähler** (Frames, Bytes, Adressklassen, getaggte Frames, neun Größenklassen) gleich ihren Empfangszwillingen bis zur letzten Zählung |
 | 15. Dez. | **Sparsamer selbstprüfender Sendepfad** | **18,8 Millionen Frames** pro Testphase unter Volllast verifiziert (1 von 24), **0 schlecht,** mit 16.000 Logikzellen weniger bei doppelter Breite |
@@ -165,7 +177,7 @@ anderes sagt.
 
 ## In Verifikation, noch nicht auf Silizium
 
-Diese Ergebnisse stammen aus unserer Suite von **29 automatischen Testläufen,**
+Diese Ergebnisse stammen aus unserer Suite von **36 automatischen Testläufen,**
 die jedes vom Core erzeugte Byte mit einem unabhängigen Referenzmodell
 vergleichen.
 
@@ -225,16 +237,16 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
 - **Konfigurierbarer Umfang:** Funktionen wie Grandmaster-Zeitstempel oder der
   volle Sendewächter können weggelassen werden, wo ein Produkt sie nicht
   braucht; die strahlungstolerante A1-Variante behält den vollen Wächter.
-- **Verifikationsdisziplin:** 29 automatische Testläufe gegen unabhängige
+- **Verifikationsdisziplin:** 36 automatische Testläufe gegen unabhängige
   Referenzmodelle, bei jeder Änderung, plus Stundentests auf Silizium.
 
 ## Wo das Risiko steht
 
 Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
-Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schloss das Timing mit dem Stand vom 15. Dezember.
+Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schloss das Timing mit dem Stand vom 15. Dezember.
 
-{{< fig "eth-risk16.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
+{{< fig "eth-risk16v.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
 
 Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
 Serientakt im Prozess des Chips, der 224G-PAM4-SerDes, den Hercoss entwirft
@@ -247,7 +259,7 @@ Finanzierungsrunde da.**
 
 {{< fig "eth-road16.de.svg" "Die nächsten Releases in Reihenfolge, bis zur vollen Breite auf dem A1-Testchip." >}}
 
-1. **Serien-MAC-Grundlagen.** Erledigt und am 16. Dezember auf Silizium validiert: automatisches Auffüllen und Sende-Größenstatistik. Als Nächstes: VLAN-Tag-Behandlung und ein programmierbarer Paketabstand.
+1. **Serien-MAC-Grundlagen.** Erledigt und am 16. Dezember auf Silizium validiert: automatisches Auffüllen, Sende-Größenstatistik und VLAN-Tag-Entfernung beim Empfang. Als Nächstes: VLAN-Tag-Einfügung und ein programmierbarer Paketabstand.
 2. **Energy Efficient Ethernet** (sparsamer Leerlauf), verbunden mit dem
    vorhandenen Aktivitäts-Gating.
 3. **Time-Sensitive Networking:** Frame Preemption (IEEE 802.3br) und
