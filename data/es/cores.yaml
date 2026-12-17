@@ -32,7 +32,7 @@
 - nombre: DDRC_72
   cat: Memoria
   estado: desarrollo
-  que: "Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC), versiones COTS y rad-hard desde un solo código. v0.8.2 publicada el 10 dic: 18× menos lecturas para limpiar un impacto de partícula, cada fallo inyectado reparado, regresión completa con 0 violaciones de timing JEDEC; 139 MHz en síntesis FPGA con el 59 % del dispositivo."
+  que: "Un controlador de memoria DDR4 y DDR5, hasta 128 GiB (64 + 8 bits de ECC), versiones COTS y tolerante a radiación desde un solo código. v0.9.6 publicada el 17 dic: bajo consumo en DDR4 y DDR5, memoria ociosa dormida el 91–93 % del tiempo con el scrubbing de errores completo; regresión completa con 0 violaciones de timing JEDEC; 139 MHz en síntesis FPGA con el 59 % del dispositivo."
   a1: Memoria externa del chip
 - nombre: NPU
   cat: IA y control

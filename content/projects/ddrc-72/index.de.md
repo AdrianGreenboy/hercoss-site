@@ -4,38 +4,77 @@ build:
 title: "DDRC_72 — der Speichercontroller des HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "v0.8.2 veröffentlicht (10. Dez. 2026) · neue Reaktion auf Teilchentreffer: 18× weniger Lesezugriffe pro Störung, jeder eingespeiste Fehler repariert · DDR4 und DDR5, volle Regression grün, 0 Timing-Verletzungen · 139 MHz in der FPGA-Synthese, 59 % des Bausteins"
+estado: "v0.9.6 veröffentlicht (17. Dez. 2026) · Low Power in DDR4 und DDR5: untätiger Speicher schläft 91–93 % der Zeit, während das Fehler-Scrubbing vollständig bleibt · volle Regression, 0 Timing-Verletzungen · 139 MHz in der FPGA-Synthese · in der Simulation validiert, noch nicht auf Silizium"
 hidecover: true
 seotitle: "DDRC_72: selbstheilende DDR4- und DDR5-Speichercontroller-IP für die Raumfahrt — Hercoss"
-summary: "Ein Controller, DDR4 und DDR5, gebaut, um den Weltraum zu überstehen. Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1 betreibt beide Standards aus einem Core, bis 128 GiB mit 64 Datenbits plus 8 Bits Fehlerkorrektur, in einem kommerziellen Build und einem strahlungsgehärteten Build, der weiterarbeitet, nachdem ein Teilchen einen Teil von ihm zerstört hat. Zwischen November und Dezember 2026 wurde aus einem ersten Entwurf mit 40 MHz, der 97 % eines FPGA füllte, ein selbstreparierender Controller für zwei Standards mit 139,3 MHz auf 59 % desselben FPGA, und unterwegs kamen DDR5, Spiegelung und Reparatur im Feld hinzu. In Simulation und FPGA-Synthese validiert, ohne eine JEDEC-Timing-Verletzung; noch nicht auf Silizium."
+summary: "Ein Controller, DDR4 und DDR5, gebaut, um den Weltraum zu überstehen. Hercoss' eigener Speichercontroller für den HERCOSS Exxo A1 betreibt beide Standards aus einem Core, bis 128 GiB mit 64 Datenbits plus 8 Bits Fehlerkorrektur, in einem kommerziellen Build und einem strahlungstoleranten Build, der weiterarbeitet, nachdem ein Teilchen einen Teil von ihm zerstört hat. Zwischen November und Dezember 2026 wurde aus einem ersten Entwurf mit 40 MHz, der 97 % eines FPGA füllte, ein selbstreparierender Controller für zwei Standards mit 139,3 MHz auf 59 % desselben FPGA, und unterwegs kamen DDR5, Spiegelung und Reparatur im Feld hinzu. In Simulation und FPGA-Synthese validiert, ohne eine JEDEC-Timing-Verletzung; noch nicht auf Silizium."
 datos:
-  - "v0.8.2 veröffentlicht: 256 → 14 Lesezugriffe pro Störung (18× weniger)"
+  - "v0.9.6 veröffentlicht: untätiger Speicher 91–93 % im Schlaf, Scrubbing vollständig"
+  - "v0.8.2: 256 → 14 Lesezugriffe pro Störung (18× weniger)"
   - "DDR4 und DDR5 in einem Core"
   - "Bis 128 GiB · 64 + 8 ECC-Bits"
   - "139,3 MHz, 3,5× die erste Version (FPGA-Stellvertreter)"
   - "59 % des FPGA, vorher 97 %"
   - "0 JEDEC-Timing-Verletzungen"
-  - "9 Erfindungskandidaten"
+  - "10 Erfindungskandidaten"
 ---
 
 {{< stats >}}
 {{< stat "139 MHz" "Controller-Takt in der FPGA-Synthese, 3,5× die erste Version, während der Core von 97 % auf 59 % des Bausteins schrumpfte" >}}
+{{< stat "91 %" "einer Leerlaufphase im Self-Refresh verschlafen (91–93 %), während das Hintergrund-Scrubbing volle Abdeckung behält: Low Power in DDR4 und DDR5, v0.9.6" >}}
 {{< stat "18×" "weniger Speicherlesezugriffe, um einen Teilchentreffer zu bereinigen, in v0.8.2, veröffentlicht am 10. Dezember, jeder eingespeiste Fehler repariert" >}}
 {{< stat "0" "JEDEC-Timing-Verletzungen in allen DDR4- und DDR5-Regressionen" >}}
-{{< stat "9" "Erfindungskandidaten, Patentverfahren läuft; ein weiterer wurde gemessen und verworfen" >}}
+{{< stat "10" "Erfindungskandidaten, Patentverfahren läuft; einer wurde gemessen und verworfen, einer bis zur Stand-der-Technik-Recherche zurückgehalten" >}}
 {{< /stats >}}
 
 {{< aviso "Patentverfahren läuft" >}}
-Neun Erfindungen von DDRC_72 sind Patentkandidaten; noch keine ist
+Zehn Erfindungen von DDRC_72 sind Patentkandidaten; noch keine ist
 eingereicht. Diese Seite sagt, was jede erreicht, nie wie sie funktioniert. Der
 Controller ist in Simulation und FPGA-Synthese validiert, **noch nicht auf
 Silizium**.
 {{< /aviso >}}
 
+## Neu am 17. Dezember: v0.9.6, Speicher, der schläft, wenn er nicht gebraucht wird {#lowpower}
+
+**DDRC_72 v0.9.6 ist veröffentlicht und validiert: Low-Power-Betrieb in DDR4 und
+DDR5, ohne auf irgendeinen Schutz zu verzichten.** Jeder Speicher-Rank geht in
+einen Stromsparzustand, wenn er nichts zu tun hat, und wacht rechtzeitig für
+die nächste Anfrage auf. Im Test **verbrachten untätige Ranks 91 bis 93 % der
+Zeit schlafend im Self-Refresh, und das Hintergrund-Scrubbing besuchte jede
+Zeile trotzdem planmäßig.**
+
+{{< fig "ddr-v096.de.svg" "DDRC_72 v0.9.6, veröffentlicht am 17. Dezember 2026. In der Simulation validiert; der Takt stammt aus der FPGA-Synthese als Stellvertreter für den Chip." >}}
+
+- **Power-down und Self-Refresh, automatisch.** In DDR4 und DDR5. Software
+  setzt die Strategie einmal; der Controller übernimmt jedes Ein- und
+  Aussteigen.
+- **Er lernt, wann sich Schlaf lohnt.** Statt eines festen Timers lernt jeder
+  Rank aus seinen jüngsten Leerlaufphasen, wie lange er vor dem Schlafen wartet,
+  und schläft gar nicht, wenn der Verkehr jedes Nickerchen zum Verlust machen
+  würde.
+- **Schlafen, ohne die Wache fallen zu lassen.** Das Hintergrund-Scrubbing
+  behält volle Abdeckung, während der Speicher schläft (Patentverfahren läuft).
+- **Wacht auf, bevor man fragt.** Ein Rank beginnt aufzuwachen, während die
+  Anfrage noch durch den Controller läuft, was den Großteil der Aufwachzeit
+  verbirgt.
+- **Gemessen, nicht geschätzt.** Eingebaute Zähler melden, wie lange jeder Rank
+  in jedem Stromsparzustand war, sodass die echte Ersparnis mit jedem
+  Speicherbaustein messbar ist.
+
+{{< fig "ddr-sleep.de.svg" "Low Power in DDR4 und DDR5: verschlafener Anteil einer Leerlaufphase und das hinter der Anfrage verborgene Aufwachen. Nur Ergebnisse, in der Simulation gemessen." >}}
+
+**Hart validiert.** Die Speichermodelle prüfen jede Low-Power-Timing-Regel der
+JEDEC-Standards: **0 Verletzungen** in der vollen DDR4-Regression (16 Läufe,
+Standard- und strahlungstolerante Builds) und in jedem DDR5-Test, einschließlich
+der Inselreparatur im strahlungstoleranten Build mit schlafendem Speicher.
+Selbst in der vollen DDR5-Regression, einem von Verkehr und eingespeisten
+Fehlern dominierten Test, war der Speicher fast die Hälfte der Zeit in einem
+Stromsparzustand.
+
 ## Neu am 10. Dezember: v0.8.2 veröffentlicht, mit einer klügeren Reaktion auf Teilchentreffer
 
 **DDRC_72 v0.8.2 ist veröffentlicht und hat die volle Regression bestanden:
-DDR4 und DDR5, Standard- und strahlungsgehärtete Builds, null
+DDR4 und DDR5, Standard- und strahlungstolerante Builds, null
 JEDEC-Timing-Verletzungen.** Sie bringt eine neue Reaktion auf Teilchentreffer.
 Ein Teilchen kann mehrere benachbarte Speicherzellen zugleich beschädigen; der
 Controller findet und repariert diesen Schaden jetzt mit einem Bruchteil der
@@ -65,8 +104,8 @@ Ergebnis, nie die Methode.*
   sie erst an, wenn er ruht. **Eine ganze Klasse von Software-Timing-Fehlern ist
   konstruktiv ausgeschlossen.**
 - Volle Regression: DDR4 12 von 12 im kommerziellen und 12 von 12 im
-  Rad-hard-Build, DDR5 mit einem und zwei Subkanälen je 4 von 4, der
-  DDR5-Rad-hard-Lauf, **alle mit 0 Timing-Verletzungen;** 139 MHz in der
+  strahlungstoleranter Build, DDR5 mit einem und zwei Subkanälen je 4 von 4, der
+  DDR5-Strahlungstolerant-Lauf, **alle mit 0 Timing-Verletzungen;** 139 MHz in der
   FPGA-Synthese auf 89.100 Logikzellen (59 % des Bausteins).
 
 ## Ein Controller. DDR4 und DDR5. Gebaut, um den Weltraum zu überstehen.
@@ -76,7 +115,7 @@ DDRC_72 sitzt zwischen den Prozessoren des Chips und seinem Hauptspeicher und
 Controller-Takt.** Er ist von Grund auf in VHDL-2008 für den
 [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/) geschrieben und aus derselben
 Quelle für zwei Welten gebaut: einen **kommerziellen (COTS) Chip** und einen
-**strahlungsgehärteten Chip für die Raumfahrt, der weiterarbeitet, nachdem ein
+**strahlungstoleranten Chip für die Raumfahrt, der weiterarbeitet, nachdem ein
 Teilchen einen Teil von ihm zerstört hat.**
 
 | Was | Zahl |
@@ -84,12 +123,14 @@ Teilchen einen Teil von ihm zerstört hat.**
 | Speicherstandards | **DDR4 und DDR5 in einem Core**, gewählt per Pin oder Build-Option |
 | Kapazität | **Bis 128 GiB** (64 Datenbits + 8 ECC-Bits) |
 | Takt (FPGA-Stellvertreter) | **139,3 MHz**, von 40 MHz in der ersten Version (**3,5×**) |
-| Größe | **87.700 Logikzellen (59 % des Bausteins)**, vorher 97 %, und jetzt mit DDR5 |
-| Übersteht | Einen toten Speicherchip, einen toten DDR5-Subkanal, eine zerstörte Logikinsel (Rad-hard-Build) |
+| Größe | **89.100 Logikzellen (59 % des Bausteins)**, vorher 97 %, und jetzt mit DDR5 |
+| Übersteht | Einen toten Speicherchip, einen toten DDR5-Subkanal, eine zerstörte Logikinsel (strahlungstoleranter Build) |
 | DDR5-Struktur | **2 unabhängige Subkanäle**, jeder mit eigenem Scheduler |
 | Timing-Fehler in allen Tests | **0 JEDEC-Verletzungen** in allen DDR4- und DDR5-Regressionen |
 | Scheduler-Effizienz | **Weniger als 2 %** der gewählten Befehle brauchen beim Absenden einen neuen Versuch |
-| Patent-Pipeline | 10 Erfindungsideen dokumentiert; **9 bleiben Kandidaten**, nachdem 1 gemessen und verworfen wurde |
+| Stromsparzustände | **Power-down und Self-Refresh für jeden Rank,** DDR4 und DDR5, automatisch betreten und verlassen |
+| Untätiger Speicher im Schlaf | **91 bis 93 %** einer Leerlaufphase im Self-Refresh, Hintergrund-Scrubbing weiter mit voller Abdeckung |
+| Patent-Pipeline | 12 Erfindungsideen dokumentiert; **10 als Kandidaten gezeigt,** 1 gemessen und verworfen, 1 bis zur Stand-der-Technik-Recherche zurückgehalten |
 
 ## Was er tut
 
@@ -110,10 +151,13 @@ Teilchen einen Teil von ihm zerstört hat.**
 - **Selbstwartung.** Hintergrund-Scrubbing, automatisches Markieren
   ausgefallener Chips, Zeilen-Sparing, **Post-Package-Repair defekter
   DRAM-Zeilen im Feld** und Rowhammer-Schutz mit Refresh-Management.
+- **Low Power.** Power-down und Self-Refresh für jeden Rank in DDR4 und DDR5,
+  eine Schlafstrategie, die aus dem Verkehr lernt, Scrubbing, das im Schlaf seine
+  Abdeckung behält, und Verweilzähler, um die Ersparnis zu messen.
 - **Spiegelung (DDR5).** Optional wird jede Zeile in beiden Subkanälen
   gespeichert: Fällt eine Kopie aus, antwortet die andere und repariert sie;
   **stirbt ein ganzer Subkanal, läuft das System weiter.**
-- **Zwei Builds.** COTS für kommerzielle Chips; rad-hard für die Raumfahrt, mit
+- **Zwei Builds.** COTS für kommerzielle Chips; strahlungstolerant für die Raumfahrt, mit
   **vier Spannungsinseln, die über jeden Ausgang abstimmen und nach einem
   Latch-up oder der Zerstörung einer Insel heilen.**
 
@@ -138,7 +182,7 @@ Regressionstests durchgespielt.**
 
 **Gemessene Ergebnisse:**
 
-- **2.995 Fehler korrigiert, 0 falsche Antworten** in einem DDR5-Rad-hard-Testlauf,
+- **2.995 Fehler korrigiert, 0 falsche Antworten** in einem DDR5-Strahlungstolerant-Testlauf,
   beide Subkanäle, alle Ausfallphasen.
 - **40 % weniger DRAM-Lesezugriffe und 63 % weniger Schreibzugriffe** im
   Szenario mit totem Chip seit v0.6.1, weil überflüssige Reparaturdurchläufe
@@ -146,11 +190,11 @@ Regressionstests durchgespielt.**
 - **11 bis 16 % weniger Zeilenaktivierungen** im Closed-Page-Modus mit dem
   Scheduler von v0.7.0: **weniger Energie pro Zugriff.**
 
-{{< fig "ddr-islands.de.svg" "Der strahlungsgehärtete Build auf Blockebene: vier abstimmende Inseln, eine davon wird geheilt. Patentverfahren läuft." >}}
+{{< fig "ddr-islands.de.svg" "Der strahlungstolerante Build auf Blockebene: vier abstimmende Inseln, eine davon wird geheilt. Patentverfahren läuft." >}}
 
-## Innovation: neun Kandidaten, und einer, den wir verworfen haben
+## Innovation: zehn Kandidaten, und einer, den wir verworfen haben
 
-{{< fig "ddr-patents.de.svg" "Neun Erfindungskandidaten, jeder über das gezeigt, was er erreicht. Patentverfahren läuft; noch keiner ist eingereicht." >}}
+{{< fig "ddr-patents11.de.svg" "Zehn Erfindungskandidaten, jeder über das gezeigt, was er erreicht, plus die verworfene Idee und eine zurückgehaltene. Patentverfahren läuft; noch keiner ist eingereicht." >}}
 
 | Code | Was er erreicht | Bereich |
 |---|---|---|
@@ -163,6 +207,7 @@ Regressionstests durchgespielt.**
 | D7 | Frischt DDR5-Speicher Bank für Bank auf, ohne den Rest anzuhalten, und macht den Rowhammer-Schutz zum Angriffssensor | Leistung, Sicherheit |
 | D8 | Hält ein DDR5-System mit der Hälfte seines Speicherkanals am Laufen, wenn die andere Hälfte ausfällt | Verfügbarkeit |
 | D10 | Repariert eine defekte DRAM-Zeile im Feld und befüllt sie automatisch aus der Spiegelkopie | Verfügbarkeit |
+| D11 | Lässt den Speicher schlafen, ohne das Hintergrund-Scrubbing aufzugeben: das Schutzniveau bleibt garantiert, während die Energie sinkt (v0.9) | Low Power, Zuverlässigkeit |
 
 **Ehrlichkeit als Eigenschaft.** Idee D9, eine klügere Wahl, welche
 Spiegelkopie gelesen wird, wurde in 18 Benchmark-Läufen gemessen. **Sie brachte
@@ -176,7 +221,15 @@ Chip verlässt. Alle Timing-Regeln des Speichers liegen an einer prüfbaren
 Stelle, was das Design auch zu einem guten Ziel für einen mathematischen
 (formalen) Beweis macht. Das ist technische Qualität, kein Erfindungsanspruch.
 
+**Technisches Highlight, v0.9.** Die gelernte Schlafstrategie wägt die Energie,
+die ein Nickerchen spart, gegen die Kosten des Aufwachens ab, anhand der
+eigenen Historie jedes Ranks, in wenigen kleinen Hardwareschritten. Adaptive
+Schlaf-Timer sind aus der Literatur bekannt, daher ist das technische Qualität,
+kein Erfindungsanspruch.
+
 ## Getestet, nicht versprochen
+
+{{< fig "ddr-tests96.de.svg" "Die volle Regression von v0.9.6, 17. Dezember 2026: jede Suite besteht mit 0 JEDEC-Timing-Verletzungen." >}}
 
 Jede Version läuft gegen Speichermodelle, die **jeden Befehl gegen die
 JEDEC-Timing-Regeln prüfen; eine einzige Verletzung lässt den Lauf scheitern.
@@ -184,11 +237,11 @@ Alle Läufe bis heute enden mit 0 Verletzungen.**
 
 | Testsuite | Was sie abdeckt | Neuestes Ergebnis |
 |---|---|---|
-| DDR4-Sweep, kommerzieller Build | 6 Betriebsarten × 2 Zufalls-Seeds: Open und Closed Page, einfaches und Chip-ECC, Adresskarten, toter Chip, Scrubbing, Zeilen-Sparing | **12 von 12 bestanden** (v0.7.1); 24 von 24 mit v0.6.1 |
-| DDR4-Sweep, Rad-hard-Build | Dasselbe plus Inselstörungen, Latch-up und eine zerstörte Insel | **12 von 12 bestanden** (v0.7.1) |
-| DDR5, ein Subkanal | Refresh, Same-Bank-Refresh, Rowhammer-Management, Hochfahren | **4 von 4 bestanden** (v0.7.1); 8 von 8 auf v0.6.1 |
-| DDR5, zwei Subkanäle | Beide Lanes, ECC, Scrubbing, automatisches Chip-Markieren, Spiegelung, Wiederaufbau, Post-Package-Repair | **4 von 4 bestanden** (v0.7.1); 8 von 8 auf v0.6.1 |
-| DDR5 rad-hard | Alles oben auf vier abstimmenden Inseln | **Bestanden** (v0.7.1) |
+| DDR4-Sweep, kommerzieller Build | 8 Betriebsarten × 2 Zufalls-Seeds: Open und Closed Page, einfaches und Chip-ECC, Adresskarten, toter Chip, Scrubbing, Zeilenersatz, Low Power (auch ab dem ersten Takt aktiv) | **16 von 16 bestanden** (v0.9.6) |
+| DDR4-Sweep, strahlungstoleranter Build | Dasselbe plus Inselstörungen, Latch-up und eine zerstörte Insel | **16 von 16 bestanden** (v0.9.4), auf v0.9.6 bestätigt |
+| DDR5, ein Subkanal | Refresh, Same-Bank-Refresh, Rowhammer-Management, Hochfahren | **4 von 4 bestanden** (v0.9.6) |
+| DDR5, zwei Subkanäle | Beide Lanes, ECC, Scrubbing, automatisches Chip-Markieren, Spiegelung, Wiederaufbau, Post-Package-Repair, Low Power | **4 von 4 bestanden** (v0.9.6) |
+| DDR5 strahlungstolerant | Alles oben auf vier abstimmenden Inseln | **Bestanden** (v0.9.6), mit schlafendem Speicher während der Inselreparatur |
 | ECC-Unit-Test | Jedes korrigierbare Fehlermuster | **3.776 von 3.776** |
 | Lese-Latenz-Bench | Drei Leseregeln, je 4.000 Lesezugriffe | v0.7.0: im Mittel **61 Controller-Takte**, 0 Verletzungen |
 
@@ -247,28 +300,35 @@ Abhängigkeit von Exportkontrollen.**
 
 ## Stand und Roadmap
 
-**DDRC_72 v0.8.2 ist veröffentlicht, für DDR4 und DDR5 funktional vollständig und in der
+**DDRC_72 v0.9.6 ist veröffentlicht, für DDR4 und DDR5 funktional vollständig, Low Power inklusive, und in der
 Simulation validiert.** Die nächsten Meilensteine machen aus einem validierten
 Design ein auf Silizium bewiesenes.
 
 | Erledigt | |
 |---|---|
 | DDR4- und DDR5-Controller | Chip-ECC, Scrubbing, Sparing, Post-Package-Repair, Spiegelung und Wiederaufbau |
-| Rad-hard-Build | Vier abstimmende Inseln, für beide Standards |
+| strahlungstoleranter Build | Vier abstimmende Inseln, für beide Standards |
 | Dreistufiger Scheduler | 139,3 MHz auf dem FPGA-Stellvertreter |
 | Volle Regression, v0.7.1 | 0 Timing-Verletzungen |
 | Sichere Rekonfiguration (v0.7.1) | Layout-Änderungen nur bei ruhendem Controller |
 | Neue Trefferreaktion (v0.8.2) | 18× weniger Lesezugriffe pro Störung, jeder eingespeiste Fehler repariert; volle Regression grün |
+| Low Power (v0.9.6) | Power-down, Self-Refresh, gelernte Schlafstrategie, Scrubbing mit voller Abdeckung; volle Regression, 0 Verletzungen |
 
 **Als Nächstes:**
 
-1. **Formaler (mathematischer) Beweis** der letzten Timing-Prüfung des
+{{< fig "ddr-road96.de.svg" "Die fünf nächsten Schritte, vom validierten Design zum Silizium-Beweis." >}}
+
+1. **Noch weniger Leerlaufleistung und alle gängigen Bausteintypen (v0.9.7,
+   v0.10):** Verkehr so gelenkt, dass ganze Ranks schlafen bleiben, Unterstützung
+   aller gängigen DDR4- und DDR5-Bausteine und -Module und Bus-Integritätsschutz
+   auf Befehls- und Datenpfaden.
+2. **Formaler (mathematischer) Beweis** der letzten Timing-Prüfung des
    Schedulers.
-2. **Jede DDR5-Befehlscodierung gegen den JEDEC-DDR5-Standard geprüft,** dann
+3. **Jede DDR5-Befehlscodierung gegen den JEDEC-DDR5-Standard geprüft,** dann
    ein Lauf gegen das Modell eines Speicherherstellers.
-3. **DDR5-Physical-Interface (PHY):** die analoge I/O-Schicht, zugekauft oder
+4. **DDR5-Physical-Interface (PHY):** die analoge I/O-Schicht, zugekauft oder
    separat entwickelt.
-4. **Silizium-Validierung.** Das aktuelle Hercoss-Board hat
+5. **Silizium-Validierung.** Das aktuelle Hercoss-Board hat
    keinen DDR-Speicher auf der programmierbaren Seite, daher braucht der erste
    Hardwarebeweis ein Board mit diesem Speicher oder den A1-Testchip.
 
@@ -297,4 +357,4 @@ Quellen für die Marktdaten zu DDR4 und DDR5:
 [AnandTech, DDR5-Spezifikation](https://www.anandtech.com/show/15912) ·
 [AnandTech, DDR5 auf 8800 MT/s erweitert](https://www.anandtech.com/show/21363) ·
 [Semiconductor Engineering, fünf zentrale Änderungen bei DDR5-DIMMs](https://semiengineering.com/five-key-changes-coming-with-ddr5-dimms) ·
-[All About Circuits, strahlungsgehärteter 16-GB-DDR4](https://www.allaboutcircuits.com/news/teledyne-e2v-adds-16-gb-variant-rad-hard-ddr4-memory-portfolio/)
+[All About Circuits, strahlungstoleranter 16-GB-DDR4](https://www.allaboutcircuits.com/news/teledyne-e2v-adds-16-gb-variant-strahlungstolerant-ddr4-memory-portfolio/)

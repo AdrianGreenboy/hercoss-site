@@ -4,37 +4,72 @@ build:
 title: "DDRC_72 — the memory controller of the HERCOSS Exxo A1"
 layout: article
 weight: 7
-estado: "v0.8.2 released (10 Dec 2026) · new response to particle strikes: 18× fewer reads per upset, every injected fault repaired · DDR4 and DDR5, full regression green, 0 timing violations · 139 MHz in FPGA synthesis, 59 % of the device"
+estado: "v0.9.6 released (17 Dec 2026) · low power in DDR4 and DDR5: idle memory asleep 91–93 % of the time while error scrubbing stays complete · full regression, 0 timing violations · 139 MHz in FPGA synthesis · validated in simulation, not yet in silicon"
 hidecover: true
 seotitle: "DDRC_72: self-healing DDR4 and DDR5 memory controller IP for space — Hercoss"
-summary: "One controller, DDR4 and DDR5, built to survive space. Hercoss's own memory controller for the HERCOSS Exxo A1 drives both memory standards from one core, up to 128 GiB with 64 data bits plus 8 bits of error correction, in a commercial build and a radiation-hardened build that keeps working after a particle destroys part of it. Between November and December 2026 it went from a first draft at 40 MHz filling 97 % of an FPGA to a dual-standard, self-repairing controller at 139.3 MHz using 59 % of the same FPGA, gaining DDR5, mirroring and in-field repair on the way. Validated in simulation and FPGA synthesis with zero JEDEC timing violations; not yet in silicon."
+summary: "One controller, DDR4 and DDR5, built to survive space. Hercoss's own memory controller for the HERCOSS Exxo A1 drives both memory standards from one core, up to 128 GiB with 64 data bits plus 8 bits of error correction, in a commercial build and a radiation-tolerant build that keeps working after a particle destroys part of it. Between November and December 2026 it went from a first draft at 40 MHz filling 97 % of an FPGA to a dual-standard, self-repairing controller at 139.3 MHz using 59 % of the same FPGA, gaining DDR5, mirroring and in-field repair on the way. Validated in simulation and FPGA synthesis with zero JEDEC timing violations; not yet in silicon."
 datos:
-  - "v0.8.2 released: 256 → 14 reads per upset (18× fewer)"
+  - "v0.9.6 released: idle memory 91–93 % asleep, scrubbing still complete"
+  - "v0.8.2: 256 → 14 reads per upset (18× fewer)"
   - "DDR4 and DDR5 in one core"
   - "Up to 128 GiB · 64 + 8 ECC bits"
   - "139.3 MHz, 3.5× the first version (FPGA proxy)"
   - "59 % of the FPGA, down from 97 %"
   - "0 JEDEC timing violations"
-  - "9 invention candidates"
+  - "10 invention candidates"
 ---
 
 {{< stats >}}
 {{< stat "139 MHz" "controller clock in FPGA synthesis, 3.5× the first version, while the core shrank from 97 % to 59 % of the device" >}}
+{{< stat "91 %" "of an idle period spent asleep in self-refresh (91–93 %), with background error scrubbing still at full coverage: low power in DDR4 and DDR5, v0.9.6" >}}
 {{< stat "18×" "fewer memory reads to clean up a particle strike in v0.8.2, released 10 December with every injected fault repaired" >}}
 {{< stat "0" "JEDEC timing violations across the full DDR4 and DDR5 regressions" >}}
-{{< stat "9" "invention candidates, patent process in progress; one more was measured and dropped" >}}
+{{< stat "10" "invention candidates, patent process in progress; one was measured and dropped, one is held back until the prior-art search" >}}
 {{< /stats >}}
 
 {{< aviso "Patent process in progress" >}}
-Nine inventions of DDRC_72 are candidates for patents; none is filed yet.
+Ten inventions of DDRC_72 are candidates for patents; none is filed yet.
 This page says what each one achieves, never how it works. The controller is
 validated in simulation and FPGA synthesis, **not yet in silicon**.
 {{< /aviso >}}
 
+## New on 17 December: v0.9.6, memory that sleeps when it is not needed {#lowpower}
+
+**DDRC_72 v0.9.6 is released and validated: low-power operation in DDR4 and
+DDR5, without giving up any of its protection.** Every rank of memory drops into
+a low-power state when it has nothing to do and wakes in time for the next
+request. In the test, **idle ranks spent 91 to 93 % of the time asleep in
+self-refresh, and the background error scrubber still visited every line on
+schedule.**
+
+{{< fig "ddr-v096.svg" "DDRC_72 v0.9.6, released 17 December 2026. Validated in simulation; the clock comes from FPGA synthesis used as a proxy for the chip." >}}
+
+- **Power-down and self-refresh, automatically.** In DDR4 and in DDR5. Software
+  sets the policy once; the controller handles every entry and exit.
+- **It learns when sleeping pays off.** Instead of one fixed timer, each rank
+  learns from its own recent idle periods how long to wait before it sleeps,
+  and does not sleep at all when the traffic would make every nap a loss.
+- **Sleep without dropping the guard.** Background error scrubbing keeps its
+  full coverage while memory sleeps (patent process in progress).
+- **Wakes before it is asked.** A rank starts to wake while the request is still
+  on its way through the controller, which hides most of the wake-up time.
+- **Measured, not estimated.** Built-in counters report how long every rank
+  spent in each low-power state, so the real saving can be measured on any
+  memory part.
+
+{{< fig "ddr-sleep.svg" "Low power in DDR4 and DDR5: share of an idle period spent asleep, and the wake-up hidden behind the request. Results only, measured in simulation." >}}
+
+**Validated hard.** The memory models check every low-power timing rule of the
+JEDEC standards: **0 violations** across the full DDR4 regression (16 runs,
+standard and radiation-tolerant builds) and every DDR5 test, including the
+radiation-tolerant island repair with sleeping memory. Even in the full DDR5
+regression, a test dominated by traffic and injected faults, the memory spent
+almost half of its time in a low-power state.
+
 ## New on 10 December: v0.8.2 released, with a smarter response to particle strikes
 
 **DDRC_72 v0.8.2 is released and passed its full regression: DDR4 and DDR5,
-standard and radiation-hardened builds, zero JEDEC timing violations.** It
+standard and radiation-tolerant builds, zero JEDEC timing violations.** It
 brings a new response to particle strikes. A particle can damage several
 neighbouring memory cells at once; the controller now finds and repairs that
 damage with a fraction of the work. *Patent process in progress, not filed yet:
@@ -62,8 +97,8 @@ this page shows the result, never the method.*
   take effect while requests are in flight; the controller applies it only when
   it is idle. **A whole class of software-timing mistakes is closed by design.**
 - Full regression: DDR4 12 of 12 in the commercial build and 12 of 12 in the
-  rad-hard build, DDR5 single and dual sub-channel 4 of 4 each, the DDR5
-  rad-hard run, **all with 0 timing violations;** 139 MHz in FPGA synthesis on
+  rad-tolerant build, DDR5 single and dual sub-channel 4 of 4 each, the DDR5
+  rad-tolerant run, **all with 0 timing violations;** 139 MHz in FPGA synthesis on
   89,100 logic cells (59 % of the device).
 
 ## One controller. DDR4 and DDR5. Built to survive space.
@@ -72,7 +107,7 @@ DDRC_72 sits between the chip's processors and its main memory and **decides
 every command the memory receives, several times per controller clock.** It is
 written from scratch in VHDL-2008 for the
 [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/), and built for two worlds from
-the same source code: a **commercial (COTS) chip**, and a **radiation-hardened
+the same source code: a **commercial (COTS) chip**, and a **radiation-tolerant
 chip for space that keeps working after a particle destroys part of it.**
 
 | What | Number |
@@ -80,12 +115,14 @@ chip for space that keeps working after a particle destroys part of it.**
 | Memory standards | **DDR4 and DDR5 in one core**, chosen by a pin or a build option |
 | Capacity | **Up to 128 GiB** (64 data bits + 8 ECC bits) |
 | Clock (FPGA proxy) | **139.3 MHz**, up from 40 MHz in the first version (**3.5×**) |
-| Size | **87,700 logic cells (59 % of the device)**, down from 97 % while adding DDR5 |
-| Survives | A dead memory chip, a dead DDR5 sub-channel, a destroyed logic island (rad-hard build) |
+| Size | **89,100 logic cells (59 % of the device)**, down from 97 % while adding DDR5 |
+| Survives | A dead memory chip, a dead DDR5 sub-channel, a destroyed logic island (rad-tolerant build) |
 | DDR5 structure | **2 independent sub-channels**, each with its own scheduler |
 | Timing errors in all tests | **0 JEDEC violations** across the full DDR4 and DDR5 regressions |
 | Scheduler efficiency | **Fewer than 2 %** of chosen commands need a retry at issue |
-| Patent pipeline | 10 invention ideas documented; **9 remain candidates** after 1 was measured and dropped |
+| Low-power states | **Power-down and self-refresh for every rank,** DDR4 and DDR5, entered and left automatically |
+| Idle memory asleep | **91 to 93 %** of an idle period in self-refresh, with background error scrubbing still at full coverage |
+| Patent pipeline | 12 invention ideas documented; **10 shown as candidates,** 1 measured and dropped, 1 held back until the prior-art search |
 
 ## What it does
 
@@ -105,10 +142,13 @@ chip for space that keeps working after a particle destroys part of it.**
 - **Self-maintenance.** Background scrubbing, automatic marking of failed
   chips, row sparing, **post-package repair of bad DRAM rows in the field**,
   and rowhammer protection with refresh management.
+- **Low power.** Power-down and self-refresh for every rank in DDR4 and DDR5,
+  a sleep policy that learns from the traffic, scrubbing that keeps its coverage
+  while memory sleeps, and residency counters to measure the saving.
 - **Mirroring (DDR5).** Optionally every line is stored in both sub-channels:
   if one copy fails, the other answers and repairs it; **if a whole
   sub-channel dies, the system keeps running.**
-- **Two builds.** COTS for commercial chips; rad-hard for space, with **four
+- **Two builds.** COTS for commercial chips; rad-tolerant for space, with **four
   power islands that vote on every output and heal after a latch-up or the
   destruction of an island.**
 
@@ -133,7 +173,7 @@ regression tests.**
 
 **Measured results:**
 
-- **2,995 errors corrected, 0 wrong answers** in one DDR5 rad-hard test run,
+- **2,995 errors corrected, 0 wrong answers** in one DDR5 rad-tolerant test run,
   both sub-channels, all failure phases.
 - **40 % fewer DRAM reads and 63 % fewer writes** in a dead-chip scenario after
   v0.6.1, by stopping redundant repair sweeps: **that bandwidth goes back to the
@@ -141,11 +181,11 @@ regression tests.**
 - **11 to 16 % fewer row activations** in closed-page mode with the v0.7.0
   scheduler: **less energy per access.**
 
-{{< fig "ddr-islands.svg" "The radiation-hardened build at block level: four voting islands, one being healed. Patent process in progress." >}}
+{{< fig "ddr-islands.svg" "The radiation-tolerant build at block level: four voting islands, one being healed. Patent process in progress." >}}
 
-## Innovation: nine candidates, and one we dropped
+## Innovation: ten candidates, and one we dropped
 
-{{< fig "ddr-patents.svg" "Nine invention candidates, each shown by what it achieves. Patent process in progress; none is filed yet." >}}
+{{< fig "ddr-patents11.svg" "Ten invention candidates, each shown by what it achieves, plus the idea we dropped and one held back. Patent process in progress; none is filed yet." >}}
 
 | Code | What it achieves | Area |
 |---|---|---|
@@ -158,6 +198,7 @@ regression tests.**
 | D7 | Refreshes DDR5 memory bank by bank without pausing the rest, and turns rowhammer protection into an attack sensor | Performance, security |
 | D8 | Keeps a DDR5 system running on half of its memory channel when the other half fails | Availability |
 | D10 | Repairs a bad DRAM row in the field and refills it automatically from the mirror copy | Availability |
+| D11 | Lets memory sleep without giving up its background error scrubbing: the protection level stays guaranteed while the energy goes down (v0.9) | Low power, reliability |
 
 **Honesty as a feature.** Idea D9, a smarter choice of which mirror copy to
 read, was measured in 18 benchmark runs. **It gave no repeatable benefit, so we
@@ -170,7 +211,14 @@ the chip. All memory timing rules live in one auditable place, which also makes
 the design a strong target for mathematical (formal) proof. This is
 engineering quality, not an invention claim.
 
+**Engineering highlight, v0.9.** The learned sleep policy weighs the energy a
+nap saves against what waking costs, using each rank's own history, in a few
+small hardware steps. Adaptive sleep timers are known in the literature, so
+this is engineering quality, not an invention claim.
+
 ## Tested, not promised
+
+{{< fig "ddr-tests96.svg" "The full regression of v0.9.6, 17 December 2026: every suite passes with 0 JEDEC timing violations." >}}
 
 Every version runs against memory models that **check each command against the
 JEDEC timing rules; a single violation fails the run. All runs to date end with
@@ -178,11 +226,11 @@ JEDEC timing rules; a single violation fails the run. All runs to date end with
 
 | Test suite | What it covers | Latest result |
 |---|---|---|
-| DDR4 sweep, commercial build | 6 operating modes × 2 random seeds: open and closed page, simple and chip-level ECC, address maps, dead chip, scrubbing, row sparing | **12 of 12 pass** (v0.7.1); 24 of 24 on v0.6.1 |
-| DDR4 sweep, rad-hard build | The same plus island upsets, latch-up and a destroyed island | **12 of 12 pass** (v0.7.1) |
-| DDR5 single sub-channel | Refresh, same-bank refresh, rowhammer management, power-up | **4 of 4 pass** (v0.7.1); 8 of 8 on v0.6.1 |
-| DDR5 dual sub-channel | Both lanes, ECC, scrubbing, automatic chip marking, mirroring, rebuild, post-package repair | **4 of 4 pass** (v0.7.1); 8 of 8 on v0.6.1 |
-| DDR5 rad-hard | All of the above on four voting islands | **Pass** (v0.7.1) |
+| DDR4 sweep, commercial build | 8 operating modes × 2 random seeds: open and closed page, simple and chip-level ECC, address maps, dead chip, scrubbing, row sparing, low power (also switched on from the first cycle) | **16 of 16 pass** (v0.9.6) |
+| DDR4 sweep, radiation-tolerant build | The same plus island upsets, latch-up and a destroyed island | **16 of 16 pass** (v0.9.4), confirmed on v0.9.6 |
+| DDR5 single sub-channel | Refresh, same-bank refresh, rowhammer management, power-up | **4 of 4 pass** (v0.9.6) |
+| DDR5 dual sub-channel | Both lanes, ECC, scrubbing, automatic chip marking, mirroring, rebuild, post-package repair, low power | **4 of 4 pass** (v0.9.6) |
+| DDR5 radiation-tolerant | All of the above on four voting islands | **Pass** (v0.9.6), with sleeping memory during island repair |
 | ECC unit test | Every correctable error pattern | **3,776 of 3,776** |
 | Read latency bench | Three read policies, 4,000 reads each | v0.7.0: mean **61 controller cycles**, 0 violations |
 
@@ -235,27 +283,34 @@ removes **a licence dependency and an export-control dependency** from the A1.
 
 ## Status and roadmap
 
-**DDRC_72 v0.8.2 is released, feature-complete for DDR4 and DDR5 and validated in
+**DDRC_72 v0.9.6 is released, feature-complete for DDR4 and DDR5 including low power, and validated in
 simulation.** The next milestones turn it from a validated design into a
 silicon-proven one.
 
 | Done | |
 |---|---|
 | DDR4 and DDR5 controller | Chip-level ECC, scrubbing, sparing, post-package repair, mirroring and rebuild |
-| Rad-hard build | Four voting islands, for both standards |
+| Rad-tolerant build | Four voting islands, for both standards |
 | Three-stage scheduler | 139.3 MHz on the FPGA proxy |
 | Full regression, v0.7.1 | 0 timing violations |
 | Safe reconfiguration (v0.7.1) | Layout changes applied only when the controller is idle |
 | New strike response (v0.8.2) | 18× fewer reads per upset, every injected fault repaired; full regression green |
+| Low power (v0.9.6) | Power-down, self-refresh, learned sleep policy, scrubbing that keeps its coverage; full regression, 0 violations |
 
 **Next:**
 
-1. **Formal (mathematical) proof** of the scheduler's final timing check.
-2. **Every DDR5 command encoding checked against the JEDEC DDR5 standard,**
+{{< fig "ddr-road96.svg" "The five next steps, from a validated design to a silicon-proven one." >}}
+
+1. **Even lower idle power and every common device type (v0.9.7, v0.10):**
+   traffic steered so whole ranks can stay asleep, support for every common
+   DDR4 and DDR5 device and module type, and bus-integrity protection on the
+   command and data paths.
+2. **Formal (mathematical) proof** of the scheduler's final timing check.
+3. **Every DDR5 command encoding checked against the JEDEC DDR5 standard,**
    then a run against a memory vendor's model.
-3. **DDR5 physical interface (PHY):** the analogue I/O layer, sourced or
+4. **DDR5 physical interface (PHY):** the analogue I/O layer, sourced or
    developed separately.
-4. **Silicon validation.** The current Hercoss board has no DDR
+5. **Silicon validation.** The current Hercoss board has no DDR
    memory on the programmable side, so the first hardware proof needs a board
    with that memory or the A1 test chip.
 
@@ -282,4 +337,4 @@ Sources for the DDR4 and DDR5 market facts:
 [AnandTech, DDR5 specification](https://www.anandtech.com/show/15912) ·
 [AnandTech, DDR5 extended to 8800 MT/s](https://www.anandtech.com/show/21363) ·
 [Semiconductor Engineering, five key changes with DDR5 DIMMs](https://semiengineering.com/five-key-changes-coming-with-ddr5-dimms) ·
-[All About Circuits, 16 GB radiation-hardened DDR4](https://www.allaboutcircuits.com/news/teledyne-e2v-adds-16-gb-variant-rad-hard-ddr4-memory-portfolio/)
+[All About Circuits, 16 GB radiation-tolerant DDR4](https://www.allaboutcircuits.com/news/teledyne-e2v-adds-16-gb-variant-rad-tolerant-ddr4-memory-portfolio/)
