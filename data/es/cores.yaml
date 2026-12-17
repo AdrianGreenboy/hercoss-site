@@ -27,7 +27,7 @@
 - nombre: "Motor de redes P4"
   cat: "Interconexión"
   estado: desarrollo
-  que: "Motor de procesamiento de paquetes P4 reprogramable: satélites y constelaciones cambian enrutamiento, seguridad y prioridades por subida de software; cualquier interfaz del chip de entrada y de salida. Meta de diseño un paquete por ciclo; en simulación del sistema completo, la validación en silicio sigue."
+  que: "Motor de procesamiento de paquetes P4 reprogramable: satélites y constelaciones cambian enrutamiento, seguridad y prioridades por subida de software; cualquier interfaz del chip de entrada y de salida. Meta de diseño un paquete por ciclo; en simulación del sistema completo, la validación en silicio sigue. Diciembre 2026: seis campañas de verificación automáticas, un paquete por ciclo de entrada y salida, tablas cambiadas en vivo (medido en simulación)."
   a1: "Motor de redes programables"
 - nombre: DDRC_72
   cat: Memoria

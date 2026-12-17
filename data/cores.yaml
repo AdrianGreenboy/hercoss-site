@@ -29,7 +29,7 @@
 - nombre: "P4 Networking Engine"
   cat: "Interconnect"
   estado: desarrollo
-  que: "Reprogrammable P4 packet-processing engine: satellites and constellations change routing, security and priorities by software upload; any interface of the chip in, any out. Design target one packet per clock; in full-system simulation, silicon validation next."
+  que: "Reprogrammable P4 packet-processing engine: satellites and constellations change routing, security and priorities by software upload; any interface of the chip in, any out. Design target one packet per clock; in full-system simulation, silicon validation next. December 2026: six automated verification campaigns, one packet per clock cycle in and out, tables changed live (measured in simulation)."
   a1: "Programmable networking engine"
 - nombre: "DDRC_72"
   cat: "Memory"

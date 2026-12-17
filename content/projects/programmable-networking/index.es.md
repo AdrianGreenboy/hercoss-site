@@ -4,32 +4,34 @@ build:
 title: "Redes programables en órbita"
 layout: article
 weight: 10
-estado: "En simulación del sistema completo · cada paquete y estadística comparados con un modelo de referencia exacto · siguiente hito: validación en silicio en nuestro laboratorio"
+estado: "17 dic 2026: seis campañas de verificación automáticas · un paquete por ciclo de reloj de entrada y de salida, medido en simulación · tablas de reenvío cambiadas en vivo sin alterar el tráfico · simulación del sistema completo, aún no silicio"
 hidecover: true
 seotitle: "Redes programables en órbita – HERCOSS Exxo A1 | Hercoss"
 summary: "Hercoss integra un motor de procesamiento de paquetes P4 reprogramable en su chip espacial europeo, para que satélites y constelaciones cambien su enrutamiento, seguridad y prioridades con una subida de software."
 keywords: ["redes espaciales", "enrutamiento de constelaciones", "P4", "SDN en el espacio", "enlaces entre satélites", "chip espacial europeo", "SoC tolerante a radiación"]
 datos:
-  - "Reprogramable en órbita con P4, por subida de software"
-  - "Cualquier interfaz del chip de entrada, cualquiera de salida"
-  - "Meta: un paquete por ciclo de reloj, de extremo a extremo"
-  - "Meta: cientos de Gb/s por canal de procesamiento, escalable hacia Tb/s"
-  - "Hoy en simulación del sistema completo; después, validación en silicio"
+  - "Seis campañas de verificación automáticas, cada paquete y contador comprobado"
+  - "1 paquete por ciclo de entrada y salida, sostenido (medido en simulación)"
+  - "Tablas cambiadas con tráfico en curso (medido en simulación)"
+  - "Una salida bloqueada no detiene a las demás (medido en simulación)"
+  - "Cientos de Gb/s por canal de procesamiento (objetivo de diseño)"
 ---
 
 {{< stats >}}
-{{< stat "1 / ciclo" "paquete por ciclo de reloj, de extremo a extremo (meta de diseño)" >}}
-{{< stat "100s Gb/s" "por canal de procesamiento, escalable hacia el terabit (meta de diseño)" >}}
-{{< stat "En órbita" "nuevas reglas de enrutamiento, seguridad y prioridad por subida de software, sin cambiar hardware" >}}
-{{< stat "0" "atajos de laboratorio: el motor completo está escrito para producción, con toda su cadena de software" >}}
+{{< stat "1 / ciclo" "paquete de entrada y de salida, sostenido, sin pausa entre paquetes (medido en simulación)" >}}
+{{< stat "< 200" "ciclos de reloj del primer bit dentro al primer bit fuera (medido en simulación)" >}}
+{{< stat "6" "campañas de verificación automáticas: cada paquete de salida y cada contador comparados con un modelo de referencia exacto" >}}
+{{< stat "0" "paquetes perdidos en las salidas no afectadas cuando una salida se bloquea (medido en simulación)" >}}
+{{< stat "100s Gb/s" "por canal de procesamiento en el nodo de fabricación del chip, escalable hacia el terabit (objetivo de diseño)" >}}
 {{< /stats >}}
 
 {{< aviso "Estado: simulación del sistema completo" >}}
-Este motor corre hoy en simulación del sistema completo, donde cada paquete de
-salida y cada estadística se comparan con un modelo de referencia exacto. Aún no
-ha corrido en silicio: la validación en silicio en nuestro laboratorio es el
-siguiente hito. Todas las cifras de esta página son metas de diseño, no
-resultados.
+Este motor está verificado en simulación del sistema completo, donde cada
+paquete de salida y cada estadística se comparan con un modelo de referencia
+exacto. No ha corrido en silicio. Cada cifra de esta página lleva la etiqueta
+**medido en simulación** u **objetivo de diseño**. El motor se completa y se
+endurece primero en simulación; la validación en silicio llega con su
+integración en el chip.
 {{< /aviso >}}
 
 **La red dentro del satélite se vuelve software.** Un motor de procesamiento de
@@ -38,6 +40,73 @@ satélites y constelaciones cambien cómo enrutan, protegen y priorizan los dato
 con una subida de software en lugar de hardware nuevo.
 
 {{< fig "sdn-hero.es.svg" "Una constelación es una red: cada satélite reenvía tráfico a sus vecinos y a tierra. Con el HERCOSS Exxo A1 a bordo, el comportamiento de reenvío se vuelve software." >}}
+
+## Nuevo: de escrito a probado de forma sistemática
+
+**Desde la primera versión de esta página, el motor pasó de "escrito" a
+"probado de forma sistemática", y las pruebas ya lo han hecho más pequeño, más
+rápido y más robusto.**
+
+{{< fig "sdn-camp.es.svg" "Seis campañas de verificación automáticas. Cinco pasan; la de modos de operación está corriendo ahora." >}}
+
+Cada función del motor tiene que pasar una campaña automática antes de darse
+por hecha. Una campaña envía miles de paquetes, válidos y malformados, cambia la
+configuración mientras fluyen, bloquea salidas y compara cada resultado con un
+modelo de referencia exacto. **Un solo bit erróneo hace fallar la corrida.**
+Añadimos una campaña por cada función que nunca se ha ejercitado, y publicamos
+lo que encontramos.
+
+### Tasa completa de paquetes
+
+Con una ráfaga continua de paquetes cortos, **el motor acepta un paquete por
+ciclo de reloj y entrega un paquete por ciclo de reloj, sin pausa entre
+paquetes.** El primer bit de un paquete sale menos de 200 ciclos después de
+llegar. Ambas cifras están medidas en simulación.
+
+{{< fig "sdn-rate.es.svg" "Un paquete de entrada y uno de salida en cada ciclo de reloj, medido en simulación." >}}
+
+### Cambia de opinión sin perder un paquete
+
+Los operadores pueden añadir, cambiar y quitar reglas de reenvío mientras el
+satélite transporta tráfico. **Los flujos que no usan las entradas cambiadas se
+entregan exactamente como si nada hubiera pasado; los que sí las usan siguen las
+reglas nuevas de inmediato.** Medido en simulación.
+
+{{< fig "sdn-reconf.es.svg" "Una regla de reenvío cambiada con tráfico en curso: los flujos A y B no lo notan, el flujo C sigue la regla nueva al instante. Medido en simulación." >}}
+
+### Un enlace malo no tumba el nodo
+
+Si una salida deja de aceptar datos, **solo espera el tráfico de esa salida,**
+y cuando su búfer se llena se descarta de forma controlada, contando cada
+paquete descartado. **Todas las demás salidas siguen reenviando a velocidad
+completa, con 0 paquetes perdidos,** y la bloqueada se recupera limpia al
+liberarse. Medido en simulación.
+
+{{< fig "sdn-congest.es.svg" "Una salida bloqueada: las demás siguen a velocidad completa, el exceso de la bloqueada se descarta y se cuenta, y se recupera limpia. Medido en simulación." >}}
+
+Más resultados de esta ronda:
+
+- **Control de tráfico verificado:** los límites de tasa por clase de tráfico se
+  comportan como se configuran, en ráfagas, tasas sostenidas y el tope del cupo
+  (medido en simulación).
+- **Cuenta completa de cada paquete perdido:** cada motivo por el que un paquete
+  puede descartarse tiene su propio contador, comprobado contra el modelo de
+  referencia en cada corrida.
+- **Cerca de una cuarta parte menos de lógica en el elemento de procesamiento
+  principal,** con las mismas funciones, tras una pasada dedicada a reducir
+  tamaño (resultado de ingeniería, pre-silicio).
+
+### Probamos para romperlo
+
+Las campañas nuevas se escriben para ejercitar funciones que nunca se habían
+ejecutado, y varias encontraron defectos reales en su primera corrida. El más
+importante: la campaña de congestión mostró que **una sola salida detenida
+podía parar todo el reenvío.** Es exactamente el tipo de fallo que pasa una
+prueba funcional normal y falla en una red real. Se encontró en simulación, se
+corrigió, y la misma campaña ahora pasa.
+
+**Un defecto encontrado en simulación cuesta un día. El mismo defecto
+encontrado en órbita cuesta una misión.**
 
 ## Por qué lo construimos
 
@@ -72,10 +141,16 @@ con una subida de software en lugar de hardware nuevo.
   de direcciones, túneles y manejo de etiquetas, multicast y réplica,
   estadísticas por flujo, medición y vigilancia de tráfico, colas de prioridad y
   conformado, y eventos de aprendizaje reportados al software de control.
-- **A velocidad de línea, paquete a paquete.** Diseñado para manejar un paquete
-  por ciclo de reloj; meta de diseño de cientos de gigabits por segundo por
-  canal de procesamiento en el nodo de proceso del chip, escalable hacia el
-  terabit.
+- **A velocidad de línea, paquete a paquete.** Un paquete por ciclo de reloj
+  de entrada y de salida, sostenido (medido en simulación); objetivo de diseño
+  de cientos de gigabits por segundo por canal de procesamiento en el nodo de
+  fabricación del chip, escalable hacia el terabit.
+- **Cambia de opinión sin perder un paquete.** Los operadores añaden, cambian y
+  quitan reglas de reenvío mientras el satélite transporta tráfico. Los flujos
+  no afectados no lo notan.
+- **Un enlace malo no tumba el nodo.** Si un enlace deja de aceptar datos, el
+  motor retiene y luego descarta solo el tráfico de ese enlace, cuenta cada
+  paquete descartado y mantiene todos los demás enlaces a velocidad completa.
 - **Energía donde se necesita.** El motor solo gasta energía en el trabajo que un
   paquete realmente necesita. Una nueva técnica de ahorro, desarrollada en casa,
   atiende el tráfico que se repite, que es la mayor parte de los datos de un
@@ -83,9 +158,12 @@ con una subida de software en lugar de hardware nuevo.
   cuando vuelve.
 - **Opcional por diseño.** Cada variante del chip puede incluir el motor,
   omitirlo o apagarlo. Una misión que no lo necesita no paga energía por él.
-- **Hecho para el espacio.** Una variante tolerante a radiación forma parte del
-  plan, en línea con el resto de la familia HERCOSS Exxo A1 (misiones GEO e
-  interplanetarias, 10 años, de −55 °C a +125 °C).
+- **Fiable por construcción (siguiente fase).** La siguiente fase le da al
+  motor la protección que necesita un chip espacial: detectará y corregirá
+  errores en sus propias memorias, se comprobará a sí mismo mientras funciona y
+  se reparará sin detener el tráfico. Esta fase aún no ha empezado; una variante
+  tolerante a radiación y autorreparable está en la hoja de ruta, en línea con
+  el resto de la familia HERCOSS Exxo A1.
 
 ## Subir un programa, cambiar la red
 
@@ -108,9 +186,13 @@ satélite nuevo se convierte en una versión de software.**
 | **Observabilidad** | Contadores exactos por flujo e informes de eventos dan a los operadores una imagen en vivo de la red en órbita |
 | **Segmento terreno** | El mismo chip sirve a estaciones terrenas y pasarelas, así espacio y tierra comparten un mismo comportamiento de red |
 
-## Cifras clave: metas de diseño
+## Cifras clave
 
-{{< fig "sdn-targets.es.svg" "Cifras clave del motor. Todas son metas de diseño." >}}
+{{< fig "sdn-figs2.es.svg" "Cifras clave del motor. Cada número lleva su etiqueta: medido en simulación, resultado de ingeniería u objetivo de diseño." >}}
+
+La tasa de paquetes se da por ciclo de reloj a propósito: la cifra en Gb/s
+depende del reloj del chip final y sigue siendo un objetivo de diseño. El 25 %
+se refiere al elemento de procesamiento principal, no al motor completo.
 
 ## Por qué Hercoss puede lograrlo
 
@@ -130,27 +212,35 @@ satélite nuevo se convierte en una versión de software.**
 
 ## Estado hoy
 
-| Parte | Estado |
+| Área | Estado |
 |---|---|
 | Arquitectura | **Completa** |
-| Descripción de hardware del motor completo | **Completa,** escrita para producción: todas las funciones, sin atajos de laboratorio |
-| Cadena de software | Compilador desde P4, entorno de configuración y modelo de referencia exacto funcionando; ya procesan un programa de referencia completo de router con cortafuegos |
-| Verificación | Regresión de simulación del sistema completo en curso: cada paquete de salida y cada estadística comparados con el modelo de referencia |
-| Siguiente hito | **Validación en silicio en nuestro laboratorio** |
+| Descripción de hardware del motor completo | **Completa,** en mejora continua |
+| Cadena de software (compilador desde P4, runtime de configuración, modelo de referencia exacto) | Funcionando; ahora permite cambiar tablas con el motor en marcha |
+| Campaña de ruteo y filtrado | **Pasa** |
+| Campaña de control de tráfico | **Pasa** |
+| Campaña de reconfiguración en vivo | **Pasa** |
+| Campaña de congestión y recuperación | **Pasa** |
+| Medición de rendimiento | **Un paquete por ciclo de reloj** (en simulación) |
+| Modos de operación: paso directo, apagado y encendido, ahorro automático de energía | Campaña escrita, corriendo ahora |
+| Protección contra efectos de la radiación | No iniciada (siguiente gran fase) |
+| Integración con la red en chip del A1 | No iniciada |
+| Silicio | Aún no. Solo simulación en esta etapa |
 
 ## Del prototipo a la producción
 
-{{< fig "sdn-road.es.svg" "Siete fases desde la referencia ejecutable hasta estar listo para fabricación. Fase 1 hecha, fase 2 en curso." >}}
+{{< fig "sdn-road2.es.svg" "Ocho fases desde la referencia ejecutable hasta estar listo para tape-out. Fases 1 y 2 hechas en simulación, fase 3 en curso." >}}
 
-| Fase | Objetivo | Qué significa "hecho" |
+| Fase | Objetivo | Estado |
 |---|---|---|
 | 1. Arquitectura y referencia ejecutable | Definir el motor y su comportamiento exacto | **Hecho** |
-| 2. Simulación del sistema completo | Tráfico aleatorio, estrés, contrapresión, muchas semillas | Cada paquete y estadística coincide con la referencia (**en curso**) |
-| 3. Integración en el chip | Conectado a la red en chip y a cada interfaz de comunicación del A1 | Tráfico de extremo a extremo entre interfaces reales en simulación |
-| 4. Validación en silicio en nuestro laboratorio | El motor corriendo en silicio | Autoprueba superada y pruebas largas de estrés sin paquetes perdidos ni corruptos |
-| 5. Endurecimiento para producción | Protección de todas las memorias internas contra errores, autocomprobación continua, variante tolerante a radiación | Campañas de inyección de fallos: cada error detectado o corregido |
-| 6. Funciones de vuelo | Actualizaciones de programa sin cortar el tráfico, telemetría de red en banda, terabit multicanal, balanceo de carga | Funciones de un switch programable de grado comercial |
-| 7. Listo para fabricación | Verificación formal, firma, documentación, SDK para clientes | Listo para fabricarse en el HERCOSS Exxo A1 |
+| 2. Verificación funcional | Ruteo, control de tráfico, reconfiguración en vivo, congestión, rendimiento | **Hecho en simulación** |
+| 3. Modos de operación y funciones restantes | Paso directo, secuencia de energía, ahorro automático, reinyección de paquetes, reporte de eventos bajo carga, varias entradas a tasa completa | En curso |
+| 4. Fiabilidad para el espacio | Protección de errores de todas las memorias internas, autocomprobación continua, reparación automática, elementos de procesamiento de reserva, campañas de inyección de fallos | Siguiente |
+| 5. Mínimo consumo posible | Medir la actividad bloque a bloque, apagar lo que un patrón de tráfico no usa | Planeado |
+| 6. Integración en el chip | Conectado a la red en chip y a cada interfaz de comunicación del A1 | Planeado |
+| 7. Validación en silicio | Motor corriendo en silicio, pruebas largas de estrés con cero paquetes perdidos o corruptos | Planeado |
+| 8. Listo para tape-out | Verificación formal, firma, documentación, kit de software para clientes | Planeado |
 
 **No es una demostración de laboratorio: es un motor de red de producción para la
 infraestructura espacial de Europa.**

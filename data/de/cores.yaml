@@ -27,7 +27,7 @@
 - nombre: "P4-Netzwerk-Engine"
   cat: "Interconnect"
   estado: desarrollo
-  que: "Umprogrammierbare P4-Paketverarbeitungs-Engine: Satelliten und Konstellationen ändern Routing, Sicherheit und Prioritäten per Software-Upload; jede Schnittstelle des Chips rein und raus. Entwurfsziel ein Paket pro Takt; in der Simulation des Gesamtsystems, Silizium-Validierung als Nächstes."
+  que: "Umprogrammierbare P4-Paketverarbeitungs-Engine: Satelliten und Konstellationen ändern Routing, Sicherheit und Prioritäten per Software-Upload; jede Schnittstelle des Chips rein und raus. Entwurfsziel ein Paket pro Takt; in der Simulation des Gesamtsystems, Silizium-Validierung als Nächstes. Dezember 2026: sechs automatische Verifikationskampagnen, ein Paket pro Takt rein und raus, Tabellen live geändert (in der Simulation gemessen)."
   a1: "Engine für programmierbare Netze"
 - nombre: DDRC_72
   cat: Arbeitsspeicher
