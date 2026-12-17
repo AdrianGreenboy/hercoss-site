@@ -4,10 +4,10 @@ build:
 title: "PCIE_G5: a complete PCI Express Gen4/Gen5 controller, one hour with zero errors on silicon"
 layout: article
 weight: 8
-estado: "16 Dec 2026: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
+estado: "17 Dec 2026: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
 hidecover: true
 seotitle: "PCIE_G5: European PCI Express Gen4/Gen5 controller IP, COTS and radiation-tolerant — Hercoss"
-summary: "A PCI Express Gen4 core written in thirteen days: 2.8 GB/s on silicon, 253 billion words checked, zero wrong. PCIE_G5 is Hercoss's own PCI Express Gen4/Gen5 core for the HERCOSS Exxo A1, written from an empty file. On the board it runs at 16 GT/s on four lanes and moves 2802.2 MB/s of data that is written, read back and checked word by word. It comes in a COTS and a radiation-tolerant variant from the same source, and it measures itself: every speed step so far came from one of its own measurements."
+summary: "A complete PCI Express Gen4/Gen5 controller, all three layers Hercoss's own: 1.5 trillion words in one hour on silicon with zero errors, zero retransmissions and zero link recoveries. PCIE_G5 is Hercoss's own PCI Express core for the HERCOSS Exxo A1, written from an empty file, with no third-party IP. On silicon at 16 GT/s on four lanes it moves 2.8 GB/s of data checked word by word, sleeps down to L1.2 when idle (84 % of the time) and wakes in 20 µs, and its universal receiver accepts any compliant packet stream with zero packets lost. Gen5 (32 GT/s) is designed and simulated. COTS and radiation-tolerant variants from the same source, built for series production."
 datos:
   - "Complete PCI Express controller: all three layers our own"
   - "1.5 trillion words in one hour on silicon, 0 errors"
@@ -25,7 +25,7 @@ datos:
 {{< stat "270" "automated verification tests in every release" >}}
 {{< /stats >}}
 
-## New on 16 December: a complete PCI Express controller that sleeps and wakes on silicon {#dec16}
+## New on 17 December: a complete PCI Express controller that sleeps and wakes on silicon {#dec16}
 
 **PCIE_G5 is now a complete PCI Express controller.** All three layers of the
 standard (physical, data link and transaction) are Hercoss's own work, with no
@@ -518,7 +518,7 @@ All results in this section are **in simulation**, 28 November 2026.
 
 ## Where it stands
 
-| Item | Status on 16 December 2026 |
+| Item | Status on 17 December 2026 |
 |---|---|
 | Line rate | **16 GT/s (Gen4) on 4 lanes, on silicon** |
 | Physical, data link and transaction layers | **On silicon** |

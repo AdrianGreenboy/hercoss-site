@@ -4,10 +4,10 @@ build:
 title: "PCIE_G5: un controlador PCI Express Gen4/Gen5 completo, una hora con cero errores en silicio"
 layout: article
 weight: 8
-estado: "16 dic 2026: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
+estado: "17 dic 2026: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
-summary: "Un núcleo PCI Express Gen4 escrito en trece días: 2.8 GB/s en silicio, 253 mil millones de palabras comprobadas, cero erróneas. PCIE_G5 es el núcleo PCI Express Gen4/Gen5 propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío. En la placa corre a 16 GT/s en cuatro carriles y mueve 2802.2 MB/s de datos escritos, leídos y comprobados palabra por palabra. Viene en una variante COTS y una tolerante a radiación desde el mismo código, y se mide a sí mismo: cada paso de velocidad salió de una de sus propias mediciones."
+summary: "Un controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss: 1.5 billones de palabras en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío, sin IP de terceros. En silicio a 16 GT/s en cuatro carriles mueve 2.8 GB/s de datos comprobados palabra por palabra, duerme hasta L1.2 cuando está ocioso (84 % del tiempo) y despierta en 20 µs, y su receptor universal acepta cualquier flujo de paquetes conforme con cero paquetes perdidos. Gen5 (32 GT/s) está diseñada y simulada. Variantes COTS y tolerante a radiación desde el mismo código, hechas para producción en serie."
 datos:
   - "Controlador PCI Express completo: las tres capas propias"
   - "1.5 billones de palabras en una hora en silicio, 0 errores"
@@ -25,7 +25,7 @@ datos:
 {{< stat "270" "pruebas de verificación automáticas en cada versión" >}}
 {{< /stats >}}
 
-## Nuevo, 16 de diciembre: un controlador PCI Express completo que duerme y despierta en silicio {#dec16}
+## Nuevo, 17 de diciembre: un controlador PCI Express completo que duerme y despierta en silicio {#dec16}
 
 **PCIE_G5 es ahora un controlador PCI Express completo.** Las tres capas del
 estándar (física, de enlace de datos y de transacción) son trabajo propio de
@@ -557,7 +557,7 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Elemento | Estado al 16 de diciembre de 2026 |
+| Elemento | Estado al 17 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
 | Capas física, de enlace de datos y de transacción | **En silicio** |

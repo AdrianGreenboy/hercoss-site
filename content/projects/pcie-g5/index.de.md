@@ -4,10 +4,10 @@ build:
 title: "PCIE_G5: ein vollständiger PCI-Express-Gen4/Gen5-Controller, eine Stunde mit null Fehlern auf Silizium"
 layout: article
 weight: 8
-estado: "16. Dez. 2026: vollständiger Transaction Layer, Link-Schlaf bis L1.2 und ein universeller Empfänger, alles auf Silizium · 1,5 Billionen Wörter in einer Stunde, null Fehler · 2,8 GB/s bei 16 GT/s auf vier Lanes · Gen5 entworfen und simuliert · COTS und strahlungstolerant"
+estado: "17. Dez. 2026: vollständiger Transaction Layer, Link-Schlaf bis L1.2 und ein universeller Empfänger, alles auf Silizium · 1,5 Billionen Wörter in einer Stunde, null Fehler · 2,8 GB/s bei 16 GT/s auf vier Lanes · Gen5 entworfen und simuliert · COTS und strahlungstolerant"
 hidecover: true
 seotitle: "PCIE_G5: Europäische PCI-Express-Gen4/Gen5-Controller-IP, COTS und strahlungstolerant — Hercoss"
-summary: "Ein PCI-Express-Gen4-Core, geschrieben in dreizehn Tagen: 2,8 GB/s auf Silizium, 253 Milliarden Wörter geprüft, null falsch. PCIE_G5 ist der eigene PCI-Express-Gen4/Gen5-Core von Hercoss für den HERCOSS Exxo A1, aus einer leeren Datei geschrieben. Auf dem Board läuft er mit 16 GT/s auf vier Lanes und bewegt 2802,2 MB/s Daten, die geschrieben, zurückgelesen und Wort für Wort geprüft werden. Es gibt ihn als COTS- und als strahlungstolerante Variante aus derselben Quelle, und er vermisst sich selbst: jeder Geschwindigkeitsschritt kam aus einer seiner eigenen Messungen."
+summary: "Ein vollständiger PCI-Express-Gen4/Gen5-Controller, alle drei Schichten Hercoss' eigene Arbeit: 1,5 Billionen Wörter in einer Stunde auf Silizium mit null Fehlern, null Wiederholungen und null Link-Recoveries. PCIE_G5 ist Hercoss' eigener PCI-Express-Core für den HERCOSS Exxo A1, aus einer leeren Datei geschrieben, ohne Fremd-IP. Auf Silizium mit 16 GT/s auf vier Lanes bewegt er 2,8 GB/s Daten, Wort für Wort geprüft, schläft im Leerlauf bis L1.2 (84 % der Zeit) und wacht in 20 µs auf, und sein universeller Empfänger nimmt jeden konformen Paketstrom mit null verlorenen Paketen an. Gen5 (32 GT/s) ist entworfen und simuliert. COTS- und strahlungstolerante Variante aus einer Quelle, für die Serienfertigung gebaut."
 datos:
   - "Vollständiger PCI-Express-Controller: alle drei Schichten eigen"
   - "1,5 Billionen Wörter in einer Stunde auf Silizium, 0 Fehler"
@@ -25,7 +25,7 @@ datos:
 {{< stat "270" "automatische Verifikationstests in jeder Version" >}}
 {{< /stats >}}
 
-## Neu am 16. Dezember: ein vollständiger PCI-Express-Controller, der auf Silizium schläft und aufwacht {#dec16}
+## Neu am 17. Dezember: ein vollständiger PCI-Express-Controller, der auf Silizium schläft und aufwacht {#dec16}
 
 **PCIE_G5 ist jetzt ein vollständiger PCI-Express-Controller.** Alle drei
 Schichten des Standards (Physical, Data Link und Transaction) sind Hercoss'
@@ -557,7 +557,7 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-| Punkt | Stand am 16. Dezember 2026 |
+| Punkt | Stand am 17. Dezember 2026 |
 |---|---|
 | Leitungsrate | **16 GT/s (Gen4) auf 4 Lanes, auf Silizium** |
 | Physical, Data Link und Transaction Layer | **Auf Silizium** |
