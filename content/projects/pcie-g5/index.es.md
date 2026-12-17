@@ -1,34 +1,109 @@
 ---
 build:
   publishResources: false
-title: "PCIE_G5: un núcleo PCI Express Gen4/Gen5 para chips de producción, 2.8 GB/s en silicio"
+title: "PCIE_G5: un controlador PCI Express Gen4/Gen5 completo, una hora con cero errores en silicio"
 layout: article
 weight: 8
-estado: "En desarrollo — 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles · paquetes pequeños +47 % en dos días · 253,300 millones de palabras comprobadas, cero erróneas · COTS y tolerante a radiación (9 dic 2026)"
+estado: "16 dic 2026: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
 summary: "Un núcleo PCI Express Gen4 escrito en trece días: 2.8 GB/s en silicio, 253 mil millones de palabras comprobadas, cero erróneas. PCIE_G5 es el núcleo PCI Express Gen4/Gen5 propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío. En la placa corre a 16 GT/s en cuatro carriles y mueve 2802.2 MB/s de datos escritos, leídos y comprobados palabra por palabra. Viene en una variante COTS y una tolerante a radiación desde el mismo código, y se mide a sí mismo: cada paso de velocidad salió de una de sus propias mediciones."
 datos:
-  - "Diseñado para PCI Express Gen4 y Gen5"
-  - "2802.2 MB/s en silicio, cada palabra comprobada"
-  - "Paquetes pequeños +47 % en dos días"
-  - "253,300 M de palabras en 10 min, 0 erróneas"
-  - "COTS y tolerante a radiación desde un solo código"
-  - "237 / 237 corridas de simulación pasan"
-  - "Análisis de patente en curso"
+  - "Controlador PCI Express completo: las tres capas propias"
+  - "1.5 billones de palabras en una hora en silicio, 0 errores"
+  - "Sueño del enlace hasta L1.2 en silicio: 84 % del tiempo ocioso"
+  - "2.8 GB/s en silicio, cada palabra comprobada"
+  - "Receptor universal: 0 paquetes perdidos en silicio"
+  - "270 pruebas automáticas en cada versión"
+  - "COTS y tolerante a radiación desde el mismo código"
 ---
 
 {{< stats >}}
-{{< stat "2.8 GB/s" "en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, leída y comprobada (2802.2 MB/s)" >}}
-{{< stat "253,300 M" "palabras comprobadas en diez minutos en silicio (253 mil millones): cero erróneas" >}}
-{{< stat "+47 %" "para paquetes pequeños en dos días (de 1147.6 a 1689.1 MB/s), cada paso en la placa" >}}
-{{< stat "13 días" "de un archivo vacío a 2.8 GB/s en silicio" >}}
+{{< stat "1.5 billones" "de palabras movidas en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace (tasa de error de bit menor a 7.8 × 10⁻¹⁴)" >}}
+{{< stat "84 %" "del tiempo ocioso en el estado de sueño más profundo del estándar (L1.2), en silicio; despierta en 20 µs" >}}
+{{< stat "2.8 GB/s" "de datos de usuario en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, releída y comprobada" >}}
+{{< stat "270" "pruebas de verificación automáticas en cada versión" >}}
 {{< /stats >}}
 
-{{< aviso "Análisis de patente en curso" >}}
-Las funciones innovadoras de PCIE_G5 están en análisis de patente. Esta página
-dice qué hacen y qué se midió, nunca cómo funcionan.
-{{< /aviso >}}
+## Nuevo, 16 de diciembre: un controlador PCI Express completo que duerme y despierta en silicio {#dec16}
+
+**PCIE_G5 es ahora un controlador PCI Express completo.** Las tres capas del
+estándar (física, de enlace de datos y de transacción) son trabajo propio de
+Hercoss, sin IP de terceros, para PCIe Gen4 (16 GT/s por carril) y Gen5 (32 GT/s
+por carril), de 1 a 16 carriles, en una versión comercial y otra tolerante a
+radiación. Está hecho para producción en serie, no como demostración de
+laboratorio. Todos los resultados de abajo se obtuvieron con nuestros propios
+métodos en nuestro laboratorio, en 4 carriles a 16 GT/s cada uno.
+
+{{< fig "pcie-hero16.es.svg" "PCIE_G5 en silicio en nuestro laboratorio, 16 de diciembre de 2026: las tres capas del estándar, todas trabajo propio de Hercoss, y los resultados principales." >}}
+
+### Una hora, cero errores
+
+En una prueba de resistencia de una hora el enlace movió **1.5 billones de
+palabras con cero errores** (tasa de error de bit menor a 7.8 × 10⁻¹⁴), **cero
+retransmisiones y cero recuperaciones de enlace.** La capa de enlace de datos
+llevó **51.5 millones de paquetes de enlace por segundo, todos entregados en
+orden.** Los datos de usuario llegan a **2.8 GB/s** escritos y releídos con cada
+palabra comprobada, y a 1.66 GB/s con transferencias pequeñas y grandes
+mezcladas.
+
+{{< fig "pcie-soak16.es.svg" "La prueba de resistencia de una hora en silicio, 4 carriles a 16 GT/s cada uno." >}}
+
+### El enlace duerme solo y despierta cuando se necesita
+
+El enlace ahora se duerme por sí solo cuando está ocioso y despierta cuando hace
+falta, **hasta los estados de sueño más profundos del estándar (L1.1 y L1.2).**
+El informe de tolerancia de latencia permite al host decidir cuánto puede dormir
+el enlace. **En silicio, el enlace ocioso pasó el 84 % de su tiempo en el sueño
+más profundo, despertó en 20 µs del sueño profundo y en 1.3 µs del ligero, y
+atendió 32.4 millones de lecturas con la gestión de energía activa, todas
+correctas.**
+
+{{< fig "pcie-pm16.es.svg" "Gestión de energía del enlace en silicio: parte del tiempo ocioso en el sueño más profundo y los tiempos de despertar." >}}
+
+### Un receptor universal
+
+El núcleo acepta ahora **cualquier flujo de paquetes que pueda enviar un
+dispositivo conforme al estándar:** paquetes en cualquier posición de la
+palabra de datos, varios paquetes por palabra y paquetes cancelados. Así puede
+comunicarse con equipos de otros fabricantes, no solo consigo mismo. **Pasó las
+mismas pruebas en silicio con cero paquetes perdidos.**
+
+{{< fig "pcie-rx16.es.svg" "El receptor universal acepta cada disposición de paquetes que permite el estándar. Ilustración del resultado, no del método." >}}
+
+### También nuevo
+
+- **Capa de transacción completa:** espacio de configuración con toda la lista
+  de capacidades, requester y completer con tags, protección CRC de extremo a
+  extremo, interrupciones (MSI), las reglas de orden del estándar y registros de
+  configuración que se reparan solos tras una perturbación, algo importante en
+  el espacio.
+- **Hoy: el enlace de baja velocidad (2.5 y 5 GT/s).** Todo enlace PCIe arranca
+  a la velocidad más baja y después la sube. La misma lógica de enlace sirve
+  ahora para cada velocidad, de 1 a 16 carriles (etapa de simulación; silicio a
+  continuación).
+- **270 pruebas de verificación automáticas** en cada versión.
+
+### Qué lo hace diferente
+
+- **Un carril puede fallar en plena operación** en el modo tolerante a radiación
+  sin perder un solo paquete y sin retransmisión.
+- **Interior que se repara solo:** la contabilidad del control de flujo y los
+  registros de configuración se comprueban y corrigen mientras funcionan.
+- **Instrumentos integrados:** el controlador mide su propia latencia etapa por
+  etapa y perfila su propio pipeline en tiempo real, así cada búfer se
+  dimensiona con mediciones, no con suposiciones, lo que ahorra área de silicio
+  y energía.
+- **Bajo consumo como objetivo en cada paso,** no como algo de último momento.
+
+{{< fig "pcie-status16.es.svg" "Estado honesto: qué corre en silicio, qué está verificado en simulación y qué viene después." >}}
+
+**Estado honesto.** Validado en silicio hasta 16 GT/s por carril, el límite de
+nuestra plataforma de pruebas actual. La ruta de 32 GT/s (Gen5) está diseñada y
+simulada. Siguiente: el enlace de baja velocidad en silicio con el cambio
+automático de velocidad, luego pruebas contra equipos de otros fabricantes, los
+estados de enlace y modos de prueba restantes del estándar, y la versión
+tolerante a radiación.
 
 ## Nuevo, 9 de diciembre: paquetes pequeños +47 %, 253 mil millones de palabras, cero erróneas
 
@@ -63,7 +138,7 @@ cumplimiento están planeadas.
 
 ### Un núcleo, dos variantes
 
-{{< fig "pcie-variants.es.svg" "Un núcleo, dos variantes desde el mismo código: tolerante a radiación y COTS, ambas medidas en silicio el 9 de diciembre de 2026. Análisis de patente en curso." >}}
+{{< fig "pcie-variants.es.svg" "Un núcleo, dos variantes desde el mismo código: tolerante a radiación y COTS, ambas medidas en silicio el 9 de diciembre de 2026." >}}
 
 | | Tolerante a radiación | COTS |
 |---|---|---|
@@ -91,21 +166,17 @@ cumplimiento están planeadas.
   el mismo ciclo de reloj después de la última palabra del anterior, y el
   completer toma los datos de escritura sin pausa entre paquetes. Paquetes
   pequeños: de 1147.6 a 1264.2 MB/s, probado con una corrida de diez minutos
-  con 190,600 millones de palabras y ninguna errónea. *Análisis de patente en
-  curso.*
+  con 190,600 millones de palabras y ninguna errónea.
 - **Buffers dimensionados para paquetes pequeños.** El barrido de buffers en
   silicio se repitió con paquetes pequeños: un buffer tenía la mitad de lo que
   ese tráfico necesita. Dimensionarlo según la medición dio **+34 % al
-  instante**, y los bloques de memoria no crecieron. *Análisis de patente en
-  curso.*
+  instante**, y los bloques de memoria no crecieron.
 - **Actualizaciones de control de flujo según la necesidad.** El receptor avisa
   antes al emisor cuando está cerca de quedarse sin créditos, y calla en otro
   caso: **+13 % con buffers muy pequeños**, y ni una actualización más en el
   enlace cuando los buffers son grandes. Con los buffers del producto no cambia
-  nada; su valor está en configuraciones pequeñas de poca área. *Análisis de
-  patente en curso.*
-- **El núcleo mide qué tan llenos van sus propios ciclos de reloj.** *Análisis
-  de patente en curso.* Esa medición detuvo un gran rediseño, ver abajo.
+  nada; su valor está en configuraciones pequeñas de poca área.
+- **El núcleo mide qué tan llenos van sus propios ciclos de reloj.** Esa medición detuvo un gran rediseño, ver abajo.
 
 ### Un fallo encontrado en revisión, antes de que lo viera un cliente
 
@@ -137,7 +208,7 @@ medición dice que rinde.
 
 Cada función de abajo sale solo después de la misma puerta: **regresión
 completa, timing a 250 MHz, compilación, autoprueba y medición en la placa.**
-Cada una lleva *análisis de patente en curso*.
+
 
 - **Buffers dimensionados en silicio, no en papel.** Un barrido en la placa
   midió el rendimiento en cada tamaño de buffer de recepción y encontró el
@@ -214,7 +285,7 @@ enlace de datos → **2 dic** control de flujo → **3 dic** capa de transaccion
 
 ## Un chip que se mide a sí mismo
 
-{{< fig "pcie-profile.es.svg" "El método de ingeniería, en silicio: encontrar el límite real, medir lo que no ayuda, quitar el límite y volver a medir. Cifras del diseño de prueba. Análisis de patente en curso." >}}
+{{< fig "pcie-profile.es.svg" "El método de ingeniería, en silicio: encontrar el límite real, medir lo que no ayuda, quitar el límite y volver a medir. Cifras del diseño de prueba." >}}
 
 1. **Un núcleo PCIe que se mide a sí mismo.** El diseño de prueba tiene un
    perfilador integrado para el pipeline de transacciones. En cada entrega
@@ -224,23 +295,21 @@ enlace de datos → **2 dic** control de flujo → **3 dic** capa de transaccion
    límites del diseño se miden en el chip, no se adivinan en simulación: **el
    primer perfil desmintió dos suposiciones razonables, que más buffer y un
    completer más rápido ayudarían, y señaló el límite real.** *En silicio,
-   5 de diciembre de 2026.* Análisis de patente en curso.
+   5 de diciembre de 2026.*
 2. **Lado de recepción rediseñado a partir de la medición: +40 %.** El lado de
    recepción ahora atiende las peticiones y las respuestas del lado del
    dispositivo en paralelo, respetando todas las reglas de orden de PCI
    Express. *En silicio, misma placa, misma prueba:* **el rendimiento subió de
    656.6 a 918.9 MB/s; el tiempo promedio de lectura bajó un 41 % (de 566 a 336
    ciclos de reloj); en diez minutos se comprobaron 137.9 mil millones de
-   palabras con 0 erróneas.** *6 de diciembre de 2026.* Análisis de patente en
-   curso.
+   palabras con 0 erróneas.** *6 de diciembre de 2026.*
 3. **Área de silicio decidida por medición.** Se duplicó cada buffer de la capa
    de transacciones y se midió el rendimiento en silicio buffer por buffer:
    **38 puntos de medición, cada palabra comprobada. Duplicar no aportó nada
    (639 contra 656.6 MB/s), así que se quedan los buffers pequeños.** La decisión
    ahorra memoria de bloque en el chip, y con ello área y energía. La misma
    medición muestra el único buffer que quizá aún valga la pena agrandar, y eso
-   es lo próximo que se mide. *En silicio, 5 de diciembre de 2026.* Análisis de
-   patente en curso.
+   es lo próximo que se mide. *En silicio, 5 de diciembre de 2026.*
 
 **Duplicamos cada buffer, lo medimos en silicio, vimos que no aportaba nada y lo
 quitamos. El área se decide con datos.**
@@ -255,7 +324,7 @@ toma de milisegundos a segundos. **PCIE_G5 está diseñado para que cada una de
 estas perturbaciones se repare o se contenga dentro del núcleo, normalmente en
 unos pocos ciclos, y el enlace siga funcionando.**
 
-{{< fig "pcie-survive.es.svg" "Seis funciones de fiabilidad, cada una con su resultado en silicio. Análisis de patente en curso." >}}
+{{< fig "pcie-survive.es.svg" "Seis funciones de fiabilidad, cada una con su resultado en silicio." >}}
 
 4. **Configuración que se cura sola.** Todo lo que el software escribe en la
    configuración del dispositivo, su dirección en el bus, sus bits de comando,
@@ -264,42 +333,39 @@ unos pocos ciclos, y el enlace siga funcionando.**
    ve desde fuera.** Con dos bits volteados el dispositivo no responde en una
    dirección equivocada: pasa a un estado seguro que el software reconoce.
    *En silicio: 2 de 2 perturbaciones simples inyectadas curadas; una doble llevó
-   al dispositivo a su estado seguro.* Análisis de patente en curso.
+   al dispositivo a su estado seguro.*
 5. **Un dispositivo que se configura de nuevo sin reiniciar.** Cuando la
    configuración no se pudo curar, el host de prueba vio "unsupported request",
    dejó terminar las peticiones en curso, volvió a enumerar el dispositivo y
    retomó el tráfico. *En silicio: el tráfico volvió con 0 palabras erróneas
    (52.4 millones de palabras comprobadas después del evento en una corrida).*
    Es lo que debería hacer un driver bien escrito; **Hercoss hace segura la parte
-   del dispositivo: nunca se encuentra en una dirección equivocada.** Análisis de
-   patente en curso.
+   del dispositivo: nunca se encuentra en una dirección equivocada.**
 6. **Un completer que responde por una aplicación colgada.** Normalmente, una
    lectura que la aplicación detrás del puerto nunca responde se convierte en un
    timeout en el otro extremo tras decenas de milisegundos, y después en un
    asunto del software. **PCIE_G5 la responde él mismo con un error limpio tras
    un tiempo fijo y descarta los datos tardíos.** *En silicio: exactamente una
-   completion de error enviada y vista por cada bloqueo inyectado.* Análisis de
-   patente en curso.
+   completion de error enviada y vista por cada bloqueo inyectado.*
 7. **Poison en lugar de silencio.** Cuando la memoria del propio dispositivo
    detecta un byte malo al responder una lectura, la respuesta se envía marcada
    como "envenenada", para que el receptor sepa que los datos son malos. **Nunca
    se entregan datos erróneos como buenos.** *En silicio: 1 error de memoria
-   inyectado, 1 respuesta envenenada, enviada y reconocida.* Análisis de patente
-   en curso.
+   inyectado, 1 respuesta envenenada, enviada y reconocida.*
 8. **Contadores de control de flujo que se reparan solos.** Los contadores se
    revisan entre sí con el enlace en marcha, y ahora la revisión también los
    repara. *En silicio, con la peor perturbación posible en un contador:* **con
    la reparación, una revisión falló, se hizo una reparación y el tráfico
    siguió; sin ella, esa clase de tráfico se detuvo para siempre y nada en el
    estándar lo reportó.** En 600 segundos de tráfico completo pasaron 214,575
-   revisiones. Análisis de patente en curso.
+   revisiones.
 9. **Completions que nunca esperan.** Antes de enviar una petición de lectura,
    el requester se asegura de que la respuesta tendrá sitio, así que las
    respuestas nunca tienen que esperar permiso del otro extremo y nunca pueden
    quedarse sin sitio. *En silicio:* **los ciclos en que las respuestas
    esperaban créditos bajaron de 219 millones a 43,092 en la misma prueba.** El
    rendimiento subió, y en diez minutos ni una respuesta se perdió, se descartó
-   ni llegó tarde. Análisis de patente en curso.
+   ni llegó tarde.
 
 Cada función de fiabilidad también se comprobó al revés: **las pruebas se
 corrieron contra una copia rota a propósito de la función y tenían que fallar.**
@@ -374,20 +440,20 @@ Todo esto sigue valiendo con el código actual.
     palabras, 0 palabras malas y 0 perdidas; un bit volteado, 0 malas y 0
     perdidas.* El costo, también medido: la carga útil con cuatro carriles baja de
     55.4 a 41.5 Gb/s. Es un modo de Hercoss entre puertos Hercoss, fuera del
-    estándar. Análisis de patente en curso.
+    estándar.
 11. **Dos capas de protección, medidas una contra otra.** La retransmisión del
     estándar funciona en silicio. Con la reparación de Hercoss debajo, las mismas
-    fallas no causan ninguna retransmisión. Análisis de patente en curso.
+    fallas no causan ninguna retransmisión.
 12. **Un carril que se repara solo.** Dos tipos de perturbación del receptor que
     normalmente obligan a reentrenar todo el enlace los repara el propio carril.
     *En silicio: unos 4 y 7 µs de interrupción solo en ese carril, y el enlace
-    nunca salió del modo de datos.* Análisis de patente en curso.
+    nunca salió del modo de datos.*
 13. **Un enlace que sobrevive a un carril muerto.** Uno de cuatro carriles
     apagado con tráfico: el enlace volvió en dos carriles a los 25 ms sin
-    reiniciar el entrenamiento. *En silicio.* Análisis de patente en curso.
+    reiniciar el entrenamiento. *En silicio.*
 14. **Un solo reloj de 2.5 a 32 GT/s; una ecualización que se adapta a
     cualquier transceptor; carriles que se vuelven a alinear solos.** *En
-    simulación.* Análisis de patente en curso.
+    simulación.*
 15. **COTS y tolerante a radiación desde el mismo código.** Las funciones
     de endurecimiento son interruptores en el mismo código, no un segundo
     diseño.
@@ -491,18 +557,21 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Elemento | Estado al 9 de diciembre de 2026 |
+| Elemento | Estado al 16 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
 | Capas física, de enlace de datos y de transacción | **En silicio** |
 | Requester y completer, espacio de configuración, MSI | **En silicio** |
+| Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en 20 µs (profundo) y 1.3 µs (ligero) |
+| Receptor universal (cualquier flujo conforme) | **En silicio:** 0 paquetes perdidos |
+| Enlace de baja velocidad 2.5 / 5 GT/s, 1 a 16 carriles | Simulación |
 | Max_Payload_Size | 512 bytes |
 | Variante COTS, cargas de 512 bytes | **En silicio: 2802.2 MB/s** |
 | Variante COTS, mezcla de paquetes pequeños | **En silicio: 1689.1 MB/s** |
 | Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2145.0 MB/s** |
 | Variante tolerante a radiación, mezcla pequeña | **En silicio: 1461.1 MB/s** |
-| Corrida limpia más larga (COTS) | 600 s, 253,300 millones de palabras, 0 erróneas |
-| Regresión | 237 corridas de simulación, todas pasan |
+| Corrida limpia más larga | **3,600 s, 1.5 billones de palabras, 0 errores,** 0 retransmisiones, 0 recuperaciones de enlace |
+| Regresión | **270 pruebas automáticas** en cada versión |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
 | Consumo | Cerca de un cuarto de vatio en una FPGA (estimación de la herramienta) |
 | Gen5 (32 GT/s) | Diseñado para ello, aún no en silicio |
@@ -542,8 +611,8 @@ arquitectura.**
   corrección de errores, configuración que se cura sola); **no se ha probado
   bajo radiación.**
 - **Las cifras de potencia son estimaciones de la herramienta en una FPGA.**
-- **Las corridas limpias duran diez minutos cada una.** Faltan corridas más
-  largas (horas, días).
+- **La corrida limpia más larga dura una hora.** Faltan corridas de días; las
+  corridas anteriores de diez minutos siguen en esta página.
 - En estas mediciones **el enlace está ocupado el 66 % (paquetes pequeños) y el
   83 % (cargas grandes) de sus ciclos de reloj;** el resto es el propio tráfico
   de prueba, no el enlace.
@@ -567,18 +636,21 @@ arquitectura.**
 7. **Hecho, 9 dic 2026:** la variante tolerante a radiación con buffers
    dimensionados por medición, como los tiene la variante COTS: **2145.0 y
    1461.1 MB/s.**
-8. **Siguiente:** quitar la espera dentro del núcleo que el perfilador muestra
-   entre el requester y la ruta de envío.
-9. **Varios paquetes por ciclo de reloj:** medido, y aplazado hasta que el
-   propio enlace sea el límite.
-10. **Una comparación de consumo medida:** versión de producto, versión sin el
-    perfilador, versión con clock gating de la herramienta.
-11. **Corridas limpias más largas** (horas).
-12. **Interoperación con un dispositivo PCI Express comercial.**
-13. **Gen5 (32 GT/s) en silicio.**
-14. **Interfaz AXI4 hacia el resto del
+8. **Hecho, 10–16 dic 2026:** capa de transacción completa, gestión de energía
+   del enlace hasta L1.2 en silicio (84 % del tiempo ocioso dormido), receptor
+   universal en silicio, **una hora con 1.5 billones de palabras y cero
+   errores.**
+9. **Ahora, en simulación:** el enlace de baja velocidad (2.5 y 5 GT/s), una
+   lógica de enlace para cada velocidad de 1 a 16 carriles.
+10. **Siguiente:** el enlace de baja velocidad en silicio con el cambio
+    automático de velocidad.
+11. **Interoperación con equipos de otros fabricantes.**
+12. **Los estados de enlace y modos de prueba restantes del estándar.**
+13. **La versión tolerante a radiación de las funciones nuevas.**
+14. **Gen5 (32 GT/s) en silicio.**
+15. **Interfaz AXI4 con el resto del
     [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/).**
-15. **Pruebas de cumplimiento.**
+16. **Pruebas de cumplimiento.**
 
 ## Parte de la familia IP de Hercoss
 

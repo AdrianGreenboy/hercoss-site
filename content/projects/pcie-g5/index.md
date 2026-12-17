@@ -1,34 +1,101 @@
 ---
 build:
   publishResources: false
-title: "PCIE_G5: a PCI Express Gen4/Gen5 core for production chips, 2.8 GB/s on silicon"
+title: "PCIE_G5: a complete PCI Express Gen4/Gen5 controller, one hour with zero errors on silicon"
 layout: article
 weight: 8
-estado: "In development — 2802.2 MB/s on silicon at 16 GT/s on four lanes · small packets +47 % in two days · 253.3 billion words checked, zero wrong · COTS and radiation-tolerant (9 Dec 2026)"
+estado: "16 Dec 2026: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
 hidecover: true
 seotitle: "PCIE_G5: European PCI Express Gen4/Gen5 controller IP, COTS and radiation-tolerant — Hercoss"
 summary: "A PCI Express Gen4 core written in thirteen days: 2.8 GB/s on silicon, 253 billion words checked, zero wrong. PCIE_G5 is Hercoss's own PCI Express Gen4/Gen5 core for the HERCOSS Exxo A1, written from an empty file. On the board it runs at 16 GT/s on four lanes and moves 2802.2 MB/s of data that is written, read back and checked word by word. It comes in a COTS and a radiation-tolerant variant from the same source, and it measures itself: every speed step so far came from one of its own measurements."
 datos:
-  - "Designed for PCI Express Gen4 and Gen5"
-  - "2802.2 MB/s on silicon, every word checked"
-  - "Small packets +47 % in two days"
-  - "253.3 bn words in 10 min, 0 wrong"
+  - "Complete PCI Express controller: all three layers our own"
+  - "1.5 trillion words in one hour on silicon, 0 errors"
+  - "Link sleep down to L1.2 on silicon: 84 % of idle time"
+  - "2.8 GB/s on silicon, every word checked"
+  - "Universal receiver: 0 packets lost on silicon"
+  - "270 automated tests in every release"
   - "COTS and radiation-tolerant from one source"
-  - "237 / 237 simulation runs pass"
-  - "Patent analysis in progress"
 ---
 
 {{< stats >}}
-{{< stat "2.8 GB/s" "on silicon at 16 GT/s on four lanes, every word written, read back and checked (2802.2 MB/s)" >}}
-{{< stat "253 bn" "words checked in ten minutes on silicon: zero wrong" >}}
-{{< stat "+47 %" "for small packets in two days (1147.6 → 1689.1 MB/s), every step on the board" >}}
-{{< stat "13 days" "from an empty file to 2.8 GB/s on silicon" >}}
+{{< stat "1.5 T" "words moved in a one-hour run on silicon with zero errors, zero retransmissions and zero link recoveries (bit error rate below 7.8 × 10⁻¹⁴)" >}}
+{{< stat "84 %" "of idle time in the deepest sleep state of the standard (L1.2), on silicon; wake-up in 20 µs" >}}
+{{< stat "2.8 GB/s" "of user data on silicon at 16 GT/s on four lanes, every word written, read back and checked" >}}
+{{< stat "270" "automated verification tests in every release" >}}
 {{< /stats >}}
 
-{{< aviso "Patent analysis in progress" >}}
-The innovative functions of PCIE_G5 are under patent analysis. This page says
-what they do and what was measured, never how they work.
-{{< /aviso >}}
+## New on 16 December: a complete PCI Express controller that sleeps and wakes on silicon {#dec16}
+
+**PCIE_G5 is now a complete PCI Express controller.** All three layers of the
+standard (physical, data link and transaction) are Hercoss's own work, with no
+third-party IP, for PCIe Gen4 (16 GT/s per lane) and Gen5 (32 GT/s per lane),
+1 to 16 lanes, in a commercial and a radiation-tolerant version. It is built for
+series production, not as a lab demo. All results below were obtained with our
+own methods in our own lab, on 4 lanes at 16 GT/s each.
+
+{{< fig "pcie-hero16.svg" "PCIE_G5 on silicon in our own lab, 16 December 2026: the three layers of the standard, all Hercoss's own work, and the headline results." >}}
+
+### One hour, zero errors
+
+In a one-hour endurance run the link moved **1.5 trillion words with zero
+errors** (bit error rate below 7.8 × 10⁻¹⁴), **zero retransmissions and zero
+link recoveries.** The data link layer carried **51.5 million link-layer packets
+per second, all delivered in order.** User data reaches **2.8 GB/s** written and
+read back with every word checked, and 1.66 GB/s with mixed small and large
+transfers.
+
+{{< fig "pcie-soak16.svg" "The one-hour endurance run on silicon, 4 lanes at 16 GT/s each." >}}
+
+### The link sleeps by itself and wakes on demand
+
+The link now goes to sleep on its own when idle and wakes up when it is needed,
+**down to the deepest sleep states of the standard (L1.1 and L1.2).**
+Latency-tolerance reporting lets the host decide how deep the link may sleep.
+**On silicon, the idle link spent 84 % of its time in the deepest sleep state,
+woke in 20 µs from deep sleep and in 1.3 µs from light sleep, and served 32.4
+million reads with power management active, all correct.**
+
+{{< fig "pcie-pm16.svg" "Link power management on silicon: share of idle time in the deepest sleep state, and the wake-up times." >}}
+
+### A universal receiver
+
+The core now accepts **any packet stream a standard-compliant device may
+send:** packets anywhere in the data word, several packets per word, and
+cancelled packets. That means it can talk to equipment from other vendors, not
+only to itself. **It passed the same silicon tests with zero packets lost.**
+
+{{< fig "pcie-rx16.svg" "The universal receiver accepts every packet arrangement the standard allows. Illustration of the result, not of the method." >}}
+
+### Also new
+
+- **Complete transaction layer:** configuration space with the full capability
+  list, requester and completer with tags, end-to-end CRC protection,
+  interrupts (MSI), the ordering rules of the standard, and configuration
+  registers that repair themselves after an upset, which matters in space.
+- **Today: the low-speed link (2.5 and 5 GT/s).** Every PCIe link starts at the
+  lowest speed and raises it afterwards. The same link logic now serves every
+  speed, from 1 to 16 lanes (simulation stage; silicon next).
+- **270 automated verification tests** run in every release.
+
+### What makes it different
+
+- **A lane can fail during operation** in the radiation-tolerant mode without
+  losing a single packet and without a retransmission.
+- **Self-repairing internals:** flow-control bookkeeping and configuration
+  registers check and correct themselves while running.
+- **Built-in instruments:** the controller measures its own latency stage by
+  stage and profiles its own pipeline in real time, so every buffer is sized
+  from measurements, not guesses, which saves silicon area and power.
+- **Low power as a design goal at every step,** not an afterthought.
+
+{{< fig "pcie-status16.svg" "Honest status: what runs on silicon, what is verified in simulation, and what comes next." >}}
+
+**Honest status.** Validated on silicon up to 16 GT/s per lane, the limit of our
+current test platform. The 32 GT/s (Gen5) path is designed and simulated. Next:
+the low-speed link in silicon with the automatic speed change, then tests
+against equipment from other vendors, the remaining link states and test modes
+of the standard, and the radiation-tolerant build.
 
 ## New on 9 December: small packets +47 %, 253 billion words, zero wrong
 
@@ -61,7 +128,7 @@ PCI Express Gen4 and Gen5; compliance testing is planned.
 
 ### One core, two variants
 
-{{< fig "pcie-variants.svg" "One core, two variants from the same source: radiation-tolerant and COTS, both measured on silicon on 9 December 2026. Patent analysis in progress." >}}
+{{< fig "pcie-variants.svg" "One core, two variants from the same source: radiation-tolerant and COTS, both measured on silicon on 9 December 2026." >}}
 
 | | Radiation-tolerant | COTS |
 |---|---|---|
@@ -88,18 +155,17 @@ PCI Express Gen4 and Gen5; compliance testing is planned.
   the very clock cycle after the last word of the one before, and the completer
   takes write data without a pause between packets. Small packets: 1147.6 →
   1264.2 MB/s, proven by a ten-minute run with 190.6 billion words and none
-  wrong. *Patent analysis in progress.*
+  wrong.
 - **Buffers sized for small packets.** The on-silicon buffer sweep was repeated
   with small packets: one buffer had half of what that traffic needs. Sizing it
   by the measurement gave **+34 % on the spot**, and the memory blocks did not
-  grow. *Patent analysis in progress.*
+  grow.
 - **Flow-control updates sent by need.** The receiver tells the sender sooner
   when it is close to running out of credits, and stays quiet otherwise:
   **+13 % with very small buffers**, and not one update more on the link when
   the buffers are large. At the product's buffer sizes it changes nothing; its
-  value is for small, low-area configurations. *Patent analysis in progress.*
-- **The core measures how full its own clock cycles are.** *Patent analysis in
-  progress.* That measurement stopped a large redesign, see below.
+  value is for small, low-area configurations.
+- **The core measures how full its own clock cycles are.** That measurement stopped a large redesign, see below.
 
 ### A fault found by review, before any customer saw it
 
@@ -128,8 +194,7 @@ pays.
 ## Built like a production core
 
 Every function below ships only after the same gate: **full regression, timing
-at 250 MHz, build, self-test and measurement on the board.** Each is labelled
-*patent analysis in progress*.
+at 250 MHz, build, self-test and measurement on the board.**
 
 - **Buffers sized on silicon, not on paper.** A sweep on the board measured the
   throughput at every receive-buffer size and found the knee. **The product
@@ -200,7 +265,7 @@ full PCIe function → **6 Dec** profiled and redesigned, 918.9 MB/s → **7–8
 
 ## A chip that measures itself
 
-{{< fig "pcie-profile.svg" "The engineering method, on silicon: find the real limit, measure what does not help, remove the limit and measure again. Test-design figures. Patent analysis in progress." >}}
+{{< fig "pcie-profile.svg" "The engineering method, on silicon: find the real limit, measure what does not help, remove the limit and measure again. Test-design figures." >}}
 
 1. **A PCIe core that measures itself.** The test design has a built-in
    profiler for the transaction pipeline. For every hand-over between the
@@ -210,21 +275,20 @@ full PCIe function → **6 Dec** profiled and redesigned, 918.9 MB/s → **7–8
    design are measured on the chip, not guessed in simulation: **the first
    profile overturned two plausible assumptions, that more buffer and a faster
    completer would help, and pointed to the real limit.** *On silicon,
-   5 December 2026.* Patent analysis in progress.
+   5 December 2026.*
 2. **Receive side redesigned from the measurement: +40 %.** The receive side
    now serves the requests and the answers of the device side by side, keeping
    every ordering rule of PCI Express. *On silicon, same board, same test:*
    **throughput rose from 656.6 to 918.9 MB/s; the average read time became
    41 % shorter (566 → 336 clock cycles); in ten minutes, 137.9 billion words
-   were checked with 0 wrong.** *6 December 2026.* Patent analysis in progress.
+   were checked with 0 wrong.** *6 December 2026.*
 3. **Silicon area decided by measurement.** Every buffer of the transaction
    layer was doubled and the throughput measured on silicon against each
    buffer, one at a time: **38 measurement points, every data word checked.
    Doubling bought nothing (639 against 656.6 MB/s), so the smaller buffers
    stay.** The decision saves block memory on the chip, and so area and power.
    The same measurement shows the one buffer that may still be worth growing,
-   and that is being measured next. *On silicon, 5 December 2026.* Patent
-   analysis in progress.
+   and that is being measured next. *On silicon, 5 December 2026.*
 
 **We doubled every buffer, measured it on silicon, found it bought nothing, and
 took it out. Area is decided by data.**
@@ -238,7 +302,7 @@ device and resetting it, which takes milliseconds to seconds. **PCIE_G5 is
 designed so that each of these upsets is repaired or contained inside the core,
 usually within a few clocks, and the link keeps running.**
 
-{{< fig "pcie-survive.svg" "Six reliability functions, each with its result on silicon. Patent analysis in progress." >}}
+{{< fig "pcie-survive.svg" "Six reliability functions, each with its result on silicon." >}}
 
 4. **Configuration that heals itself.** Everything software writes into the
    device's configuration, its address on the bus, its command bits, its
@@ -247,39 +311,37 @@ usually within a few clocks, and the link keeps running.**
    becomes visible outside.** With two flipped bits the device does not answer
    at a wrong address: it goes to a safe state that software recognises.
    *On silicon: 2 of 2 injected single upsets healed; a double upset put the
-   device in its safe state.* Patent analysis in progress.
+   device in its safe state.*
 5. **A device that is set up again without a reboot.** When the configuration
    could not be healed, the test host saw "unsupported request", let the
    requests in flight finish, enumerated the device again and resumed traffic.
    *On silicon: traffic came back with 0 wrong words (52.4 million words
    checked after the event in one run).* This is what a well-written driver
    should do; **Hercoss makes the device side of it safe: the device is never
-   found at a wrong address.** Patent analysis in progress.
+   found at a wrong address.**
 6. **A completer that answers for a hung application.** Normally a read that
    the application behind the port never answers becomes a timeout at the far
    end after tens of milliseconds, and then a matter for software. **PCIE_G5
    answers it itself with a clean error after a set time and discards the late
    data.** *On silicon: exactly one error completion sent and seen per injected
-   hang.* Patent analysis in progress.
+   hang.*
 7. **Poison instead of silence.** When the device's own memory detects a bad
    byte while answering a read, the answer is sent marked "poisoned", so the
    receiver knows the data is bad. **Wrong data is never delivered as good.**
    *On silicon: 1 injected memory error, 1 poisoned answer, sent and
-   recognised.* Patent analysis in progress.
+   recognised.*
 8. **Flow-control counters that repair themselves.** The counters are checked
    against each other while the link runs, and now the check also repairs them.
    *On silicon, with the worst-case bit upset in a counter:* **with the repair,
    one check failed, one repair was made and traffic went on; without it, that
    class of traffic stopped for good and nothing in the standard reported it.**
-   In 600 seconds of full traffic, 214,575 checks passed. Patent analysis in
-   progress.
+   In 600 seconds of full traffic, 214,575 checks passed.
 9. **Completions that never wait.** Before it sends a read request, the
    requester makes sure the answer will have room, so the answers never have to
    wait for permission from the other end and can never be left without room.
    *On silicon:* **the clocks in which answers waited for credits fell from
    219 million to 43,092 in the same test.** Throughput went up, and in ten
-   minutes not one answer was lost, dropped or late. Patent analysis in
-   progress.
+   minutes not one answer was lost, dropped or late.
 
 Each reliability function was also checked the other way round: **the tests
 were run against a deliberately broken copy of the function and had to fail.**
@@ -350,20 +412,19 @@ All of this still holds for the current code.
     damages about 600 words, 0 bad and 0 lost words; one flipped bit, 0 bad and
     0 lost words.* The cost, also measured: payload at four lanes falls from
     55.4 to 41.5 Gb/s. This is a Hercoss mode between Hercoss ports, outside the
-    standard. Patent analysis in progress.
+    standard.
 11. **Two layers of protection, measured against each other.** The standard's
     retransmission works on silicon. With the Hercoss repair below it, the same
-    faults cause no retransmission at all. Patent analysis in progress.
+    faults cause no retransmission at all.
 12. **A lane that repairs itself.** Two kinds of receiver upset that normally
     force the whole link to retrain are repaired by the lane itself. *On
     silicon: about 4 and 7 µs of outage on that lane only, and the link never
-    left data mode.* Patent analysis in progress.
+    left data mode.*
 13. **A link that survives a dead lane.** One of four lanes switched off under
     traffic: the link came back on two lanes after 25 ms without restarting
-    link training. *On silicon.* Patent analysis in progress.
+    link training. *On silicon.*
 14. **One clock from 2.5 to 32 GT/s; equalization that fits any transceiver;
-    lanes that fall back into line by themselves.** *In simulation.* Patent
-    analysis in progress.
+    lanes that fall back into line by themselves.** *In simulation.*
 15. **COTS and radiation-tolerant from one source.** The hardening functions
     are switches in the same code, not a second design.
 
@@ -457,18 +518,21 @@ All results in this section are **in simulation**, 28 November 2026.
 
 ## Where it stands
 
-| Item | Status on 9 December 2026 |
+| Item | Status on 16 December 2026 |
 |---|---|
 | Line rate | **16 GT/s (Gen4) on 4 lanes, on silicon** |
 | Physical, data link and transaction layers | **On silicon** |
 | Requester and completer, configuration space, MSI | **On silicon** |
+| Link power management down to L1.1 / L1.2 | **On silicon:** 84 % of idle time in L1.2, wake-up in 20 µs (deep) and 1.3 µs (light) |
+| Universal receiver (any compliant packet stream) | **On silicon:** 0 packets lost |
+| Low-speed link 2.5 / 5 GT/s, 1 to 16 lanes | Simulation |
 | Max_Payload_Size | 512 bytes |
 | COTS variant, 512-byte payloads | **On silicon: 2802.2 MB/s** |
 | COTS variant, small-packet mix | **On silicon: 1689.1 MB/s** |
 | Radiation-tolerant variant, 512-byte payloads | **On silicon: 2145.0 MB/s** |
 | Radiation-tolerant variant, small-packet mix | **On silicon: 1461.1 MB/s** |
-| Longest clean run (COTS) | 600 s, 253.3 billion words, 0 wrong |
-| Regression | 237 simulation runs, all pass |
+| Longest clean run | **3,600 s, 1.5 trillion words, 0 errors,** 0 retransmissions, 0 link recoveries |
+| Regression | **270 automated tests** in every release |
 | Timing | Every block closes at 250 MHz on its own |
 | Power | About a quarter of a watt on an FPGA (tool estimate) |
 | Gen5 (32 GT/s) | Designed for, not yet on silicon |
@@ -507,8 +571,8 @@ architecture.**
   correction, self-healing configuration); **it has not been tested under
   radiation.**
 - **The power figures are tool estimates on an FPGA.**
-- **The clean runs last ten minutes each.** Longer runs (hours, days) are still
-  to do.
+- **The longest clean run lasts one hour.** Runs of days are still to do; the
+  earlier runs of ten minutes each remain on this page.
 - In these measurements **the link is busy in 66 % (small packets) and 83 %
   (large payloads) of its clock cycles;** the rest is the test traffic itself,
   not the link.
@@ -530,18 +594,19 @@ architecture.**
    words checked, zero wrong.**
 7. **Done, 9 Dec 2026:** the radiation-tolerant variant with buffers sized by
    measurement, as the COTS variant has them: **2145.0 and 1461.1 MB/s.**
-8. **Next:** remove the waiting inside the core that the profiler shows between
-   the requester and the send path.
-9. **Several packets per clock cycle:** measured, and put back until the link
-   itself is the limit.
-10. **A measured power comparison:** product build, build without the
-    profiler, build with clock gating by the tool.
-11. **Longer clean runs** (hours).
-12. **Interoperation with a commercial PCI Express device.**
-13. **Gen5 (32 GT/s) on silicon.**
-14. **AXI4 interface to the rest of the
+8. **Done, 10–16 Dec 2026:** complete transaction layer, link power management
+   down to L1.2 on silicon (84 % of idle time asleep), universal receiver on
+   silicon, **one hour with 1.5 trillion words and zero errors.**
+9. **Now, in simulation:** the low-speed link (2.5 and 5 GT/s), one link logic
+   for every speed from 1 to 16 lanes.
+10. **Next:** the low-speed link in silicon with the automatic speed change.
+11. **Interoperation with equipment from other vendors.**
+12. **The remaining link states and test modes of the standard.**
+13. **The radiation-tolerant build of the new functions.**
+14. **Gen5 (32 GT/s) on silicon.**
+15. **AXI4 interface to the rest of the
     [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/).**
-15. **Compliance testing.**
+16. **Compliance testing.**
 
 ## Part of the Hercoss IP family
 

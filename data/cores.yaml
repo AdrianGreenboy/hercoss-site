@@ -114,7 +114,7 @@
 - nombre: "PCIE_G5"
   cat: "Links"
   estado: validado
-  que: "Own PCI Express Gen4/Gen5 core in a COTS and a radiation-tolerant variant from one source. Thirteen days after the first line: 2802.2 MB/s on silicon at 16 GT/s on four lanes, small packets +47 % in two days, 253.3 billion words checked in ten minutes with none wrong. Designed for Gen4 and Gen5; compliance testing planned."
+  que: "Complete PCI Express Gen4/Gen5 controller, all three layers Hercoss's own, in a COTS and a radiation-tolerant variant from one source. On silicon at 16 GT/s on four lanes: 2.8 GB/s, 1.5 trillion words in one hour with zero errors, link sleep down to L1.2 (84 % of idle time), a universal receiver with 0 packets lost. Gen5 designed and simulated."
   a1: "3 × Gen5 x16"
 - nombre: "MIPI CSI-2"
   cat: "Links"

@@ -781,7 +781,7 @@ uni_th_bad: "Too hot even in lab air. Less power, a better path through the boar
 sp_eyebrow: "Speed on silicon · December 2026"
 sp_title: "How fast our own cores already run"
 sp1: "Data written over our own PCI Express link at 16 GT/s on four lanes, read back and checked word by word. Every speed step came from the core's own measurements on the chip."
-sp1_tag: "×4.3 in five days · small packets +47 % in two · 253.3 bn words, 0 wrong"
+sp1_tag: "1.5 trillion words in one hour, 0 errors · link sleep down to L1.2 on silicon (16 Dec)"
 sp2: "through the 16-lane structure of our 1.6T Ethernet, checked bit for bit: over 1 trillion lane words, none wrong"
 sp3: "frames in one hour on silicon with zero bad frames, one-step time stamping at line rate, 15 fs hardware clock"
 sp4: "radiation-tolerant variant of the same PCIe core: one lane of parity rebuilds a bad lane at once. Small packets +38 % on 9 December"

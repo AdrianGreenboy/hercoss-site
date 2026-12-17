@@ -1,34 +1,108 @@
 ---
 build:
   publishResources: false
-title: "PCIE_G5: ein PCI-Express-Gen4/Gen5-Core für Serienchips, 2,8 GB/s auf Silizium"
+title: "PCIE_G5: ein vollständiger PCI-Express-Gen4/Gen5-Controller, eine Stunde mit null Fehlern auf Silizium"
 layout: article
 weight: 8
-estado: "In Entwicklung — 2802,2 MB/s auf Silizium mit 16 GT/s auf vier Lanes · kleine Pakete +47 % in zwei Tagen · 253,3 Milliarden Wörter geprüft, null falsch · COTS und strahlungstolerant (9. Dez. 2026)"
+estado: "16. Dez. 2026: vollständiger Transaction Layer, Link-Schlaf bis L1.2 und ein universeller Empfänger, alles auf Silizium · 1,5 Billionen Wörter in einer Stunde, null Fehler · 2,8 GB/s bei 16 GT/s auf vier Lanes · Gen5 entworfen und simuliert · COTS und strahlungstolerant"
 hidecover: true
 seotitle: "PCIE_G5: Europäische PCI-Express-Gen4/Gen5-Controller-IP, COTS und strahlungstolerant — Hercoss"
 summary: "Ein PCI-Express-Gen4-Core, geschrieben in dreizehn Tagen: 2,8 GB/s auf Silizium, 253 Milliarden Wörter geprüft, null falsch. PCIE_G5 ist der eigene PCI-Express-Gen4/Gen5-Core von Hercoss für den HERCOSS Exxo A1, aus einer leeren Datei geschrieben. Auf dem Board läuft er mit 16 GT/s auf vier Lanes und bewegt 2802,2 MB/s Daten, die geschrieben, zurückgelesen und Wort für Wort geprüft werden. Es gibt ihn als COTS- und als strahlungstolerante Variante aus derselben Quelle, und er vermisst sich selbst: jeder Geschwindigkeitsschritt kam aus einer seiner eigenen Messungen."
 datos:
-  - "Entwickelt für PCI Express Gen4 und Gen5"
-  - "2802,2 MB/s auf Silizium, jedes Wort geprüft"
-  - "Kleine Pakete +47 % in zwei Tagen"
-  - "253,3 Mrd. Wörter in 10 min, 0 falsch"
+  - "Vollständiger PCI-Express-Controller: alle drei Schichten eigen"
+  - "1,5 Billionen Wörter in einer Stunde auf Silizium, 0 Fehler"
+  - "Link-Schlaf bis L1.2 auf Silizium: 84 % der Leerlaufzeit"
+  - "2,8 GB/s auf Silizium, jedes Wort geprüft"
+  - "Universeller Empfänger: 0 Pakete verloren auf Silizium"
+  - "270 automatische Tests in jeder Version"
   - "COTS und strahlungstolerant aus einer Quelle"
-  - "237 / 237 Simulationsläufe bestanden"
-  - "Patentanalyse läuft"
 ---
 
 {{< stats >}}
-{{< stat "2,8 GB/s" "auf Silizium mit 16 GT/s auf vier Lanes, jedes Wort geschrieben, zurückgelesen und geprüft (2802,2 MB/s)" >}}
-{{< stat "253 Mrd." "Wörter in zehn Minuten auf Silizium geprüft: null falsch" >}}
-{{< stat "+47 %" "für kleine Pakete in zwei Tagen (1147,6 → 1689,1 MB/s), jeder Schritt auf dem Board" >}}
-{{< stat "13 Tage" "von der leeren Datei zu 2,8 GB/s auf Silizium" >}}
+{{< stat "1,5 Bio." "Wörter in einem einstündigen Lauf auf Silizium bewegt, mit null Fehlern, null Wiederholungen und null Link-Recoveries (Bitfehlerrate unter 7,8 × 10⁻¹⁴)" >}}
+{{< stat "84 %" "der Leerlaufzeit im tiefsten Schlafzustand des Standards (L1.2), auf Silizium; Aufwachen in 20 µs" >}}
+{{< stat "2,8 GB/s" "Nutzdaten auf Silizium bei 16 GT/s auf vier Lanes, jedes Wort geschrieben, zurückgelesen und geprüft" >}}
+{{< stat "270" "automatische Verifikationstests in jeder Version" >}}
 {{< /stats >}}
 
-{{< aviso "Patentprüfung läuft" >}}
-Die innovativen Funktionen von PCIE_G5 sind in der Patentprüfung. Diese Seite
-sagt, was sie tun und was gemessen wurde, nie wie sie funktionieren.
-{{< /aviso >}}
+## Neu am 16. Dezember: ein vollständiger PCI-Express-Controller, der auf Silizium schläft und aufwacht {#dec16}
+
+**PCIE_G5 ist jetzt ein vollständiger PCI-Express-Controller.** Alle drei
+Schichten des Standards (Physical, Data Link und Transaction) sind Hercoss'
+eigene Arbeit, ohne Fremd-IP, für PCIe Gen4 (16 GT/s pro Lane) und Gen5 (32 GT/s
+pro Lane), 1 bis 16 Lanes, in einer kommerziellen und einer strahlungstoleranten
+Version. Er ist für die Serienfertigung gebaut, nicht als Labordemo. Alle
+Ergebnisse unten wurden mit eigenen Methoden im eigenen Labor erzielt, auf 4
+Lanes mit je 16 GT/s.
+
+{{< fig "pcie-hero16.de.svg" "PCIE_G5 auf Silizium im eigenen Labor, 16. Dezember 2026: die drei Schichten des Standards, alle Hercoss' eigene Arbeit, und die wichtigsten Ergebnisse." >}}
+
+### Eine Stunde, null Fehler
+
+In einem einstündigen Dauerlauf bewegte der Link **1,5 Billionen Wörter mit null
+Fehlern** (Bitfehlerrate unter 7,8 × 10⁻¹⁴), **null Wiederholungen und null
+Link-Recoveries.** Der Data Link Layer trug **51,5 Millionen Link-Pakete pro
+Sekunde, alle in Reihenfolge zugestellt.** Nutzdaten erreichen **2,8 GB/s**,
+geschrieben und zurückgelesen mit jedem Wort geprüft, und 1,66 GB/s bei
+gemischten kleinen und großen Transfers.
+
+{{< fig "pcie-soak16.de.svg" "Der einstündige Dauerlauf auf Silizium, 4 Lanes mit je 16 GT/s." >}}
+
+### Der Link schläft von selbst und wacht bei Bedarf auf
+
+Der Link geht jetzt im Leerlauf von selbst schlafen und wacht auf, wenn er
+gebraucht wird, **bis in die tiefsten Schlafzustände des Standards (L1.1 und
+L1.2).** Die Latenz-Toleranz-Meldung lässt den Host entscheiden, wie tief der
+Link schlafen darf. **Auf Silizium verbrachte der untätige Link 84 % seiner Zeit
+im tiefsten Schlaf, wachte in 20 µs aus dem Tiefschlaf und in 1,3 µs aus
+leichtem Schlaf auf und bediente 32,4 Millionen Reads mit aktivem
+Power-Management, alle korrekt.**
+
+{{< fig "pcie-pm16.de.svg" "Link-Power-Management auf Silizium: Anteil der Leerlaufzeit im tiefsten Schlaf und die Aufwachzeiten." >}}
+
+### Ein universeller Empfänger
+
+Der Core nimmt jetzt **jeden Paketstrom an, den ein standardkonformes Gerät
+senden darf:** Pakete an beliebiger Stelle im Datenwort, mehrere Pakete pro
+Wort und abgebrochene Pakete. So kann er mit Geräten anderer Hersteller
+sprechen, nicht nur mit sich selbst. **Er bestand dieselben Silizium-Tests mit
+null verlorenen Paketen.**
+
+{{< fig "pcie-rx16.de.svg" "Der universelle Empfänger nimmt jede Paketanordnung an, die der Standard erlaubt. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+### Ebenfalls neu
+
+- **Vollständiger Transaction Layer:** Konfigurationsraum mit der vollen
+  Capability-Liste, Requester und Completer mit Tags, Ende-zu-Ende-CRC-Schutz,
+  Interrupts (MSI), die Ordnungsregeln des Standards und
+  Konfigurationsregister, die sich nach einer Störung selbst reparieren, was im
+  All zählt.
+- **Heute: der langsame Link (2,5 und 5 GT/s).** Jeder PCIe-Link startet mit der
+  niedrigsten Geschwindigkeit und erhöht sie danach. Dieselbe Link-Logik bedient
+  jetzt jede Geschwindigkeit, von 1 bis 16 Lanes (Simulationsstadium; Silizium
+  als Nächstes).
+- **270 automatische Verifikationstests** laufen in jeder Version.
+
+### Was ihn unterscheidet
+
+- **Eine Lane kann im Betrieb ausfallen** im strahlungstoleranten Modus, ohne
+  ein einziges Paket zu verlieren und ohne Wiederholung.
+- **Selbstreparierendes Inneres:** Flusskontroll-Buchführung und
+  Konfigurationsregister prüfen und korrigieren sich im Betrieb selbst.
+- **Eingebaute Messinstrumente:** der Controller misst seine eigene Latenz Stufe
+  für Stufe und profiliert seine Pipeline in Echtzeit, sodass jeder Puffer aus
+  Messungen dimensioniert wird, nicht aus Schätzungen, was Siliziumfläche und
+  Leistung spart.
+- **Low Power als Ziel in jedem Schritt,** nicht als Nachgedanke.
+
+{{< fig "pcie-status16.de.svg" "Ehrlicher Stand: was auf Silizium läuft, was in der Simulation verifiziert ist und was als Nächstes kommt." >}}
+
+**Ehrlicher Stand.** Auf Silizium validiert bis 16 GT/s pro Lane, die Grenze
+unserer aktuellen Testplattform. Der 32-GT/s-Pfad (Gen5) ist entworfen und
+simuliert. Als Nächstes: der langsame Link auf Silizium mit dem automatischen
+Geschwindigkeitswechsel, dann Tests mit Geräten anderer Hersteller, die
+restlichen Link-Zustände und Testmodi des Standards und der strahlungstolerante
+Build.
 
 ## Neu am 9. Dezember: kleine Pakete +47 %, 253 Milliarden Wörter, null falsch
 
@@ -63,7 +137,7 @@ Konformitätstests sind geplant.
 
 ### Ein Core, zwei Varianten
 
-{{< fig "pcie-variants.de.svg" "Ein Core, zwei Varianten aus derselben Quelle: strahlungstolerant und COTS, beide am 9. Dezember 2026 auf Silizium gemessen. Patentanalyse läuft." >}}
+{{< fig "pcie-variants.de.svg" "Ein Core, zwei Varianten aus derselben Quelle: strahlungstolerant und COTS, beide am 9. Dezember 2026 auf Silizium gemessen." >}}
 
 | | Strahlungstolerant | COTS |
 |---|---|---|
@@ -92,17 +166,17 @@ Konformitätstests sind geplant.
   Takt direkt nach dem letzten Wort des vorherigen weiter, und der Completer
   nimmt Schreibdaten ohne Pause zwischen Paketen an. Kleine Pakete: 1147,6 →
   1264,2 MB/s, belegt durch einen Zehn-Minuten-Lauf mit 190,6 Milliarden
-  Wörtern, keines falsch. *Patentanalyse läuft.*
+  Wörtern, keines falsch.
 - **Puffer für kleine Pakete bemessen.** Der Puffer-Sweep auf Silizium wurde
   mit kleinen Paketen wiederholt: ein Puffer hatte die Hälfte dessen, was dieser
   Verkehr braucht. Ihn nach der Messung zu bemessen brachte **sofort +34 %**,
-  und die Speicherblöcke wuchsen nicht. *Patentanalyse läuft.*
+  und die Speicherblöcke wuchsen nicht.
 - **Flow-Control-Updates nach Bedarf.** Der Empfänger meldet sich früher beim
   Sender, wenn diesem die Credits ausgehen, und schweigt sonst: **+13 % mit
   sehr kleinen Puffern**, und kein Update mehr auf dem Link, wenn die Puffer
   groß sind. Bei den Puffergrößen des Produkts ändert es nichts; sein Wert liegt
-  in kleinen, flächensparenden Konfigurationen. *Patentanalyse läuft.*
-- **Der Core misst, wie voll seine eigenen Takte sind.** *Patentanalyse läuft.*
+  in kleinen, flächensparenden Konfigurationen.
+- **Der Core misst, wie voll seine eigenen Takte sind.**
   Diese Messung hat einen großen Umbau gestoppt, siehe unten.
 
 ### Ein Fehler, im Review gefunden, bevor ihn ein Kunde sah
@@ -135,7 +209,7 @@ Ingenieurszeit geht dorthin, wo eine Messung sagt, dass sie sich lohnt.
 
 Jede Funktion unten wird erst nach demselben Tor ausgeliefert: **volle
 Regression, Timing bei 250 MHz, Build, Selbsttest und Messung auf dem Board.**
-Jede trägt den Hinweis *Patentprüfung läuft*.
+
 
 - **Puffer auf Silizium bemessen, nicht auf dem Papier.** Ein Sweep auf dem
   Board maß den Durchsatz für jede Empfangspuffergröße und fand den Knick.
@@ -212,7 +286,7 @@ profiliert und umgebaut, 918,9 MB/s → **7.–8. Dez.** 512-Byte-Nutzlasten, zw
 
 ## Ein Chip, der sich selbst vermisst
 
-{{< fig "pcie-profile.de.svg" "Die Ingenieursmethode, auf Silizium: die echte Grenze finden, messen, was nicht hilft, die Grenze beseitigen und neu messen. Testdesign-Werte. Patentprüfung läuft." >}}
+{{< fig "pcie-profile.de.svg" "Die Ingenieursmethode, auf Silizium: die echte Grenze finden, messen, was nicht hilft, die Grenze beseitigen und neu messen. Testdesign-Werte." >}}
 
 1. **Ein PCIe-Core, der sich selbst vermisst.** Das Testdesign hat einen
    eingebauten Profiler für die Transaktions-Pipeline. Bei jeder Übergabe
@@ -223,14 +297,13 @@ profiliert und umgebaut, 918,9 MB/s → **7.–8. Dez.** 512-Byte-Nutzlasten, zw
    gemessen, nicht in der Simulation geraten: **Das erste Profil widerlegte zwei
    plausible Annahmen, dass mehr Puffer und ein schnellerer Completer helfen
    würden, und zeigte auf die echte Grenze.** *Auf Silizium, 5. Dezember 2026.*
-   Patentprüfung läuft.
 2. **Empfangsseite aus der Messung neu gebaut: +40 %.** Die Empfangsseite
    bedient die Anfragen und die Antworten der Geräteseite jetzt nebeneinander
    und hält dabei jede Reihenfolgeregel von PCI Express ein. *Auf Silizium,
    gleiches Board, gleicher Test:* **Der Durchsatz stieg von 656,6 auf
    918,9 MB/s; die mittlere Lesezeit wurde um 41 % kürzer (566 → 336 Takte); in
    zehn Minuten wurden 137,9 Milliarden Wörter mit 0 falschen geprüft.**
-   *6. Dezember 2026.* Patentprüfung läuft.
+   *6. Dezember 2026.*
 3. **Siliziumfläche durch Messung entschieden.** Jeder Puffer des Transaction
    Layer wurde verdoppelt und der Durchsatz auf Silizium Puffer für Puffer
    gemessen: **38 Messpunkte, jedes Datenwort geprüft. Verdoppeln brachte
@@ -238,7 +311,6 @@ profiliert und umgebaut, 918,9 MB/s → **7.–8. Dez.** 512-Byte-Nutzlasten, zw
    Entscheidung spart Blockspeicher auf dem Chip und damit Fläche und Leistung.
    Dieselbe Messung zeigt den einen Puffer, der größer vielleicht noch etwas
    bringt, und der wird als Nächstes gemessen. *Auf Silizium, 5. Dezember 2026.*
-   Patentprüfung läuft.
 
 **Wir haben jeden Puffer verdoppelt, auf Silizium gemessen, festgestellt, dass
 es nichts bringt, und ihn wieder herausgenommen. Fläche wird aus Daten
@@ -254,7 +326,7 @@ was Millisekunden bis Sekunden dauert. **PCIE_G5 ist so ausgelegt, dass jede
 dieser Störungen im Core repariert oder eingedämmt wird, meist innerhalb weniger
 Takte, und der Link weiterläuft.**
 
-{{< fig "pcie-survive.de.svg" "Sechs Zuverlässigkeitsfunktionen, jede mit ihrem Ergebnis auf Silizium. Patentprüfung läuft." >}}
+{{< fig "pcie-survive.de.svg" "Sechs Zuverlässigkeitsfunktionen, jede mit ihrem Ergebnis auf Silizium." >}}
 
 4. **Konfiguration, die sich selbst heilt.** Alles, was Software in die
    Konfiguration des Geräts schreibt, seine Adresse auf dem Bus, seine
@@ -264,7 +336,7 @@ Takte, und der Link weiterläuft.**
    antwortet das Gerät nicht unter einer falschen Adresse: Es geht in einen
    sicheren Zustand, den die Software erkennt. *Auf Silizium: 2 von 2
    injizierten Einzelstörungen geheilt; eine Doppelstörung brachte das Gerät in
-   seinen sicheren Zustand.* Patentprüfung läuft.
+   seinen sicheren Zustand.*
 5. **Ein Gerät, das ohne Neustart neu eingerichtet wird.** Als die Konfiguration
    nicht geheilt werden konnte, sah der Test-Host "unsupported request", ließ
    die laufenden Anfragen zu Ende gehen, enumerierte das Gerät neu und nahm den
@@ -272,34 +344,32 @@ Takte, und der Link weiterläuft.**
    zurück (52,4 Millionen Wörter nach dem Ereignis in einem Lauf geprüft).* Das
    sollte ein gut geschriebener Treiber tun; **Hercoss macht die Geräteseite
    davon sicher: Das Gerät wird nie unter einer falschen Adresse gefunden.**
-   Patentprüfung läuft.
 6. **Ein Completer, der für eine hängende Anwendung antwortet.** Normalerweise
    wird ein Lesezugriff, den die Anwendung hinter dem Port nie beantwortet, am
    anderen Ende nach Dutzenden Millisekunden zum Timeout und dann zur Sache der
    Software. **PCIE_G5 beantwortet ihn selbst nach einer festen Zeit mit einem
    sauberen Fehler und verwirft die späten Daten.** *Auf Silizium: genau eine
    Fehler-Completion pro injiziertem Hänger gesendet und gesehen.*
-   Patentprüfung läuft.
 7. **Poison statt Schweigen.** Erkennt der eigene Speicher des Geräts beim
    Beantworten eines Lesezugriffs ein fehlerhaftes Byte, wird die Antwort als
    "vergiftet" markiert gesendet, damit der Empfänger weiß, dass die Daten
    schlecht sind. **Falsche Daten werden nie als gut ausgeliefert.** *Auf
    Silizium: 1 injizierter Speicherfehler, 1 vergiftete Antwort, gesendet und
-   erkannt.* Patentprüfung läuft.
+   erkannt.*
 8. **Flusskontroll-Zähler, die sich selbst reparieren.** Die Zähler werden im
    laufenden Betrieb gegeneinander geprüft, und jetzt repariert die Prüfung sie
    auch. *Auf Silizium, mit der schlimmsten Bitstörung in einem Zähler:* **mit
    der Reparatur schlug eine Prüfung fehl, eine Reparatur wurde ausgeführt und
    der Verkehr lief weiter; ohne sie stoppte diese Verkehrsklasse für immer,
    und nichts im Standard meldete es.** In 600 Sekunden vollem Verkehr wurden
-   214.575 Prüfungen bestanden. Patentprüfung läuft.
+   214.575 Prüfungen bestanden.
 9. **Completions, die nie warten.** Bevor er einen Lesezugriff sendet, stellt
    der Requester sicher, dass die Antwort Platz haben wird. So müssen die
    Antworten nie auf die Erlaubnis des anderen Endes warten und können nie ohne
    Platz bleiben. *Auf Silizium:* **Die Takte, in denen Antworten auf Credits
    warteten, fielen im selben Test von 219 Millionen auf 43.092.** Der Durchsatz
    stieg, und in zehn Minuten ging keine Antwort verloren, wurde verworfen oder
-   kam zu spät. Patentprüfung läuft.
+   kam zu spät.
 
 Jede Zuverlässigkeitsfunktion wurde auch umgekehrt geprüft: **Die Tests liefen
 gegen eine absichtlich kaputte Kopie der Funktion und mussten fehlschlagen.**
@@ -372,21 +442,19 @@ All das gilt weiterhin für den aktuellen Code.
     0 falsche und 0 verlorene Wörter; ein gekipptes Bit, 0 falsche und 0
     verlorene Wörter.* Die Kosten, ebenfalls gemessen: Die Nutzlast mit vier
     Lanes fällt von 55,4 auf 41,5 Gbit/s. Das ist ein Hercoss-Modus zwischen
-    Hercoss-Ports, außerhalb des Standards. Patentprüfung läuft.
+    Hercoss-Ports, außerhalb des Standards.
 11. **Zwei Schutzschichten, gegeneinander gemessen.** Die Wiederholung des
     Standards funktioniert auf Silizium. Mit der Hercoss-Reparatur darunter
-    verursachen dieselben Fehler überhaupt keine Wiederholung. Patentprüfung
-    läuft.
+    verursachen dieselben Fehler überhaupt keine Wiederholung.
 12. **Eine Lane, die sich selbst repariert.** Zwei Arten von Empfängerstörungen,
     die normalerweise den ganzen Link zum Neutraining zwingen, repariert die Lane
     selbst. *Auf Silizium: etwa 4 und 7 µs Ausfall nur auf dieser Lane, und der
-    Link verließ nie den Datenmodus.* Patentprüfung läuft.
+    Link verließ nie den Datenmodus.*
 13. **Ein Link, der eine tote Lane überlebt.** Eine von vier Lanes unter Verkehr
     abgeschaltet: Der Link kam nach 25 ms auf zwei Lanes zurück, ohne das
-    Link-Training neu zu starten. *Auf Silizium.* Patentprüfung läuft.
+    Link-Training neu zu starten. *Auf Silizium.*
 14. **Ein Takt von 2,5 bis 32 GT/s; Equalization, die zu jedem Transceiver
     passt; Lanes, die sich selbst wieder ausrichten.** *In der Simulation.*
-    Patentprüfung läuft.
 15. **COTS und strahlungstolerant aus einer Quelle.** Die Härtungsfunktionen
     sind Schalter im selben Code, kein zweites Design.
 
@@ -489,18 +557,21 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-| Punkt | Stand am 9. Dezember 2026 |
+| Punkt | Stand am 16. Dezember 2026 |
 |---|---|
 | Leitungsrate | **16 GT/s (Gen4) auf 4 Lanes, auf Silizium** |
 | Physical, Data Link und Transaction Layer | **Auf Silizium** |
 | Requester und Completer, Konfigurationsraum, MSI | **Auf Silizium** |
+| Link-Power-Management bis L1.1 / L1.2 | **Auf Silizium:** 84 % der Leerlaufzeit in L1.2, Aufwachen in 20 µs (tief) und 1,3 µs (leicht) |
+| Universeller Empfänger (jeder konforme Paketstrom) | **Auf Silizium:** 0 Pakete verloren |
+| Langsamer Link 2,5 / 5 GT/s, 1 bis 16 Lanes | Simulation |
 | Max_Payload_Size | 512 Byte |
 | COTS-Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2802,2 MB/s** |
 | COTS-Variante, Mix kleiner Pakete | **Auf Silizium: 1689,1 MB/s** |
 | Strahlungstolerante Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2145,0 MB/s** |
 | Strahlungstolerante Variante, Mix kleiner Pakete | **Auf Silizium: 1461,1 MB/s** |
-| Längster sauberer Lauf (COTS) | 600 s, 253,3 Milliarden Wörter, 0 falsch |
-| Regression | 237 Simulationsläufe, alle bestanden |
+| Längster sauberer Lauf | **3.600 s, 1,5 Billionen Wörter, 0 Fehler,** 0 Wiederholungen, 0 Link-Recoveries |
+| Regression | **270 automatische Tests** in jeder Version |
 | Timing | Jeder Block schließt für sich bei 250 MHz |
 | Leistung | Etwa ein Viertel Watt auf einem FPGA (Tool-Schätzung) |
 | Gen5 (32 GT/s) | Dafür entwickelt, noch nicht auf Silizium |
@@ -541,8 +612,8 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
   Fehlerkorrektur, selbstheilende Konfiguration); **sie wurde nicht unter
   Strahlung getestet.**
 - **Die Leistungswerte sind Werkzeugschätzungen auf einem FPGA.**
-- **Die sauberen Läufe dauern je zehn Minuten.** Längere Läufe (Stunden, Tage)
-  stehen noch aus.
+- **Der längste saubere Lauf dauert eine Stunde.** Läufe über Tage stehen noch
+  aus; die früheren Läufe von je zehn Minuten bleiben auf dieser Seite.
 - In diesen Messungen **ist der Link in 66 % (kleine Pakete) und 83 % (große
   Nutzlasten) seiner Takte belegt;** der Rest ist der Testverkehr selbst, nicht
   der Link.
@@ -565,18 +636,21 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
 7. **Erledigt, 9. Dez. 2026:** die strahlungstolerante Variante mit nach
    Messung bemessenen Puffern, wie sie die COTS-Variante hat: **2145,0 und
    1461,1 MB/s.**
-8. **Als Nächstes:** das Warten im Core entfernen, das der Profiler zwischen
-   Requester und Sendepfad zeigt.
-9. **Mehrere Pakete pro Takt:** gemessen und zurückgestellt, bis der Link
-   selbst die Grenze ist.
-10. **Ein gemessener Leistungsvergleich:** Produkt-Build, Build ohne Profiler,
-    Build mit Clock-Gating durch das Tool.
-11. **Längere saubere Läufe** (Stunden).
-12. **Zusammenspiel mit einem kommerziellen PCI-Express-Gerät.**
-13. **Gen5 (32 GT/s) auf Silizium.**
-14. **AXI4-Schnittstelle zum Rest des
+8. **Erledigt, 10.–16. Dez. 2026:** vollständiger Transaction Layer,
+   Link-Power-Management bis L1.2 auf Silizium (84 % der Leerlaufzeit im
+   Schlaf), universeller Empfänger auf Silizium, **eine Stunde mit 1,5
+   Billionen Wörtern und null Fehlern.**
+9. **Jetzt, in der Simulation:** der langsame Link (2,5 und 5 GT/s), eine
+   Link-Logik für jede Geschwindigkeit von 1 bis 16 Lanes.
+10. **Als Nächstes:** der langsame Link auf Silizium mit dem automatischen
+    Geschwindigkeitswechsel.
+11. **Zusammenspiel mit Geräten anderer Hersteller.**
+12. **Die restlichen Link-Zustände und Testmodi des Standards.**
+13. **Der strahlungstolerante Build der neuen Funktionen.**
+14. **Gen5 (32 GT/s) auf Silizium.**
+15. **AXI4-Schnittstelle zum Rest des
     [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/).**
-15. **Konformitätstests.**
+16. **Konformitätstests.**
 
 ## Teil der Hercoss-IP-Familie
 

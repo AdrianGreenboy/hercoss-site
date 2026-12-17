@@ -112,7 +112,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: "Núcleo PCI Express Gen4/Gen5 propio en una variante COTS y una tolerante a radiación desde un solo código. Trece días después de la primera línea: 2802.2 MB/s en silicio a 16 GT/s en cuatro carriles, paquetes pequeños +47 % en dos días, 253,300 millones de palabras comprobadas en diez minutos sin ninguna errónea. Diseñado para Gen4 y Gen5; pruebas de cumplimiento planeadas."
+  que: "Controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss, en una variante COTS y una tolerante a radiación desde un solo código. En silicio a 16 GT/s en cuatro carriles: 2.8 GB/s, 1.5 billones de palabras en una hora con cero errores, sueño del enlace hasta L1.2 (84 % del tiempo ocioso), receptor universal con 0 paquetes perdidos. Gen5 diseñada y simulada."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces
