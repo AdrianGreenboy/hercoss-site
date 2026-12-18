@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "16 dic 2026: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático, en silicio (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
+estado: "18 dic 2026: la separación estándar de 12 bytes entre tramas en silicio, 44.1 millones de tramas, 0 errores, 1.45 % más tramas · 16 dic: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
 summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
@@ -17,13 +17,15 @@ datos:
   - "Autocomprobación de su propia salida en silicio: 0 malas, 16,000 celdas lógicas menos"
   - "Enlace que se audita solo, en silicio: 15 de 15 contadores iguales en 43.4 M tramas"
   - "Etiquetas VLAN retiradas en recepción, en silicio: 81.5 M tramas, 0 errores"
-  - "36 corridas de prueba automáticas"
+  - "Separación estándar de 12 bytes en silicio: 44.1 M tramas, 0 errores"
+  - "44 corridas de prueba automáticas"
 ---
 
 {{< stats >}}
 {{< stat "312,800 M" "tramas en una prueba de una hora en silicio a carga completa, cada una comprobada" >}}
 {{< stat "0" "tramas malas en cada prueba de una hora, con y sin corrección de errores" >}}
 {{< stat "15 fs" "resolución del reloj de hardware; la hora del día está enganchada a él hasta el último bit" >}}
+{{< stat "+1.45 %" "más tramas en el mismo tiempo con la separación estándar de 12 bytes entre tramas: 44.1 millones de tramas en silicio, 0 errores (18 dic)" >}}
 {{< stat "15 / 15" "contadores de transmisión iguales a sus gemelos de recepción en 43.4 millones de tramas: un enlace que se audita a sí mismo, en silicio (16 dic)" >}}
 {{< stat "16,000" "celdas lógicas menos para la nueva autocomprobación a doble ancho; la comprobación corrió en silicio el 15 de diciembre con 0 tramas malas" >}}
 {{< /stats >}}
@@ -46,6 +48,29 @@ dinámica.
 {{< fig "eth-hero16.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
 
 {{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
+
+## Nuevo el 18 de diciembre: la separación estándar entre tramas {#gap}
+
+**ETH_1T6 mantiene ahora la separación entre tramas en los 12 bytes de media
+que pide el estándar Ethernet, validado en silicio en nuestro laboratorio.**
+Antes la separación variaba entre 12 y 19 bytes. A carga completa el núcleo
+envió **44.1 millones de tramas con la separación estándar, 17.4 millones de
+ellas más juntas que antes, cada byte comprobado, 0 errores,** también con
+pausas de flujo, tramas cortas y retirada de etiquetas VLAN. **El mismo enlace
+lleva ahora un 1.45 % más de tramas en el mismo tiempo.**
+
+{{< fig "eth-gap18.es.svg" "Antes y después: la separación entre tramas ahora promedia los 12 bytes del estándar Ethernet, en silicio el 18 de diciembre de 2026. Ilustración del resultado, no del método." >}}
+
+El tiempo de precisión sigue el ritmo del flujo más apretado: **440.7 millones
+de tramas por fase de prueba, cada hora de salida aún predicha exactamente (0
+fallos), cada trama con marca de tiempo editada a tiempo, cada checksum UDP
+correcto.**
+
+Con esta versión, el primer paso de la hoja de ruta, lo esencial de un MAC de
+producción, está hecho y validado en silicio. La configuración de doble ancho
+se reajustó el mismo día y **vuelve a cerrar timing con todas las funciones
+validadas hasta hoy.** La suite de verificación creció a **44 corridas de
+prueba automáticas.**
 
 ## Nuevo el 16 de diciembre: un enlace que se audita a sí mismo {#audit}
 
@@ -121,7 +146,7 @@ corre.**
 ETH_1T6 convierte un flujo de paquetes en una línea Ethernet de 1.6 Tb/s y de
 vuelta, comprueba cada trama y marca el tiempo en las tramas que llevan relojes.
 
-- **MAC:** codificación y decodificación de tramas, generación y comprobación de FCS, relleno automático de tramas cortas, retirada de etiquetas VLAN en recepción, estadísticas de transmisión y recepción, filtrado de direcciones, longitud máxima, control de flujo
+- **MAC:** codificación y decodificación de tramas, generación y comprobación de FCS, relleno automático de tramas cortas, retirada de etiquetas VLAN en recepción, la separación estándar de 12 bytes de media entre tramas, estadísticas de transmisión y recepción, filtrado de direcciones, longitud máxima, control de flujo
   (PAUSE y PFC por prioridad), señalización de fallos del enlace.
 - **PCS y FEC:** codificación de línea, aleatorización y corrección de errores
   Reed–Solomon, para las tasas de error de la óptica de 200G por carril.
@@ -140,10 +165,12 @@ Cada resultado de abajo se midió en silicio en nuestro laboratorio, con método
 propios, a carga completa de línea, con cero errores salvo que una cifra diga
 otra cosa.
 
-{{< fig "eth-sil16v.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+{{< fig "eth-sil18.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
 
 | Fecha (2026) | Hito | Resultado medido |
 |---|---|---|
+| 18 dic | **Separación estándar entre tramas (12 bytes de media)** | **44.1 millones de tramas** a carga completa con separaciones de 12 bytes de media, como pide el estándar Ethernet, 17.4 millones de ellas enviadas más juntas que antes; cada byte comprobado, **0 errores.** También con pausas de flujo, tramas cortas y retirada de VLAN. **1.45 % más tramas** en el mismo tiempo |
+| 18 dic | **Marcas de tiempo con la separación estándar** | **440.7 millones de tramas** por fase de prueba: cada hora de salida aún predicha exactamente (0 fallos), cada trama con marca de tiempo editada a tiempo, cada checksum UDP correcto |
 | 16 dic | **Retirada de etiquetas VLAN en recepción** | **81.5 millones de tramas etiquetadas** a carga completa, con y sin pausas de flujo: cada etiqueta retirada y entregada al host junto a su trama, cada byte restante comprobado, **0 errores;** todos los valores de etiqueta leídos correctamente |
 | 16 dic | **Relleno automático de tramas cortas** | **28.6 millones de tramas** de 1 a 59 bytes rellenadas al mínimo Ethernet a carga completa, con y sin pausas de flujo; cada byte de ellas y de sus vecinas comprobado, **0 errores** |
 | 16 dic | **Un enlace que se audita a sí mismo** | En **43.4 millones de tramas,** los **15 contadores de transmisión** (tramas, bytes, clases de dirección, tramas etiquetadas, nueve clases de tamaño) iguales a sus gemelos de recepción hasta la última cuenta |
@@ -175,16 +202,16 @@ otra cosa.
 
 ## En verificación, aún no en silicio
 
-Estos resultados vienen de nuestra suite de **36 corridas de prueba automáticas,**
+Estos resultados vienen de nuestra suite de **44 corridas de prueba automáticas,**
 cada uno comparando cada byte que produce el núcleo con un modelo de referencia
 independiente.
 
-{{< fig "eth-simv16.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
+{{< fig "eth-simv18.es.svg" "Resultados verificados en simulación, separados de los resultados en silicio." >}}
 
 - **Ancho completo de 1.6 Tb/s:** la configuración más ancha, con varias tramas
   por ciclo, corre cada prueba de marcas de un paso byte a byte con **cero
   diferencias.**
-- **Doble ancho** (el doble de la configuración validada en silicio): cerró timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** con las funciones del 15 de diciembre; las funciones añadidas el 16 de diciembre se están reajustando a este ancho.
+- **Doble ancho** (el doble de la configuración validada en silicio): cierra timing con el reloj del prototipo, **cerca de 307 Gb/s por instancia,** con todas las funciones validadas hasta hoy (reajustado el 18 de diciembre con la separación estándar entre tramas incluida).
 - **Guardia de transmisión muestreada, en cada ancho:** a 8, 16 y 32 bloques por ciclo, cada trama de prueba buena y corrupta recibió el veredicto correcto (validada en silicio a 8 bloques por ciclo el 15 de diciembre).
 
 La validación en silicio de las configuraciones más anchas sigue en el chip de
@@ -236,16 +263,16 @@ laboratorio.
 - **Huella configurable:** funciones como las marcas de grandmaster o la guardia
   completa pueden omitirse donde un producto no las necesita; la variante del A1
   tolerante a radiación conserva la guardia completa.
-- **Disciplina de verificación:** 36 corridas automáticas contra modelos de
+- **Disciplina de verificación:** 44 corridas automáticas contra modelos de
   referencia independientes, en cada cambio, más pruebas de una hora en silicio.
 
 ## Dónde está el riesgo
 
 La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
 falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
-el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cerró timing con las funciones del 15 de diciembre.
+el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN, la separación estándar entre tramas y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cierra timing con todas las funciones validadas hasta hoy.
 
-{{< fig "eth-risk16v.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
+{{< fig "eth-risk18.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
 
 Lo que falta es corto y conocido: la configuración de ancho completo en el chip
 de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de
@@ -256,9 +283,9 @@ fase es la ronda de financiación actual.**
 
 ## Lo siguiente
 
-{{< fig "eth-road16.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
+{{< fig "eth-road18.es.svg" "Las próximas versiones, en orden, terminando con la configuración de ancho completo en el chip de prueba A1." >}}
 
-1. **Esenciales de MAC de producción.** Hecho y validado en silicio el 16 de diciembre: relleno automático, estadísticas de transmisión por tamaño y retirada de etiquetas VLAN en recepción. Siguiente: inserción de etiquetas VLAN y separación entre paquetes programable.
+1. **Esenciales de MAC de producción.** Hecho y validado en silicio: relleno automático, estadísticas de transmisión por tamaño y retirada de etiquetas VLAN en recepción (16 de diciembre), y la separación estándar de 12 bytes de media entre tramas (18 de diciembre). Siguiente: evidencia de interoperabilidad con equipos de otros fabricantes, trama por trama contra referencias independientes.
 2. **Energy Efficient Ethernet** (reposo de bajo consumo), unido a la
    desactivación por actividad existente.
 3. **Time-Sensitive Networking:** interrupción de tramas (IEEE 802.3br) y

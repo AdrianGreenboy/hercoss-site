@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1.6 Tb/s Ethernet: 312 billion frames without a single error"
 layout: article
 weight: 6
-estado: "16 Dec 2026: VLAN tag removal, a link that audits itself and automatic padding, on silicon (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
+estado: "18 Dec 2026: the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
 summary: "A 1.6 Tb/s Ethernet core that has already run 312 billion frames without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
@@ -17,13 +17,15 @@ datos:
   - "Self-check of its own output on silicon: 0 bad, 16,000 fewer logic cells"
   - "Self-auditing link on silicon: 15 of 15 counters equal over 43.4 M frames"
   - "VLAN tags removed on receive, on silicon: 81.5 M frames, 0 wrong"
-  - "36 automated test runs"
+  - "Standard 12-byte frame gap on silicon: 44.1 M frames, 0 wrong"
+  - "44 automated test runs"
 ---
 
 {{< stats >}}
 {{< stat "312.8 bn" "frames in a one-hour soak on silicon at full load, every one checked" >}}
 {{< stat "0" "bad frames in every one-hour soak, with and without forward error correction" >}}
 {{< stat "15 fs" "resolution of the hardware clock; the time of day is locked to it to the last bit" >}}
+{{< stat "+1.45 %" "more frames in the same time with the standard 12-byte gap between frames: 44.1 million frames on silicon, 0 wrong (18 Dec)" >}}
 {{< stat "15 / 15" "transmit counters equal to their receive twins over 43.4 million frames: a link that audits itself, on silicon (16 Dec)" >}}
 {{< stat "16,000" "fewer logic cells for the new self-check at double width; the check ran on silicon on 15 December with 0 bad frames" >}}
 {{< /stats >}}
@@ -45,6 +47,26 @@ link costs almost no dynamic power.
 {{< fig "eth-hero16.svg" "ETH_1T6 measured on silicon in our own lab, December 2026." >}}
 
 {{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
+
+## New on 18 December: the standard gap between frames {#gap}
+
+**ETH_1T6 now keeps the gap between frames at the 12 bytes on average that the
+Ethernet standard asks for, validated on silicon in our own lab.** Before, the
+gap varied between 12 and 19 bytes. At full load the core sent **44.1 million
+frames with the standard gap, 17.4 million of them closer than before, every
+byte checked, 0 wrong,** also with flow stalls, short frames and VLAN tag
+removal. **The same link now carries 1.45 % more frames in the same time.**
+
+{{< fig "eth-gap18.svg" "Before and after: the gap between frames now averages the 12 bytes of the Ethernet standard, on silicon on 18 December 2026. Illustration of the result, not of the method." >}}
+
+Precision time keeps up with the tighter stream: **440.7 million frames per test
+phase, every departure time still predicted exactly (0 missed), every
+time-stamped frame edited in time, every UDP checksum correct.**
+
+With this release the first roadmap step, the production MAC essentials, is
+done and validated on silicon. The double-width configuration was re-timed the
+same day and **closes timing again with every feature validated to date.** The
+verification suite grew to **44 automated test runs.**
 
 ## New on 16 December: a link that audits itself {#audit}
 
@@ -116,7 +138,7 @@ timing on every frame, in hardware, while it runs.**
 ETH_1T6 turns a stream of packets into a 1.6 Tb/s Ethernet line and back,
 checks every frame, and stamps time on the frames that carry clocks.
 
-- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, VLAN tag removal on receive, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
+- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, VLAN tag removal on receive, the standard 12-byte average gap between frames, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
   (PAUSE and per-priority PFC), link-fault signalling.
 - **PCS and FEC:** line coding, scrambling and Reed–Solomon forward error
   correction, for the error rates of 200G-per-lane optics.
@@ -134,10 +156,12 @@ checks every frame, and stamps time on the frames that carry clocks.
 Every result below was measured on silicon in our own lab, with our own
 methods, at full line load, with zero errors unless a number says otherwise.
 
-{{< fig "eth-sil16v.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
+{{< fig "eth-sil18.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
 
 | Date (2026) | Milestone | Measured result |
 |---|---|---|
+| 18 Dec | **Standard gap between frames (12 bytes on average)** | **44.1 million frames** at full load with the gaps averaging the 12 bytes the Ethernet standard asks for, 17.4 million of them sent closer than before; every byte checked, **0 wrong.** Also with flow stalls, short frames and VLAN tag removal. **1.45 % more frames** in the same time |
+| 18 Dec | **Time stamping with the standard gap** | **440.7 million frames** per test phase: every departure time still predicted exactly (0 missed), every time-stamped frame edited in time, every UDP checksum correct |
 | 16 Dec | **VLAN tag removal on receive** | **81.5 million tagged frames** at full load, with and without flow stalls: every tag removed and handed to the host beside its frame, every remaining byte checked, **0 wrong;** all tag values read correctly |
 | 16 Dec | **Automatic padding of short frames** | **28.6 million frames** of 1 to 59 bytes padded to the Ethernet minimum at full load, with and without flow stalls; every byte of them and of their neighbours checked, **0 wrong** |
 | 16 Dec | **A link that audits itself** | Over **43.4 million frames,** all **15 transmit counters** (frames, bytes, address classes, tagged frames, nine size classes) equal to their receive twins to the last count |
@@ -169,16 +193,16 @@ methods, at full line load, with zero errors unless a number says otherwise.
 
 ## In verification, not yet in silicon
 
-These results come from our verification suite of **36 automated test runs,**
+These results come from our verification suite of **44 automated test runs,**
 each comparing every byte the core produces against an independent reference
 model.
 
-{{< fig "eth-simv16.svg" "Results verified in simulation, kept apart from the silicon results." >}}
+{{< fig "eth-simv18.svg" "Results verified in simulation, kept apart from the silicon results." >}}
 
 - **Full 1.6 Tb/s width:** the widest configuration, with several frames per
   clock, runs every one-step time-stamping test byte for byte with **zero
   differences.**
-- **Double width** (twice the silicon-validated configuration): closed timing at the prototype clock, **about 307 Gb/s per instance,** with the feature set of 15 December; the features added on 16 December are being re-timed at this width.
+- **Double width** (twice the silicon-validated configuration): closes timing at the prototype clock, **about 307 Gb/s per instance,** with every feature validated to date (re-timed on 18 December with the standard gap between frames added).
 - **Sampled transmit guard, every width:** at 8, 16 and 32 blocks per clock, every good and every corrupted test frame received the right verdict (validated on silicon at 8 blocks per clock on 15 December).
 
 Silicon validation of the wider configurations follows in the A1 test chip and
@@ -226,16 +250,16 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
 - **Configurable footprint:** features such as grandmaster time stamping or the
   full transmit guard can be left out where a product does not need them; the
   radiation-tolerant A1 variant keeps the full guard.
-- **Verification discipline:** 36 automated test runs against independent
+- **Verification discipline:** 44 automated test runs against independent
   reference models, run on every change, plus hour-long silicon soaks.
 
 ## Where the risk stands
 
 The question an investor asks about a core like this is simple: what is left
 to prove? **Most of it is already retired.** The Ethernet logic, precision
-time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closed timing with the 15 December feature set.
+time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal, the standard frame gap and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closes timing with every feature validated to date.
 
-{{< fig "eth-risk16v.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
+{{< fig "eth-risk18.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
 
 What remains is short and known: the full-width configuration on the A1 test
 chip, the production clock in the chip's process, the 224G PAM4 SerDes, which
@@ -246,9 +270,9 @@ current funding round is for.**
 
 ## Next
 
-{{< fig "eth-road16.svg" "The next releases, in order, ending with the full-width configuration on the A1 test chip." >}}
+{{< fig "eth-road18.svg" "The next releases, in order, ending with the full-width configuration on the A1 test chip." >}}
 
-1. **Production MAC essentials.** Done and validated on silicon on 16 December: automatic padding, transmit size statistics and VLAN tag removal on receive. Next: VLAN tag insertion and a programmable inter-packet gap.
+1. **Production MAC essentials.** Done and validated on silicon: automatic padding, transmit size statistics and VLAN tag removal on receive (16 December), and the standard 12-byte average gap between frames (18 December). Next: evidence of interoperability with other vendors' equipment, frame by frame against independent references.
 2. **Energy Efficient Ethernet** (low-power idle), tied into the existing
    activity gating.
 3. **Time-Sensitive Networking:** frame preemption (IEEE 802.3br) and
