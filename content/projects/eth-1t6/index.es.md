@@ -1,15 +1,15 @@
 ---
 build:
   publishResources: false
-title: "ETH_1T6 — Ethernet a 1.6 Tb/s: 312 mil millones de tramas sin un solo error"
+title: "ETH_1T6 — Ethernet de 1.6 Tb/s: más de 940 mil millones de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "18 dic 2026: la separación estándar de 12 bytes entre tramas en silicio, 44.1 millones de tramas, 0 errores, 1.45 % más tramas · 16 dic: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
+estado: "18 dic 2026: dos pruebas más de una hora en silicio, 317,300 millones de tramas cada una, 0 malas: más de 940 mil millones de tramas sin un error · la separación estándar de 12 bytes entre tramas en silicio, 44.1 millones de tramas, 0 errores, 1.45 % más tramas · 16 dic: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
-summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido 312 mil millones de tramas sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
+summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido más de 940 mil millones de tramas en silicio sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
 datos:
-  - "312,800 M tramas por hora en silicio, 0 malas"
+  - "Más de 940 mil M de tramas en silicio en tres pruebas de una hora, 0 malas"
   - "Reloj de hardware con resolución de 15 fs, hora del día enganchada hasta el último bit"
   - "Marcas de tiempo de un paso y Sync de grandmaster a velocidad de línea"
   - "Hora de salida conocida antes de construir la trama: 0 fallos"
@@ -22,7 +22,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "312,800 M" "tramas en una prueba de una hora en silicio a carga completa, cada una comprobada" >}}
+{{< stat "940 mil M+" "tramas sin un solo error en tres pruebas de una hora en silicio a carga completa: 312,800 millones el 12 de diciembre y 317,300 millones dos veces el 18 de diciembre" >}}
 {{< stat "0" "tramas malas en cada prueba de una hora, con y sin corrección de errores" >}}
 {{< stat "15 fs" "resolución del reloj de hardware; la hora del día está enganchada a él hasta el último bit" >}}
 {{< stat "+1.45 %" "más tramas en el mismo tiempo con la separación estándar de 12 bytes entre tramas: 44.1 millones de tramas en silicio, 0 errores (18 dic)" >}}
@@ -45,7 +45,7 @@ nivel nanosegundo hecha por completo en hardware. Su lógica solo conmuta cuando
 fluye tráfico, así que un enlace ocioso o poco usado casi no consume energía
 dinámica.
 
-{{< fig "eth-hero16.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
+{{< fig "eth-hero18b.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026." >}}
 
 {{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
 
@@ -60,6 +60,17 @@ pausas de flujo, tramas cortas y retirada de etiquetas VLAN. **El mismo enlace
 lleva ahora un 1.45 % más de tramas en el mismo tiempo.**
 
 {{< fig "eth-gap18.es.svg" "Antes y después: la separación entre tramas ahora promedia los 12 bytes del estándar Ethernet, en silicio el 18 de diciembre de 2026. Ilustración del resultado, no del método." >}}
+
+**Dos pruebas más de una hora en silicio, ambas con la separación estándar.**
+La primera corrió **317,300 millones de tramas a carga completa, 0 malas, cada
+hora de salida predicha exactamente.** La segunda añadió marcas de tiempo de un
+paso en ambos sentidos: **317,300 millones de tramas, 0 malas, 158,700 millones
+de mensajes PTP editados por sentido y 105,800 millones de checksums UDP
+actualizados por sentido, todos correctos.** Junto con la primera prueba del 12
+de diciembre, ETH_1T6 ya ha corrido **más de 940 mil millones de tramas en
+silicio sin un solo error.**
+
+{{< fig "eth-soak18.es.svg" "Tres pruebas de una hora en silicio a carga completa: más de 940 mil millones de tramas, ninguna mala." >}}
 
 El tiempo de precisión sigue el ritmo del flujo más apretado: **440.7 millones
 de tramas por fase de prueba, cada hora de salida aún predicha exactamente (0
@@ -165,10 +176,11 @@ Cada resultado de abajo se midió en silicio en nuestro laboratorio, con método
 propios, a carga completa de línea, con cero errores salvo que una cifra diga
 otra cosa.
 
-{{< fig "eth-sil18.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
+{{< fig "eth-sil18b.es.svg" "Hitos validados en silicio, lo más reciente primero. Cada prueba de una hora a carga completa: ninguna trama mala." >}}
 
 | Fecha (2026) | Hito | Resultado medido |
 |---|---|---|
+| 18 dic | **Pruebas de una hora con la separación estándar** | **317,300 millones de tramas** a carga completa, **0 malas,** cada hora de salida predicha exactamente. Una segunda hora con marcas de tiempo de un paso en ambos sentidos: **317,300 millones de tramas, 0 malas,** 158,700 millones de mensajes PTP editados por sentido, 105,800 millones de checksums UDP actualizados por sentido, todos correctos |
 | 18 dic | **Separación estándar entre tramas (12 bytes de media)** | **44.1 millones de tramas** a carga completa con separaciones de 12 bytes de media, como pide el estándar Ethernet, 17.4 millones de ellas enviadas más juntas que antes; cada byte comprobado, **0 errores.** También con pausas de flujo, tramas cortas y retirada de VLAN. **1.45 % más tramas** en el mismo tiempo |
 | 18 dic | **Marcas de tiempo con la separación estándar** | **440.7 millones de tramas** por fase de prueba: cada hora de salida aún predicha exactamente (0 fallos), cada trama con marca de tiempo editada a tiempo, cada checksum UDP correcto |
 | 16 dic | **Retirada de etiquetas VLAN en recepción** | **81.5 millones de tramas etiquetadas** a carga completa, con y sin pausas de flujo: cada etiqueta retirada y entregada al host junto a su trama, cada byte restante comprobado, **0 errores;** todos los valores de etiqueta leídos correctamente |
@@ -272,7 +284,7 @@ La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
 falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
 el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN, la separación estándar entre tramas y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho cierra timing con todas las funciones validadas hasta hoy.
 
-{{< fig "eth-risk18.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
+{{< fig "eth-risk18b.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que falta antes del chip." >}}
 
 Lo que falta es corto y conocido: la configuración de ancho completo en el chip
 de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de

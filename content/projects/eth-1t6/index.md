@@ -1,15 +1,15 @@
 ---
 build:
   publishResources: false
-title: "ETH_1T6 — 1.6 Tb/s Ethernet: 312 billion frames without a single error"
+title: "ETH_1T6 — 1.6 Tb/s Ethernet: more than 940 billion frames without a single error"
 layout: article
 weight: 6
-estado: "18 Dec 2026: the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
+estado: "18 Dec 2026: two more one-hour soaks on silicon, 317.3 billion frames each, 0 bad: more than 940 billion frames without an error · the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
-summary: "A 1.6 Tb/s Ethernet core that has already run 312 billion frames without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
+summary: "A 1.6 Tb/s Ethernet core that has already run more than 940 billion frames on silicon without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
 datos:
-  - "312.8 bn frames per hour on silicon, 0 bad"
+  - "More than 940 bn frames on silicon in three one-hour soaks, 0 bad"
   - "Hardware clock with 15 fs resolution, time of day locked to the last bit"
   - "One-step time stamping and grandmaster Sync at line rate"
   - "Departure time known before the frame is built: 0 missed"
@@ -22,7 +22,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "312.8 bn" "frames in a one-hour soak on silicon at full load, every one checked" >}}
+{{< stat "940 bn+" "frames without a single error in three one-hour soaks on silicon at full load: 312.8 billion on 12 December, 317.3 billion twice on 18 December" >}}
 {{< stat "0" "bad frames in every one-hour soak, with and without forward error correction" >}}
 {{< stat "15 fs" "resolution of the hardware clock; the time of day is locked to it to the last bit" >}}
 {{< stat "+1.45 %" "more frames in the same time with the standard 12-byte gap between frames: 44.1 million frames on silicon, 0 wrong (18 Dec)" >}}
@@ -44,7 +44,7 @@ together with nanosecond-grade IEEE 1588 time synchronization done entirely in
 hardware. Its logic switches only when traffic flows, so an idle or lightly used
 link costs almost no dynamic power.
 
-{{< fig "eth-hero16.svg" "ETH_1T6 measured on silicon in our own lab, December 2026." >}}
+{{< fig "eth-hero18b.svg" "ETH_1T6 measured on silicon in our own lab, December 2026." >}}
 
 {{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
 
@@ -58,6 +58,16 @@ byte checked, 0 wrong,** also with flow stalls, short frames and VLAN tag
 removal. **The same link now carries 1.45 % more frames in the same time.**
 
 {{< fig "eth-gap18.svg" "Before and after: the gap between frames now averages the 12 bytes of the Ethernet standard, on silicon on 18 December 2026. Illustration of the result, not of the method." >}}
+
+**Two more one-hour soaks on silicon, both with the standard gap.** The first
+ran **317.3 billion frames at full load, 0 bad, every departure time predicted
+exactly.** The second added one-step time stamping in both directions: **317.3
+billion frames, 0 bad, 158.7 billion PTP event messages edited each way and
+105.8 billion UDP checksums updated each way, all correct.** Together with the
+first soak of 12 December, ETH_1T6 has now run **more than 940 billion frames
+on silicon without a single error.**
+
+{{< fig "eth-soak18.svg" "Three one-hour soaks on silicon at full load: more than 940 billion frames, zero bad." >}}
 
 Precision time keeps up with the tighter stream: **440.7 million frames per test
 phase, every departure time still predicted exactly (0 missed), every
@@ -156,10 +166,11 @@ checks every frame, and stamps time on the frames that carry clocks.
 Every result below was measured on silicon in our own lab, with our own
 methods, at full line load, with zero errors unless a number says otherwise.
 
-{{< fig "eth-sil18.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
+{{< fig "eth-sil18b.svg" "Milestones validated on silicon, newest first. Every one-hour soak at full load: zero bad frames." >}}
 
 | Date (2026) | Milestone | Measured result |
 |---|---|---|
+| 18 Dec | **One-hour soaks with the standard gap** | **317.3 billion frames** at full load, **0 bad,** every departure time predicted exactly. A second hour with one-step time stamping in both directions: **317.3 billion frames, 0 bad,** 158.7 billion PTP event messages edited each way, 105.8 billion UDP checksums updated each way, all correct |
 | 18 Dec | **Standard gap between frames (12 bytes on average)** | **44.1 million frames** at full load with the gaps averaging the 12 bytes the Ethernet standard asks for, 17.4 million of them sent closer than before; every byte checked, **0 wrong.** Also with flow stalls, short frames and VLAN tag removal. **1.45 % more frames** in the same time |
 | 18 Dec | **Time stamping with the standard gap** | **440.7 million frames** per test phase: every departure time still predicted exactly (0 missed), every time-stamped frame edited in time, every UDP checksum correct |
 | 16 Dec | **VLAN tag removal on receive** | **81.5 million tagged frames** at full load, with and without flow stalls: every tag removed and handed to the host beside its frame, every remaining byte checked, **0 wrong;** all tag values read correctly |
@@ -259,7 +270,7 @@ The question an investor asks about a core like this is simple: what is left
 to prove? **Most of it is already retired.** The Ethernet logic, precision
 time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal, the standard frame gap and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closes timing with every feature validated to date.
 
-{{< fig "eth-risk18.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
+{{< fig "eth-risk18b.svg" "What is already retired on silicon, what is retired in simulation, and what remains before the chip." >}}
 
 What remains is short and known: the full-width configuration on the A1 test
 chip, the production clock in the chip's process, the 224G PAM4 SerDes, which

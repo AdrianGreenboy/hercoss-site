@@ -1,15 +1,15 @@
 ---
 build:
   publishResources: false
-title: "ETH_1T6 — 1,6-Tb/s-Ethernet: 312 Milliarden Frames ohne einen einzigen Fehler"
+title: "ETH_1T6 — 1,6-Tb/s-Ethernet: mehr als 940 Milliarden Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "18. Dez. 2026: der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "18. Dez. 2026: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
-summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon 312 Milliarden Frames ohne einen einzigen Fehler gelaufen ist. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
+summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon mehr als 940 Milliarden Frames auf Silizium ohne einen einzigen Fehler gefahren hat. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
 datos:
-  - "312,8 Mrd. Frames pro Stunde auf Silizium, 0 schlecht"
+  - "Mehr als 940 Mrd. Frames auf Silizium in drei Stundentests, 0 schlecht"
   - "Hardware-Uhr mit 15 fs Auflösung, Tageszeit bis aufs letzte Bit gekoppelt"
   - "One-Step-Zeitstempel und Grandmaster-Sync mit Leitungsrate"
   - "Abgangszeit vor dem Bau des Frames bekannt: 0 verfehlt"
@@ -22,7 +22,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "312,8 Mrd." "Frames in einem Stundentest auf Silizium unter Volllast, jeder geprüft" >}}
+{{< stat "940 Mrd.+" "Frames ohne einen einzigen Fehler in drei Stundentests auf Silizium unter Volllast: 312,8 Milliarden am 12. Dezember, zweimal 317,3 Milliarden am 18. Dezember" >}}
 {{< stat "0" "schlechte Frames in jedem Stundentest, mit und ohne Vorwärtsfehlerkorrektur" >}}
 {{< stat "15 fs" "Auflösung der Hardware-Uhr; die Tageszeit ist bis aufs letzte Bit an sie gekoppelt" >}}
 {{< stat "+1,45 %" "mehr Frames in derselben Zeit mit dem Standard-Abstand von 12 Bytes zwischen Frames: 44,1 Millionen Frames auf Silizium, 0 falsch (18. Dez.)" >}}
@@ -44,7 +44,7 @@ zusammen mit IEEE-1588-Zeitsynchronisation im Nanosekundenbereich, vollständig
 in Hardware. Seine Logik schaltet nur, wenn Verkehr fließt, also kostet ein
 ruhender oder wenig genutzter Link kaum dynamische Leistung.
 
-{{< fig "eth-hero16.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
+{{< fig "eth-hero18b.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
 
 {{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
 
@@ -59,6 +59,17 @@ Flussunterbrechungen, kurzen Frames und VLAN-Tag-Entfernung. **Dieselbe
 Verbindung trägt jetzt 1,45 % mehr Frames in derselben Zeit.**
 
 {{< fig "eth-gap18.de.svg" "Vorher und nachher: der Abstand zwischen Frames liegt jetzt im Mittel bei den 12 Bytes des Ethernet-Standards, auf Silizium am 18. Dezember 2026. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+**Zwei weitere Stundentests auf Silizium, beide mit dem Standard-Abstand.** Der
+erste lief **317,3 Milliarden Frames unter Volllast, 0 schlecht, jede
+Abgangszeit exakt vorhergesagt.** Der zweite kam mit One-Step-Zeitstempeln in
+beiden Richtungen hinzu: **317,3 Milliarden Frames, 0 schlecht, 158,7
+Milliarden PTP-Event-Nachrichten je Richtung editiert und 105,8 Milliarden
+UDP-Prüfsummen je Richtung aktualisiert, alle korrekt.** Zusammen mit dem
+ersten Stundentest vom 12. Dezember hat ETH_1T6 jetzt **mehr als 940 Milliarden
+Frames auf Silizium ohne einen einzigen Fehler** gefahren.
+
+{{< fig "eth-soak18.de.svg" "Drei Stundentests auf Silizium unter Volllast: mehr als 940 Milliarden Frames, kein schlechter." >}}
 
 Die Präzisionszeit hält mit dem dichteren Strom Schritt: **440,7 Millionen
 Frames pro Testphase, jede Abgangszeit weiter exakt vorhergesagt (0 verfehlt),
@@ -167,10 +178,11 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil18.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil18b.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 18. Dez. | **Stundentests mit dem Standard-Abstand** | **317,3 Milliarden Frames** unter Volllast, **0 schlecht,** jede Abgangszeit exakt vorhergesagt. Eine zweite Stunde mit One-Step-Zeitstempeln in beiden Richtungen: **317,3 Milliarden Frames, 0 schlecht,** 158,7 Milliarden PTP-Event-Nachrichten je Richtung editiert, 105,8 Milliarden UDP-Prüfsummen je Richtung aktualisiert, alle korrekt |
 | 18. Dez. | **Standard-Abstand zwischen Frames (12 Bytes im Mittel)** | **44,1 Millionen Frames** unter Volllast mit Abständen von im Mittel 12 Bytes, wie der Ethernet-Standard verlangt, 17,4 Millionen davon enger als vorher gesendet; jedes Byte geprüft, **0 falsch.** Auch mit Flussunterbrechungen, kurzen Frames und VLAN-Entfernung. **1,45 % mehr Frames** in derselben Zeit |
 | 18. Dez. | **Zeitstempel mit dem Standard-Abstand** | **440,7 Millionen Frames** pro Testphase: jede Abgangszeit weiter exakt vorhergesagt (0 verfehlt), jeder Frame mit Zeitstempel rechtzeitig bearbeitet, jede UDP-Prüfsumme korrekt |
 | 16. Dez. | **VLAN-Tag-Entfernung beim Empfang** | **81,5 Millionen getaggte Frames** unter Volllast, mit und ohne Flussunterbrechungen: jeder Tag entfernt und neben seinem Frame an den Host übergeben, jedes übrige Byte geprüft, **0 falsch;** alle Tag-Werte richtig gelesen |
@@ -273,7 +285,7 @@ Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
 Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung, der Standard-Abstand zwischen Frames und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schließt das Timing mit allen bisher validierten Funktionen.
 
-{{< fig "eth-risk18.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
+{{< fig "eth-risk18b.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
 
 Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
 Serientakt im Prozess des Chips, der 224G-PAM4-SerDes, den Hercoss entwirft
