@@ -112,7 +112,7 @@
 - nombre: PCIE_G5
   cat: Verbindungen
   estado: validado
-  que: "Vollständiger PCI-Express-Gen4/Gen5-Controller, alle drei Schichten Hercoss' eigene Arbeit, als COTS- und strahlungstolerante Variante aus einer Quelle. Auf Silizium mit 16 GT/s auf vier Lanes: 2,8 GB/s, 1,5 Billionen Wörter in einer Stunde mit null Fehlern, Link-Schlaf bis L1.2 (84 % der Leerlaufzeit), universeller Empfänger mit 0 verlorenen Paketen. Gen5 entworfen und simuliert."
+  que: "Vollständiger PCI-Express-Gen4/Gen5-Controller, alle drei Schichten Hercoss' eigene Arbeit, als COTS- und strahlungstolerante Variante aus einer Quelle. Auf Silizium mit 16 GT/s auf vier Lanes: 2,8 GB/s, 1,5 Billionen Wörter in einer Stunde mit null Fehlern, Link-Schlaf bis L1.2 (84 % der Leerlaufzeit), universeller Empfänger mit 0 verlorenen Paketen. Gen5 entworfen und simuliert. Seit 20. Dez.: standardkonformes Link-Verhalten bei jeder Geschwindigkeit und verlustfreies Retraining, beide Modi bestehen die volle Suite auf dem Chip; 287 automatische Prüfungen."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Verbindungen

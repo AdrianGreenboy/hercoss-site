@@ -4,7 +4,7 @@ build:
 title: "PCIE_G5: un controlador PCI Express Gen4/Gen5 completo, una hora con cero errores en silicio"
 layout: article
 weight: 8
-estado: "17 dic 2026: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
+estado: "20 dic 2026: enlace conforme al estándar en cada velocidad y reentrenamiento sin pérdidas, ambos modos pasan la suite completa en silicio · 287 comprobaciones automáticas · 17 dic: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
 summary: "Un controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss: 1.5 billones de palabras en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío, sin IP de terceros. En silicio a 16 GT/s en cuatro carriles mueve 2.8 GB/s de datos comprobados palabra por palabra, duerme hasta L1.2 cuando está ocioso (84 % del tiempo) y despierta en 20 µs, y su receptor universal acepta cualquier flujo de paquetes conforme con cero paquetes perdidos. Gen5 (32 GT/s) está diseñada y simulada. Variantes COTS y tolerante a radiación desde el mismo código, hechas para producción en serie."
@@ -14,7 +14,8 @@ datos:
   - "Sueño del enlace hasta L1.2 en silicio: 84 % del tiempo ocioso"
   - "2.8 GB/s en silicio, cada palabra comprobada"
   - "Receptor universal: 0 paquetes perdidos en silicio"
-  - "270 pruebas automáticas en cada versión"
+  - "Enlace conforme al estándar en cada velocidad (20 dic)"
+  - "287 comprobaciones automáticas en cada versión"
   - "COTS y tolerante a radiación desde el mismo código"
 ---
 
@@ -22,8 +23,54 @@ datos:
 {{< stat "1.5 billones" "de palabras movidas en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace (tasa de error de bit menor a 7.8 × 10⁻¹⁴)" >}}
 {{< stat "84 %" "del tiempo ocioso en el estado de sueño más profundo del estándar (L1.2), en silicio; despierta en 20 µs" >}}
 {{< stat "2.8 GB/s" "de datos de usuario en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, releída y comprobada" >}}
-{{< stat "270" "pruebas de verificación automáticas en cada versión" >}}
+{{< stat "287" "comprobaciones automáticas en cada versión, incluido un verificador independiente que vigila cada frontera de paquete en el cable" >}}
 {{< /stats >}}
+
+## Nuevo, 20 de diciembre: un enlace que se comporta exactamente como espera el estándar {#dec20}
+
+**PCIE_G5 pasa de un enlace que funciona a un enlace que se comporta
+exactamente como espera el estándar PCI Express,** para hablar con nuestros
+propios chips y con equipos de otros fabricantes.
+
+{{< fig "pcie-conf20.es.svg" "Enlace conforme al estándar: las secuencias de mantenimiento y de compensación de reloj solo entre paquetes, nunca dentro de uno, vigiladas por un verificador independiente. Ilustración del resultado, no del método." >}}
+
+- **Enlace conforme al estándar en cada velocidad.** Las secuencias de
+  mantenimiento y de compensación de reloj se colocan ahora solo entre
+  paquetes, nunca dentro de uno, tanto a las velocidades bajas como a las
+  altas, como exige la especificación. Es lo que un dispositivo de otro
+  fabricante espera ver en el cable.
+- **Reentrenamiento sin pérdidas.** Cuando el enlace se reentrena, el paquete en
+  curso se termina primero: **ningún paquete se corta y ninguno hay que
+  reenviarlo.**
+- **Una sola capa de enlace para cada velocidad.** La misma capa de enlace de
+  datos lleva ahora tráfico a 2.5, 5, 8, 16 y 32 GT/s, de 1 a 16 carriles. Los
+  resultados en silicio son a 16 GT/s en cuatro carriles; las demás velocidades
+  corren en simulación.
+- **Sin costo en velocidad ni en consumo.** El modo conforme al estándar corre
+  con el mismo rendimiento y el mismo comportamiento de bajo consumo que antes.
+
+{{< fig "pcie-retrain20.es.svg" "Reentrenamiento sin pérdidas: el paquete en curso se termina antes de que el enlace se reentrene, y luego el tráfico continúa." >}}
+
+{{< fig "pcie-speeds20.es.svg" "Una sola capa de enlace de datos para cada velocidad PCI Express de 2.5 a 32 GT/s. Verde: validado en silicio en nuestro laboratorio; azul: verificado en simulación." >}}
+
+**Validado en silicio en nuestro laboratorio (4 carriles):** cada palabra
+transferida comprobada, **cero errores, cero paquetes reenviados;** cerca de
+**2.8 GB/s** de tráfico sostenido de lectura y escritura totalmente comprobado
+con transferencias grandes y cerca de 1.66 GB/s con transferencias pequeñas
+mezcladas; gestión de energía del enlace con **84 % del tiempo ocioso en el
+sueño más profundo** y despertar en unos 20 µs, con la negociación de tolerancia
+de latencia funcionando de extremo a extremo. **Tanto el modo anterior como el
+nuevo modo conforme al estándar pasan la suite completa de pruebas en el
+chip.**
+
+**Verificación:** **287 comprobaciones automáticas en simulación** pasan en cada
+versión, incluido un nuevo verificador independiente que vigila cada frontera
+de paquete en el cable y falla en cuanto una secuencia cae dentro de un
+paquete.
+
+**Siguiente:** el comportamiento conforme al estándar pasa a ser el modo por
+defecto, el mismo reentrenamiento sin pérdidas a las velocidades bajas, y más
+margen para transferencias largas desde dispositivos externos.
 
 ## Nuevo, 17 de diciembre: un controlador PCI Express completo que duerme y despierta en silicio {#dec16}
 
@@ -82,7 +129,7 @@ mismas pruebas en silicio con cero paquetes perdidos.**
   a la velocidad más baja y después la sube. La misma lógica de enlace sirve
   ahora para cada velocidad, de 1 a 16 carriles (etapa de simulación; silicio a
   continuación).
-- **270 pruebas de verificación automáticas** en cada versión.
+- **270 pruebas de verificación automáticas** en cada versión (287 desde el 20 de diciembre).
 
 ### Qué lo hace diferente
 
@@ -557,13 +604,15 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Elemento | Estado al 17 de diciembre de 2026 |
+| Elemento | Estado al 20 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
 | Capas física, de enlace de datos y de transacción | **En silicio** |
 | Requester y completer, espacio de configuración, MSI | **En silicio** |
 | Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en 20 µs (profundo) y 1.3 µs (ligero) |
 | Receptor universal (cualquier flujo conforme) | **En silicio:** 0 paquetes perdidos |
+| Enlace conforme al estándar y reentrenamiento sin pérdidas | **En silicio:** ambos modos pasan la suite completa en el chip, mismo rendimiento y consumo |
+| Una capa de enlace para 2.5 a 32 GT/s, 1 a 16 carriles | Silicio a 16 GT/s × 4; otras velocidades en simulación |
 | Enlace de baja velocidad 2.5 / 5 GT/s, 1 a 16 carriles | Simulación |
 | Max_Payload_Size | 512 bytes |
 | Variante COTS, cargas de 512 bytes | **En silicio: 2802.2 MB/s** |
@@ -571,7 +620,7 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 | Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2145.0 MB/s** |
 | Variante tolerante a radiación, mezcla pequeña | **En silicio: 1461.1 MB/s** |
 | Corrida limpia más larga | **3,600 s, 1.5 billones de palabras, 0 errores,** 0 retransmisiones, 0 recuperaciones de enlace |
-| Regresión | **270 pruebas automáticas** en cada versión |
+| Regresión | **287 comprobaciones automáticas** en cada versión, con un verificador independiente de fronteras de paquete |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
 | Consumo | Cerca de un cuarto de vatio en una FPGA (estimación de la herramienta) |
 | Gen5 (32 GT/s) | Diseñado para ello, aún no en silicio |
@@ -640,17 +689,18 @@ arquitectura.**
    del enlace hasta L1.2 en silicio (84 % del tiempo ocioso dormido), receptor
    universal en silicio, **una hora con 1.5 billones de palabras y cero
    errores.**
-9. **Ahora, en simulación:** el enlace de baja velocidad (2.5 y 5 GT/s), una
-   lógica de enlace para cada velocidad de 1 a 16 carriles.
-10. **Siguiente:** el enlace de baja velocidad en silicio con el cambio
-    automático de velocidad.
-11. **Interoperación con equipos de otros fabricantes.**
-12. **Los estados de enlace y modos de prueba restantes del estándar.**
-13. **La versión tolerante a radiación de las funciones nuevas.**
-14. **Gen5 (32 GT/s) en silicio.**
-15. **Interfaz AXI4 con el resto del
+9. **Hecho, 17–20 dic 2026:** una capa de enlace de datos para cada velocidad, colocación conforme al estándar de las secuencias de mantenimiento y compensación de reloj, reentrenamiento sin pérdidas; ambos modos pasan la suite completa en silicio.
+10. **Siguiente:** el comportamiento conforme al estándar pasa a ser el modo por defecto.
+11. **Reentrenamiento sin pérdidas a las velocidades bajas.**
+12. **Más margen para transferencias largas desde dispositivos externos.**
+13. **El enlace de baja velocidad en silicio con el cambio automático de velocidad.**
+14. **Interoperación con equipos de otros fabricantes.**
+15. **Los estados de enlace y modos de prueba restantes del estándar.**
+16. **La versión tolerante a radiación de las funciones nuevas.**
+17. **Gen5 (32 GT/s) en silicio.**
+18. **Interfaz AXI4 con el resto del
     [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/).**
-16. **Pruebas de cumplimiento.**
+19. **Pruebas de cumplimiento.**
 
 ## Parte de la familia IP de Hercoss
 

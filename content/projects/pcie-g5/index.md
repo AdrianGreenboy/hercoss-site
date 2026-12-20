@@ -4,7 +4,7 @@ build:
 title: "PCIE_G5: a complete PCI Express Gen4/Gen5 controller, one hour with zero errors on silicon"
 layout: article
 weight: 8
-estado: "17 Dec 2026: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
+estado: "20 Dec 2026: standard-conformant link behaviour at every speed and lossless retraining, both modes passing the full suite on silicon · 287 automated checks · 17 Dec: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
 hidecover: true
 seotitle: "PCIE_G5: European PCI Express Gen4/Gen5 controller IP, COTS and radiation-tolerant — Hercoss"
 summary: "A complete PCI Express Gen4/Gen5 controller, all three layers Hercoss's own: 1.5 trillion words in one hour on silicon with zero errors, zero retransmissions and zero link recoveries. PCIE_G5 is Hercoss's own PCI Express core for the HERCOSS Exxo A1, written from an empty file, with no third-party IP. On silicon at 16 GT/s on four lanes it moves 2.8 GB/s of data checked word by word, sleeps down to L1.2 when idle (84 % of the time) and wakes in 20 µs, and its universal receiver accepts any compliant packet stream with zero packets lost. Gen5 (32 GT/s) is designed and simulated. COTS and radiation-tolerant variants from the same source, built for series production."
@@ -14,7 +14,8 @@ datos:
   - "Link sleep down to L1.2 on silicon: 84 % of idle time"
   - "2.8 GB/s on silicon, every word checked"
   - "Universal receiver: 0 packets lost on silicon"
-  - "270 automated tests in every release"
+  - "Standard-conformant link behaviour at every speed (20 Dec)"
+  - "287 automated checks in every release"
   - "COTS and radiation-tolerant from one source"
 ---
 
@@ -22,8 +23,49 @@ datos:
 {{< stat "1.5 T" "words moved in a one-hour run on silicon with zero errors, zero retransmissions and zero link recoveries (bit error rate below 7.8 × 10⁻¹⁴)" >}}
 {{< stat "84 %" "of idle time in the deepest sleep state of the standard (L1.2), on silicon; wake-up in 20 µs" >}}
 {{< stat "2.8 GB/s" "of user data on silicon at 16 GT/s on four lanes, every word written, read back and checked" >}}
-{{< stat "270" "automated verification tests in every release" >}}
+{{< stat "287" "automated checks in every release, including an independent checker that watches every packet boundary on the wire" >}}
 {{< /stats >}}
+
+## New on 20 December: a link that behaves exactly as the standard expects {#dec20}
+
+**PCIE_G5 is moving from a working link to a link that behaves exactly as the
+PCI Express standard expects,** so it can talk to our own chips and to
+equipment from other makers.
+
+{{< fig "pcie-conf20.svg" "Standard-conformant link behaviour: maintenance and clock-compensation sequences only between packets, never inside one, watched by an independent checker. Illustration of the result, not of the method." >}}
+
+- **Standard-conformant link behaviour at every speed.** Maintenance and
+  clock-compensation sequences are now placed only between packets, never
+  inside one, at the lower and the higher speeds, as the specification
+  requires. That is what a device from another maker expects to see on the
+  wire.
+- **Lossless retraining.** When the link retrains, the packet in progress is
+  finished first: **no packet is cut, and none has to be sent again.**
+- **One link layer for every speed.** The same data link layer now carries
+  traffic at 2.5, 5, 8, 16 and 32 GT/s, from 1 to 16 lanes. Silicon results
+  are at 16 GT/s on four lanes; the other speeds run in simulation.
+- **No cost in speed or power.** The standard-conformant mode runs at the same
+  throughput and with the same low-power behaviour as before.
+
+{{< fig "pcie-retrain20.svg" "Lossless retraining: the packet in progress is finished before the link retrains, then traffic resumes." >}}
+
+{{< fig "pcie-speeds20.svg" "One data link layer for every PCI Express speed from 2.5 to 32 GT/s. Green: validated on silicon in our own lab; blue: verified in simulation." >}}
+
+**Validated on silicon in our own lab (4 lanes):** every transferred word
+checked, **zero errors, zero packets resent;** about **2.8 GB/s** of sustained,
+fully checked read and write traffic with large transfers and about 1.66 GB/s
+with mixed small transfers; link power management with **84 % of idle time in
+the deepest sleep state** and wake-up in about 20 µs, with latency-tolerance
+negotiation working end to end. **Both the earlier mode and the new
+standard-conformant mode pass the full on-chip test suite.**
+
+**Verification:** **287 automated simulation checks** pass on every release,
+including a new independent checker that watches every packet boundary on the
+wire and fails the moment a sequence lands inside a packet.
+
+**Next:** the standard-conformant behaviour becomes the default, the same
+lossless retraining at the lower speeds, and more margin for long transfers
+from external devices.
 
 ## New on 17 December: a complete PCI Express controller that sleeps and wakes on silicon {#dec16}
 
@@ -76,7 +118,7 @@ only to itself. **It passed the same silicon tests with zero packets lost.**
 - **Today: the low-speed link (2.5 and 5 GT/s).** Every PCIe link starts at the
   lowest speed and raises it afterwards. The same link logic now serves every
   speed, from 1 to 16 lanes (simulation stage; silicon next).
-- **270 automated verification tests** run in every release.
+- **270 automated verification tests** run in every release (287 since 20 December).
 
 ### What makes it different
 
@@ -518,13 +560,15 @@ All results in this section are **in simulation**, 28 November 2026.
 
 ## Where it stands
 
-| Item | Status on 17 December 2026 |
+| Item | Status on 20 December 2026 |
 |---|---|
 | Line rate | **16 GT/s (Gen4) on 4 lanes, on silicon** |
 | Physical, data link and transaction layers | **On silicon** |
 | Requester and completer, configuration space, MSI | **On silicon** |
 | Link power management down to L1.1 / L1.2 | **On silicon:** 84 % of idle time in L1.2, wake-up in 20 µs (deep) and 1.3 µs (light) |
 | Universal receiver (any compliant packet stream) | **On silicon:** 0 packets lost |
+| Standard-conformant link behaviour and lossless retraining | **On silicon:** both modes pass the full on-chip test suite, same throughput and power |
+| One data link layer for 2.5 to 32 GT/s, 1 to 16 lanes | Silicon at 16 GT/s × 4; other speeds in simulation |
 | Low-speed link 2.5 / 5 GT/s, 1 to 16 lanes | Simulation |
 | Max_Payload_Size | 512 bytes |
 | COTS variant, 512-byte payloads | **On silicon: 2802.2 MB/s** |
@@ -532,7 +576,7 @@ All results in this section are **in simulation**, 28 November 2026.
 | Radiation-tolerant variant, 512-byte payloads | **On silicon: 2145.0 MB/s** |
 | Radiation-tolerant variant, small-packet mix | **On silicon: 1461.1 MB/s** |
 | Longest clean run | **3,600 s, 1.5 trillion words, 0 errors,** 0 retransmissions, 0 link recoveries |
-| Regression | **270 automated tests** in every release |
+| Regression | **287 automated checks** in every release, with an independent packet-boundary checker |
 | Timing | Every block closes at 250 MHz on its own |
 | Power | About a quarter of a watt on an FPGA (tool estimate) |
 | Gen5 (32 GT/s) | Designed for, not yet on silicon |
@@ -597,16 +641,18 @@ architecture.**
 8. **Done, 10–16 Dec 2026:** complete transaction layer, link power management
    down to L1.2 on silicon (84 % of idle time asleep), universal receiver on
    silicon, **one hour with 1.5 trillion words and zero errors.**
-9. **Now, in simulation:** the low-speed link (2.5 and 5 GT/s), one link logic
-   for every speed from 1 to 16 lanes.
-10. **Next:** the low-speed link in silicon with the automatic speed change.
-11. **Interoperation with equipment from other vendors.**
-12. **The remaining link states and test modes of the standard.**
-13. **The radiation-tolerant build of the new functions.**
-14. **Gen5 (32 GT/s) on silicon.**
-15. **AXI4 interface to the rest of the
+9. **Done, 17–20 Dec 2026:** one data link layer for every speed, standard-conformant placement of maintenance and clock-compensation sequences, lossless retraining; both modes pass the full suite on silicon.
+10. **Next:** the standard-conformant behaviour becomes the default.
+11. **Lossless retraining at the lower speeds.**
+12. **More margin for long transfers from external devices.**
+13. **The low-speed link in silicon with the automatic speed change.**
+14. **Interoperation with equipment from other vendors.**
+15. **The remaining link states and test modes of the standard.**
+16. **The radiation-tolerant build of the new functions.**
+17. **Gen5 (32 GT/s) on silicon.**
+18. **AXI4 interface to the rest of the
     [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/).**
-16. **Compliance testing.**
+19. **Compliance testing.**
 
 ## Part of the Hercoss IP family
 
