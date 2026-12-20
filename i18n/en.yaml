@@ -16,7 +16,7 @@ hl3: "programs pass on silicon with our new IEEE-754 floating-point unit (single
 hl4_n: "36 / 36"
 hl4: "slaves hung on purpose under full traffic in our network on chip: each fenced off in about 1 ms, no master left waiting"
 hl5_n: "0"
-hl5: "bad frames: our 1.6T Ethernet has run more than 940 billion frames on silicon in three one-hour soaks, with one-step time stamping and the standard 12-byte gap between frames (18 Dec)"
+hl5: "bad frames: our 1.6T Ethernet has run more than 940 billion frames on silicon in three one-hour soaks; on 20 December it received frames with as little as one byte between them, 27.3 million, 0 wrong"
 hl6_n: "35 / 35"
 hl6: "NIST ACVP vectors matched by our post-quantum security node: protected ML-KEM-1024 decapsulation in 2.86 ms"
 hl_note: "Measured on silicon in our own lab, with our own methods (FPGA prototypes). Patents under analysis."

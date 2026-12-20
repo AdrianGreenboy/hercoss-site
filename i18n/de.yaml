@@ -16,7 +16,7 @@ hl3: "Programme bestehen auf Silizium mit unserer neuen IEEE-754-Gleitkomma-Einh
 hl4_n: "36 / 36"
 hl4: "absichtlich blockierte Slaves unter voller Last in unserem Network-on-Chip: jeder in etwa 1 ms abgeschottet, kein Master wartet"
 hl5_n: "0"
-hl5: "schlechte Frames: unser 1.6T-Ethernet hat mehr als 940 Milliarden Frames auf Silizium in drei Stundentests gefahren, mit One-Step-Zeitstempeln und dem Standard-Abstand von 12 Bytes zwischen Frames (18. Dez.)"
+hl5: "schlechte Frames: unser 1.6T-Ethernet hat mehr als 940 Milliarden Frames auf Silizium in drei Stundentests gefahren; am 20. Dezember empfing es Frames mit nur einem Byte Abstand, 27,3 Millionen, 0 falsch"
 hl6_n: "35 / 35"
 hl6: "NIST-ACVP-Vektoren, die unser Post-Quanten-Sicherheitsknoten trifft: geschützte ML-KEM-1024-Entkapselung in 2,86 ms"
 hl_note: "Gemessen auf Silizium im eigenen Labor, mit eigenen Methoden (FPGA-Prototypen). Patente in Prüfung."
