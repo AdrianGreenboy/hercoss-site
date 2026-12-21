@@ -4,12 +4,13 @@ build:
 title: "NOC_512 — das selbstheilende Network-on-Chip des Exxo A1"
 layout: article
 weight: 3
-estado: "16. Dez. 2026, v0.67: Timing bei 250 MHz mit null fehlschlagenden Pfaden; Stundentest auf Silizium, 255 Milliarden AXI4-Bursts, 0 Fehler, Firewall scharf; Router-ECC auf Silizium · Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
+estado: "21. Dez. 2026, v0.69.1: auf Silizium bei 250 MHz mit null fehlschlagenden Pfaden, Stundentest mit 255,0 Milliarden AXI4-Bursts und 0 Fehlern; Router-Steuerung mit dem neuen Schutz erneut formal bewiesen; Paketformat bereit für P2 · 16. Dez. 2026, v0.67: Timing bei 250 MHz mit null fehlschlagenden Pfaden; Stundentest auf Silizium, 255 Milliarden AXI4-Bursts, 0 Fehler, Firewall scharf; Router-ECC auf Silizium · Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — selbstheilendes 512-Bit-AXI4-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
 summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.476-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–157 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und die Logik, die jeder AXI4-Anfrage eine Antwort gibt, was auch schiefgeht, ist jetzt auf Silizium bewiesen: jeder absichtlich blockierte Slave wurde unter voller Last in etwa 1 ms abgeschottet, und kein Master musste je warten."
 datos:
-  - "v0.67: 250 MHz, null fehlschlagende Pfade"
+  - "v0.69.1: 250 MHz, null fehlschlagende Pfade (21. Dez.)"
+  - "Router-Steuerung mit dem neuen Schutz erneut bewiesen"
   - "255 Mrd. AXI4-Bursts in 1 h, 0 Fehler (v0.67)"
   - "≈ 289 Mrd. AXI4-Bursts in 1 h, 0 Fehler"
   - "405.476 getötete Knoten in dieser Stunde"
@@ -20,7 +21,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "0" "fehlschlagende Timing-Pfade bei 250 MHz für die voll gehärtete v0.67, mit einer Stunde auf Silizium und null Fehlern (16. Dez.)" >}}
+{{< stat "0" "fehlschlagende Timing-Pfade bei 250 MHz für v0.69.1, das für P2 bereite Release, mit einer Stunde auf Silizium, 255 Milliarden AXI4-Bursts und null Fehlern (21. Dez.)" >}}
 {{< stat "180,7 Mio." "Takte mit einer verfälschten Kopie des Steuerzustands überstanden, 0 Fehler" >}}
 {{< stat "36 / 36" "Slaves auf Silizium absichtlich blockiert, jeder in etwa 1 ms abgeschottet, während alle Master weiterliefen" >}}
 {{< stat "≈ 289 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
@@ -53,6 +54,41 @@ das Netz selbst in Hardware erledigt, ohne Tabelle und ohne Software.**
 
 Es läuft heute auf echtem Silizium und hat stundenlange Tests mit
 Fehlerinjektion ohne einen Fehler bestanden.
+
+## Update, 21. Dezember: v0.69.1 auf Silizium, Beweise erneuert {#v0691}
+
+**NOC_512 v0.69.1 schließt das Timing bei 250 MHz mit null fehlschlagenden
+Pfaden, besteht einen vollen Stundentest auf FPGA-Silizium mit null Fehlern, und
+die Router-Steuerung ist mit dem neuen Schutz erneut formal bewiesen.** Das
+Release trägt das Paketformat für die kommenden Systemdienste und hat exakt
+denselben Verkehr bewegt wie die beiden Releases davor.
+
+{{< fig "noc-v0691.de.svg" "Drei Releases beim gleichen 250-MHz-Takt, mit gleichem Verkehr und jedes Mal null Fehlern, auf FPGA-Silizium im eigenen Labor. Unten: eine strukturelle Änderung brachte das breitere Paket von 352 fehlschlagenden Pfaden auf null." >}}
+
+| Schritt | Ergebnis |
+|---|---|
+| Router-Beweise erneuert | Die vier Steuerungseigenschaften des Routers (Credits, Credit-Rückgabe, Paketform, kein Flit aus dem Nichts) sind **erneut ohne Grenze der Taktzahl bewiesen**, jetzt auf dem Router mit fehlerkorrigiertem Routing-Zustand, Hintergrund-Scrubbing und Routen-Prefetch. Auch ein begrenzter Check von 16 Takten ab Reset wurde bestanden, nach 55 Stunden Solverzeit |
+| Paketformat bereit für P2 | Der Header wuchs um **14 Bit** für die kommenden Systemdienste, innerhalb der bestehenden Header-Fehlerkorrektur: **keine neuen Prüfbits, kein altes Feld geändert.** Der Flit hat jetzt 808 Bit |
+| v0.69.1 auf Silizium bei 250 MHz | Timing geschlossen mit **null fehlschlagenden Pfaden** (schlechtester Slack +0,006 ns). Volle Board-Testbatterie bestanden; Stundentest: **21,25 Milliarden Batches, 255,0 Milliarden AXI4-Bursts, null Fehler,** Firewall an jedem Port scharf, Speicherfehlerzähler der Router bei null |
+
+{{< fig "noc-flit21.de.svg" "Das Paket wuchs um 14 Bit für die Systemdienste von P2, innerhalb der bestehenden Header-Fehlerkorrektur." >}}
+
+Das breitere Paket kostete zunächst Timing: 352 fehlschlagende Pfade. Die
+Pfadkarte zeigte auf eine Kette in der Ordnungslogik der Netzwerkschnittstellen;
+**eine strukturelle Änderung entfernte sie und mit ihr alle 352 fehlschlagenden
+Pfade,** bei taktgenau identischem Verhalten.
+
+| Release | Flit | Schlechtester Slack bei 250 MHz | Fehlschlagende Pfade | Stundentest |
+|---|---|---|---|---|
+| v0.62.2 | 794 Bit | −0,010 ns | 45 | 21,25 Milliarden Batches, 0 Fehler |
+| v0.67 | 794 Bit | 0,000 ns | 0 | 21,25 Milliarden Batches, 0 Fehler |
+| **v0.69.1** | **808 Bit** | **+0,006 ns** | **0** | **21,25 Milliarden Batches, 0 Fehler** |
+
+**Drei Releases, gleicher Takt, gleicher Verkehr bis auf die letzte gezeigte
+Stelle, jedes Mal null Fehler:** kein Schutz und keine Vorbereitung für P2 hat
+bisher Durchsatz gekostet.
+
+{{< fig "noc-proof21.de.svg" "Die vier Steuerungseigenschaften des Routers, erneut formal bewiesen ohne Grenze der Taktzahl, auf dem geschützten Router." >}}
 
 ## Neu am 16. Dezember: v0.67, jeder Router schützt jetzt seinen eigenen Speicher {#v067}
 
@@ -140,8 +176,7 @@ Verdrahtung.
 
 Jeder Dienst wird nach demselben Standard gebaut wie der Rest des Netzes: beim
 Build zuschaltbar, Takt für Takt gegen die Vorversion verifiziert und auf
-Silizium validiert. Parallel werden die formalen Beweise des Routers auf den
-neuen Schutz des Routing-Zustands erweitert.
+Silizium validiert. Der erste Dienst, **Quality of Service, ist geschrieben und in der Simulation;** das Paketformat trägt bereits die Felder, die die anderen drei brauchen, und seit dem 21. Dezember decken die Router-Beweise den neuen Schutz des Routing-Zustands ab.
 
 ## Neu am 9. Dezember: ein Master wartet nie, auf Silizium bewiesen
 
@@ -242,7 +277,7 @@ keine Tiefenbegrenzung hat, und sonst *formal verifiziert bis N Takte*.
 
 | Block | Eigenschaft | Ergebnis |
 |---|---|---|
-| Paket-Router | Sendet nie ohne Credit; gibt nie mehr Credit zurück, als Flits angenommen wurden; Pakete verlassen ihn ganz und nie verschachtelt; sendet nie mehr Flits, als er hält | **Formal bewiesen, ohne Tiefenbegrenzung.** Alle vier zusammen in **77 Sekunden** neu bewiesen |
+| Paket-Router | Sendet nie ohne Credit; gibt nie mehr Credit zurück, als Flits angenommen wurden; Pakete verlassen ihn ganz und nie verschachtelt; sendet nie mehr Flits, als er hält | **Formal bewiesen, ohne Tiefenbegrenzung.** Alle vier zusammen in **77 Sekunden** neu bewiesen. Am 21. Dezember erneut bewiesen, auf dem Router mit fehlerkorrigiertem Routing-Zustand, Hintergrund-Scrubbing und Routen-Prefetch; ein begrenzter Check von 16 Takten ab Reset nach 55 Stunden Solverzeit bestanden |
 | 2 × 2-Stream-Gitter | Keine Schaltkreisschleifen, keine Lieferung an den falschen Schaltkreis, jede Lane kehrt heim | Formal verifiziert bis 20 und 44 Takte |
 | Routensuche in Hardware | Korrektes Verhalten der Suchlogik eines Knotens | Formal verifiziert bis 32 Takte |
 | Ihre dreifache Version | Eine ganze Scheibe beliebig zerstört: weiterhin korrekt | Formal verifiziert bis 16 Takte |
@@ -368,7 +403,7 @@ Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
 | P1a | AXI4-Reihenfolge pro ID | **Fertig, auf Silizium** |
 | P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | **Fertig, auf Silizium bei 255 MHz bewiesen** (36 von 36 Fällen); Zeitlimit pro Transaktion in der Simulation bewiesen, Board-Build läuft |
 | P1c | Firewall: Zugriffskontrolle zwischen Sicherheitsdomänen | **Auf Silizium validiert** (v0.67) |
-| P2 | Quality of Service, Interrupts und Doorbells als Nachrichten, atomare Operationen, Multicast-Schreibzugriffe | **Als Nächstes** |
+| P2 | Quality of Service, Interrupts und Doorbells als Nachrichten, atomare Operationen, Multicast-Schreibzugriffe | **Als Nächstes:** Paketformat bereit (v0.69.1, auf Silizium); Quality of Service geschrieben und in der Simulation |
 | P3 | Management im Band: jeder Zähler über das Netz lesbar, Topologie-Erkennung, Befehle zu einer globalen Zeit | Geplant |
 | P4 | Paketrouten um tote Router herum | Geplant |
 
@@ -695,6 +730,7 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 | Gesamtes Netz (2 × 2): keine Schleifen, keine Daten ans falsche Ziel, vollständige Rückkehr nach Hause nach Ausfällen | **Formal verifiziert** (begrenzte Prüfungen von 20 bis 44 Takten) |
 | Vollständig dreifach redundante Selbstheilungslogik | Simulation auf dem Gesamtchip, Synthese (344 MHz), **formal geprüft** äquivalent zur einfachen Kopie (16 Takte) |
 | v0.67: Router-ECC, Firewall, schnellere Schnittstellen, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler, null fehlschlagende Timing-Pfade) |
+| v0.69.1: 808-Bit-Paket bereit für P2, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler, null fehlschlagende Timing-Pfade, Speicherfehlerzähler der Router bei null) |
 | Volle Dreifach-Redundanz pro Blockfamilie | Simulation |
 | Strahlungstests | Noch nicht durchgeführt. Die Fehlerinjektion zeigt Toleranz gegenüber den Fehlern, die wir injizieren, nicht mehr. **Es wird keine Strahlungsqualifikation behauptet** |
 | ASIC-Implementierung | Teil des Chipprogramms HERCOSS Exxo A1 |

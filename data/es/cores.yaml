@@ -22,7 +22,7 @@
 - nombre: NOC_512
   cat: Interconexión
   estado: validado
-  que: "Red en chip AXI4 de 512 bits que se repara sola, con planos de paquetes y de flujo. Nunca bloquearse, probado en silicio (9 dic): 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando. Una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores, 405,476 nodos matados curados en 150–157 ciclos. Control del router demostrado formalmente."
+  que: "Red en chip AXI4 de 512 bits que se repara sola, con plano de paquetes y plano de flujos. Nuevo el 21 dic: v0.69.1 en silicio a 250 MHz con cero rutas fallidas, 255 mil millones de ráfagas AXI4 en una hora con 0 errores, control del router demostrado formalmente otra vez con la nueva protección, formato de paquete listo para los servicios del sistema de P2. Nunca bloquearse, probado en silicio (9 dic): 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando. Una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores, 405,476 nodos matados curados en 150–157 ciclos. Control del router demostrado formalmente."
   a1: Une todos los bloques del chip
 - nombre: "Motor de redes P4"
   cat: "Interconexión"

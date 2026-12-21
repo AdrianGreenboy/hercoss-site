@@ -4,12 +4,13 @@ build:
 title: "NOC_512 — the self-healing network on chip of the Exxo A1"
 layout: article
 weight: 3
-estado: "16 Dec 2026, v0.67: timing closed at 250 MHz with zero failing paths; one-hour silicon soak, 255 billion AXI4 bursts, 0 errors, firewall armed; router ECC on silicon · Never hang, proven on silicon: 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting · one hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors (255 MHz)"
+estado: "21 Dec 2026, v0.69.1: on silicon at 250 MHz with zero failing paths, one-hour soak with 255.0 billion AXI4 bursts and 0 errors; router control formally proven again with the new protection; packet format ready for P2 · 16 Dec 2026, v0.67: timing closed at 250 MHz with zero failing paths; one-hour silicon soak, 255 billion AXI4 bursts, 0 errors, firewall armed; router ECC on silicon · Never hang, proven on silicon: 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting · one hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — self-healing 512-bit AXI4 network-on-chip for space, validated in silicon — Hercoss"
 summary: "The network on chip of the HERCOSS Exxo A1: 512-bit data, full AXI4 on every port, a 5 × 5 mesh with a packet plane and a plane of fixed-latency stream lanes, built to keep working when parts of the chip fail. On silicon, with every protection on, it carried about 289 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors, while one of its nodes was killed and revived 405,476 times. Each time the network found its own detour in 150–157 clocks and lost no word. Its router control is formally proven, and the logic that gives every AXI4 request an answer, whatever goes wrong, is now proven on silicon: every slave hung on purpose under full traffic was fenced off in about 1 ms, and no master was ever left waiting."
 datos:
-  - "v0.67: 250 MHz, zero failing paths"
+  - "v0.69.1: 250 MHz, zero failing paths (21 Dec)"
+  - "Router control re-proven with the new protection"
   - "255 bn AXI4 bursts in 1 hour, 0 errors (v0.67)"
   - "≈ 289 bn AXI4 bursts in 1 hour, 0 errors"
   - "405,476 node kills in that hour"
@@ -20,7 +21,7 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "0" "failing timing paths at 250 MHz for the fully hardened v0.67, with one hour on silicon and zero errors (16 Dec)" >}}
+{{< stat "0" "failing timing paths at 250 MHz for v0.69.1, the release ready for P2, with one hour on silicon, 255 billion AXI4 bursts and zero errors (21 Dec)" >}}
 {{< stat "180.7 M" "clocks survived with one corrupted copy of the control state, 0 errors" >}}
 {{< stat "36 / 36" "slaves hung on purpose on silicon, each fenced off in about 1 ms while every master kept running" >}}
 {{< stat "≈ 289 bn" "AXI4 bursts in one hour on silicon with every protection on, zero errors" >}}
@@ -53,6 +54,41 @@ itself in hardware, with no table and no software.**
 
 It runs on real silicon today and has passed hours of fault-injection tests
 with zero errors.
+
+## Update, 21 December: v0.69.1 on silicon, proofs renewed {#v0691}
+
+**NOC_512 v0.69.1 closes timing at 250 MHz with zero failing paths, passes a
+full one-hour soak on FPGA silicon with zero errors, and its router control is
+formally proven again with the new protection in place.** The release carries
+the packet format for the coming system services, and it moved exactly the same
+traffic as the two releases before it.
+
+{{< fig "noc-v0691.svg" "Three releases at the same 250 MHz clock with the same traffic and zero errors each time, on FPGA silicon in our own lab. Below: one structural change took the wider packet from 352 failing paths to zero." >}}
+
+| Step | Result |
+|---|---|
+| Router proofs renewed | The four control properties of the router (credits, credit return, packet form, no flit from nothing) are **proven again with no bound on the number of clocks**, now on the router with error-corrected routing state, background scrubbing and route prefetch. A bounded check of 16 clocks from reset passed as well, after 55 hours of solver time |
+| Packet format ready for P2 | The header grew by **14 bits** for the coming system services, inside the existing header error correction: **no new check bits, no change in any old field.** The flit is now 808 bits |
+| v0.69.1 on silicon at 250 MHz | Timing closed with **zero failing paths** (worst slack +0.006 ns). Full board battery passed; one-hour soak: **21.25 billion batches, 255.0 billion AXI4 bursts, zero errors,** firewall armed on every port, router memory error counter at zero |
+
+{{< fig "noc-flit21.svg" "The packet grew by 14 bits for the P2 system services, inside the existing header error correction." >}}
+
+The wider packet first cost timing: 352 failing paths. The path map pointed at
+one chain inside the ordering logic of the network interfaces; **one structural
+change removed it and all 352 failing paths with it,** with identical behaviour
+clock for clock.
+
+| Release | Flit | Worst slack at 250 MHz | Failing paths | One-hour soak |
+|---|---|---|---|---|
+| v0.62.2 | 794 bits | −0.010 ns | 45 | 21.25 billion batches, 0 errors |
+| v0.67 | 794 bits | 0.000 ns | 0 | 21.25 billion batches, 0 errors |
+| **v0.69.1** | **808 bits** | **+0.006 ns** | **0** | **21.25 billion batches, 0 errors** |
+
+**Three releases, same clock, same traffic to the last digit shown, zero errors
+each time:** every protection and every preparation for P2 so far has cost no
+throughput.
+
+{{< fig "noc-proof21.svg" "The four control properties of the router, formally proven again with no bound on the number of clocks, on the protected router." >}}
 
 ## New on 16 December: v0.67, every router now protects its own memory {#v067}
 
@@ -136,8 +172,7 @@ that make NOC_512 the nervous system of the chip rather than its wiring.
 
 Each service is built to the same standard as the rest of the network:
 switchable at build time, verified clock for clock against the release before
-it, and validated on silicon. In parallel, the formal proofs of the router are
-being extended to the new routing-state protection.
+it, and validated on silicon. The first service, **quality of service, is written and in simulation;** the packet format already carries the fields the other three need, and since 21 December the router proofs cover the new routing-state protection.
 
 ## New on 9 December: a master is never left waiting, proven on silicon
 
@@ -234,7 +269,7 @@ case.** We say *formally proven* only where the proof has no depth limit, and
 
 | Block | Property | Result |
 |---|---|---|
-| Packet router | Never sends without credit; never returns more credit than flits taken; packets leave whole and never interleaved; never sends more flits than it holds | **Formally proven, no depth limit.** All four re-proven together in **77 seconds** |
+| Packet router | Never sends without credit; never returns more credit than flits taken; packets leave whole and never interleaved; never sends more flits than it holds | **Formally proven, no depth limit.** All four re-proven together in **77 seconds**. Re-proven on 21 December on the router with error-corrected routing state, background scrubbing and route prefetch; a bounded check of 16 clocks from reset passed after 55 hours of solver time |
 | 2 × 2 stream mesh | No circuit loops, no delivery to the wrong circuit, every lane returns home | Formally verified to 20 and 44 clocks |
 | Hardware route search | Correct behaviour of one node's search logic | Formally verified to 32 clocks |
 | Its triplicated version | One whole slice broken arbitrarily: still correct | Formally verified to 16 clocks |
@@ -358,7 +393,7 @@ On the 25-node A1 plan, in RTL simulation:
 | P1a | AXI4 order per ID | **Done, on silicon** |
 | P1b | Never hang: DECERR, timeouts, quarantine, fenced slaves | **Done, proven on silicon at 255 MHz** (36 of 36 hang cases); time limit per transaction proven in simulation, board build running |
 | P1c | Firewall: access control between security domains | **Validated in silicon** (v0.67) |
-| P2 | Quality of service, interrupts and doorbells as messages, atomic operations, multicast writes | **Next** |
+| P2 | Quality of service, interrupts and doorbells as messages, atomic operations, multicast writes | **Next:** packet format ready (v0.69.1, on silicon); quality of service written and in simulation |
 | P3 | Management in band: every counter readable through the network, topology discovery, commands at a global time | Planned |
 | P4 | Packet routes around dead routers | Planned |
 
@@ -673,6 +708,7 @@ labelled as simulation, not as a result.
 | Whole network (2 × 2): no loops, no data to the wrong destination, complete return home after failures | **Formally verified** (bounded checks of 20 to 44 clock cycles) |
 | Fully triple-redundant self-healing logic | Simulation on the full chip, synthesis (344 MHz), **formally checked** equivalent to the single copy (16 cycles) |
 | v0.67: router ECC, firewall, faster interfaces, 2 × 2, 250 MHz | **Measured in silicon** (one hour, zero errors, zero failing timing paths) |
+| v0.69.1: 808-bit packet ready for P2, 2 × 2, 250 MHz | **Measured in silicon** (one hour, zero errors, zero failing timing paths, router memory error counter at zero) |
 | Full triple-redundancy option per block family | Simulation |
 | Radiation testing | Not done yet. Fault injection shows tolerance to the faults we inject, nothing more. **No radiation qualification is claimed** |
 | ASIC implementation | Part of the HERCOSS Exxo A1 chip programme |
