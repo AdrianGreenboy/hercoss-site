@@ -1,15 +1,15 @@
 ---
 build:
   publishResources: false
-title: "ETH_1T6 — 1,6-Tb/s-Ethernet: mehr als 940 Milliarden Frames ohne einen einzigen Fehler"
+title: "ETH_1T6 — 1,6-Tb/s-Ethernet: mehr als eine Billion Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "20. Dez. 2026: empfängt die kürzesten Abstände, die eine Leitung tragen kann, auf Silizium (27,3 Millionen Frames, 0 falsch) · 18. Dez.: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "21. Dez. 2026: zehn Minuten mit den kürzesten Abständen auf Silizium, 23 von 24 Frames direkt hinter dem vorigen, 54,8 Milliarden Frames, 0 falsch: insgesamt mehr als eine Billion fehlerfreie Frames auf Silizium · beide Richtungen gegen unabhängige Referenzen in der Simulation geprüft · 20. Dez. 2026: empfängt die kürzesten Abstände, die eine Leitung tragen kann, auf Silizium (27,3 Millionen Frames, 0 falsch) · 18. Dez.: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
-summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon mehr als 940 Milliarden Frames auf Silizium ohne einen einzigen Fehler gefahren hat. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
+summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon mehr als eine Billion Frames auf Silizium ohne einen einzigen Fehler gefahren hat. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
 datos:
-  - "Mehr als 940 Mrd. Frames auf Silizium in drei Stundentests, 0 schlecht"
+  - "Mehr als 1 Billion Frames auf Silizium in vier Läufen (drei Stundentests und ein Zehn-Minuten-Lauf mit kürzesten Abständen), 0 schlecht"
   - "Hardware-Uhr mit 15 fs Auflösung, Tageszeit bis aufs letzte Bit gekoppelt"
   - "One-Step-Zeitstempel und Grandmaster-Sync mit Leitungsrate"
   - "Abgangszeit vor dem Bau des Frames bekannt: 0 verfehlt"
@@ -19,14 +19,16 @@ datos:
   - "VLAN-Tags beim Empfang entfernt, auf Silizium: 81,5 Mio. Frames, 0 falsch"
   - "Standard-Abstand von 12 Bytes auf Silizium: 44,1 Mio. Frames, 0 falsch"
   - "Empfängt die kürzesten Abstände der Leitung, auf Silizium (20. Dez.)"
+  - "Zehn Minuten mit 23 von 24 Frames direkt hintereinander, auf Silizium: 54,8 Mrd. Frames, 0 falsch (21. Dez.)"
+  - "Beide Richtungen gegen unabhängige Referenzen geprüft (Simulation)"
   - "56 automatische Testläufe"
 ---
 
 {{< stats >}}
-{{< stat "940 Mrd.+" "Frames ohne einen einzigen Fehler in drei Stundentests auf Silizium unter Volllast: 312,8 Milliarden am 12. Dezember, zweimal 317,3 Milliarden am 18. Dezember" >}}
+{{< stat "1 Bio.+" "Frames ohne einen einzigen Fehler auf Silizium unter Volllast, insgesamt: 312,8 Milliarden am 12. Dezember, zweimal 317,3 Milliarden am 18. Dezember und 54,8 Milliarden in zehn Minuten mit den kürzesten Abständen am 21. Dezember" >}}
 {{< stat "0" "schlechte Frames in jedem Stundentest, mit und ohne Vorwärtsfehlerkorrektur" >}}
 {{< stat "15 fs" "Auflösung der Hardware-Uhr; die Tageszeit ist bis aufs letzte Bit an sie gekoppelt" >}}
-{{< stat "+1,45 %" "mehr Frames in derselben Zeit mit dem Standard-Abstand von 12 Bytes zwischen Frames: 44,1 Millionen Frames auf Silizium, 0 falsch (18. Dez.)" >}}
+{{< stat "23 / 24" "Frames, die zehn Minuten lang direkt hinter dem vorigen ankommen, auf Silizium: 54,8 Milliarden Frames, jedes Byte geprüft, 0 falsch (21. Dez.)" >}}
 {{< stat "15 / 15" "Sendezähler gleich ihren Empfangszwillingen über 43,4 Millionen Frames: eine Verbindung, die sich selbst prüft, auf Silizium (16. Dez.)" >}}
 {{< stat "16.000" "Logikzellen weniger für die neue Selbstprüfung bei doppelter Breite; die Prüfung lief am 15. Dezember auf Silizium mit 0 schlechten Frames" >}}
 {{< /stats >}}
@@ -45,9 +47,38 @@ zusammen mit IEEE-1588-Zeitsynchronisation im Nanosekundenbereich, vollständig
 in Hardware. Seine Logik schaltet nur, wenn Verkehr fließt, also kostet ein
 ruhender oder wenig genutzter Link kaum dynamische Leistung.
 
-{{< fig "eth-hero18b.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026." >}}
+{{< fig "eth-hero21.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026: mehr als eine Billion Frames ohne Fehler in vier Läufen unter Volllast." >}}
 
 {{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+
+## Neu am 21. Dezember: zehn Minuten, fast jeder Frame direkt hinter dem vorigen {#b2b}
+
+**Zehn Minuten lang kamen unter Volllast 23 von 24 Frames direkt hinter dem
+vorigen an, und ETH_1T6 hat jeden davon angenommen, auf Silizium im eigenen
+Labor validiert.** Das sind **54,8 Milliarden Frames: 52,5 Milliarden ganz ohne
+Abstand davor und 16,0 Milliarden mit nur 1 bis 3 Bytes dazwischen. Jeder Frame
+korrekt, jedes Byte geprüft, 0 falsch.** Dasselbe gilt mit Flussstopps,
+VLAN-Tag-Entfernung und One-Step-Zeitstempeln.
+
+{{< fig "eth-b2b21.de.svg" "Von 8 aus 24 auf 23 aus 24: am 21. Dezember kam fast jeder Frame zehn Minuten lang direkt hinter dem vorigen an, auf Silizium. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+Am 20. Dezember kam etwa jeder dritte Frame so dicht an; jetzt ist es fast
+jeder, der härteste Dauerstrom, den eine konforme Leitung liefern kann. Mit
+diesem Lauf hat ETH_1T6 **mehr als eine Billion Frames auf Silizium ohne einen
+einzigen Fehler** durchlaufen, gezählt über die drei Stundentests und diesen
+Zehn-Minuten-Lauf.
+
+**Beide Richtungen werden jetzt gegen Referenzen geprüft, die nichts mit dem
+Core teilen** (in der Simulation verifiziert). Beim Senden entspricht jeder
+Abstand, den ETH_1T6 auf die Leitung legt, bytegenau dem, was ein separat aus
+dem Standard geschriebener Encoder berechnet, mit und ohne die
+12-Byte-Mittelwert-Regel. Beim Empfang schickte ein nur aus dem Text des
+Standards gebauter Leitungsschreiber jeden Frame direkt hintereinander: 2.000
+von 2.000 korrekt bei allen vier Breiten. Das ist ein starker Beleg, dass der
+Core dem Standard in beiden Richtungen folgt. Ein Test gegen Geräte anderer
+Hersteller ist es noch nicht; der folgt als Nächstes.
+
+{{< fig "eth-indep21.de.svg" "Senden und Empfangen, jeweils gegen eine separat aus dem Standard geschriebene Referenz verglichen. In der Simulation verifiziert." >}}
 
 ## Neu am 20. Dezember: er empfängt die kürzesten Abstände, die eine Leitung tragen kann {#rxgap}
 
@@ -204,10 +235,11 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil20.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Stundentest unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil21.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Lauf unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 21. Dez. | **Zehn Minuten mit den kürzesten Abständen, fast jeder Frame** | **54,8 Milliarden Frames** unter Volllast, **23 von 24** direkt hinter dem vorigen und **16,0 Milliarden** davon mit nur 1 bis 3 Bytes dazwischen: jeder Frame korrekt, jedes Byte geprüft, **0 falsch.** Auch mit Flussstopps, VLAN-Tag-Entfernung und One-Step-Zeitstempeln |
 | 20. Dez. | **Empfang mit den kürzesten Abständen der Leitung** | Frames mit nur einem Byte Abstand: **27,3 Millionen Frames** unter Volllast, **9,1 Millionen** direkt hinter dem vorigen Frame und **2,3 Millionen** mit Abständen von 1 bis 3 Bytes, jedes Byte geprüft, **0 falsch.** Auch mit Flussunterbrechungen, kurzen Frames, VLAN-Entfernung und One-Step-Zeitstempeln |
 | 18. Dez. | **Stundentests mit dem Standard-Abstand** | **317,3 Milliarden Frames** unter Volllast, **0 schlecht,** jede Abgangszeit exakt vorhergesagt. Eine zweite Stunde mit One-Step-Zeitstempeln in beiden Richtungen: **317,3 Milliarden Frames, 0 schlecht,** 158,7 Milliarden PTP-Event-Nachrichten je Richtung editiert, 105,8 Milliarden UDP-Prüfsummen je Richtung aktualisiert, alle korrekt |
 | 18. Dez. | **Standard-Abstand zwischen Frames (12 Bytes im Mittel)** | **44,1 Millionen Frames** unter Volllast mit Abständen von im Mittel 12 Bytes, wie der Ethernet-Standard verlangt, 17,4 Millionen davon enger als vorher gesendet; jedes Byte geprüft, **0 falsch.** Auch mit Flussunterbrechungen, kurzen Frames und VLAN-Entfernung. **1,45 % mehr Frames** in derselben Zeit |
@@ -256,6 +288,7 @@ vergleichen.
   Konfiguration): schließt das Timing beim Prototyp-Takt, **etwa 307 Gb/s pro Instanz,** mit allen bisher validierten Funktionen (am 18. Dezember mit dem Standard-Abstand zwischen Frames neu getimt).
 - **Stichproben-Sendewächter in jeder Breite:** bei 8, 16 und 32 Blöcken pro Takt wurde jeder gute und jeder beschädigte Testframe richtig beurteilt (auf Silizium bei 8 Blöcken pro Takt am 15. Dezember validiert).
 - **Empfänger gegen einen unabhängigen Leitungsschreiber (20. Dezember):** ein nur aus dem Text des Standards gebauter Schreiber speiste den Empfänger lückenlos, in allen vier Breiten: je 2.000 von 2.000 gut. Ein Beleg, dass der Empfänger dem Standard folgt; noch kein Test gegen Geräte anderer Hersteller.
+- **Sender gegen einen unabhängigen Encoder (21. Dezember):** jeder Abstand der gesendeten Leitung entspricht bytegenau dem, was ein separat aus dem Standard geschriebener Encoder berechnet, mit und ohne die 12-Byte-Mittelwert-Regel. Zusammen mit dem Leitungsschreiber auf der Empfangsseite werden jetzt beide Richtungen gegen Referenzen verglichen, die nichts mit dem Core teilen; noch kein Test gegen Geräte anderer Hersteller.
 
 Die Silizium-Validierung der breiteren Konfigurationen folgt im A1-Testchip und
 in größeren Prototypen.
@@ -313,6 +346,8 @@ Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
 Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung, der Standard-Abstand zwischen Frames und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schließt das Timing mit allen bisher validierten Funktionen.
 
+Seit dem 21. Dezember hat der Empfänger auf Silizium auch zehn Minuten nahezu lückenlosen Verkehr direkt hintereinander verarbeitet, und beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein.
+
 {{< fig "eth-risk18b.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
 
 Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
@@ -326,7 +361,7 @@ Finanzierungsrunde da.**
 
 {{< fig "eth-road18.de.svg" "Die nächsten Releases in Reihenfolge, bis zur vollen Breite auf dem A1-Testchip." >}}
 
-1. **Serien-MAC-Grundlagen.** Erledigt und auf Silizium validiert: automatisches Auffüllen, Sende-Größenstatistik und VLAN-Tag-Entfernung beim Empfang (16. Dezember) sowie der Standard-Abstand von im Mittel 12 Bytes zwischen Frames (18. Dezember) sowie der Empfang mit den kürzesten Abständen der Leitung (20. Dezember). Als Nächstes: Nachweis der Interoperabilität mit Geräten anderer Hersteller, Frame für Frame gegen unabhängige Referenzen.
+1. **Serien-MAC-Grundlagen.** Erledigt und auf Silizium validiert: automatisches Auffüllen, Sende-Größenstatistik und VLAN-Tag-Entfernung beim Empfang (16. Dezember) sowie der Standard-Abstand von im Mittel 12 Bytes zwischen Frames (18. Dezember) sowie der Empfang mit den kürzesten Abständen der Leitung (20. Dezember), zehn Minuten mit 23 von 24 Frames direkt hintereinander (21. Dezember); beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein (21. Dezember). Als Nächstes: Nachweis der Interoperabilität mit Geräten anderer Hersteller, Frame für Frame gegen unabhängige Referenzen.
 2. **Energy Efficient Ethernet** (sparsamer Leerlauf), verbunden mit dem
    vorhandenen Aktivitäts-Gating.
 3. **Time-Sensitive Networking:** Frame Preemption (IEEE 802.3br) und
@@ -345,6 +380,8 @@ Breite in der Simulation verifiziert, noch nicht auf Silizium gemessen.** Die
 fehlerfreien Zählungen stammen aus Stundenläufen mit dem eigenen Verkehr des
 Cores unter Volllast. Die 15 fs sind die Auflösung der Hardware-Uhr, nicht die
 Ende-zu-Ende-Zeitgenauigkeit im Netz. Der Stichprobenwächter ist in der schmaleren Konfiguration auf Silizium validiert; die breiteren Konfigurationen sind in der Simulation verifiziert.
+
+Die Zahl von mehr als einer Billion Frames ist die Summe von vier Läufen auf Silizium mit null schlechten Frames: drei Stundentests und ein Zehn-Minuten-Lauf. Die Vergleiche mit unabhängigen Referenzen sind Simulationen; Geräte anderer Hersteller wurden noch nicht angeschlossen.
 
 ## Die Methode
 
