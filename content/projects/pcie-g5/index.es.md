@@ -4,7 +4,7 @@ build:
 title: "PCIE_G5: un controlador PCI Express Gen4/Gen5 completo, una hora con cero errores en silicio"
 layout: article
 weight: 8
-estado: "20 dic 2026: enlace conforme al estándar en cada velocidad y reentrenamiento sin pérdidas, ambos modos pasan la suite completa en silicio · 287 comprobaciones automáticas · 17 dic: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
+estado: "21 dic 2026: conforme al estándar por defecto y sin costo, 61.8 millones de paquetes enviados y recibidos en orden con 0 perdidos y 0 reenviados, 1.28 µs de ida y vuelta, 51.5 millones de paquetes por segundo en silicio · reentrenamiento sin pérdidas y tolerancia de reloj 4× en simulación a las velocidades bajas · 292 comprobaciones automáticas · 20 dic 2026: enlace conforme al estándar en cada velocidad y reentrenamiento sin pérdidas, ambos modos pasan la suite completa en silicio · 287 comprobaciones automáticas · 17 dic: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
 summary: "Un controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss: 1.5 billones de palabras en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío, sin IP de terceros. En silicio a 16 GT/s en cuatro carriles mueve 2.8 GB/s de datos comprobados palabra por palabra, duerme hasta L1.2 cuando está ocioso (84 % del tiempo) y despierta en 20 µs, y su receptor universal acepta cualquier flujo de paquetes conforme con cero paquetes perdidos. Gen5 (32 GT/s) está diseñada y simulada. Variantes COTS y tolerante a radiación desde el mismo código, hechas para producción en serie."
@@ -15,7 +15,9 @@ datos:
   - "2.8 GB/s en silicio, cada palabra comprobada"
   - "Receptor universal: 0 paquetes perdidos en silicio"
   - "Enlace conforme al estándar en cada velocidad (20 dic)"
-  - "287 comprobaciones automáticas en cada versión"
+  - "Conforme al estándar por defecto, sin costo en rendimiento ni consumo (21 dic)"
+  - "Cada capa es nuestra: ningún bloque de protocolo de terceros"
+  - "292 comprobaciones automáticas en cada versión"
   - "COTS y tolerante a radiación desde el mismo código"
 ---
 
@@ -23,8 +25,59 @@ datos:
 {{< stat "1.5 billones" "de palabras movidas en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace (tasa de error de bit menor a 7.8 × 10⁻¹⁴)" >}}
 {{< stat "84 %" "del tiempo ocioso en el estado de sueño más profundo del estándar (L1.2), en silicio; despierta en 20 µs" >}}
 {{< stat "2.8 GB/s" "de datos de usuario en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, releída y comprobada" >}}
-{{< stat "287" "comprobaciones automáticas en cada versión, incluido un verificador independiente que vigila cada frontera de paquete en el cable" >}}
+{{< stat "1.28 µs" "desde que sale un paquete hasta que vuelve su acuse de recibo, a través de toda la pila y del enlace físico, en silicio" >}}
+{{< stat "292" "comprobaciones automáticas en cada versión, incluidos monitores independientes que vigilan cada frontera de paquete en el cable" >}}
 {{< /stats >}}
+
+## Nuevo, 21 de diciembre: conforme al estándar por defecto, cada paquete contado {#dec21}
+
+**Cada capa de PCIE_G5 es diseño nuestro, escrito desde cero para la familia de
+chips HERCOSS:** la capa física, el entrenamiento del enlace, la capa de enlace
+de datos, la capa de transacción, la gestión de energía y las herramientas de
+prueba que las rodean. Dentro no hay ningún bloque de protocolo de terceros.
+
+{{< fig "pcie-hero21.es.svg" "PCIE_G5 en silicio en nuestro laboratorio, 21 de diciembre de 2026: cada capa es de Hercoss, y los resultados más recientes." >}}
+
+**Validado en silicio en nuestro laboratorio** (4 carriles, 16 GT/s por carril,
+cada palabra comprobada):
+
+- **Cero errores:** **61.8 millones de paquetes enviados y 61.8 millones
+  recibidos en orden,** sin perder nada y sin reenviar nada.
+- **51.5 millones de paquetes por segundo** por la capa de enlace de datos.
+- **1.28 µs** desde que sale un paquete hasta que vuelve su acuse de recibo, a
+  través de toda la pila y del enlace físico.
+- **2.8 GB/s** de tráfico sostenido de lectura y escritura totalmente
+  comprobado con transferencias grandes; 1.66 GB/s con una mezcla de
+  transferencias pequeñas.
+- **Sueño profundo a demanda:** cerca del **84 % del tiempo ocioso en el estado
+  de bajo consumo más profundo,** de vuelta a plena velocidad en unos 20 µs; el
+  sueño ligero despierta en **1.25 µs.**
+- **Conforme al estándar por defecto, sin costo en rendimiento ni consumo:** el
+  mantenimiento del enlace ocurre solo entre paquetes, exactamente como exige
+  la especificación, así que el núcleo está listo para hablar con equipos más
+  allá de nuestros propios chips.
+
+{{< fig "pcie-rtt21.es.svg" "Un paquete sale y su acuse vuelve en 1.28 µs, en silicio; 61.8 millones de paquetes enviados y recibidos en orden, ninguno perdido, ninguno reenviado. Ilustración del resultado, no del método." >}}
+
+**Diseñado para la fiabilidad:**
+
+- **Reentrenamiento sin pérdidas:** cuando el enlace se reentrena o cambia de
+  velocidad, el paquete en vuelo se completa primero, así que nada se corta y
+  nada se reenvía. Validado en silicio a las velocidades altas y en simulación a
+  las bajas.
+- **Diferencias de reloj cuatro veces mayores de lo que permite el estándar**
+  se toleran, incluso con los paquetes más largos que envía el núcleo
+  (verificado en simulación).
+- **292 comprobaciones automáticas** corren en cada versión, incluidos monitores
+  independientes que vigilan cada frontera de paquete en el cable.
+
+{{< fig "pcie-clock21.es.svg" "Arriba: tolerancia de reloj, cuatro veces el límite del estándar, verificada en simulación. Abajo: el modo conforme al estándar es el modo por defecto en silicio, con el mismo rendimiento y consumo." >}}
+
+**Un núcleo, todas las velocidades:** de 2.5 a 32 GT/s y de 1 a 16 carriles con
+un solo diseño, para una versión comercial y una versión tolerante a la
+radiación (por diseño) del chip HERCOSS. Los resultados en silicio son por ahora
+a 16 GT/s en cuatro carriles; las demás velocidades, incluida Gen5, están
+verificadas en simulación.
 
 ## Nuevo, 20 de diciembre: un enlace que se comporta exactamente como espera el estándar {#dec20}
 
@@ -604,14 +657,17 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Elemento | Estado al 20 de diciembre de 2026 |
+| Elemento | Estado al 21 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
 | Capas física, de enlace de datos y de transacción | **En silicio** |
 | Requester y completer, espacio de configuración, MSI | **En silicio** |
-| Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en 20 µs (profundo) y 1.3 µs (ligero) |
+| Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en 20 µs (profundo) y 1.25 µs (ligero) |
 | Receptor universal (cualquier flujo conforme) | **En silicio:** 0 paquetes perdidos |
-| Enlace conforme al estándar y reentrenamiento sin pérdidas | **En silicio:** ambos modos pasan la suite completa en el chip, mismo rendimiento y consumo |
+| Enlace conforme al estándar | **En silicio, ahora por defecto:** mismo rendimiento y consumo |
+| Reentrenamiento sin pérdidas y cambio de velocidad | **En silicio** a las velocidades altas; simulación a las bajas |
+| Paquetes por la capa de enlace de datos | **En silicio:** 61.8 millones enviados y recibidos en orden, 0 perdidos, 0 reenviados; 51.5 millones por segundo; 1.28 µs ida y vuelta |
+| Diferencia de reloj entre ambos extremos | Cuatro veces lo que permite el estándar, con los paquetes más largos: simulación |
 | Una capa de enlace para 2.5 a 32 GT/s, 1 a 16 carriles | Silicio a 16 GT/s × 4; otras velocidades en simulación |
 | Enlace de baja velocidad 2.5 / 5 GT/s, 1 a 16 carriles | Simulación |
 | Max_Payload_Size | 512 bytes |
@@ -620,7 +676,7 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 | Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2145.0 MB/s** |
 | Variante tolerante a radiación, mezcla pequeña | **En silicio: 1461.1 MB/s** |
 | Corrida limpia más larga | **3,600 s, 1.5 billones de palabras, 0 errores,** 0 retransmisiones, 0 recuperaciones de enlace |
-| Regresión | **287 comprobaciones automáticas** en cada versión, con un verificador independiente de fronteras de paquete |
+| Regresión | **292 comprobaciones automáticas** en cada versión, con monitores independientes de fronteras de paquete |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
 | Consumo | Cerca de un cuarto de vatio en una FPGA (estimación de la herramienta) |
 | Gen5 (32 GT/s) | Diseñado para ello, aún no en silicio |
@@ -656,6 +712,7 @@ arquitectura.**
   Gen5, las pruebas de cumplimiento están planeadas.
 - **La velocidad Gen5 (32 GT/s) está diseñada y aún no se ha mostrado en
   silicio.**
+- **El reentrenamiento sin pérdidas a las velocidades bajas y la tolerancia de reloj cuádruple están verificados en simulación,** todavía no en silicio.
 - **La variante tolerante a radiación lo es por diseño** (paridad de carril,
   corrección de errores, configuración que se cura sola); **no se ha probado
   bajo radiación.**
@@ -689,18 +746,16 @@ arquitectura.**
    del enlace hasta L1.2 en silicio (84 % del tiempo ocioso dormido), receptor
    universal en silicio, **una hora con 1.5 billones de palabras y cero
    errores.**
-9. **Hecho, 17–20 dic 2026:** una capa de enlace de datos para cada velocidad, colocación conforme al estándar de las secuencias de mantenimiento y compensación de reloj, reentrenamiento sin pérdidas; ambos modos pasan la suite completa en silicio.
-10. **Siguiente:** el comportamiento conforme al estándar pasa a ser el modo por defecto.
-11. **Reentrenamiento sin pérdidas a las velocidades bajas.**
-12. **Más margen para transferencias largas desde dispositivos externos.**
-13. **El enlace de baja velocidad en silicio con el cambio automático de velocidad.**
-14. **Interoperación con equipos de otros fabricantes.**
-15. **Los estados de enlace y modos de prueba restantes del estándar.**
-16. **La versión tolerante a radiación de las funciones nuevas.**
-17. **Gen5 (32 GT/s) en silicio.**
-18. **Interfaz AXI4 con el resto del
+9. **Hecho, 17–21 dic 2026:** una capa de enlace de datos para cada velocidad, reentrenamiento sin pérdidas, y el comportamiento conforme al estándar como modo por defecto en silicio sin costo en rendimiento ni consumo.
+10. **Hecho en simulación, 21 dic 2026:** reentrenamiento sin pérdidas a las velocidades bajas, y diferencias de reloj de cuatro veces el límite del estándar toleradas con los paquetes más largos.
+11. **El enlace de baja velocidad en silicio con el cambio automático de velocidad.**
+12. **Interoperación con equipos de otros fabricantes.**
+13. **Los estados de enlace y modos de prueba restantes del estándar.**
+14. **La versión tolerante a radiación de las funciones nuevas.**
+15. **Gen5 (32 GT/s) en silicio.**
+16. **Interfaz AXI4 con el resto del
     [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/).**
-19. **Pruebas de cumplimiento.**
+17. **Pruebas de cumplimiento.**
 
 ## Parte de la familia IP de Hercoss
 

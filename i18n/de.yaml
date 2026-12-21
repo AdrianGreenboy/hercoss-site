@@ -781,7 +781,7 @@ uni_th_bad: "Selbst in Laborluft zu heiß. Weniger Leistung, ein besserer Pfad d
 sp_eyebrow: "Geschwindigkeit auf Silizium · Dezember 2026"
 sp_title: "So schnell laufen unsere eigenen Cores schon"
 sp1: "Über unseren eigenen PCI-Express-Link mit 16 GT/s auf vier Lanes geschriebene, zurückgelesene und Wort für Wort geprüfte Daten. Jeder Geschwindigkeitsschritt kam aus den eigenen Messungen des Cores auf dem Chip."
-sp1_tag: "NEU 20. Dez.: standardkonformer Link bei jeder Geschwindigkeit, verlustfreies Retraining · 0 Fehler, 0 Wiederholungen auf Silizium · 287 Prüfungen"
+sp1_tag: "NEU 21. Dez.: standardkonform als Voreinstellung · 61,8 Mio. Pakete in Reihenfolge, 0 verloren, 0 wiederholt · 1,28 µs hin und zurück auf Silizium · 292 Prüfungen"
 sp2: "durch die 16-Lane-Struktur unseres 1.6T-Ethernet, Bit für Bit geprüft: über 1 Billion Lane-Wörter, keines falsch"
 sp3: "Frames ohne einen einzigen Fehler auf Silizium unter Volllast (drei Stundentests und ein Zehn-Minuten-Lauf mit kürzesten Abständen), One-Step-Zeitstempel mit Leitungsrate, 15-fs-Hardware-Uhr"
 sp4: "strahlungstolerante Variante desselben PCIe-Cores: eine Paritäts-Lane baut eine schlechte Lane sofort neu auf. Kleine Pakete +38 % am 9. Dezember"

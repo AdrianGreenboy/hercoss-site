@@ -4,7 +4,7 @@ build:
 title: "PCIE_G5: ein vollständiger PCI-Express-Gen4/Gen5-Controller, eine Stunde mit null Fehlern auf Silizium"
 layout: article
 weight: 8
-estado: "20. Dez. 2026: standardkonformes Link-Verhalten bei jeder Geschwindigkeit und verlustfreies Retraining, beide Modi bestehen die volle Suite auf Silizium · 287 automatische Prüfungen · 17. Dez.: vollständiger Transaction Layer, Link-Schlaf bis L1.2 und ein universeller Empfänger, alles auf Silizium · 1,5 Billionen Wörter in einer Stunde, null Fehler · 2,8 GB/s bei 16 GT/s auf vier Lanes · Gen5 entworfen und simuliert · COTS und strahlungstolerant"
+estado: "21. Dez. 2026: standardkonform als Voreinstellung ohne Kosten, 61,8 Millionen Pakete in Reihenfolge gesendet und empfangen, 0 verloren, 0 wiederholt, 1,28 µs hin und zurück, 51,5 Millionen Pakete pro Sekunde auf Silizium · verlustfreies Retraining und 4-fache Takttoleranz in der Simulation bei den niedrigen Geschwindigkeiten · 292 automatische Prüfungen · 20. Dez. 2026: standardkonformes Link-Verhalten bei jeder Geschwindigkeit und verlustfreies Retraining, beide Modi bestehen die volle Suite auf Silizium · 287 automatische Prüfungen · 17. Dez.: vollständiger Transaction Layer, Link-Schlaf bis L1.2 und ein universeller Empfänger, alles auf Silizium · 1,5 Billionen Wörter in einer Stunde, null Fehler · 2,8 GB/s bei 16 GT/s auf vier Lanes · Gen5 entworfen und simuliert · COTS und strahlungstolerant"
 hidecover: true
 seotitle: "PCIE_G5: Europäische PCI-Express-Gen4/Gen5-Controller-IP, COTS und strahlungstolerant — Hercoss"
 summary: "Ein vollständiger PCI-Express-Gen4/Gen5-Controller, alle drei Schichten Hercoss' eigene Arbeit: 1,5 Billionen Wörter in einer Stunde auf Silizium mit null Fehlern, null Wiederholungen und null Link-Recoveries. PCIE_G5 ist Hercoss' eigener PCI-Express-Core für den HERCOSS Exxo A1, aus einer leeren Datei geschrieben, ohne Fremd-IP. Auf Silizium mit 16 GT/s auf vier Lanes bewegt er 2,8 GB/s Daten, Wort für Wort geprüft, schläft im Leerlauf bis L1.2 (84 % der Zeit) und wacht in 20 µs auf, und sein universeller Empfänger nimmt jeden konformen Paketstrom mit null verlorenen Paketen an. Gen5 (32 GT/s) ist entworfen und simuliert. COTS- und strahlungstolerante Variante aus einer Quelle, für die Serienfertigung gebaut."
@@ -15,7 +15,9 @@ datos:
   - "2,8 GB/s auf Silizium, jedes Wort geprüft"
   - "Universeller Empfänger: 0 Pakete verloren auf Silizium"
   - "Standardkonformes Link-Verhalten bei jeder Geschwindigkeit (20. Dez.)"
-  - "287 automatische Prüfungen in jeder Version"
+  - "Standardkonform als Voreinstellung, ohne Kosten bei Durchsatz oder Leistung (21. Dez.)"
+  - "Jede Schicht von uns: keine Protokollblöcke von Dritten"
+  - "292 automatische Prüfungen in jeder Version"
   - "COTS und strahlungstolerant aus einer Quelle"
 ---
 
@@ -23,8 +25,58 @@ datos:
 {{< stat "1,5 Bio." "Wörter in einem einstündigen Lauf auf Silizium bewegt, mit null Fehlern, null Wiederholungen und null Link-Recoveries (Bitfehlerrate unter 7,8 × 10⁻¹⁴)" >}}
 {{< stat "84 %" "der Leerlaufzeit im tiefsten Schlafzustand des Standards (L1.2), auf Silizium; Aufwachen in 20 µs" >}}
 {{< stat "2,8 GB/s" "Nutzdaten auf Silizium bei 16 GT/s auf vier Lanes, jedes Wort geschrieben, zurückgelesen und geprüft" >}}
-{{< stat "287" "automatische Prüfungen in jeder Version, einschließlich eines unabhängigen Prüfers, der jede Paketgrenze auf der Leitung beobachtet" >}}
+{{< stat "1,28 µs" "vom Absenden eines Pakets bis zur Rückkehr seiner Quittung, durch den ganzen Stack und den physischen Link, auf Silizium" >}}
+{{< stat "292" "automatische Prüfungen in jeder Version, einschließlich unabhängiger Monitore, die jede Paketgrenze auf der Leitung beobachten" >}}
 {{< /stats >}}
+
+## Neu am 21. Dezember: standardkonform als Voreinstellung, jedes Paket gezählt {#dec21}
+
+**Jede Schicht von PCIE_G5 ist unser eigenes Design, von Grund auf für die
+HERCOSS-Chipfamilie geschrieben:** physikalische Schicht, Link-Training,
+Data-Link-Schicht, Transaktionsschicht, Power-Management und die
+Testwerkzeuge drumherum. Im Inneren steckt kein Protokollblock von Dritten.
+
+{{< fig "pcie-hero21.de.svg" "PCIE_G5 auf Silizium im eigenen Labor, 21. Dezember 2026: jede Schicht von Hercoss, und die neuesten Ergebnisse." >}}
+
+**Auf Silizium im eigenen Labor validiert** (4 Lanes, 16 GT/s pro Lane, jedes
+Wort geprüft):
+
+- **Null Fehler:** **61,8 Millionen Pakete gesendet und 61,8 Millionen in
+  Reihenfolge empfangen,** nichts verloren, nichts wiederholt.
+- **51,5 Millionen Pakete pro Sekunde** durch die Data-Link-Schicht.
+- **1,28 µs** vom Absenden eines Pakets bis zur Rückkehr seiner Quittung, durch
+  den ganzen Stack und den physischen Link.
+- **2,8 GB/s** dauerhafter, vollständig geprüfter Lese- und Schreibverkehr mit
+  großen Transfers; 1,66 GB/s mit gemischten kleinen Transfers.
+- **Tiefschlaf auf Abruf:** etwa **84 % der Leerlaufzeit im tiefsten
+  Stromsparzustand,** in etwa 20 µs zurück auf voller Geschwindigkeit; der
+  leichte Schlaf wacht in **1,25 µs** auf.
+- **Standardkonform als Voreinstellung, ohne Kosten bei Durchsatz oder
+  Leistung:** Link-Wartung findet nur zwischen Paketen statt, genau wie die
+  Spezifikation es verlangt; damit ist der Core bereit, mit Geräten jenseits
+  unserer eigenen Chips zu sprechen.
+
+{{< fig "pcie-rtt21.de.svg" "Ein Paket hinaus und seine Quittung zurück in 1,28 µs, auf Silizium; 61,8 Millionen Pakete in Reihenfolge gesendet und empfangen, keines verloren, keines wiederholt. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+**Auf Zuverlässigkeit ausgelegt:**
+
+- **Verlustfreies Retraining:** wenn der Link neu trainiert oder die
+  Geschwindigkeit wechselt, wird das laufende Paket zuerst beendet; nichts wird
+  abgeschnitten, nichts wiederholt. Auf Silizium bei den höheren
+  Geschwindigkeiten validiert, in der Simulation bei den niedrigen.
+- **Taktunterschiede, viermal so groß wie der Standard erlaubt,** werden
+  toleriert, auch mit den längsten Paketen, die der Core sendet (in der
+  Simulation verifiziert).
+- **292 automatische Prüfungen** laufen in jeder Version, darunter unabhängige
+  Monitore, die jede Paketgrenze auf der Leitung beobachten.
+
+{{< fig "pcie-clock21.de.svg" "Oben: Takttoleranz, viermal die Grenze des Standards, in der Simulation verifiziert. Unten: der standardkonforme Modus ist auf Silizium die Voreinstellung, bei gleichem Durchsatz und gleicher Leistung." >}}
+
+**Ein Core, jede Geschwindigkeit:** 2,5 bis 32 GT/s und 1 bis 16 Lanes aus
+einem einzigen Design, für eine kommerzielle und eine (by design)
+strahlungstolerante Version des HERCOSS-Chips. Silizium-Ergebnisse liegen bisher
+bei 16 GT/s auf vier Lanes vor; die anderen Geschwindigkeiten, einschließlich
+Gen5, sind in der Simulation verifiziert.
 
 ## Neu am 20. Dezember: ein Link, der sich genau so verhält, wie der Standard es erwartet {#dec20}
 
@@ -603,14 +655,17 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 
 ## Wo es steht
 
-| Punkt | Stand am 20. Dezember 2026 |
+| Punkt | Stand am 21. Dezember 2026 |
 |---|---|
 | Leitungsrate | **16 GT/s (Gen4) auf 4 Lanes, auf Silizium** |
 | Physical, Data Link und Transaction Layer | **Auf Silizium** |
 | Requester und Completer, Konfigurationsraum, MSI | **Auf Silizium** |
-| Link-Power-Management bis L1.1 / L1.2 | **Auf Silizium:** 84 % der Leerlaufzeit in L1.2, Aufwachen in 20 µs (tief) und 1,3 µs (leicht) |
+| Link-Power-Management bis L1.1 / L1.2 | **Auf Silizium:** 84 % der Leerlaufzeit in L1.2, Aufwachen in 20 µs (tief) und 1,25 µs (leicht) |
 | Universeller Empfänger (jeder konforme Paketstrom) | **Auf Silizium:** 0 Pakete verloren |
-| Standardkonformes Link-Verhalten und verlustfreies Retraining | **Auf Silizium:** beide Modi bestehen die volle Suite auf dem Chip, gleicher Durchsatz und gleiche Leistung |
+| Standardkonformes Link-Verhalten | **Auf Silizium, jetzt Voreinstellung:** gleicher Durchsatz und gleiche Leistung |
+| Verlustfreies Retraining und Geschwindigkeitswechsel | **Auf Silizium** bei den höheren Geschwindigkeiten; Simulation bei den niedrigen |
+| Pakete durch die Data-Link-Schicht | **Auf Silizium:** 61,8 Millionen in Reihenfolge gesendet und empfangen, 0 verloren, 0 wiederholt; 51,5 Millionen pro Sekunde; 1,28 µs hin und zurück |
+| Taktunterschied zwischen beiden Enden | Viermal so groß wie der Standard erlaubt, mit den längsten Paketen: Simulation |
 | Eine Link-Schicht für 2,5 bis 32 GT/s, 1 bis 16 Lanes | Silizium bei 16 GT/s × 4; andere Geschwindigkeiten in der Simulation |
 | Langsamer Link 2,5 / 5 GT/s, 1 bis 16 Lanes | Simulation |
 | Max_Payload_Size | 512 Byte |
@@ -619,7 +674,7 @@ Alle Ergebnisse in diesem Abschnitt stammen **aus der Simulation**, 28. November
 | Strahlungstolerante Variante, 512-Byte-Nutzlasten | **Auf Silizium: 2145,0 MB/s** |
 | Strahlungstolerante Variante, Mix kleiner Pakete | **Auf Silizium: 1461,1 MB/s** |
 | Längster sauberer Lauf | **3.600 s, 1,5 Billionen Wörter, 0 Fehler,** 0 Wiederholungen, 0 Link-Recoveries |
-| Regression | **287 automatische Prüfungen** in jeder Version, mit unabhängigem Paketgrenzen-Prüfer |
+| Regression | **292 automatische Prüfungen** in jeder Version, mit unabhängigen Paketgrenzen-Monitoren |
 | Timing | Jeder Block schließt für sich bei 250 MHz |
 | Leistung | Etwa ein Viertel Watt auf einem FPGA (Tool-Schätzung) |
 | Gen5 (32 GT/s) | Dafür entwickelt, noch nicht auf Silizium |
@@ -656,6 +711,7 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
   Gen4 und Gen5, Konformitätstests sind geplant.
 - **Gen5-Geschwindigkeit (32 GT/s) ist ausgelegt, aber noch nicht auf Silizium
   gezeigt.**
+- **Verlustfreies Retraining bei den niedrigen Geschwindigkeiten und die vierfache Takttoleranz sind in der Simulation verifiziert,** noch nicht auf Silizium.
 - **Die strahlungstolerante Variante ist es durch ihr Design** (Lane-Parität,
   Fehlerkorrektur, selbstheilende Konfiguration); **sie wurde nicht unter
   Strahlung getestet.**
@@ -688,18 +744,16 @@ Auf dem FPGA; **Gen5 braucht in dieser Architektur etwa
    Link-Power-Management bis L1.2 auf Silizium (84 % der Leerlaufzeit im
    Schlaf), universeller Empfänger auf Silizium, **eine Stunde mit 1,5
    Billionen Wörtern und null Fehlern.**
-9. **Erledigt, 17.–20. Dez. 2026:** eine Data-Link-Schicht für jede Geschwindigkeit, standardkonforme Platzierung der Wartungs- und Taktausgleichssequenzen, verlustfreies Retraining; beide Modi bestehen die volle Suite auf Silizium.
-10. **Als Nächstes:** das standardkonforme Verhalten wird zum Standardmodus.
-11. **Verlustfreies Retraining bei den niedrigen Geschwindigkeiten.**
-12. **Mehr Reserve für lange Transfers von externen Geräten.**
-13. **Der langsame Link auf Silizium mit dem automatischen Geschwindigkeitswechsel.**
-14. **Zusammenspiel mit Geräten anderer Hersteller.**
-15. **Die restlichen Link-Zustände und Testmodi des Standards.**
-16. **Der strahlungstolerante Build der neuen Funktionen.**
-17. **Gen5 (32 GT/s) auf Silizium.**
-18. **AXI4-Schnittstelle zum Rest des
+9. **Erledigt, 17.–21. Dez. 2026:** eine Data-Link-Schicht für jede Geschwindigkeit, verlustfreies Retraining und das standardkonforme Verhalten als Voreinstellung auf Silizium, ohne Kosten bei Durchsatz oder Leistung.
+10. **In der Simulation erledigt, 21. Dez. 2026:** verlustfreies Retraining bei den niedrigen Geschwindigkeiten und Taktunterschiede von viermal der Grenze des Standards, toleriert mit den längsten Paketen.
+11. **Der langsame Link auf Silizium mit dem automatischen Geschwindigkeitswechsel.**
+12. **Zusammenspiel mit Geräten anderer Hersteller.**
+13. **Die restlichen Link-Zustände und Testmodi des Standards.**
+14. **Der strahlungstolerante Build der neuen Funktionen.**
+15. **Gen5 (32 GT/s) auf Silizium.**
+16. **AXI4-Schnittstelle zum Rest des
     [HERCOSS Exxo A1](/de/projects/hercoss-exxo-a1/).**
-19. **Konformitätstests.**
+17. **Konformitätstests.**
 
 ## Teil der Hercoss-IP-Familie
 
