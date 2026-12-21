@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1,6-Tb/s-Ethernet: mehr als eine Billion Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "21. Dez. 2026: zehn Minuten mit den kürzesten Abständen auf Silizium, 23 von 24 Frames direkt hinter dem vorigen, 54,8 Milliarden Frames, 0 falsch: insgesamt mehr als eine Billion fehlerfreie Frames auf Silizium · beide Richtungen gegen unabhängige Referenzen in der Simulation geprüft · 20. Dez. 2026: empfängt die kürzesten Abstände, die eine Leitung tragen kann, auf Silizium (27,3 Millionen Frames, 0 falsch) · 18. Dez.: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "21. Dez. 2026 (b): Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs auf Silizium validiert, 0 Codierfehler, 43,4 Millionen Frames danach mit 0 falsch, 50 von 50 Eintritten · 21. Dez. 2026: zehn Minuten mit den kürzesten Abständen auf Silizium, 23 von 24 Frames direkt hinter dem vorigen, 54,8 Milliarden Frames, 0 falsch: insgesamt mehr als eine Billion fehlerfreie Frames auf Silizium · beide Richtungen gegen unabhängige Referenzen in der Simulation geprüft · 20. Dez. 2026: empfängt die kürzesten Abstände, die eine Leitung tragen kann, auf Silizium (27,3 Millionen Frames, 0 falsch) · 18. Dez.: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
 summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon mehr als eine Billion Frames auf Silizium ohne einen einzigen Fehler gefahren hat. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
@@ -21,7 +21,8 @@ datos:
   - "Empfängt die kürzesten Abstände der Leitung, auf Silizium (20. Dez.)"
   - "Zehn Minuten mit 23 von 24 Frames direkt hintereinander, auf Silizium: 54,8 Mrd. Frames, 0 falsch (21. Dez.)"
   - "Beide Richtungen gegen unabhängige Referenzen geprüft (Simulation)"
-  - "56 automatische Testläufe"
+  - "Energy-Efficient-Ethernet-Signalisierung auf Silizium: 0 Codierfehler, 50 / 50 Eintritte (21. Dez.)"
+  - "61 automatische Testläufe"
 ---
 
 {{< stats >}}
@@ -29,6 +30,7 @@ datos:
 {{< stat "0" "schlechte Frames in jedem Stundentest, mit und ohne Vorwärtsfehlerkorrektur" >}}
 {{< stat "15 fs" "Auflösung der Hardware-Uhr; die Tageszeit ist bis aufs letzte Bit an sie gekoppelt" >}}
 {{< stat "23 / 24" "Frames, die zehn Minuten lang direkt hinter dem vorigen ankommen, auf Silizium: 54,8 Milliarden Frames, jedes Byte geprüft, 0 falsch (21. Dez.)" >}}
+{{< stat "50 / 50" "Eintritte in den sparsamen Leerlauf auf Silizium gesendet und erkannt, mit 0 Codierfehlern und 43,4 Millionen Frames aus dem Leerlauf heraus, 0 falsch: Energy-Efficient-Ethernet-Signalisierung (21. Dez.)" >}}
 {{< stat "15 / 15" "Sendezähler gleich ihren Empfangszwillingen über 43,4 Millionen Frames: eine Verbindung, die sich selbst prüft, auf Silizium (16. Dez.)" >}}
 {{< stat "16.000" "Logikzellen weniger für die neue Selbstprüfung bei doppelter Breite; die Prüfung lief am 15. Dezember auf Silizium mit 0 schlechten Frames" >}}
 {{< /stats >}}
@@ -50,6 +52,32 @@ ruhender oder wenig genutzter Link kaum dynamische Leistung.
 {{< fig "eth-hero21.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026: mehr als eine Billion Frames ohne Fehler in vier Läufen unter Volllast." >}}
 
 {{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+
+## Neu am 21. Dezember: Energy Efficient Ethernet auf Silizium {#eee}
+
+**ETH_1T6 spricht jetzt die Energy-Efficient-Ethernet-Sprache der optischen
+Ports seiner Klasse, auf Silizium im eigenen Labor validiert.** Hat der Link
+nichts zu senden, meldet der Core der Gegenseite und dem optischen Modul den
+sparsamen Leerlauf, damit sie Strom sparen können; kommt der Verkehr zurück,
+wacht die Leitung auf und jeder Frame kommt unversehrt an.
+
+{{< fig "eth-eee21.de.svg" "Energy-Efficient-Ethernet-Signalisierung auf Silizium: die Leitung ruht, wacht auf und trägt wieder Verkehr, in beiden Richtungen, mit null Fehlern. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+- **Eine halbe Sekunde durchgehender sparsamer Leerlauf** durch die
+  Leitungscodierung, in beiden Richtungen: **0 Codierfehler.**
+- **Verkehr aus dem Leerlauf heraus und zurück:** **43,4 Millionen Frames**
+  unter Volllast, jedes Byte geprüft, **0 falsch.**
+- **50 Bursts mit Pausen:** 50 Eintritte in den sparsamen Leerlauf gesendet,
+  **50 erkannt.**
+- **Präzisionszeit unbeeinträchtigt:** One-Step-Zeitstempel bei aktivem Modus,
+  **434,4 Millionen Frames pro Testphase, 0 verfehlte Abfahrtsvorhersagen.**
+
+Das ist der Fast-Wake-Modus, den optische Ports dieser Klasse verwenden. Es ist
+das Standardsignal, mit dem der Rest des Links Strom sparen kann; im Core stoppt
+das Aktivitäts-Gating die Logik schon zwischen den Frames. **Wir behaupten
+keine Leistungszahl dafür: es wurde keine gemessen.** Als Nächstes auf dieser
+Linie: Energieeinsparung in der Leitungscodierung, solange der Link ruht, und
+der Tiefschlafmodus, sobald der Core mit seinem Transceiver verbunden ist.
 
 ## Neu am 21. Dezember: zehn Minuten, fast jeder Frame direkt hinter dem vorigen {#b2b}
 
@@ -215,7 +243,7 @@ prüft sein eigenes Timing bei jedem Frame, in Hardware, im laufenden Betrieb.**
 ETH_1T6 macht aus einem Paketstrom eine 1,6-Tb/s-Ethernet-Leitung und zurück,
 prüft jeden Frame und stempelt die Zeit auf die Frames, die Uhren tragen.
 
-- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung, automatisches Auffüllen kurzer Frames, VLAN-Tag-Entfernung beim Empfang, der Standard-Abstand von im Mittel 12 Bytes zwischen Frames, Sende- und Empfangsstatistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
+- **MAC:** Frame-Kodierung und -Dekodierung, FCS-Erzeugung und -Prüfung, automatisches Auffüllen kurzer Frames, VLAN-Tag-Entfernung beim Empfang, der Standard-Abstand von im Mittel 12 Bytes zwischen Frames, Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs, Sende- und Empfangsstatistik, Adressfilter, maximale Länge, Flusskontrolle (PAUSE und PFC pro
   Priorität), Link-Fehlersignalisierung.
 - **PCS und FEC:** Leitungskodierung, Verwürfelung und
   Reed–Solomon-Vorwärtsfehlerkorrektur, für die Fehlerraten von Optiken mit
@@ -235,10 +263,11 @@ Jedes Ergebnis unten wurde auf Silizium im eigenen Labor gemessen, mit eigenen
 Methoden, unter voller Leitungslast, mit null Fehlern, sofern keine Zahl etwas
 anderes sagt.
 
-{{< fig "eth-sil21.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Lauf unter Volllast: kein schlechter Frame." >}}
+{{< fig "eth-sil21b.de.svg" "Auf Silizium validierte Meilensteine, neueste zuerst. Jeder Lauf unter Volllast: kein schlechter Frame." >}}
 
 | Datum (2026) | Meilenstein | Gemessenes Ergebnis |
 |---|---|---|
+| 21. Dez. | **Energy Efficient Ethernet: Signalisierung des sparsamen Leerlaufs** | Eine halbe Sekunde durchgehende Leerlauf-Signalisierung durch die Leitungscodierung in beiden Richtungen mit **0 Codierfehlern.** Verkehr aus dem Leerlauf heraus und zurück: **43,4 Millionen Frames** unter Volllast, jedes Byte geprüft, **0 falsch;** 50 Bursts mit Pausen, 50 Eintritte gesendet und 50 erkannt. One-Step-Zeitstempel unbeeinträchtigt: 434,4 Millionen Frames pro Testphase, 0 verfehlte Vorhersagen |
 | 21. Dez. | **Zehn Minuten mit den kürzesten Abständen, fast jeder Frame** | **54,8 Milliarden Frames** unter Volllast, **23 von 24** direkt hinter dem vorigen und **16,0 Milliarden** davon mit nur 1 bis 3 Bytes dazwischen: jeder Frame korrekt, jedes Byte geprüft, **0 falsch.** Auch mit Flussstopps, VLAN-Tag-Entfernung und One-Step-Zeitstempeln |
 | 20. Dez. | **Empfang mit den kürzesten Abständen der Leitung** | Frames mit nur einem Byte Abstand: **27,3 Millionen Frames** unter Volllast, **9,1 Millionen** direkt hinter dem vorigen Frame und **2,3 Millionen** mit Abständen von 1 bis 3 Bytes, jedes Byte geprüft, **0 falsch.** Auch mit Flussunterbrechungen, kurzen Frames, VLAN-Entfernung und One-Step-Zeitstempeln |
 | 18. Dez. | **Stundentests mit dem Standard-Abstand** | **317,3 Milliarden Frames** unter Volllast, **0 schlecht,** jede Abgangszeit exakt vorhergesagt. Eine zweite Stunde mit One-Step-Zeitstempeln in beiden Richtungen: **317,3 Milliarden Frames, 0 schlecht,** 158,7 Milliarden PTP-Event-Nachrichten je Richtung editiert, 105,8 Milliarden UDP-Prüfsummen je Richtung aktualisiert, alle korrekt |
@@ -275,7 +304,7 @@ anderes sagt.
 
 ## In Verifikation, noch nicht auf Silizium
 
-Diese Ergebnisse stammen aus unserer Suite von **56 automatischen Testläufen,**
+Diese Ergebnisse stammen aus unserer Suite von **61 automatischen Testläufen,**
 die jedes vom Core erzeugte Byte mit einem unabhängigen Referenzmodell
 vergleichen.
 
@@ -337,14 +366,16 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
 - **Konfigurierbarer Umfang:** Funktionen wie Grandmaster-Zeitstempel oder der
   volle Sendewächter können weggelassen werden, wo ein Produkt sie nicht
   braucht; die strahlungstolerante A1-Variante behält den vollen Wächter.
-- **Verifikationsdisziplin:** 56 automatische Testläufe gegen unabhängige
-  Referenzmodelle, bei jeder Änderung, plus Stundentests auf Silizium.
+- **Verifikationsdisziplin:** 61 automatische Testläufe gegen unabhängige
+  Referenzmodelle, bei jeder Änderung, plus Stundentests auf Silizium. Die Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs, am 21. Dezember auf Silizium validiert, lässt Gegenseite und optisches Modul Strom sparen, solange der Link ruht.
 
 ## Wo das Risiko steht
 
 Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
 Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung, der Standard-Abstand zwischen Frames und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite schließt das Timing mit allen bisher validierten Funktionen.
+
+Seit dem 21. Dezember läuft auch die Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs fehlerfrei auf Silizium.
 
 Seit dem 21. Dezember hat der Empfänger auf Silizium auch zehn Minuten nahezu lückenlosen Verkehr direkt hintereinander verarbeitet, und beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein.
 
@@ -359,11 +390,10 @@ Finanzierungsrunde da.**
 
 ## Als Nächstes
 
-{{< fig "eth-road18.de.svg" "Die nächsten Releases in Reihenfolge, bis zur vollen Breite auf dem A1-Testchip." >}}
+{{< fig "eth-road21.de.svg" "Die nächsten Releases in Reihenfolge: die ersten beiden auf Silizium erledigt, bis zur vollen Breite auf dem A1-Testchip." >}}
 
 1. **Serien-MAC-Grundlagen.** Erledigt und auf Silizium validiert: automatisches Auffüllen, Sende-Größenstatistik und VLAN-Tag-Entfernung beim Empfang (16. Dezember) sowie der Standard-Abstand von im Mittel 12 Bytes zwischen Frames (18. Dezember) sowie der Empfang mit den kürzesten Abständen der Leitung (20. Dezember), zehn Minuten mit 23 von 24 Frames direkt hintereinander (21. Dezember); beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein (21. Dezember). Als Nächstes: Nachweis der Interoperabilität mit Geräten anderer Hersteller, Frame für Frame gegen unabhängige Referenzen.
-2. **Energy Efficient Ethernet** (sparsamer Leerlauf), verbunden mit dem
-   vorhandenen Aktivitäts-Gating.
+2. **Energy Efficient Ethernet.** Erledigt und auf Silizium validiert (21. Dezember): Signalisierung des sparsamen Leerlaufs im Fast-Wake-Modus optischer Ports dieser Klasse. Als Nächstes: Energieeinsparung in der Leitungscodierung, solange der Link ruht, und der Tiefschlafmodus, sobald der Core mit seinem Transceiver verbunden ist.
 3. **Time-Sensitive Networking:** Frame Preemption (IEEE 802.3br) und
    zeitgesteuerte Planung (IEEE 802.1Qbv) auf der Hardware-Uhr.
 4. **Prüfsummen-Offload für IPv4, TCP und UDP.**
@@ -382,6 +412,8 @@ Cores unter Volllast. Die 15 fs sind die Auflösung der Hardware-Uhr, nicht die
 Ende-zu-Ende-Zeitgenauigkeit im Netz. Der Stichprobenwächter ist in der schmaleren Konfiguration auf Silizium validiert; die breiteren Konfigurationen sind in der Simulation verifiziert.
 
 Die Zahl von mehr als einer Billion Frames ist die Summe von vier Läufen auf Silizium mit null schlechten Frames: drei Stundentests und ein Zehn-Minuten-Lauf. Die Vergleiche mit unabhängigen Referenzen sind Simulationen; Geräte anderer Hersteller wurden noch nicht angeschlossen.
+
+Energy Efficient Ethernet ist als Signalisierung validiert, auf der eigenen Schleife des Cores und noch nicht gegen den Port eines anderen Herstellers; eine Leistungszahl wurde dafür nicht gemessen.
 
 ## Die Methode
 

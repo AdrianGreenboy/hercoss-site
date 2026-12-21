@@ -64,7 +64,7 @@
 - nombre: "ETH_1T6"
   cat: "Links"
   estado: validado
-  que: "1.6 Tb/s Ethernet core: MAC, PCS, Reed–Solomon FEC and IEEE 1588 precision time in one design for 200G to 1.6T ports. On silicon in our lab: 312.8 billion frames per hour with zero bad frames, one-step transparent clock and grandmaster Sync at line rate, time of day locked to a 15 fs hardware clock to the last bit; full 1.6 Tb/s width verified in simulation. Since 21 December: more than one trillion frames on silicon without an error, including ten minutes with 23 of 24 frames back to back; both directions match independent references in simulation."
+  que: "1.6 Tb/s Ethernet core: MAC, PCS, Reed–Solomon FEC and IEEE 1588 precision time in one design for 200G to 1.6T ports. On silicon in our lab: 312.8 billion frames per hour with zero bad frames, one-step transparent clock and grandmaster Sync at line rate, time of day locked to a 15 fs hardware clock to the last bit; full 1.6 Tb/s width verified in simulation. Since 21 December: more than one trillion frames on silicon without an error, including ten minutes with 23 of 24 frames back to back; both directions match independent references in simulation. Energy Efficient Ethernet signalling also validated on silicon (21 Dec): 0 coding errors, 50 of 50 low-power-idle entries."
   a1: "The 1.6TbE port"
 - nombre: "SERDES_256G v1.0"
   cat: "Links"

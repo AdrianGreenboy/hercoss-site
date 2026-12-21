@@ -4,7 +4,7 @@ build:
 title: "ETH_1T6 — 1.6 Tb/s Ethernet: more than one trillion frames without a single error"
 layout: article
 weight: 6
-estado: "21 Dec 2026: ten minutes at the shortest gaps on silicon, 23 of every 24 frames directly behind the previous one, 54.8 billion frames, 0 wrong: more than one trillion error-free frames on silicon in total · both directions checked against independent references in simulation · 20 Dec 2026: receives the shortest gaps a line can carry, on silicon (27.3 million frames, 0 wrong) · 18 Dec: two more one-hour soaks on silicon, 317.3 billion frames each, 0 bad: more than 940 billion frames without an error · the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
+estado: "21 Dec 2026 (b): Energy Efficient Ethernet low-power idle signalling validated on silicon, 0 coding errors, 43.4 million frames out of it with 0 wrong, 50 of 50 entries · 21 Dec 2026: ten minutes at the shortest gaps on silicon, 23 of every 24 frames directly behind the previous one, 54.8 billion frames, 0 wrong: more than one trillion error-free frames on silicon in total · both directions checked against independent references in simulation · 20 Dec 2026: receives the shortest gaps a line can carry, on silicon (27.3 million frames, 0 wrong) · 18 Dec: two more one-hour soaks on silicon, 317.3 billion frames each, 0 bad: more than 940 billion frames without an error · the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
 summary: "A 1.6 Tb/s Ethernet core that has already run more than one trillion frames on silicon without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
@@ -21,7 +21,8 @@ datos:
   - "Receives the shortest gaps a line can carry, on silicon (20 Dec)"
   - "Ten minutes with 23 of 24 frames back to back, on silicon: 54.8 bn frames, 0 wrong (21 Dec)"
   - "Both directions checked against independent references (simulation)"
-  - "56 automated test runs"
+  - "Energy Efficient Ethernet signalling on silicon: 0 coding errors, 50 / 50 entries (21 Dec)"
+  - "61 automated test runs"
 ---
 
 {{< stats >}}
@@ -29,6 +30,7 @@ datos:
 {{< stat "0" "bad frames in every one-hour soak, with and without forward error correction" >}}
 {{< stat "15 fs" "resolution of the hardware clock; the time of day is locked to it to the last bit" >}}
 {{< stat "23 / 24" "frames arriving directly behind the previous one for ten minutes on silicon: 54.8 billion frames, every byte checked, 0 wrong (21 Dec)" >}}
+{{< stat "50 / 50" "low-power idle entries sent and recognised on silicon, with 0 coding errors and 43.4 million frames out of idle, 0 wrong: Energy Efficient Ethernet signalling (21 Dec)" >}}
 {{< stat "15 / 15" "transmit counters equal to their receive twins over 43.4 million frames: a link that audits itself, on silicon (16 Dec)" >}}
 {{< stat "16,000" "fewer logic cells for the new self-check at double width; the check ran on silicon on 15 December with 0 bad frames" >}}
 {{< /stats >}}
@@ -50,6 +52,32 @@ link costs almost no dynamic power.
 {{< fig "eth-hero21.svg" "ETH_1T6 measured on silicon in our own lab, December 2026: more than one trillion frames without an error across four runs at full load." >}}
 
 {{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
+
+## New on 21 December: Energy Efficient Ethernet on silicon {#eee}
+
+**ETH_1T6 now speaks the Energy Efficient Ethernet language of optical ports of
+its class, validated on silicon in our own lab.** When the link has nothing to
+send, the core signals low-power idle to the far end and to the optical module,
+so that they can save power; when traffic returns, the line wakes and every
+frame arrives intact.
+
+{{< fig "eth-eee21.svg" "Energy Efficient Ethernet signalling on silicon: the line idles, wakes and carries traffic again, in both directions, with zero errors. Illustration of the result, not of the method." >}}
+
+- **Half a second of continuous low-power idle** through the line coding, in
+  both directions: **0 coding errors.**
+- **Traffic out of low-power idle and back:** **43.4 million frames** at full
+  load, every byte checked, **0 wrong.**
+- **50 bursts with pauses:** 50 entries into low-power idle sent, **50
+  recognised.**
+- **Precision time unaffected:** one-step time stamping with the mode on,
+  **434.4 million frames per test phase, 0 departure predictions missed.**
+
+This is the fast-wake mode used by optical ports of this class. It is the
+standard signal that lets the rest of the link save power; inside the core, the
+activity gating already stops logic between frames. **We claim no power figure
+for it: none was measured.** Next on this line: energy savings inside the line
+coding while the link idles, and the deep-sleep mode once the core is joined to
+its transceiver.
 
 ## New on 21 December: ten minutes with almost every frame back to back {#b2b}
 
@@ -202,7 +230,7 @@ timing on every frame, in hardware, while it runs.**
 ETH_1T6 turns a stream of packets into a 1.6 Tb/s Ethernet line and back,
 checks every frame, and stamps time on the frames that carry clocks.
 
-- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, VLAN tag removal on receive, the standard 12-byte average gap between frames, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
+- **MAC:** frame encoding and decoding, FCS generation and checking, automatic padding of short frames, VLAN tag removal on receive, the standard 12-byte average gap between frames, Energy Efficient Ethernet low-power idle signalling, transmit and receive statistics, address filtering, maximum-length enforcement, flow control
   (PAUSE and per-priority PFC), link-fault signalling.
 - **PCS and FEC:** line coding, scrambling and Reed–Solomon forward error
   correction, for the error rates of 200G-per-lane optics.
@@ -220,10 +248,11 @@ checks every frame, and stamps time on the frames that carry clocks.
 Every result below was measured on silicon in our own lab, with our own
 methods, at full line load, with zero errors unless a number says otherwise.
 
-{{< fig "eth-sil21.svg" "Milestones validated on silicon, newest first. Every run at full load: zero bad frames." >}}
+{{< fig "eth-sil21b.svg" "Milestones validated on silicon, newest first. Every run at full load: zero bad frames." >}}
 
 | Date (2026) | Milestone | Measured result |
 |---|---|---|
+| 21 Dec | **Energy Efficient Ethernet: low-power idle signalling** | Half a second of continuous low-power-idle signalling through the line coding in both directions with **0 coding errors.** Traffic started out of low-power idle and returned to it: **43.4 million frames** at full load, every byte checked, **0 wrong;** 50 bursts with pauses, 50 entries sent and 50 recognised. One-step time stamping unaffected: 434.4 million frames per test phase, 0 predictions missed |
 | 21 Dec | **Ten minutes at the shortest gaps, almost every frame** | **54.8 billion frames** at full load with **23 of every 24** arriving directly behind the previous one and **16.0 billion** of them with only 1 to 3 bytes in between: every frame good, every byte checked, **0 wrong.** Also with flow stalls, VLAN tag removal and one-step time stamping |
 | 20 Dec | **Receiving the shortest gaps a line can carry** | Frames arriving with as little as one byte between them: **27.3 million frames** at full load, **9.1 million** directly behind the previous frame and **2.3 million** with gaps of 1 to 3 bytes, every byte checked, **0 wrong.** Also with flow stalls, short frames, VLAN tag removal and one-step time stamping |
 | 18 Dec | **One-hour soaks with the standard gap** | **317.3 billion frames** at full load, **0 bad,** every departure time predicted exactly. A second hour with one-step time stamping in both directions: **317.3 billion frames, 0 bad,** 158.7 billion PTP event messages edited each way, 105.8 billion UDP checksums updated each way, all correct |
@@ -260,7 +289,7 @@ methods, at full line load, with zero errors unless a number says otherwise.
 
 ## In verification, not yet in silicon
 
-These results come from our verification suite of **56 automated test runs,**
+These results come from our verification suite of **61 automated test runs,**
 each comparing every byte the core produces against an independent reference
 model.
 
@@ -319,14 +348,16 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
 - **Configurable footprint:** features such as grandmaster time stamping or the
   full transmit guard can be left out where a product does not need them; the
   radiation-tolerant A1 variant keeps the full guard.
-- **Verification discipline:** 56 automated test runs against independent
-  reference models, run on every change, plus hour-long silicon soaks.
+- **Verification discipline:** 61 automated test runs against independent
+  reference models, run on every change, plus hour-long silicon soaks. Energy Efficient Ethernet low-power idle signalling, validated on silicon on 21 December, lets the far end and the optical module save power while the link idles.
 
 ## Where the risk stands
 
 The question an investor asks about a core like this is simple: what is left
 to prove? **Most of it is already retired.** The Ethernet logic, precision
 time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal, the standard frame gap and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width closes timing with every feature validated to date.
+
+Since 21 December, Energy Efficient Ethernet low-power idle signalling also runs on silicon with zero errors.
 
 Since 21 December, the receiver has also taken ten minutes of almost unbroken back-to-back traffic on silicon, and both directions agree with independent references in simulation.
 
@@ -341,11 +372,10 @@ current funding round is for.**
 
 ## Next
 
-{{< fig "eth-road18.svg" "The next releases, in order, ending with the full-width configuration on the A1 test chip." >}}
+{{< fig "eth-road21.svg" "The next releases, in order: the first two done on silicon, ending with the full-width configuration on the A1 test chip." >}}
 
 1. **Production MAC essentials.** Done and validated on silicon: automatic padding, transmit size statistics and VLAN tag removal on receive (16 December), and the standard 12-byte average gap between frames (18 December), and receive of the shortest gaps a line can carry (20 December), ten minutes with 23 of 24 frames back to back (21 December); both directions agree with independent references in simulation (21 December). Next: evidence of interoperability with other vendors' equipment, frame by frame against independent references.
-2. **Energy Efficient Ethernet** (low-power idle), tied into the existing
-   activity gating.
+2. **Energy Efficient Ethernet.** Done and validated on silicon (21 December): low-power idle signalling in the fast-wake mode used by optical ports of this class. Next: energy savings inside the line coding while the link idles, and the deep-sleep mode once the core is joined to its transceiver.
 3. **Time-Sensitive Networking:** frame preemption (IEEE 802.3br) and
    time-aware scheduling (IEEE 802.1Qbv) on the hardware clock.
 4. **IPv4, TCP and UDP checksum offload.**
@@ -364,6 +394,8 @@ figure is the resolution of the hardware clock, not end-to-end network time
 accuracy. The sampled transmit guard is validated on silicon at the narrower configuration; the wider configurations are verified in simulation.
 
 The figure of more than one trillion frames is the sum of four silicon runs with zero bad frames: three one-hour soaks and one ten-minute run. The comparisons with independent references are simulations; no other vendor's equipment has been connected yet.
+
+Energy Efficient Ethernet is validated as signalling, on the core's own loop and not yet against another vendor's port; no power figure has been measured for it.
 
 ## The method
 

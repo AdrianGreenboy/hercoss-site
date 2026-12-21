@@ -62,7 +62,7 @@
 - nombre: ETH_1T6
   cat: Verbindungen
   estado: validado
-  que: "1,6-Tb/s-Ethernet-Core: MAC, PCS, Reed–Solomon-FEC und IEEE-1588-Präzisionszeit in einem Design für Ports von 200G bis 1.6T. Auf Silizium im eigenen Labor: 312,8 Milliarden Frames pro Stunde ohne schlechten Frame, One-Step Transparent Clock und Grandmaster-Sync mit Leitungsrate, Tageszeit bis aufs letzte Bit an eine 15-fs-Hardware-Uhr gekoppelt; volle 1,6-Tb/s-Breite in der Simulation verifiziert. Seit 21. Dezember: mehr als eine Billion Frames auf Silizium ohne Fehler, darunter zehn Minuten mit 23 von 24 Frames direkt hintereinander; beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein."
+  que: "1,6-Tb/s-Ethernet-Core: MAC, PCS, Reed–Solomon-FEC und IEEE-1588-Präzisionszeit in einem Design für Ports von 200G bis 1.6T. Auf Silizium im eigenen Labor: 312,8 Milliarden Frames pro Stunde ohne schlechten Frame, One-Step Transparent Clock und Grandmaster-Sync mit Leitungsrate, Tageszeit bis aufs letzte Bit an eine 15-fs-Hardware-Uhr gekoppelt; volle 1,6-Tb/s-Breite in der Simulation verifiziert. Seit 21. Dezember: mehr als eine Billion Frames auf Silizium ohne Fehler, darunter zehn Minuten mit 23 von 24 Frames direkt hintereinander; beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein. Auch die Energy-Efficient-Ethernet-Signalisierung ist auf Silizium validiert (21. Dez.): 0 Codierfehler, 50 von 50 Eintritte in den sparsamen Leerlauf."
   a1: Der 1.6TbE-Port
 - nombre: SERDES_256G v1.0
   cat: Verbindungen

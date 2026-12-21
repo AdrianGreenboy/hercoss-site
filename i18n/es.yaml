@@ -16,7 +16,7 @@ hl3: "programas pasan en silicio con nuestra nueva unidad de coma flotante IEEE-
 hl4_n: "36 / 36"
 hl4: "slaves bloqueados a propósito con tráfico a tope en nuestra red en chip: cada uno aislado en cerca de 1 ms, ningún master esperando"
 hl5_n: "0"
-hl5: "tramas malas: nuestro Ethernet 1.6T ya corrió más de un billón de tramas en silicio; el 21 de diciembre aguantó diez minutos con 23 de cada 24 tramas justo detrás de la anterior, 54.8 mil millones de tramas, 0 errores"
+hl5: "tramas malas: nuestro Ethernet 1.6T ya corrió más de un billón de tramas en silicio; el 21 de diciembre aguantó diez minutos con 23 de cada 24 tramas pegadas, y su señalización Energy Efficient Ethernet corrió en silicio con 0 errores de codificación"
 hl6_n: "35 / 35"
 hl6: "vectores ACVP de NIST que coinciden en nuestro nodo de seguridad post-cuántica: decapsulación ML-KEM-1024 protegida en 2.86 ms"
 hl_note: "Medido en silicio en nuestro laboratorio, con métodos propios (prototipos FPGA). Patentes en análisis."
