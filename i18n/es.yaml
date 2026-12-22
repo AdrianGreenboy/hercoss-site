@@ -797,7 +797,7 @@ pb_eyebrow: "Verificado antes del silicio · simulación, síntesis, demostraci�
 pb_title: "Verificado antes de llegar a la placa"
 pb1: "v0.7.1 de nuestro controlador de memoria DDR4 y DDR5: regresión completa con 0 violaciones de timing JEDEC, 3.5× más rápido que su primera versión con el 59 % de la FPGA (síntesis)"
 pb2: "de un periodo ocioso que nuestro controlador DDR4 y DDR5 mantiene la memoria dormida en la v0.9.6, publicada el 17 de diciembre, con el scrubbing de errores completo (simulación)"
-pb3: "propiedades del control del router de nuestra red en chip demostradas formalmente, sin límite de profundidad, otra vez el 21 de diciembre con la nueva protección del estado de ruteo (v0.69.1, 255 mil M ráfagas en una hora en silicio, 0 errores)"
+pb3: "propiedades del control del router de nuestra red en chip demostradas formalmente, sin límite de profundidad, otra vez el 21 de diciembre; el 22 de diciembre la calidad de servicio llegó a silicio a los 250 MHz completos (255 mil M ráfagas en una hora, 0 errores)"
 pb_note: "Todavía no son resultados en silicio: el controlador de memoria está validado en simulación y síntesis FPGA; el motor de redes P4 está verificado en simulación del sistema completo y llega a silicio con su integración en el chip."
 sp_b4: "918.9"
 sp_b5: "2037.5"

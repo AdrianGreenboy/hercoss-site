@@ -4,11 +4,12 @@ build:
 title: "NOC_512 — la red en chip que se repara sola del Exxo A1"
 layout: article
 weight: 3
-estado: "21 dic 2026, v0.69.1: en silicio a 250 MHz con cero rutas fallidas, prueba de una hora con 255.0 mil millones de ráfagas AXI4 y 0 errores; control del router demostrado formalmente otra vez con la nueva protección; formato de paquete listo para P2 · 16 dic 2026, v0.67: timing cerrado a 250 MHz con cero rutas fallidas; una hora en silicio, 255,000 millones de ráfagas AXI4, 0 errores, firewall armado; ECC de router en silicio · Nunca bloquearse, probado en silicio: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando · una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz)"
+estado: "22 dic 2026, v0.71: calidad de servicio en silicio a los 250 MHz completos, cero rutas fallidas, prueba de una hora con un maestro urgente y 0 errores; +3.2 % de lógica, sin ceder reloj · 21 dic 2026, v0.69.1: en silicio a 250 MHz con cero rutas fallidas, prueba de una hora con 255.0 mil millones de ráfagas AXI4 y 0 errores; control del router demostrado formalmente otra vez con la nueva protección; formato de paquete listo para P2 · 16 dic 2026, v0.67: timing cerrado a 250 MHz con cero rutas fallidas; una hora en silicio, 255,000 millones de ráfagas AXI4, 0 errores, firewall armado; ECC de router en silicio · Nunca bloquearse, probado en silicio: 36 de 36 casos de slave bloqueado aislados en cerca de 1 ms, ningún master esperando · una hora con todas las protecciones: ≈ 289 mil millones de ráfagas AXI4, 0 errores (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — red en chip AXI4 de 512 bits que se repara sola, para el espacio, validada en silicio — Hercoss"
 summary: "La red en chip del HERCOSS Exxo A1: datos de 512 bits, AXI4 completo en cada puerto, una malla de 5 × 5 con un plano de paquetes y un plano de carriles de stream con latencia fija, hecha para seguir funcionando cuando fallan partes del chip. En silicio, con todas las protecciones activas, llevó unos 289 mil millones de ráfagas AXI4 y 161 mil millones de paquetes de stream en una hora con cero errores, mientras uno de sus nodos se mataba y revivía 405,476 veces. Cada vez la red encontró su propio desvío en 150–157 ciclos y no perdió ninguna palabra. El control de su router está demostrado formalmente, y la lógica que da respuesta a cada petición AXI4, pase lo que pase, ya está probada en silicio: cada slave bloqueado a propósito con tráfico a tope quedó aislado en cerca de 1 ms, y ningún master se quedó esperando."
 datos:
+  - "v0.71: calidad de servicio en silicio a 250 MHz, cero rutas fallidas (22 dic)"
   - "v0.69.1: 250 MHz, cero rutas fallidas (21 dic)"
   - "Control del router demostrado otra vez con la nueva protección"
   - "255 mil mill. de ráfagas AXI4 en 1 h, 0 errores (v0.67)"
@@ -21,7 +22,8 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "0" "rutas de timing fallidas a 250 MHz en la v0.69.1, la versión lista para P2, con una hora en silicio, 255 mil millones de ráfagas AXI4 y cero errores (21 dic)" >}}
+{{< stat "0" "rutas de timing fallidas a 250 MHz en la v0.71 con calidad de servicio activa, una hora en silicio, 255 mil millones de ráfagas AXI4 y cero errores con un maestro urgente (22 dic)" >}}
+{{< stat "−38 %" "espera media de un paquete urgente en una salida de router disputada, de 6.3 a 3.9 ciclos, en simulación, sin costo de frecuencia de reloj (22 dic)" >}}
 {{< stat "180.7 M" "ciclos superados con una copia del estado de control corrupta, 0 errores" >}}
 {{< stat "36 / 36" "slaves bloqueados a propósito en silicio, cada uno aislado en cerca de 1 ms mientras todos los masters seguían corriendo" >}}
 {{< stat "≈ 289,000 M" "ráfagas AXI4 (289 mil millones) en una hora en silicio con todas las protecciones, cero errores" >}}
@@ -54,7 +56,51 @@ disjuntas, desvío automático y una búsqueda de rutas que hace la propia red e
 hardware, sin tabla y sin software.**
 
 Hoy corre en silicio real y ha pasado horas de pruebas con inyección de fallos
-con cero errores.
+con cero errores. Desde el 22 de diciembre también da prioridad al tráfico urgente en cada router, en silicio, al reloj completo.
+
+## Actualización, 22 de diciembre: calidad de servicio en silicio {#qos}
+
+**NOC_512 v0.71 pone en silicio el primer servicio del sistema, la calidad de
+servicio, a los 250 MHz completos:** cero rutas fallidas, toda la batería de
+pruebas superada, y una prueba de una hora con un maestro marcado como urgente
+terminó con **cero errores.**
+
+La calidad de servicio permite al software marcar como urgente el tráfico de
+cualquier maestro en tiempo de ejecución. **Los paquetes urgentes pasan por
+delante de los normales en cada router, y el tráfico normal conserva una parte
+garantizada, así que las transferencias masivas no pueden quedarse sin servir.**
+Para el Exxo A1 esto permite que los convertidores, Ethernet y PCIe mantengan su
+temporización mientras las transferencias masivas corren a plena velocidad.
+
+{{< fig "noc-qos22.es.svg" "Calidad de servicio en cada router: lo urgente pasa primero, lo normal conserva una parte garantizada. Abajo: los paquetes urgentes esperan un 38 % menos en una salida de router disputada (simulación), sin costo de frecuencia de reloj. Ilustración del resultado, no del método." >}}
+
+| Medido | Resultado |
+|---|---|
+| Timing a 250 MHz | Cerrado con **cero rutas fallidas**, peor slack +0.004 ns (+0.006 ns antes del servicio): **sin ceder frecuencia de reloj** |
+| Área | **+3.2 % de lógica** y +1.5 % de flip-flops en todo el diseño de prueba |
+| Prueba de una hora con un maestro urgente | **21.25 mil millones de lotes, 255.0 mil millones de ráfagas AXI4,** 158.3 mil millones y 118.7 mil millones de paquetes de flujo, **0 errores,** firewall armado en cada puerto, contador de errores de memoria del router en cero |
+| Pruebas anteriores repetidas | Firewall, triple redundancia, ECC, protección de circuitos, nunca colgarse y re-ruteo **pasan todas otra vez** |
+| Espera de un paquete urgente en una salida de router disputada (simulación) | Media **6.3 → 3.9 ciclos**, peor caso **11 → 6 ciclos** |
+| Prioridad en la malla de prueba en silicio | El maestro urgente terminó 0.4–0.5 % antes y los demás 0.2 % después, cero errores |
+
+**Por qué la cifra de prioridad en silicio es pequeña:** la malla de prueba 2 × 2
+casi no tiene contención, así que hay poco que ganar con la prioridad. Demuestra
+que el servicio funciona y no perturba nada. Medir la ganancia de latencia con
+contención fuerte en silicio es el siguiente paso.
+
+{{< fig "noc-qoscost22.es.svg" "Lo que costó la calidad de servicio, por qué la variante elegida conserva el reloj completo, y lo que muestra la pequeña malla de prueba en silicio." >}}
+
+**Se construyeron y midieron dos variantes del servicio.** La más estricta
+ahorraba menos de un ciclo por salto a los paquetes urgentes, pero fallaba los
+250 MHz por 0.5 ns, cerca del 11 % del reloj de toda la red. La variante elegida
+no cuesta ninguna frecuencia; la más estricta sigue disponible como opción de
+compilación.
+
+{{< fig "noc-v071.es.svg" "Cuatro versiones al mismo reloj de 250 MHz, con el mismo tráfico y cero errores cada vez, en silicio FPGA en nuestro laboratorio." >}}
+
+**Cuatro versiones, mismo reloj, mismo tráfico hasta el último dígito mostrado,
+cero errores cada vez:** ninguna protección, ninguna preparación para P2 y ahora
+tampoco el primer servicio del sistema han costado rendimiento.
 
 ## Actualización, 21 de diciembre: v0.69.1 en silicio, demostraciones renovadas {#v0691}
 
@@ -163,6 +209,7 @@ datos útiles** en el plan del A1.
 | Opción de triple redundancia completa por familia de bloques | Votadores y lógica también triplicados, a elegir por familia | Simulación |
 | Nunca se cuelga | Nodos ausentes, tiempos límite, cuarentena, slaves colgados aislados | Silicio |
 | Firewall de hardware | Control de acceso entre dominios de seguridad, arranque cerrado | **Validado en silicio** |
+| Calidad de servicio | Lo urgente pasa primero en cada router, lo normal nunca se queda sin servir, prioridad por maestro fijada por software en tiempo de ejecución | **Silicio (v0.71)** |
 | Plano de flujos por circuitos, protegido por rutas disjuntas | Carriles a velocidad de línea; una ruta muerta o bits invertidos no cuestan ninguna palabra | Silicio |
 | Re-ruteo automático y búsqueda de rutas en hardware | Una ruta nueva en unos 150 ciclos cuando muere un nodo, sin software | Silicio |
 | Propiedades de control del router | Créditos, retorno de créditos, forma del paquete, ningún flit de la nada | **Demostradas formalmente (sin límite)** |
@@ -177,7 +224,7 @@ que hacen de NOC_512 el sistema nervioso del chip y no solo su cableado.
 
 Cada servicio se construye con el mismo estándar que el resto de la red:
 activable al compilar, verificado ciclo a ciclo contra la versión anterior y
-validado en silicio. El primer servicio, **la calidad de servicio, está escrito y en simulación;** el formato de paquete ya lleva los campos que necesitan los otros tres, y desde el 21 de diciembre las demostraciones del router cubren la nueva protección del estado de ruteo.
+validado en silicio. El primer servicio, **la calidad de servicio, está en silicio desde la v0.71** con sus clases de prioridad, y su regulación de ancho de banda viene después; el formato de paquete ya lleva los campos que necesitan los otros tres, y desde el 21 de diciembre las demostraciones del router cubren la nueva protección del estado de ruteo.
 
 ## Nuevo, 9 de diciembre: un master nunca se queda esperando, probado en silicio
 
@@ -403,7 +450,7 @@ En el plan del A1 de 25 nodos, en simulación RTL:
 | P1a | Orden AXI4 por ID | **Hecho, en silicio** |
 | P1b | Nunca bloquearse: DECERR, timeouts, cuarentena, slaves aislados | **Hecho, probado en silicio a 255 MHz** (36 de 36 casos); límite por transacción probado en simulación, versión para placa en curso |
 | P1c | Firewall: control de acceso entre dominios de seguridad | **Validado en silicio** (v0.67) |
-| P2 | Calidad de servicio, interrupciones y timbres como mensajes, operaciones atómicas, escrituras multicast | **Siguiente:** formato de paquete listo (v0.69.1, en silicio); calidad de servicio escrita y en simulación |
+| P2 | Calidad de servicio, interrupciones y timbres como mensajes, operaciones atómicas, escrituras multicast | **En curso:** calidad de servicio en silicio con clases de prioridad (v0.71, 22 de diciembre), regulación de ancho de banda después; formato de paquete listo para los otros tres |
 | P3 | Gestión dentro de banda: cada contador legible a través de la red, descubrimiento de topología, comandos a una hora global | Planeado |
 | P4 | Rutas de paquetes alrededor de routers muertos | Planeado |
 
@@ -732,6 +779,7 @@ como simulación, no como resultado.
 | Lógica de autorreparación con triple redundancia completa | Simulación en el chip completo, síntesis (344 MHz), **comprobada formalmente** como equivalente a una sola copia (16 ciclos) |
 | v0.67: ECC de router, firewall, interfaces más rápidas, 2 × 2, 250 MHz | **Medido en silicio** (una hora, cero errores, cero rutas de timing fallidas) |
 | v0.69.1: paquete de 808 bits listo para P2, 2 × 2, 250 MHz | **Medido en silicio** (una hora, cero errores, cero rutas de timing fallidas, contador de errores de memoria del router en cero) |
+| v0.71: calidad de servicio, 2 × 2, 250 MHz | **Medido en silicio** (una hora con un maestro urgente, cero errores, cero rutas de timing fallidas, todas las pruebas anteriores superadas otra vez); ganancia de latencia con contención fuerte medida en simulación |
 | Opción de triple redundancia completa por familia de bloques | Simulación |
 | Pruebas de radiación | Aún no realizadas. La inyección de fallos muestra tolerancia a los fallos que inyectamos, nada más. **No se afirma ninguna calificación contra radiación** |
 | Implementación ASIC | Parte del programa del chip HERCOSS Exxo A1 |

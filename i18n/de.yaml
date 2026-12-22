@@ -797,7 +797,7 @@ pb_eyebrow: "Vor dem Silizium verifiziert · Simulation, Synthese, formaler Bewe
 pb_title: "Verifiziert, bevor es aufs Board kommt"
 pb1: "v0.7.1 unseres DDR4- und DDR5-Speichercontrollers: volle Regression mit 0 JEDEC-Timing-Verletzungen, 3,5× schneller als seine erste Version auf 59 % des FPGA (Synthese)"
 pb2: "einer Leerlaufphase hält unser DDR4- und DDR5-Speichercontroller den Speicher in v0.9.6, veröffentlicht am 17. Dezember, im Schlaf, während das Fehler-Scrubbing vollständig bleibt (Simulation)"
-pb3: "Eigenschaften der Router-Steuerung unseres Network-on-Chip formal bewiesen, ohne Tiefenbegrenzung, am 21. Dezember erneut mit dem neuen Schutz des Routing-Zustands (v0.69.1, 255 Mrd. Bursts in einer Stunde auf Silizium, 0 Fehler)"
+pb3: "Eigenschaften der Router-Steuerung unseres Network-on-Chip formal bewiesen, ohne Tiefenbegrenzung, am 21. Dezember erneut; am 22. Dezember kam Quality of Service bei vollen 250 MHz auf Silizium (255 Mrd. Bursts in einer Stunde, 0 Fehler)"
 pb_note: "Noch keine Siliziumergebnisse: Der Speichercontroller ist in Simulation und FPGA-Synthese validiert; die P4-Netzwerk-Engine ist in der Simulation des Gesamtsystems verifiziert und kommt mit ihrer Integration in den Chip auf Silizium."
 sp_b4: "918,9"
 sp_b5: "2037,5"

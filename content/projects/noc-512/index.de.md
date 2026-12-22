@@ -4,11 +4,12 @@ build:
 title: "NOC_512 — das selbstheilende Network-on-Chip des Exxo A1"
 layout: article
 weight: 3
-estado: "21. Dez. 2026, v0.69.1: auf Silizium bei 250 MHz mit null fehlschlagenden Pfaden, Stundentest mit 255,0 Milliarden AXI4-Bursts und 0 Fehlern; Router-Steuerung mit dem neuen Schutz erneut formal bewiesen; Paketformat bereit für P2 · 16. Dez. 2026, v0.67: Timing bei 250 MHz mit null fehlschlagenden Pfaden; Stundentest auf Silizium, 255 Milliarden AXI4-Bursts, 0 Fehler, Firewall scharf; Router-ECC auf Silizium · Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
+estado: "22. Dez. 2026, v0.71: Quality of Service auf Silizium bei vollen 250 MHz, null fehlschlagende Pfade, Stundentest mit einem dringenden Master und 0 Fehlern; +3,2 % Logik, kein Takt abgegeben · 21. Dez. 2026, v0.69.1: auf Silizium bei 250 MHz mit null fehlschlagenden Pfaden, Stundentest mit 255,0 Milliarden AXI4-Bursts und 0 Fehlern; Router-Steuerung mit dem neuen Schutz erneut formal bewiesen; Paketformat bereit für P2 · 16. Dez. 2026, v0.67: Timing bei 250 MHz mit null fehlschlagenden Pfaden; Stundentest auf Silizium, 255 Milliarden AXI4-Bursts, 0 Fehler, Firewall scharf; Router-ECC auf Silizium · Nie hängen, auf Silizium bewiesen: 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet · eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — selbstheilendes 512-Bit-AXI4-Network-on-Chip für die Raumfahrt, auf Silizium validiert — Hercoss"
 summary: "Das Network-on-Chip des HERCOSS Exxo A1: 512-Bit-Daten, volles AXI4 an jedem Port, ein 5 × 5-Gitter mit einer Paketebene und einer Ebene von Stream-Lanes mit fester Latenz, gebaut, um weiterzuarbeiten, wenn Teile des Chips ausfallen. Auf Silizium, mit allen Schutzfunktionen an, trug es in einer Stunde etwa 289 Milliarden AXI4-Bursts und 161 Milliarden Stream-Pakete ohne Fehler, während einer seiner Knoten 405.476-mal getötet und wiederbelebt wurde. Jedes Mal fand das Netz seinen Umweg selbst in 150–157 Takten und verlor kein Wort. Seine Router-Steuerung ist formal bewiesen, und die Logik, die jeder AXI4-Anfrage eine Antwort gibt, was auch schiefgeht, ist jetzt auf Silizium bewiesen: jeder absichtlich blockierte Slave wurde unter voller Last in etwa 1 ms abgeschottet, und kein Master musste je warten."
 datos:
+  - "v0.71: Quality of Service auf Silizium bei 250 MHz, null fehlschlagende Pfade (22. Dez.)"
   - "v0.69.1: 250 MHz, null fehlschlagende Pfade (21. Dez.)"
   - "Router-Steuerung mit dem neuen Schutz erneut bewiesen"
   - "255 Mrd. AXI4-Bursts in 1 h, 0 Fehler (v0.67)"
@@ -21,7 +22,8 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "0" "fehlschlagende Timing-Pfade bei 250 MHz für v0.69.1, das für P2 bereite Release, mit einer Stunde auf Silizium, 255 Milliarden AXI4-Bursts und null Fehlern (21. Dez.)" >}}
+{{< stat "0" "fehlschlagende Timing-Pfade bei 250 MHz für v0.71 mit aktivem Quality of Service, eine Stunde auf Silizium, 255 Milliarden AXI4-Bursts und null Fehler mit einem dringenden Master (22. Dez.)" >}}
+{{< stat "−38 %" "mittlere Wartezeit eines dringenden Pakets an einem umkämpften Router-Ausgang, 6,3 auf 3,9 Takte, in der Simulation, ohne Kosten bei der Taktfrequenz (22. Dez.)" >}}
 {{< stat "180,7 Mio." "Takte mit einer verfälschten Kopie des Steuerzustands überstanden, 0 Fehler" >}}
 {{< stat "36 / 36" "Slaves auf Silizium absichtlich blockiert, jeder in etwa 1 ms abgeschottet, während alle Master weiterliefen" >}}
 {{< stat "≈ 289 Mrd." "AXI4-Bursts in einer Stunde auf Silizium mit allen Schutzfunktionen, null Fehler" >}}
@@ -53,7 +55,50 @@ Streams über disjunkte Pfade, automatisches Umleiten und eine Routensuche, die
 das Netz selbst in Hardware erledigt, ohne Tabelle und ohne Software.**
 
 Es läuft heute auf echtem Silizium und hat stundenlange Tests mit
-Fehlerinjektion ohne einen Fehler bestanden.
+Fehlerinjektion ohne einen Fehler bestanden. Seit dem 22. Dezember gibt es außerdem dringendem Verkehr in jedem Router Vorrang, auf Silizium, beim vollen Takt.
+
+## Update, 22. Dezember: Quality of Service auf Silizium {#qos}
+
+**NOC_512 v0.71 bringt den ersten Systemdienst, Quality of Service, bei vollen
+250 MHz auf Silizium:** null fehlschlagende Pfade, die ganze Testbatterie
+bestanden, und ein Stundentest mit einem als dringend markierten Master endete
+mit **null Fehlern.**
+
+Mit Quality of Service kann die Software den Verkehr jedes Masters zur Laufzeit
+als dringend markieren. **Dringende Pakete fahren in jedem Router vor normalen,
+und normaler Verkehr behält einen garantierten Anteil, sodass
+Massentransfers nicht verhungern können.** Für den Exxo A1 heißt das: Wandler,
+Ethernet und PCIe halten ihr Timing, während Massentransfers mit voller Rate
+laufen.
+
+{{< fig "noc-qos22.de.svg" "Quality of Service in jedem Router: Dringendes fährt zuerst, Normales behält einen garantierten Anteil. Unten: dringende Pakete warten an einem umkämpften Router-Ausgang 38 % kürzer (Simulation), ohne Kosten bei der Taktfrequenz. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+| Gemessen | Ergebnis |
+|---|---|
+| Timing bei 250 MHz | Geschlossen mit **null fehlschlagenden Pfaden**, schlechtester Slack +0,004 ns (+0,006 ns vor dem Dienst): **keine Taktfrequenz abgegeben** |
+| Fläche | **+3,2 % Logik** und +1,5 % Flipflops im gesamten Testdesign |
+| Stundentest mit einem dringenden Master | **21,25 Milliarden Batches, 255,0 Milliarden AXI4-Bursts,** 158,3 Milliarden und 118,7 Milliarden Stream-Pakete, **0 Fehler,** Firewall an jedem Port scharf, Speicherfehlerzähler der Router bei null |
+| Frühere Tests wiederholt | Firewall, Dreifachredundanz, ECC, Verbindungsschutz, Never-Hang und Umleitung **bestehen alle erneut** |
+| Wartezeit eines dringenden Pakets an einem umkämpften Router-Ausgang (Simulation) | Mittel **6,3 → 3,9 Takte**, schlimmster Fall **11 → 6 Takte** |
+| Priorität auf dem Silizium-Testgitter | Der dringende Master war 0,4–0,5 % früher fertig, die anderen 0,2 % später, null Fehler |
+
+**Warum die Prioritätszahl auf Silizium klein ist:** das 2 × 2-Testgitter hat
+kaum Konkurrenz, also gibt es für die Priorität wenig zu gewinnen. Es zeigt,
+dass der Dienst funktioniert und nichts stört. Den Latenzgewinn unter starker
+Konkurrenz auf Silizium zu messen ist der nächste Schritt.
+
+{{< fig "noc-qoscost22.de.svg" "Was Quality of Service kostete, warum die gewählte Variante den vollen Takt hält, und was das kleine Silizium-Testgitter zeigt." >}}
+
+**Zwei Varianten des Dienstes wurden gebaut und gemessen.** Die strengere sparte
+dringenden Paketen weniger als einen Takt pro Hop, verfehlte aber 250 MHz um
+0,5 ns, etwa 11 % des Takts des ganzen Netzes. Die gewählte Variante kostet
+keine Frequenz; die strengere bleibt als Build-Option verfügbar.
+
+{{< fig "noc-v071.de.svg" "Vier Releases beim gleichen 250-MHz-Takt, mit gleichem Verkehr und jedes Mal null Fehlern, auf FPGA-Silizium im eigenen Labor." >}}
+
+**Vier Releases, gleicher Takt, gleicher Verkehr bis auf die letzte gezeigte
+Stelle, jedes Mal null Fehler:** kein Schutz, keine Vorbereitung für P2 und
+jetzt auch nicht der erste Systemdienst hat Durchsatz gekostet.
 
 ## Update, 21. Dezember: v0.69.1 auf Silizium, Beweise erneuert {#v0691}
 
@@ -161,6 +206,7 @@ Pfade geschützt: **57 Spuren, 7,73 Tb/s Nutzdaten** im A1-Plan.
 | Volle Dreifach-Redundanz pro Blockfamilie | Auch Voter und Logik verdreifacht, pro Familie wählbar | Simulation |
 | Hängt nie | Fehlende Knoten, Timeouts, Quarantäne, blockierte Slaves abgeschottet | Silizium |
 | Hardware-Firewall | Zugriffskontrolle zwischen Sicherheitsdomänen, geschlossener Start | **Auf Silizium validiert** |
+| Quality of Service | Dringender Verkehr fährt in jedem Router zuerst, normaler Verkehr verhungert nie, Priorität pro Master zur Laufzeit per Software gesetzt | **Silizium (v0.71)** |
 | Leitungsvermittelte Stream-Ebene, über disjunkte Pfade geschützt | Spuren mit Leitungsrate; toter Pfad oder gekippte Bits kosten kein Datenwort | Silizium |
 | Automatische Umleitung und Routensuche in Hardware | Neue Route in etwa 150 Takten, wenn ein Knoten stirbt, ohne Software | Silizium |
 | Steuereigenschaften des Routers | Credits, Credit-Rückgabe, Paketform, kein Flit aus dem Nichts | **Formal bewiesen (unbeschränkt)** |
@@ -176,7 +222,7 @@ Verdrahtung.
 
 Jeder Dienst wird nach demselben Standard gebaut wie der Rest des Netzes: beim
 Build zuschaltbar, Takt für Takt gegen die Vorversion verifiziert und auf
-Silizium validiert. Der erste Dienst, **Quality of Service, ist geschrieben und in der Simulation;** das Paketformat trägt bereits die Felder, die die anderen drei brauchen, und seit dem 21. Dezember decken die Router-Beweise den neuen Schutz des Routing-Zustands ab.
+Silizium validiert. Der erste Dienst, **Quality of Service, ist seit v0.71 auf Silizium** mit seinen Prioritätsklassen, die Bandbreitenregelung folgt; das Paketformat trägt bereits die Felder, die die anderen drei brauchen, und seit dem 21. Dezember decken die Router-Beweise den neuen Schutz des Routing-Zustands ab.
 
 ## Neu am 9. Dezember: ein Master wartet nie, auf Silizium bewiesen
 
@@ -403,7 +449,7 @@ Auf dem A1-Plan mit 25 Knoten, in der RTL-Simulation:
 | P1a | AXI4-Reihenfolge pro ID | **Fertig, auf Silizium** |
 | P1b | Nie hängen: DECERR, Timeouts, Quarantäne, abgeschottete Slaves | **Fertig, auf Silizium bei 255 MHz bewiesen** (36 von 36 Fällen); Zeitlimit pro Transaktion in der Simulation bewiesen, Board-Build läuft |
 | P1c | Firewall: Zugriffskontrolle zwischen Sicherheitsdomänen | **Auf Silizium validiert** (v0.67) |
-| P2 | Quality of Service, Interrupts und Doorbells als Nachrichten, atomare Operationen, Multicast-Schreibzugriffe | **Als Nächstes:** Paketformat bereit (v0.69.1, auf Silizium); Quality of Service geschrieben und in der Simulation |
+| P2 | Quality of Service, Interrupts und Doorbells als Nachrichten, atomare Operationen, Multicast-Schreibzugriffe | **In Arbeit:** Quality of Service auf Silizium mit Prioritätsklassen (v0.71, 22. Dezember), Bandbreitenregelung als Nächstes; Paketformat bereit für die anderen drei |
 | P3 | Management im Band: jeder Zähler über das Netz lesbar, Topologie-Erkennung, Befehle zu einer globalen Zeit | Geplant |
 | P4 | Paketrouten um tote Router herum | Geplant |
 
@@ -731,6 +777,7 @@ passt, ist als Simulation gekennzeichnet, nicht als Ergebnis.
 | Vollständig dreifach redundante Selbstheilungslogik | Simulation auf dem Gesamtchip, Synthese (344 MHz), **formal geprüft** äquivalent zur einfachen Kopie (16 Takte) |
 | v0.67: Router-ECC, Firewall, schnellere Schnittstellen, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler, null fehlschlagende Timing-Pfade) |
 | v0.69.1: 808-Bit-Paket bereit für P2, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde, null Fehler, null fehlschlagende Timing-Pfade, Speicherfehlerzähler der Router bei null) |
+| v0.71: Quality of Service, 2 × 2, 250 MHz | **Auf Silizium gemessen** (eine Stunde mit einem dringenden Master, null Fehler, null fehlschlagende Timing-Pfade, alle früheren Tests erneut bestanden); Latenzgewinn unter starker Konkurrenz in der Simulation gemessen |
 | Volle Dreifach-Redundanz pro Blockfamilie | Simulation |
 | Strahlungstests | Noch nicht durchgeführt. Die Fehlerinjektion zeigt Toleranz gegenüber den Fehlern, die wir injizieren, nicht mehr. **Es wird keine Strahlungsqualifikation behauptet** |
 | ASIC-Implementierung | Teil des Chipprogramms HERCOSS Exxo A1 |

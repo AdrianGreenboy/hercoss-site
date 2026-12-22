@@ -24,7 +24,7 @@
 - nombre: "NOC_512"
   cat: "Interconnect"
   estado: validado
-  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes. New on 21 Dec: v0.69.1 on silicon at 250 MHz with zero failing paths, 255 billion AXI4 bursts in one hour with 0 errors, router control formally proven again with the new protection, packet format ready for the P2 system services. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven."
+  que: "Self-repairing 512-bit AXI4 network on chip with packet and stream planes. New on 22 Dec: quality of service on silicon at the full 250 MHz, urgent traffic first in every router, one hour with 0 errors, +3.2 % logic and no clock given up. On 21 Dec: v0.69.1 on silicon at 250 MHz with zero failing paths, 255 billion AXI4 bursts in one hour with 0 errors, router control formally proven again with the new protection, packet format ready for the P2 system services. Never hang proven on silicon (9 Dec): 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting. One hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors, 405,476 node kills healed in 150–157 clocks. Router control formally proven."
   a1: "Joins every block of the chip"
 - nombre: "P4 Networking Engine"
   cat: "Interconnect"

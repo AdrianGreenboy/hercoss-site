@@ -4,11 +4,12 @@ build:
 title: "NOC_512 — the self-healing network on chip of the Exxo A1"
 layout: article
 weight: 3
-estado: "21 Dec 2026, v0.69.1: on silicon at 250 MHz with zero failing paths, one-hour soak with 255.0 billion AXI4 bursts and 0 errors; router control formally proven again with the new protection; packet format ready for P2 · 16 Dec 2026, v0.67: timing closed at 250 MHz with zero failing paths; one-hour silicon soak, 255 billion AXI4 bursts, 0 errors, firewall armed; router ECC on silicon · Never hang, proven on silicon: 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting · one hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors (255 MHz)"
+estado: "22 Dec 2026, v0.71: quality of service on silicon at the full 250 MHz, zero failing paths, one-hour soak with one master urgent and 0 errors; +3.2 % logic, no clock given up · 21 Dec 2026, v0.69.1: on silicon at 250 MHz with zero failing paths, one-hour soak with 255.0 billion AXI4 bursts and 0 errors; router control formally proven again with the new protection; packet format ready for P2 · 16 Dec 2026, v0.67: timing closed at 250 MHz with zero failing paths; one-hour silicon soak, 255 billion AXI4 bursts, 0 errors, firewall armed; router ECC on silicon · Never hang, proven on silicon: 36 of 36 hung-slave cases fenced off in about 1 ms, no master left waiting · one hour with every protection on: ≈ 289 billion AXI4 bursts, 0 errors (255 MHz)"
 hidecover: true
 seotitle: "NOC_512 — self-healing 512-bit AXI4 network-on-chip for space, validated in silicon — Hercoss"
 summary: "The network on chip of the HERCOSS Exxo A1: 512-bit data, full AXI4 on every port, a 5 × 5 mesh with a packet plane and a plane of fixed-latency stream lanes, built to keep working when parts of the chip fail. On silicon, with every protection on, it carried about 289 billion AXI4 bursts and 161 billion stream packets in one hour with zero errors, while one of its nodes was killed and revived 405,476 times. Each time the network found its own detour in 150–157 clocks and lost no word. Its router control is formally proven, and the logic that gives every AXI4 request an answer, whatever goes wrong, is now proven on silicon: every slave hung on purpose under full traffic was fenced off in about 1 ms, and no master was ever left waiting."
 datos:
+  - "v0.71: quality of service on silicon at 250 MHz, zero failing paths (22 Dec)"
   - "v0.69.1: 250 MHz, zero failing paths (21 Dec)"
   - "Router control re-proven with the new protection"
   - "255 bn AXI4 bursts in 1 hour, 0 errors (v0.67)"
@@ -21,7 +22,8 @@ datos:
 ---
 
 {{< stats >}}
-{{< stat "0" "failing timing paths at 250 MHz for v0.69.1, the release ready for P2, with one hour on silicon, 255 billion AXI4 bursts and zero errors (21 Dec)" >}}
+{{< stat "0" "failing timing paths at 250 MHz for v0.71 with quality of service on, one hour on silicon, 255 billion AXI4 bursts and zero errors with one master running as urgent (22 Dec)" >}}
+{{< stat "−38 %" "mean wait of an urgent packet at a contended router output, 6.3 to 3.9 clocks, in simulation, at no cost in clock frequency (22 Dec)" >}}
 {{< stat "180.7 M" "clocks survived with one corrupted copy of the control state, 0 errors" >}}
 {{< stat "36 / 36" "slaves hung on purpose on silicon, each fenced off in about 1 ms while every master kept running" >}}
 {{< stat "≈ 289 bn" "AXI4 bursts in one hour on silicon with every protection on, zero errors" >}}
@@ -53,7 +55,49 @@ disjoint paths, automatic re-routing, and a route search done by the network
 itself in hardware, with no table and no software.**
 
 It runs on real silicon today and has passed hours of fault-injection tests
-with zero errors.
+with zero errors. Since 22 December it also gives urgent traffic priority in every router, on silicon, at the full clock.
+
+## Update, 22 December: quality of service on silicon {#qos}
+
+**NOC_512 v0.71 puts the first system service, quality of service, on silicon
+at the full 250 MHz clock:** zero failing paths, the whole test battery passed,
+and a one-hour soak with one master running as urgent ended with **zero
+errors.**
+
+Quality of service lets software mark the traffic of any master as urgent at
+run time. **Urgent packets pass ahead of normal ones in every router, and normal
+traffic keeps a guaranteed share, so bulk transfers cannot be starved.** For the
+Exxo A1 this is what lets converters, Ethernet and PCIe keep their timing while
+bulk transfers run at full rate.
+
+{{< fig "noc-qos22.svg" "Quality of service in every router: urgent traffic passes first, normal traffic keeps a guaranteed share. Below: urgent packets wait 38 % less at a contended router output (simulation), at no cost in clock frequency. Illustration of the result, not of the method." >}}
+
+| Measured | Result |
+|---|---|
+| Timing at 250 MHz | Closed with **zero failing paths**, worst slack +0.004 ns (+0.006 ns before the service): **no clock frequency given up** |
+| Area | **+3.2 % logic** and +1.5 % flip-flops on the whole test design |
+| One-hour soak with one master urgent | **21.25 billion batches, 255.0 billion AXI4 bursts,** 158.3 billion and 118.7 billion stream packets, **0 errors,** firewall armed on every port, router memory error counter at zero |
+| Earlier tests repeated | Firewall, triple redundancy, ECC, circuit protection, never hang and re-route **all pass again** |
+| Wait of an urgent packet at a contended router output (simulation) | Mean **6.3 → 3.9 clocks**, worst case **11 → 6 clocks** |
+| Priority on the silicon test mesh | The urgent master finished 0.4–0.5 % sooner and the others 0.2 % later, zero errors |
+
+**Why the silicon priority figure is small:** the 2 × 2 test mesh has almost no
+contention, so there is little for priority to win. It shows that the service
+works and disturbs nothing. Measuring the latency gain under heavy contention on
+silicon is the next step.
+
+{{< fig "noc-qoscost22.svg" "What quality of service cost, why the chosen variant keeps the full clock, and what the small silicon test mesh shows." >}}
+
+**Two variants of the service were built and measured.** The stricter one saved
+less than one clock per hop for urgent packets but missed 250 MHz by 0.5 ns,
+about 11 % of the clock of the whole network. The variant chosen costs no
+frequency at all; the stricter one stays available as a build option.
+
+{{< fig "noc-v071.svg" "Four releases at the same 250 MHz clock with the same traffic and zero errors each time, on FPGA silicon in our own lab." >}}
+
+**Four releases, same clock, same traffic to the last digit shown, zero errors
+each time:** every protection, every preparation for P2 and now the first
+system service have cost no throughput.
 
 ## Update, 21 December: v0.69.1 on silicon, proofs renewed {#v0691}
 
@@ -158,6 +202,7 @@ and AI, reconfigurable while the chip runs and protected over disjoint paths:
 | Full triple-redundancy option per block family | Voters and logic triplicated too, selectable per family | Simulation |
 | Never hang | Missing nodes, timeouts, quarantine, hung slaves fenced off | Silicon |
 | Hardware firewall | Access control between security domains, closed start-up | **Validated in silicon** |
+| Quality of service | Urgent traffic passes first in every router, normal traffic never starves, priority per master set by software at run time | **Silicon (v0.71)** |
 | Circuit-switched stream plane, protected over disjoint paths | Line-rate lanes; a dead path or flipped bits cost no data word | Silicon |
 | Automatic re-route and hardware route search | A new route in about 150 clocks when a node dies, no software | Silicon |
 | Router control properties | Credits, credit return, packet form, no flit from nothing | **Formally proven (unbounded)** |
@@ -172,7 +217,7 @@ that make NOC_512 the nervous system of the chip rather than its wiring.
 
 Each service is built to the same standard as the rest of the network:
 switchable at build time, verified clock for clock against the release before
-it, and validated on silicon. The first service, **quality of service, is written and in simulation;** the packet format already carries the fields the other three need, and since 21 December the router proofs cover the new routing-state protection.
+it, and validated on silicon. The first service, **quality of service, is on silicon since v0.71** with its priority classes, and its bandwidth regulation comes next; the packet format already carries the fields the other three need, and since 21 December the router proofs cover the new routing-state protection.
 
 ## New on 9 December: a master is never left waiting, proven on silicon
 
@@ -393,7 +438,7 @@ On the 25-node A1 plan, in RTL simulation:
 | P1a | AXI4 order per ID | **Done, on silicon** |
 | P1b | Never hang: DECERR, timeouts, quarantine, fenced slaves | **Done, proven on silicon at 255 MHz** (36 of 36 hang cases); time limit per transaction proven in simulation, board build running |
 | P1c | Firewall: access control between security domains | **Validated in silicon** (v0.67) |
-| P2 | Quality of service, interrupts and doorbells as messages, atomic operations, multicast writes | **Next:** packet format ready (v0.69.1, on silicon); quality of service written and in simulation |
+| P2 | Quality of service, interrupts and doorbells as messages, atomic operations, multicast writes | **In progress:** quality of service on silicon with priority classes (v0.71, 22 December), bandwidth regulation next; packet format ready for the other three |
 | P3 | Management in band: every counter readable through the network, topology discovery, commands at a global time | Planned |
 | P4 | Packet routes around dead routers | Planned |
 
@@ -709,6 +754,7 @@ labelled as simulation, not as a result.
 | Fully triple-redundant self-healing logic | Simulation on the full chip, synthesis (344 MHz), **formally checked** equivalent to the single copy (16 cycles) |
 | v0.67: router ECC, firewall, faster interfaces, 2 × 2, 250 MHz | **Measured in silicon** (one hour, zero errors, zero failing timing paths) |
 | v0.69.1: 808-bit packet ready for P2, 2 × 2, 250 MHz | **Measured in silicon** (one hour, zero errors, zero failing timing paths, router memory error counter at zero) |
+| v0.71: quality of service, 2 × 2, 250 MHz | **Measured in silicon** (one hour with one master urgent, zero errors, zero failing timing paths, every earlier test passed again); latency gain under heavy contention measured in simulation |
 | Full triple-redundancy option per block family | Simulation |
 | Radiation testing | Not done yet. Fault injection shows tolerance to the faults we inject, nothing more. **No radiation qualification is claimed** |
 | ASIC implementation | Part of the HERCOSS Exxo A1 chip programme |

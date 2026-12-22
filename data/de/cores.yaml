@@ -22,7 +22,7 @@
 - nombre: NOC_512
   cat: Interconnect
   estado: validado
-  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene. Neu am 21. Dez.: v0.69.1 auf Silizium bei 250 MHz mit null fehlschlagenden Pfaden, 255 Milliarden AXI4-Bursts in einer Stunde mit 0 Fehlern, Router-Steuerung mit dem neuen Schutz erneut formal bewiesen, Paketformat bereit für die Systemdienste von P2. Nie hängen auf Silizium bewiesen (9. Dez.): 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet. Eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler, 405.476 getötete Knoten in 150–157 Takten geheilt. Router-Steuerung formal bewiesen."
+  que: "Selbstreparierendes 512-Bit-AXI4-Network-on-Chip mit Paket- und Stream-Ebene. Neu am 22. Dez.: Quality of Service auf Silizium bei vollen 250 MHz, dringender Verkehr in jedem Router zuerst, eine Stunde mit 0 Fehlern, +3,2 % Logik und kein Takt abgegeben. Am 21. Dez.: v0.69.1 auf Silizium bei 250 MHz mit null fehlschlagenden Pfaden, 255 Milliarden AXI4-Bursts in einer Stunde mit 0 Fehlern, Router-Steuerung mit dem neuen Schutz erneut formal bewiesen, Paketformat bereit für die Systemdienste von P2. Nie hängen auf Silizium bewiesen (9. Dez.): 36 von 36 Fällen mit blockiertem Slave in etwa 1 ms abgeschottet, kein Master wartet. Eine Stunde mit allen Schutzfunktionen: ≈ 289 Milliarden AXI4-Bursts, 0 Fehler, 405.476 getötete Knoten in 150–157 Takten geheilt. Router-Steuerung formal bewiesen."
   a1: Verbindet alle Blöcke des Chips
 - nombre: "P4-Netzwerk-Engine"
   cat: "Interconnect"
