@@ -12,6 +12,7 @@ bloques:
       aufrufen, ohne das Betriebssystem dazwischen.
     puntos:
       - "Auf Silizium im eigenen Labor: Prototyp-Takt am 9. Dezember 2026 von 60 auf 75 MHz, Gleitkomma inklusive, 140 / 140 Programme, etwa 17 % mehr Leistung."
+      - "Selbstheilender Speicher (23. Dezember 2026, Simulation und Timing-Abschluss): Caches, Adressübersetzung und alle Register beider Kerne reparieren gekippte Bits sofort, bei 100 MHz und ohne verlorene Zyklen; Siliziumlauf als Nächstes."
       - "Führt standardkonforme 64-Bit-RISC-V-Software aus: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Bis zu 16 isolierte Linux-Domänen oder SMP-Gruppen, frei kombinierbar."
       - "Aufruf zwischen Kernen: 1,35 µs hin und zurück, etwa 5× schneller als ein leerer Linux-Systemaufruf (FPGA-Prototyp mit 2 CPUs)."

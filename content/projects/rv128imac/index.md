@@ -1,13 +1,15 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — the core of the Exxo A1: floating point and memory protection on silicon"
+title: "RV128IMAC — the core of the Exxo A1: self-healing memory, floating point and isolation"
 layout: rv128
 weight: 2
-estado: "15 Dec 2026: memory protection between threads and operating systems on silicon, 35 / 35 checks, Linux 20 / 20 · 13 Dec: one floating-point unit shared by both hardware threads · 75 MHz since 9 Dec · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
+estado: "23 Dec 2026: self-healing memory on both cores and 100 MHz, verified in simulation and timing closure, 48 / 48 planted design bugs caught, 0 cycles lost; silicon run next · On silicon since 15 Dec 2026: memory protection between threads and operating systems on silicon, 35 / 35 checks, Linux 20 / 20 · 13 Dec: one floating-point unit shared by both hardware threads · 75 MHz since 9 Dec · 128-bit RISC-V with IEEE-754 single and double precision, 140 / 140 programs · Processor core of the HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-bit RISC-V core with IEEE-754 floating point, running on silicon — Hercoss"
-summary: "A 128-bit RISC-V core that runs Linux, talks across CPUs in one instruction, and now computes in IEEE-754 floating point, proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
+summary: "A 128-bit RISC-V processor that repairs its own memory: since 23 December 2026 caches, address translation and every register of both cores are protected against bit flips, verified in simulation, with the silicon run next. It runs Linux, talks across CPUs in one instruction, and computes in IEEE-754 floating point, all proven on silicon. The Hercoss RV128IMAC is the processor of the HERCOSS Exxo A1: 128-bit and 64-bit RISC-V on one core, Linux 6.6, a cross-CPU call in 1.35 µs and hardware SHA-3 at up to 129 MB/s from a Linux process with no driver. On 7 December 2026 its new single- and double-precision floating-point unit passed 140 of 140 test programs on the FPGA prototype, after more than 66 million IEEE-754 test vectors matched the reference bit for bit."
 datos:
+  - "Self-healing memory on both cores (23 Dec, simulation): 48 / 48 planted design bugs caught"
+  - "100 MHz in timing closure with all protection (23 Dec); 75 MHz on silicon"
   - "Memory protection per thread on silicon (15 Dec): 35 / 35, Linux 20 / 20"
   - "One FPU for both hardware threads, on silicon (13 Dec)"
   - "75 MHz prototype clock since 9 Dec, ≈ +17 % performance"
@@ -22,6 +24,9 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "48 / 48" "design bugs planted on purpose in the new memory protection, all caught by the tests (23 Dec, simulation)" >}}
+{{< stat "100 MHz" "timing closed on the prototype with two cores, floating point and all protection, up from 75 MHz; silicon run next (23 Dec)" >}}
+{{< stat "0" "clock cycles lost: programs take exactly the same number of cycles with the new protection on (23 Dec, simulation)" >}}
 {{< stat "35 / 35" "memory-protection checks pass on silicon; Linux boots 20 / 20 with each thread walled into its own memory (15 Dec)" >}}
 {{< stat "+25 %" "more clock in three days: the prototype went from 60 to 75 MHz on 9 December, floating point included, 140 / 140 programs" >}}
 {{< stat "140 / 140" "test programs pass on silicon with the new single- and double-precision FPU (7 Dec 2026)" >}}
@@ -30,11 +35,79 @@ datos:
 {{< stat "129 MB/s" "hardware SHA3-256 from an ordinary Linux process, no driver" >}}
 {{< /stats >}}
 
-{{< aviso "Patent process in progress" >}}
-The core fabric and the innovations on this page are in the patent process.
-This page shows what they achieve and why they matter; how they work
-internally will be published once that process allows it.
+{{< aviso "Results, not methods" >}}
+This page shows what the core achieves and why it matters, not how it works
+internally. Every result says where it was proven: in simulation, in timing
+closure or on silicon.
 {{< /aviso >}}
+
+## New on 23 December: a processor that repairs its own memory, at 100 MHz {#selfheal}
+
+**The HERCOSS processor now protects its own memory against bit flips, and got
+faster while doing it.** Every memory structure inside the processor that holds
+program state is now checked, and most errors are repaired on the fly without
+the software noticing.
+
+{{< fig "rv-heal23.svg" "Bit flips in the caches, the translation buffers and the registers, and what the processor does about each one. Verified in simulation. Illustration of the result, not of the method." >}}
+
+| Structure | Protection | What happens on a bit flip |
+|---|---|---|
+| Instruction cache | Error detection | Fetched again, transparent |
+| Data cache | Corrects single errors, detects double errors | Corrected in place, transparent; a background scrubber cleans errors before they accumulate |
+| Address translation and memory-protection buffers | Error detection, including adjacent double flips | Bad entry dropped and rebuilt, transparent |
+| Integer and floating-point registers, both cores, 64-bit and 128-bit modes | Corrects single errors, detects double errors | Register repaired, instruction repeated, transparent |
+
+**Why it matters:** in orbit, in a car or in a data centre, a single flipped bit
+can turn a correct program into a wrong answer that nobody sees. This processor
+is built to repair it, or to stop and say so.
+
+### Never used silently
+
+{{< fig "rv-errpath23.svg" "Most errors are repaired on the fly; an uncorrectable one stops the instruction precisely, and every event is logged in the standard RISC-V format." >}}
+
+- **Uncorrectable errors are never used silently.** The affected instruction
+  stops with a precise hardware-error exception, so the operating system can
+  contain the damage.
+- **Every event is logged** in an error bank that follows the open RISC-V
+  standard for error reporting (RERI), so standard system software can read it.
+- **The chip can test itself:** a built-in fault injector lets it check its own
+  protection in the field.
+
+### A third more clock, zero cycles lost
+
+{{< fig "rv-clock23.svg" "The prototype clock from 60 to 100 MHz, and the same programs in the same number of clock cycles with the new protection on. 100 MHz is a timing result; its silicon run is next." >}}
+
+The processor, with two cores, caches, floating point and all the protection
+above, now **closes timing at 100 MHz in our prototype implementation, up from
+75 MHz.** And the protection costs no speed: the 20 reference programs, the
+multi-core tests and the memory-protection tests take **exactly the same number
+of clock cycles** before and after.
+
+### 48 bugs planted, 48 caught
+
+{{< fig "rv-bugs23.svg" "Forty-eight design bugs were planted on purpose in the protection logic; the tests caught all of them." >}}
+
+Every protected structure is tested by flipping real bits while the processor
+runs programs, instruction by instruction against a reference model, on both
+cores, with and without floating point, in 64-bit and 128-bit modes.
+
+### What is proven, and where
+
+{{< fig "rv-status23.svg" "Status on 23 December 2026, and the next three steps." >}}
+
+- **On silicon in our own lab, with our own methods:** the processor at 75 MHz,
+  with memory protection (PMP) and floating point on both cores.
+- **In simulation and in timing closure:** everything new in this section.
+- **Not yet on silicon:** the new error protection and the 100 MHz step. **That
+  lab run is the next milestone.** No radiation test is claimed.
+- **What it costs today:** the register protection adds about **4 %** to the
+  processor's logic; an optimisation that should bring this down is in
+  validation. The translation-buffer step made the processor slightly smaller,
+  not larger.
+
+**Next:** the protected processor on silicon; then bus-error handling, watchdogs
+and error handling in the firmware and Linux; then two Linux systems side by
+side on one chip, isolated and fault-safe.
 
 ## New on 15 December: each thread walled into its own memory, on silicon {#memprot}
 
@@ -54,18 +127,12 @@ Linux firmware recognises it unchanged.
   area, and the clock stays at 75 MHz.**
 - **Standard, not exotic:** the existing RISC-V Linux firmware uses it as it
   is; no special software is needed.
-- **Started the same day: error-correcting memories.** Caches, register files
-  and address translation will correct a flipped bit or report it through the
-  standard RISC-V error-reporting interface, never use it silently. The work
-  starts in simulation with injected faults, then moves to silicon where it
-  fits.
-
-The new fault-tolerance and isolation techniques behind this work are under
-evaluation for patent protection; how they work will be described after filing.
+- **Started the same day: self-healing memories.** The first result came on
+  [23 December](#selfheal), verified in simulation.
 
 ## The core at a glance {#glance}
 
-{{< fig "rv-glance15.svg" "One RV128IMACFD core and the HERCOSS ring (patent process in progress). Everything inside the shaded box runs on silicon today." >}}
+{{< fig "rv-glance15.svg" "One RV128IMACFD core and the HERCOSS ring. Everything inside the shaded box runs on silicon today." >}}
 
 The ring connects the core to accelerators and to other CPUs without any
 software layer in between. All figures below come from the FPGA prototype of
@@ -124,11 +191,11 @@ system:** two RV128IMACFD cores working at once, each able to split into two
 | Capability being added | Why it matters | Proven in |
 |---|---|---|
 | Memory protection between threads | Two operating systems on one core cannot touch each other's memory | **On silicon since 15 December** |
-| Error-correcting memories (caches, register files, address translation) with error reporting | **A flipped bit is corrected or reported through the standard RISC-V error-reporting interface, never silently used:** the bar for space, automotive and servers | In design since 15 December: simulation with injected faults, then silicon where it fits |
+| Error-correcting memories (caches, register files, address translation) with error reporting | **A flipped bit is corrected or reported through the standard RISC-V error-reporting interface, never silently used:** the bar for space, automotive and servers | **Verified in simulation and timing closure since 23 December;** silicon run next |
 | Linux with floating point on every thread; two Linux side by side | Mixed workloads on one chip, each in its own protected domain | Silicon |
 | Post-quantum service between cores | A Linux program gets quantum-safe keys from the other core without leaving its own | Silicon, measured end to end |
 | Debug port, formal proof of the instruction set, official compliance suite | What licensees check before they adopt a core | Simulation and formal tools |
-| New fault-tolerance and isolation techniques | Under evaluation for patent protection; details after filing | Simulation |
+| Bus-error handling, watchdogs, error handling in firmware and Linux | A fault anywhere in the system is contained and reported, not only inside the processor | Next, after the silicon run |
 
 ### Why these tests are so exhaustive
 
@@ -263,10 +330,11 @@ class, the base an operating system and real applications need.
 
 ## Six weeks, every step proven on the prototype
 
-{{< fig "rv-journey15.svg" "From first silicon to a protected, floating-point core. Green: on silicon; blue: verified in simulation." >}}
+{{< fig "rv-journey23.svg" "From first silicon to a self-healing core. Green: on silicon; blue: verified in simulation." >}}
 
 | Date (2026) | Milestone | Proof |
 |---|---|---|
+| 23 Dec | **Self-healing memory on both cores, and 100 MHz** | **Verified in simulation and timing closure: 48 / 48 planted design bugs caught, identical cycle counts; silicon run next** |
 | 15 Dec | **Memory protection between threads and operating systems, on silicon** | **All 35 protection checks pass; Linux boots 20 / 20 on two threads; 2.5 % more area, same 75 MHz** |
 | 13 Dec | **One floating-point unit shared by both hardware threads, on silicon** | **140 / 140 programs and 7 / 7 two-thread tests at 75 MHz; 0.7 % more area** |
 | 12 Dec | Constant-time multiply and divide, as cryptography requires | Verified in simulation; full regression green, every layer against the reference model |
@@ -295,6 +363,7 @@ reference, against deliberate faults, and on silicon.**
 | IEEE-754 conversions, industry test suite | **2.7 million vectors, bit-exact** |
 | Instruction-level comparison with the reference model | 1 million FPU instruction vectors, plus random programs run in lockstep |
 | Deliberately injected design faults caught by the tests | **38 of 38** (four suites: 12/12, 8/8, 6/6, 12/12) |
+| Design bugs planted in the new memory protection, caught by the tests | **48 of 48** (23 December, simulation) |
 | Official RISC-V architecture tests, F and D | All pass, in simulation and on silicon |
 | Silicon regression with FPU | **140 / 140 programs** |
 | Linux SMP stress with the SHA-3 engine | 20 / 20 runs |
@@ -311,16 +380,15 @@ real bugs,** not just that the design passes its own tests.
   standard compilers) unmodified. The RV128 base instruction set is still a
   draft in the RISC-V specification, **so a working RV128 core on silicon is
   rare.**
-- **The HERCOSS ring** *(patent process in progress)*: CPUs and accelerators as
+- **The HERCOSS ring**: CPUs and accelerators as
   peers. **17 stations and 36 hardware threads on one FPGA, zero errors under
   full load.** Stations lend unused capacity to each other, which **saved 6,160
   LUT at the same speed** and stayed fair under full load.
-- **XCALL** *(patent process in progress)*: a normal Linux program calls a
+- **XCALL**: a normal Linux program calls a
   function on another CPU, even one of a different width with its own private
   memory, **in one instruction:** no system call, driver, shared memory or
   mailbox. Functions can be added on the remote CPU while Linux keeps running.
-- **Accelerators that Linux programs use directly** *(patent process in
-  progress)*: the SHA-3 / Keccak engine on the ring runs **123 to 150 times
+- **Accelerators that Linux programs use directly**: the SHA-3 / Keccak engine on the ring runs **123 to 150 times
   faster than software,** with no kernel driver in the data path. Keccak is the
   core building block of the NIST post-quantum standards ML-KEM and ML-DSA.
 - **Core efficiency: 1.89 to 1.92 CoreMark/MHz**, and pipeline work raised the
@@ -946,14 +1014,14 @@ memory and I/O. The full-length ring now runs on silicon; the next steps:
 {{< fig "a1-cluster.svg" "Planned processor cluster of the HERCOSS Exxo A1. Conceptual diagram; not to scale." >}}
 
 {{< detalle "What still has to happen before the A1 uses this core?" >}}
-The prototype has two CPUs on silicon, and a 17-station ring with one real core and fifteen traffic stations runs at full load; sixteen real cores on one ring need a larger device. The radiation-hardening features planned for the A1 and
+The prototype has two CPUs on silicon, and a 17-station ring with one real core and fifteen traffic stations runs at full load; sixteen real cores on one ring need a larger device. The radiation-tolerance features planned for the A1 and
 the larger caches still have to be added. And the core has so far only been
 built for FPGA: the chip flow (memory macros, test logic, timing and area in
 silicon) comes next.
 {{< /detalle >}}
 
 *Prototype in our lab, 60 MHz until 8 December 2026, 75 MHz since. Figures measured on silicon unless
-marked. Patent process in progress.*
+marked.*
 
 Questions, collaboration or investment:
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·

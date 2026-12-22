@@ -14,6 +14,7 @@ bloques:
       system in between.
     puntos:
       - "On silicon in our own lab: prototype clock raised from 60 to 75 MHz on 9 December 2026, floating point included, 140 / 140 programs, about 17 % more performance."
+      - "Self-healing memory (23 December 2026, simulation and timing closure): caches, address translation and all registers of both cores repair bit flips on the fly, at 100 MHz with 0 cycles lost; silicon run next."
       - "Runs standard 64-bit RISC-V software: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Up to 16 isolated Linux domains, or SMP groups, mixed freely."
       - "Core-to-core call: 1.35 µs round trip, about 5× faster than an empty Linux system call (2-CPU FPGA prototype)."

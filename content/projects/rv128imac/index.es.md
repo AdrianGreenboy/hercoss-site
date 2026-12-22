@@ -1,13 +1,15 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — el núcleo del Exxo A1: coma flotante y protección de memoria en silicio"
+title: "RV128IMAC — el núcleo del Exxo A1: memoria que se repara sola, coma flotante y aislamiento"
 layout: rv128
 weight: 2
-estado: "15 dic 2026: protección de memoria entre hilos y sistemas operativos en silicio, 35 / 35 comprobaciones, Linux 20 / 20 · 13 dic: una unidad de coma flotante compartida por los dos hilos · 75 MHz desde el 9 dic · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
+estado: "23 dic 2026: memoria que se repara sola en ambos núcleos y 100 MHz, verificado en simulación y cierre de timing, 48 / 48 errores de diseño sembrados detectados, 0 ciclos perdidos; silicio, lo siguiente · En silicio desde el 15 dic 2026: protección de memoria entre hilos y sistemas operativos en silicio, 35 / 35 comprobaciones, Linux 20 / 20 · 13 dic: una unidad de coma flotante compartida por los dos hilos · 75 MHz desde el 9 dic · RISC-V de 128 bits con precisión simple y doble IEEE-754, 140 / 140 programas · Núcleo de procesador del HERCOSS Exxo A1"
 seotitle: "RV128IMAC — núcleo RISC-V de 128 bits con coma flotante IEEE-754, funcionando en silicio — Hercoss"
-summary: "Un núcleo RISC-V de 128 bits que corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
+summary: "Un procesador RISC-V de 128 bits que repara su propia memoria: desde el 23 de diciembre de 2026 las cachés, la traducción de direcciones y todos los registros de ambos núcleos están protegidos contra bits invertidos, verificado en simulación y con la prueba en silicio como siguiente paso. Corre Linux, habla entre CPUs con una sola instrucción y ahora calcula en coma flotante IEEE-754, probado en silicio. El RV128IMAC de Hercoss es el procesador del HERCOSS Exxo A1: RISC-V de 128 y 64 bits en un núcleo, Linux 6.6, una llamada entre CPUs en 1.35 µs y SHA-3 en hardware de hasta 129 MB/s desde un proceso Linux sin driver. El 7 de diciembre de 2026 su nueva unidad de coma flotante de precisión simple y doble pasó 140 de 140 programas de prueba en el prototipo FPGA, después de que más de 66 millones de vectores de prueba IEEE-754 coincidieran bit a bit con la referencia."
 datos:
+  - "Memoria que se repara sola en ambos núcleos (23 dic, simulación): 48 / 48 errores de diseño sembrados detectados"
+  - "100 MHz en cierre de timing con toda la protección (23 dic); 75 MHz en silicio"
   - "Protección de memoria por hilo en silicio (15 dic): 35 / 35, Linux 20 / 20"
   - "Una FPU para los dos hilos de hardware, en silicio (13 dic)"
   - "Reloj del prototipo a 75 MHz desde el 9 dic, ≈ +17 % de rendimiento"
@@ -22,6 +24,9 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "48 / 48" "errores de diseño sembrados a propósito en la nueva protección de memoria, todos detectados por las pruebas (23 dic, simulación)" >}}
+{{< stat "100 MHz" "timing cerrado en el prototipo con dos núcleos, coma flotante y toda la protección, desde 75 MHz; la prueba en silicio es lo siguiente (23 dic)" >}}
+{{< stat "0" "ciclos de reloj perdidos: los programas tardan exactamente los mismos ciclos con la nueva protección activa (23 dic, simulación)" >}}
 {{< stat "35 / 35" "comprobaciones de protección de memoria pasan en silicio; Linux arranca 20 / 20 con cada hilo aislado en su propia memoria (15 dic)" >}}
 {{< stat "+25 %" "más reloj en tres días: el prototipo pasó de 60 a 75 MHz el 9 de diciembre, coma flotante incluida, 140 / 140 programas" >}}
 {{< stat "140 / 140" "programas de prueba pasan en silicio con la nueva FPU de precisión simple y doble (7 dic 2026)" >}}
@@ -30,11 +35,83 @@ datos:
 {{< stat "129 MB/s" "SHA3-256 en hardware desde un proceso Linux normal, sin driver" >}}
 {{< /stats >}}
 
-{{< aviso "En proceso de patente" >}}
-El anillo de núcleos y las innovaciones de esta página están en proceso de
-patente. Esta página muestra lo que logran y por qué importan; cómo funcionan por
-dentro se publicará cuando ese proceso lo permita.
+{{< aviso "Resultados, no métodos" >}}
+Esta página muestra lo que logra el núcleo y por qué importa, no cómo funciona
+por dentro. Cada resultado dice dónde se probó: en simulación, en cierre de
+timing o en silicio.
 {{< /aviso >}}
+
+## Nuevo, 23 de diciembre: un procesador que repara su propia memoria, a 100 MHz {#selfheal}
+
+**El procesador de HERCOSS protege ahora su propia memoria contra bits
+invertidos, y además se volvió más rápido.** Cada estructura de memoria del
+procesador que guarda estado del programa se comprueba, y la mayoría de los
+errores se reparan al vuelo sin que el software lo note.
+
+{{< fig "rv-heal23.es.svg" "Bits invertidos en las cachés, los búferes de traducción y los registros, y lo que hace el procesador con cada uno. Verificado en simulación. Ilustración del resultado, no del método." >}}
+
+| Estructura | Protección | Qué pasa cuando un bit se invierte |
+|---|---|---|
+| Caché de instrucciones | Detección de errores | Se vuelve a leer, transparente |
+| Caché de datos | Corrige errores simples, detecta dobles | Corregido en su sitio, transparente; una limpieza en segundo plano elimina errores antes de que se acumulen |
+| Búferes de traducción de direcciones y de protección de memoria | Detección de errores, también dobles adyacentes | Entrada descartada y reconstruida, transparente |
+| Registros enteros y de coma flotante, ambos núcleos, modos de 64 y 128 bits | Corrige errores simples, detecta dobles | Registro reparado, instrucción repetida, transparente |
+
+**Por qué importa:** en órbita, en un coche o en un centro de datos, un solo bit
+invertido puede convertir un programa correcto en una respuesta equivocada que
+nadie ve. Este procesador está hecho para repararlo, o para detenerse y avisar.
+
+### Nunca se usa en silencio
+
+{{< fig "rv-errpath23.es.svg" "La mayoría de los errores se reparan al vuelo; uno que no se puede corregir detiene la instrucción con precisión, y cada evento se registra en el formato estándar de RISC-V." >}}
+
+- **Los errores que no se pueden corregir nunca se usan en silencio.** La
+  instrucción afectada se detiene con una excepción precisa de error de
+  hardware, para que el sistema operativo contenga el daño.
+- **Cada evento se registra** en un banco de errores que sigue el estándar
+  abierto de RISC-V para el reporte de errores (RERI), así que el software de
+  sistema estándar puede leerlo.
+- **El chip puede probarse a sí mismo:** un inyector de fallos integrado le
+  permite comprobar su propia protección en campo.
+
+### Un tercio más de reloj, cero ciclos perdidos
+
+{{< fig "rv-clock23.es.svg" "El reloj del prototipo de 60 a 100 MHz, y los mismos programas en los mismos ciclos de reloj con la nueva protección activa. Los 100 MHz son un resultado de timing; su prueba en silicio es lo siguiente." >}}
+
+El procesador, con dos núcleos, cachés, coma flotante y toda la protección
+anterior, **cierra timing a 100 MHz en nuestra implementación prototipo, desde
+75 MHz.** Y la protección no cuesta velocidad: los 20 programas de referencia,
+las pruebas multinúcleo y las de protección de memoria tardan **exactamente los
+mismos ciclos de reloj** antes y después.
+
+### 48 errores sembrados, 48 detectados
+
+{{< fig "rv-bugs23.es.svg" "Cuarenta y ocho errores de diseño se sembraron a propósito en la lógica de protección; las pruebas los detectaron todos." >}}
+
+Cada estructura protegida se prueba invirtiendo bits reales mientras el
+procesador ejecuta programas, instrucción a instrucción contra un modelo de
+referencia, en ambos núcleos, con y sin coma flotante, en modos de 64 y 128
+bits.
+
+### Qué está probado, y dónde
+
+{{< fig "rv-status23.es.svg" "Estado al 23 de diciembre de 2026 y los tres pasos siguientes." >}}
+
+- **En silicio en nuestro laboratorio, con nuestros propios métodos:** el
+  procesador a 75 MHz, con protección de memoria (PMP) y coma flotante en ambos
+  núcleos.
+- **En simulación y en cierre de timing:** todo lo nuevo de esta sección.
+- **Aún no en silicio:** la nueva protección contra errores y el paso a 100 MHz.
+  **Esa prueba en laboratorio es el próximo hito.** No se afirma ninguna prueba
+  de radiación.
+- **Lo que cuesta hoy:** la protección de los registros añade cerca de un **4 %**
+  a la lógica del procesador; una optimización que debería reducirlo está en
+  validación. El paso de los búferes de traducción dejó el procesador un poco
+  más pequeño, no más grande.
+
+**Siguiente:** el procesador protegido en silicio; después errores de bus,
+watchdogs y gestión de errores en el firmware y en Linux; y luego dos sistemas
+Linux lado a lado en un chip, aislados y seguros ante fallos.
 
 ## Nuevo, 15 de diciembre: cada hilo aislado en su propia memoria, en silicio {#memprot}
 
@@ -54,19 +131,12 @@ firmware estándar de Linux para RISC-V la reconoce sin cambios.
   área, y el reloj se mantiene en 75 MHz.**
 - **Estándar, no exótico:** el firmware existente de Linux para RISC-V la usa
   tal cual; no hace falta software especial.
-- **Empezó el mismo día: memorias con corrección de errores.** Cachés, bancos
-  de registros y traducción de direcciones corregirán un bit invertido o lo
-  reportarán por la interfaz estándar de errores de RISC-V, nunca lo usarán en
-  silencio. El trabajo empieza en simulación con fallos inyectados y pasa a
-  silicio donde quepa.
-
-Las nuevas técnicas de tolerancia a fallos y aislamiento detrás de este trabajo
-están en evaluación para protección por patente; cómo funcionan se describirá
-después de presentarla.
+- **Empezó el mismo día: memorias que se reparan solas.** El primer resultado
+  llegó el [23 de diciembre](#selfheal), verificado en simulación.
 
 ## El núcleo de un vistazo {#glance}
 
-{{< fig "rv-glance15.es.svg" "Un núcleo RV128IMACFD y el anillo HERCOSS (proceso de patente en curso). Todo lo que está dentro del recuadro sombreado corre hoy en silicio." >}}
+{{< fig "rv-glance15.es.svg" "Un núcleo RV128IMACFD y el anillo HERCOSS. Todo lo que está dentro del recuadro sombreado corre hoy en silicio." >}}
 
 El anillo conecta el núcleo con aceleradores y con otras CPU sin ninguna capa de
 software en medio. Todas las cifras de abajo vienen del prototipo FPGA del Exxo
@@ -128,11 +198,11 @@ contra fallos de memoria.
 | Capacidad que se añade | Por qué importa | Probado en |
 |---|---|---|
 | Protección de memoria entre hilos | Dos sistemas operativos en un núcleo no pueden tocar la memoria del otro | **En silicio desde el 15 de diciembre** |
-| Memorias con corrección de errores (cachés, bancos de registros, traducción de direcciones) y aviso | **Un bit invertido se corrige o se avisa por la interfaz estándar de errores de RISC-V, nunca se usa en silencio:** el estándar para espacio, automoción y servidores | En diseño desde el 15 de diciembre: simulación con fallos inyectados, luego silicio donde quepa |
+| Memorias con corrección de errores (cachés, bancos de registros, traducción de direcciones) y aviso | **Un bit invertido se corrige o se avisa por la interfaz estándar de errores de RISC-V, nunca se usa en silencio:** el estándar para espacio, automoción y servidores | **Verificado en simulación y cierre de timing desde el 23 de diciembre;** silicio, lo siguiente |
 | Linux con coma flotante en cada hilo; dos Linux lado a lado | Cargas mixtas en un chip, cada una en su dominio protegido | Silicio |
 | Servicio post-cuántico entre núcleos | Un programa Linux obtiene claves seguras ante cuánticos del otro núcleo sin salir del suyo | Silicio, medido de extremo a extremo |
 | Puerto de depuración, prueba formal del conjunto de instrucciones, suite oficial de cumplimiento | Lo que revisan los licenciatarios antes de adoptar un núcleo | Simulación y herramientas formales |
-| Nuevas técnicas de tolerancia a fallos y aislamiento | En evaluación para protección por patente; detalles tras la presentación | Simulación |
+| Errores de bus, watchdogs, gestión de errores en firmware y Linux | Un fallo en cualquier parte del sistema se contiene y se avisa, no solo dentro del procesador | Siguiente, tras la prueba en silicio |
 
 ### Por qué estas pruebas son tan exhaustivas
 
@@ -275,10 +345,11 @@ necesitan un sistema operativo y las aplicaciones reales.
 
 ## Seis semanas, cada paso probado en el prototipo
 
-{{< fig "rv-journey15.es.svg" "Del primer silicio a un núcleo protegido con coma flotante. Verde: en silicio; azul: verificado en simulación." >}}
+{{< fig "rv-journey23.es.svg" "Del primer silicio a un núcleo que se repara solo. Verde: en silicio; azul: verificado en simulación." >}}
 
 | Fecha (2026) | Hito | Prueba |
 |---|---|---|
+| 23 dic | **Memoria que se repara sola en ambos núcleos, y 100 MHz** | **Verificado en simulación y cierre de timing: 48 / 48 errores de diseño sembrados detectados, mismos ciclos; silicio, lo siguiente** |
 | 15 dic | **Protección de memoria entre hilos y sistemas operativos, en silicio** | **Las 35 comprobaciones de protección pasan; Linux arranca 20 / 20 en dos hilos; 2.5 % más de área, mismos 75 MHz** |
 | 13 dic | **Una unidad de coma flotante compartida por los dos hilos de hardware, en silicio** | **140 / 140 programas y 7 / 7 pruebas de dos hilos a 75 MHz; 0.7 % más de área** |
 | 12 dic | Multiplicación y división de tiempo constante, como exige la criptografía | Verificado en simulación; regresión completa en verde, cada capa contra el modelo de referencia |
@@ -307,6 +378,7 @@ oficial, contra fallos deliberados y en silicio.**
 | Conversiones IEEE-754, suite de la industria | **2.7 millones de vectores, bit a bit** |
 | Comparación instrucción por instrucción con el modelo de referencia | 1 millón de vectores de instrucciones de la FPU, más programas aleatorios en paralelo |
 | Fallos de diseño inyectados a propósito y detectados por las pruebas | **38 de 38** (cuatro suites: 12/12, 8/8, 6/6, 12/12) |
+| Errores de diseño sembrados en la nueva protección de memoria, detectados por las pruebas | **48 de 48** (23 de diciembre, simulación) |
 | Pruebas oficiales de arquitectura RISC-V, F y D | Todas pasan, en simulación y en silicio |
 | Regresión en silicio con FPU | **140 / 140 programas** |
 | Estrés Linux SMP con el motor SHA-3 | 20 / 20 corridas |
@@ -324,17 +396,16 @@ propias pruebas.
   estándar (Linux 6.6, OpenSBI, RTOS, compiladores estándar) sin cambios. El
   conjunto base RV128 sigue siendo un borrador en la especificación RISC-V,
   **así que un núcleo RV128 funcionando en silicio es poco común.**
-- **El anillo HERCOSS** *(proceso de patente en curso)*: CPUs y aceleradores
+- **El anillo HERCOSS**: CPUs y aceleradores
   como iguales. **17 estaciones y 36 hilos de hardware en una FPGA, cero
   errores a plena carga.** Las estaciones se prestan capacidad sin usar, lo que
   **ahorró 6,160 LUT a la misma velocidad** y se mantuvo justo a plena carga.
-- **XCALL** *(proceso de patente en curso)*: un programa Linux normal llama a
+- **XCALL**: un programa Linux normal llama a
   una función en otra CPU, incluso una de otro ancho con su propia memoria
   privada, **con una sola instrucción:** sin llamada al sistema, driver,
   memoria compartida ni buzón. Se pueden añadir funciones en la CPU remota
   mientras Linux sigue corriendo.
-- **Aceleradores que los programas Linux usan directamente** *(proceso de
-  patente en curso)*: el motor SHA-3 / Keccak del anillo corre **de 123 a 150
+- **Aceleradores que los programas Linux usan directamente**: el motor SHA-3 / Keccak del anillo corre **de 123 a 150
   veces más rápido que el software,** sin driver del kernel en el camino de los
   datos. Keccak es la pieza central de los estándares poscuánticos del NIST
   ML-KEM y ML-DSA.
@@ -985,14 +1056,13 @@ silicio; los siguientes pasos:
 
 {{< detalle "¿Qué falta antes de que el A1 use este núcleo?" >}}
 El prototipo tiene dos CPUs en silicio, y un anillo de 17 estaciones con un núcleo real y quince estaciones de tráfico funciona a plena carga; dieciséis núcleos reales en un anillo necesitan un dispositivo más grande. Aún faltan las
-funciones de endurecimiento contra radiación previstas para el A1 y las cachés
+funciones de tolerancia a la radiación previstas para el A1 y las cachés
 más grandes. Y hasta ahora el núcleo solo se ha construido para FPGA: el flujo de
 chip (macros de memoria, lógica de prueba, timing y área en silicio) viene
 después.
 {{< /detalle >}}
 
-*Prototipo en nuestro laboratorio, a 60 MHz hasta el 8 de diciembre de 2026 y a 75 MHz desde entonces. Cifras medidas en silicio salvo indicación.
-En proceso de patente.*
+*Prototipo en nuestro laboratorio, a 60 MHz hasta el 8 de diciembre de 2026 y a 75 MHz desde entonces. Cifras medidas en silicio salvo indicación.*
 
 Preguntas, colaboración o inversión:
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·

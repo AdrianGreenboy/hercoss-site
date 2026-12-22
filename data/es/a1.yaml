@@ -12,6 +12,7 @@ bloques:
       otro directamente, sin el sistema operativo de por medio.
     puntos:
       - "En silicio en nuestro laboratorio: reloj del prototipo de 60 a 75 MHz el 9 de diciembre de 2026, coma flotante incluida, 140 / 140 programas, cerca de un 17 % más de rendimiento."
+      - "Memoria que se repara sola (23 de diciembre de 2026, simulación y cierre de timing): cachés, traducción de direcciones y todos los registros de ambos núcleos reparan bits invertidos al vuelo, a 100 MHz y con 0 ciclos perdidos; silicio, lo siguiente."
       - "Ejecuta software RISC-V estándar de 64 bits: Linux, FreeRTOS, Zephyr, RTEMS."
       - "Hasta 16 dominios Linux aislados, o grupos SMP, combinados libremente."
       - "Llamada entre núcleos: 1.35 µs ida y vuelta, unas 5× más rápida que una llamada al sistema vacía de Linux (prototipo FPGA de 2 CPUs)."

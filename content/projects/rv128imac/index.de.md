@@ -1,13 +1,15 @@
 ---
 build:
   publishResources: false
-title: "RV128IMAC — der Kern des Exxo A1: Gleitkomma und Speicherschutz auf Silizium"
+title: "RV128IMAC — der Kern des Exxo A1: selbstheilender Speicher, Gleitkomma und Isolation"
 layout: rv128
 weight: 2
-estado: "15. Dez. 2026: Speicherschutz zwischen Threads und Betriebssystemen auf Silizium, 35 / 35 Prüfungen, Linux 20 / 20 · 13. Dez.: eine Gleitkomma-Einheit für beide Hardware-Threads · 75 MHz seit 9. Dez. · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
+estado: "23. Dez. 2026: selbstheilender Speicher auf beiden Kernen und 100 MHz, in Simulation und Timing-Abschluss verifiziert, 48 / 48 gepflanzte Designfehler gefunden, 0 Zyklen verloren; Silizium als Nächstes · Auf Silizium seit 15. Dez. 2026: Speicherschutz zwischen Threads und Betriebssystemen auf Silizium, 35 / 35 Prüfungen, Linux 20 / 20 · 13. Dez.: eine Gleitkomma-Einheit für beide Hardware-Threads · 75 MHz seit 9. Dez. · 128-Bit-RISC-V mit IEEE-754 einfacher und doppelter Genauigkeit, 140 / 140 Programme · Prozessorkern des HERCOSS Exxo A1"
 seotitle: "RV128IMAC — 128-Bit-RISC-V-Kern mit IEEE-754-Gleitkomma, auf Silizium — Hercoss"
-summary: "Ein 128-Bit-RISC-V-Kern, der Linux ausführt, mit einem Befehl über CPUs hinweg spricht und jetzt in IEEE-754-Gleitkomma rechnet, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
+summary: "Ein 128-Bit-RISC-V-Prozessor, der seinen eigenen Speicher repariert: seit dem 23. Dezember 2026 sind Caches, Adressübersetzung und alle Register beider Kerne gegen gekippte Bits geschützt, in der Simulation verifiziert, der Siliziumlauf folgt als Nächstes. Er führt Linux aus, spricht mit einem Befehl über CPUs hinweg und rechnet in IEEE-754-Gleitkomma, auf Silizium bewiesen. Der Hercoss RV128IMAC ist der Prozessor des HERCOSS Exxo A1: 128- und 64-Bit-RISC-V in einem Kern, Linux 6.6, ein CPU-übergreifender Aufruf in 1,35 µs und Hardware-SHA-3 mit bis zu 129 MB/s aus einem Linux-Prozess ohne Treiber. Am 7. Dezember 2026 bestand seine neue Gleitkomma-Einheit für einfache und doppelte Genauigkeit 140 von 140 Testprogrammen auf dem FPGA-Prototyp, nachdem mehr als 66 Millionen IEEE-754-Testvektoren Bit für Bit mit der Referenz übereinstimmten."
 datos:
+  - "Selbstheilender Speicher auf beiden Kernen (23. Dez., Simulation): 48 / 48 gepflanzte Designfehler gefunden"
+  - "100 MHz im Timing-Abschluss mit allem Schutz (23. Dez.); 75 MHz auf Silizium"
   - "Speicherschutz pro Thread auf Silizium (15. Dez.): 35 / 35, Linux 20 / 20"
   - "Eine FPU für beide Hardware-Threads, auf Silizium (13. Dez.)"
   - "75 MHz Prototyp-Takt seit 9. Dez., ≈ +17 % Leistung"
@@ -22,6 +24,9 @@ datos:
 ---
 
 {{< stats >}}
+{{< stat "48 / 48" "absichtlich in den neuen Speicherschutz gepflanzte Designfehler, alle von den Tests gefunden (23. Dez., Simulation)" >}}
+{{< stat "100 MHz" "Timing auf dem Prototyp geschlossen, mit zwei Kernen, Gleitkomma und allem Schutz, zuvor 75 MHz; Siliziumlauf als Nächstes (23. Dez.)" >}}
+{{< stat "0" "Taktzyklen verloren: Programme brauchen mit dem neuen Schutz exakt gleich viele Zyklen (23. Dez., Simulation)" >}}
 {{< stat "35 / 35" "Speicherschutz-Prüfungen bestehen auf Silizium; Linux startet 20 / 20, jeder Thread in seinem eigenen Speicher abgeschottet (15. Dez.)" >}}
 {{< stat "+25 %" "mehr Takt in drei Tagen: der Prototyp ging am 9. Dezember von 60 auf 75 MHz, Gleitkomma inklusive, 140 / 140 Programme" >}}
 {{< stat "140 / 140" "Testprogramme auf Silizium bestanden, mit der neuen FPU für einfache und doppelte Genauigkeit (7. Dez. 2026)" >}}
@@ -30,11 +35,82 @@ datos:
 {{< stat "129 MB/s" "Hardware-SHA3-256 aus einem normalen Linux-Prozess, ohne Treiber" >}}
 {{< /stats >}}
 
-{{< aviso "Patentverfahren läuft" >}}
-Der Kern-Ring und die Innovationen auf dieser Seite befinden sich im
-Patentverfahren. Diese Seite zeigt, was sie erreichen und warum sie zählen; wie
-sie intern funktionieren, wird veröffentlicht, sobald das Verfahren es erlaubt.
+{{< aviso "Ergebnisse, keine Methoden" >}}
+Diese Seite zeigt, was der Kern erreicht und warum es zählt, nicht wie er
+intern funktioniert. Jedes Ergebnis nennt, wo es bewiesen wurde: in der
+Simulation, im Timing-Abschluss oder auf Silizium.
 {{< /aviso >}}
+
+## Neu am 23. Dezember: ein Prozessor, der seinen eigenen Speicher repariert, mit 100 MHz {#selfheal}
+
+**Der HERCOSS-Prozessor schützt jetzt seinen eigenen Speicher gegen gekippte
+Bits und ist dabei schneller geworden.** Jede Speicherstruktur im Prozessor, die
+Programmzustand hält, wird jetzt geprüft, und die meisten Fehler werden sofort
+repariert, ohne dass die Software es merkt.
+
+{{< fig "rv-heal23.de.svg" "Gekippte Bits in Caches, Übersetzungspuffern und Registern, und was der Prozessor jeweils tut. In der Simulation verifiziert. Darstellung des Ergebnisses, nicht der Methode." >}}
+
+| Struktur | Schutz | Was bei einem gekippten Bit passiert |
+|---|---|---|
+| Befehls-Cache | Fehlererkennung | Neu geladen, unsichtbar für die Software |
+| Daten-Cache | Korrigiert Einzelfehler, erkennt Doppelfehler | An Ort und Stelle korrigiert, unsichtbar; ein Scrubber im Hintergrund beseitigt Fehler, bevor sie sich ansammeln |
+| Puffer für Adressübersetzung und Speicherschutz | Fehlererkennung, auch benachbarte Doppelkipper | Fehlerhafter Eintrag verworfen und neu aufgebaut, unsichtbar |
+| Ganzzahl- und Gleitkomma-Register, beide Kerne, 64- und 128-Bit-Modus | Korrigiert Einzelfehler, erkennt Doppelfehler | Register repariert, Befehl wiederholt, unsichtbar |
+
+**Warum es zählt:** im Orbit, im Auto oder im Rechenzentrum kann ein einziges
+gekipptes Bit aus einem korrekten Programm eine falsche Antwort machen, die
+niemand bemerkt. Dieser Prozessor ist dafür gebaut, es zu reparieren oder
+anzuhalten und es zu melden.
+
+### Nie stillschweigend benutzt
+
+{{< fig "rv-errpath23.de.svg" "Die meisten Fehler werden sofort repariert; ein nicht korrigierbarer stoppt den Befehl präzise, und jedes Ereignis wird im RISC-V-Standardformat protokolliert." >}}
+
+- **Nicht korrigierbare Fehler werden nie stillschweigend benutzt.** Der
+  betroffene Befehl stoppt mit einer präzisen Hardwarefehler-Ausnahme, sodass
+  das Betriebssystem den Schaden begrenzen kann.
+- **Jedes Ereignis wird protokolliert,** in einer Fehlerbank nach dem offenen
+  RISC-V-Standard für Fehlermeldungen (RERI), sodass Standard-Systemsoftware sie
+  lesen kann.
+- **Der Chip kann sich selbst testen:** mit einem eingebauten Fehlerinjektor
+  prüft er seinen eigenen Schutz im Feld.
+
+### Ein Drittel mehr Takt, null verlorene Zyklen
+
+{{< fig "rv-clock23.de.svg" "Der Prototyp-Takt von 60 auf 100 MHz, und dieselben Programme in gleich vielen Taktzyklen mit dem neuen Schutz. Die 100 MHz sind ein Timing-Ergebnis; der Siliziumlauf folgt als Nächstes." >}}
+
+Der Prozessor, mit zwei Kernen, Caches, Gleitkomma und allem genannten Schutz,
+**schließt das Timing in unserer Prototyp-Implementierung jetzt bei 100 MHz,
+zuvor 75 MHz.** Und der Schutz kostet keine Geschwindigkeit: die 20
+Referenzprogramme, die Mehrkern-Tests und die Speicherschutz-Tests brauchen
+vorher und nachher **exakt gleich viele Taktzyklen.**
+
+### 48 Fehler gepflanzt, 48 gefunden
+
+{{< fig "rv-bugs23.de.svg" "Achtundvierzig Designfehler wurden absichtlich in die Schutzlogik gepflanzt; die Tests haben alle gefunden." >}}
+
+Jede geschützte Struktur wird getestet, indem echte Bits gekippt werden, während
+der Prozessor Programme ausführt, Befehl für Befehl gegen ein Referenzmodell,
+auf beiden Kernen, mit und ohne Gleitkomma, im 64- und 128-Bit-Modus.
+
+### Was bewiesen ist, und wo
+
+{{< fig "rv-status23.de.svg" "Stand am 23. Dezember 2026 und die nächsten drei Schritte." >}}
+
+- **Auf Silizium im eigenen Labor, mit eigenen Methoden:** der Prozessor bei
+  75 MHz, mit Speicherschutz (PMP) und Gleitkomma auf beiden Kernen.
+- **In der Simulation und im Timing-Abschluss:** alles Neue in diesem Abschnitt.
+- **Noch nicht auf Silizium:** der neue Fehlerschutz und der Schritt auf
+  100 MHz. **Dieser Laborlauf ist der nächste Meilenstein.** Ein Strahlungstest
+  wird nicht behauptet.
+- **Was es heute kostet:** der Registerschutz fügt der Logik des Prozessors etwa
+  **4 %** hinzu; eine Optimierung, die das senken soll, ist in Validierung. Der
+  Schritt bei den Übersetzungspuffern machte den Prozessor etwas kleiner, nicht
+  größer.
+
+**Als Nächstes:** der geschützte Prozessor auf Silizium; dann Busfehler,
+Watchdogs und Fehlerbehandlung in Firmware und Linux; danach zwei Linux-Systeme
+nebeneinander auf einem Chip, isoliert und fehlersicher.
 
 ## Neu am 15. Dezember: jeder Thread in seinem eigenen Speicher abgeschottet, auf Silizium {#memprot}
 
@@ -54,19 +130,12 @@ aktivem Schutz. Die Standard-RISC-V-Linux-Firmware erkennt ihn unverändert.
   Fläche, der Takt bleibt bei 75 MHz.**
 - **Standard, nicht exotisch:** die vorhandene RISC-V-Linux-Firmware nutzt ihn,
   wie er ist; keine spezielle Software nötig.
-- **Am selben Tag begonnen: fehlerkorrigierende Speicher.** Caches,
-  Registerdateien und Adressübersetzung werden ein gekipptes Bit korrigieren
-  oder über die Standard-RISC-V-Fehlermeldeschnittstelle melden, nie
-  stillschweigend benutzen. Die Arbeit beginnt in der Simulation mit
-  eingespeisten Fehlern und geht auf Silizium, wo es passt.
-
-Die neuen Fehlertoleranz- und Isolationstechniken hinter dieser Arbeit werden
-für einen Patentschutz geprüft; wie sie funktionieren, wird nach der Anmeldung
-beschrieben.
+- **Am selben Tag begonnen: selbstheilende Speicher.** Das erste Ergebnis kam am
+  [23. Dezember](#selfheal), in der Simulation verifiziert.
 
 ## Der Kern auf einen Blick {#glance}
 
-{{< fig "rv-glance15.de.svg" "Ein RV128IMACFD-Kern und der HERCOSS-Ring (Patentverfahren läuft). Alles im schattierten Kasten läuft heute auf Silizium." >}}
+{{< fig "rv-glance15.de.svg" "Ein RV128IMACFD-Kern und der HERCOSS-Ring. Alles im schattierten Kasten läuft heute auf Silizium." >}}
 
 Der Ring verbindet den Kern mit Beschleunigern und anderen CPUs ohne
 Software-Schicht dazwischen. Alle Zahlen unten stammen vom FPGA-Prototyp des
@@ -128,11 +197,11 @@ Speicherfehler geschützt.
 | Neue Fähigkeit | Warum sie zählt | Bewiesen in |
 |---|---|---|
 | Speicherschutz zwischen Threads | Zwei Betriebssysteme auf einem Kern können den Speicher des anderen nicht berühren | **Auf Silizium seit 15. Dezember** |
-| Fehlerkorrigierende Speicher (Caches, Registerdateien, Adressübersetzung) mit Fehlermeldung | **Ein gekipptes Bit wird korrigiert oder über die Standard-RISC-V-Fehlermeldeschnittstelle gemeldet, nie stillschweigend benutzt:** der Maßstab für Raumfahrt, Automobil und Server | In Entwicklung seit 15. Dezember: Simulation mit eingespeisten Fehlern, dann Silizium, wo es passt |
+| Fehlerkorrigierende Speicher (Caches, Registerdateien, Adressübersetzung) mit Fehlermeldung | **Ein gekipptes Bit wird korrigiert oder über die Standard-RISC-V-Fehlermeldeschnittstelle gemeldet, nie stillschweigend benutzt:** der Maßstab für Raumfahrt, Automobil und Server | **In Simulation und Timing-Abschluss verifiziert seit 23. Dezember;** Siliziumlauf als Nächstes |
 | Linux mit Gleitkomma auf jedem Thread; zwei Linux nebeneinander | Gemischte Lasten auf einem Chip, jede in ihrer geschützten Domäne | Silizium |
 | Post-Quanten-Dienst zwischen Kernen | Ein Linux-Programm bekommt quantensichere Schlüssel vom anderen Kern, ohne den eigenen zu verlassen | Silizium, Ende zu Ende gemessen |
 | Debug-Port, formaler Beweis des Befehlssatzes, offizielle Konformitäts-Suite | Was Lizenznehmer prüfen, bevor sie einen Kern übernehmen | Simulation und formale Werkzeuge |
-| Neue Techniken für Fehlertoleranz und Isolation | In Prüfung für Patentschutz; Details nach der Anmeldung | Simulation |
+| Busfehler, Watchdogs, Fehlerbehandlung in Firmware und Linux | Ein Fehler irgendwo im System wird begrenzt und gemeldet, nicht nur im Prozessor | Als Nächstes, nach dem Siliziumlauf |
 
 ### Warum diese Tests so erschöpfend sind
 
@@ -276,10 +345,11 @@ die ein Betriebssystem und echte Anwendungen brauchen.
 
 ## Sechs Wochen, jeder Schritt auf dem Prototyp bewiesen
 
-{{< fig "rv-journey15.de.svg" "Vom ersten Silizium zum geschützten Gleitkomma-Kern. Grün: auf Silizium; blau: in der Simulation verifiziert." >}}
+{{< fig "rv-journey23.de.svg" "Vom ersten Silizium zum selbstheilenden Kern. Grün: auf Silizium; blau: in der Simulation verifiziert." >}}
 
 | Datum (2026) | Meilenstein | Beweis |
 |---|---|---|
+| 23. Dez. | **Selbstheilender Speicher auf beiden Kernen, und 100 MHz** | **In Simulation und Timing-Abschluss verifiziert: 48 / 48 gepflanzte Designfehler gefunden, gleiche Zyklenzahl; Silizium als Nächstes** |
 | 15. Dez. | **Speicherschutz zwischen Threads und Betriebssystemen, auf Silizium** | **Alle 35 Schutzprüfungen bestehen; Linux startet 20 / 20 auf zwei Threads; 2,5 % mehr Fläche, gleiche 75 MHz** |
 | 13. Dez. | **Eine Gleitkomma-Einheit für beide Hardware-Threads, auf Silizium** | **140 / 140 Programme und 7 / 7 Zwei-Thread-Tests bei 75 MHz; 0,7 % mehr Fläche** |
 | 12. Dez. | Multiplikation und Division in konstanter Zeit, wie Kryptografie es verlangt | In der Simulation verifiziert; volle Regression grün, jede Ebene gegen das Referenzmodell |
@@ -308,6 +378,7 @@ gegen die offizielle Referenz, gegen absichtliche Fehler und auf Silizium.**
 | IEEE-754-Umwandlungen, Industrie-Testsuite | **2,7 Millionen Vektoren, bitgenau** |
 | Befehlsgenauer Vergleich mit dem Referenzmodell | 1 Million FPU-Befehlsvektoren, dazu Zufallsprogramme im Gleichschritt |
 | Absichtlich injizierte Designfehler, von den Tests gefunden | **38 von 38** (vier Suiten: 12/12, 8/8, 6/6, 12/12) |
+| In den neuen Speicherschutz gepflanzte Designfehler, von den Tests gefunden | **48 von 48** (23. Dezember, Simulation) |
 | Offizielle RISC-V-Architekturtests, F und D | Alle bestanden, in Simulation und auf Silizium |
 | Silizium-Regression mit FPU | **140 / 140 Programme** |
 | Linux-SMP-Stress mit der SHA-3-Einheit | 20 / 20 Läufe |
@@ -324,17 +395,16 @@ echte Fehler findet,** statt nur das eigene Design zu bestehen.
   OpenSBI, RTOS, Standard-Compiler) unverändert aus. Der RV128-Basisbefehlssatz
   ist in der RISC-V-Spezifikation noch ein Entwurf, **ein funktionierender
   RV128-Kern auf Silizium ist daher selten.**
-- **Der HERCOSS-Ring** *(Patentverfahren läuft)*: CPUs und Beschleuniger als
+- **Der HERCOSS-Ring**: CPUs und Beschleuniger als
   Gleichrangige. **17 Stationen und 36 Hardware-Threads auf einem FPGA, null
   Fehler unter Volllast.** Stationen leihen einander ungenutzte Kapazität, was
   **6.160 LUT bei gleichem Tempo sparte** und unter Volllast fair blieb.
-- **XCALL** *(Patentverfahren läuft)*: Ein normales Linux-Programm ruft eine
+- **XCALL**: Ein normales Linux-Programm ruft eine
   Funktion auf einer anderen CPU auf, auch auf einer anderen Breite mit eigenem
   privatem Speicher, **mit einem Befehl:** ohne Systemaufruf, Treiber,
   gemeinsamen Speicher oder Mailbox. Funktionen lassen sich auf der entfernten
   CPU hinzufügen, während Linux weiterläuft.
-- **Beschleuniger, die Linux-Programme direkt nutzen** *(Patentverfahren
-  läuft)*: Die SHA-3-/Keccak-Einheit am Ring läuft **123- bis 150-mal schneller
+- **Beschleuniger, die Linux-Programme direkt nutzen**: Die SHA-3-/Keccak-Einheit am Ring läuft **123- bis 150-mal schneller
   als Software,** ohne Kernel-Treiber im Datenpfad. Keccak ist der zentrale
   Baustein der NIST-Post-Quanten-Standards ML-KEM und ML-DSA.
 - **Kerneffizienz: 1,89 bis 1,92 CoreMark/MHz**, und die Pipeline-Arbeit hob die
@@ -988,13 +1058,13 @@ Schritte:
 
 {{< detalle "Was muss noch geschehen, bevor der A1 diesen Kern nutzt?" >}}
 Der Prototyp hat zwei CPUs auf Silizium, und ein Ring mit 17 Stationen mit einem echten Kern und fünfzehn Verkehrsstationen läuft unter Volllast; sechzehn echte Kerne auf einem Ring brauchen einen größeren Baustein. Die für den
-A1 geplanten Funktionen zur Strahlungshärtung und die größeren Caches müssen
+A1 geplanten Funktionen zur Strahlungstoleranz und die größeren Caches müssen
 noch ergänzt werden. Und der Kern wurde bisher nur für FPGA gebaut: Der Chip-Flow
 (Speichermakros, Testlogik, Timing und Fläche auf Silizium) kommt als Nächstes.
 {{< /detalle >}}
 
 *Prototyp im eigenen Labor, bis 8. Dezember 2026 mit 60 MHz, seitdem mit 75 MHz. Werte auf Silizium gemessen, sofern nicht
-anders angegeben. Patentverfahren läuft.*
+anders angegeben.*
 
 Fragen, Zusammenarbeit oder Investition:
 [adrian@hercoss.com](mailto:adrian@hercoss.com) ·
