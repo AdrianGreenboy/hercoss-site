@@ -781,7 +781,7 @@ uni_th_bad: "Demasiado caliente incluso en el aire del laboratorio. Menos potenc
 sp_eyebrow: "Velocidad en silicio · diciembre de 2026"
 sp_title: "Lo rápido que ya corren nuestros propios núcleos"
 sp1: "Datos escritos por nuestro propio enlace PCI Express a 16 GT/s en cuatro carriles, leídos y comprobados palabra por palabra. Cada salto de velocidad salió de las propias mediciones del núcleo en el chip."
-sp1_tag: "NUEVO 21 dic: conforme al estándar por defecto · 61.8 M paquetes en orden, 0 perdidos, 0 reenviados · 1.28 µs ida y vuelta en silicio · 292 comprobaciones"
+sp1_tag: "NUEVO 24 dic: en silicio con 0 errores y 0 retransmisiones · enlace activo sin tráfico: 3 de 4 etapas necesitan su reloj menos del 1 % del tiempo, 2 nunca · 295 corridas de regresión"
 sp2: "por la estructura de 16 carriles de nuestro Ethernet 1.6T, comprobados bit a bit: más de 1 billón de palabras, ninguna equivocada"
 sp3: "tramas sin un solo error en silicio a carga completa (tres pruebas de una hora y una de diez minutos con separaciones mínimas), marcas de tiempo de un paso a velocidad de línea, reloj de hardware de 15 fs"
 sp4: "variante tolerante a radiación del mismo núcleo PCIe: un carril de paridad reconstruye al momento un carril malo. Paquetes pequeños +38 % el 9 de diciembre"

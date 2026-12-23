@@ -4,10 +4,10 @@ build:
 title: "PCIE_G5: un controlador PCI Express Gen4/Gen5 completo, una hora con cero errores en silicio"
 layout: article
 weight: 8
-estado: "21 dic 2026: conforme al estándar por defecto y sin costo, 61.8 millones de paquetes enviados y recibidos en orden con 0 perdidos y 0 reenviados, 1.28 µs de ida y vuelta, 51.5 millones de paquetes por segundo en silicio · reentrenamiento sin pérdidas y tolerancia de reloj 4× en simulación a las velocidades bajas · 292 comprobaciones automáticas · 20 dic 2026: enlace conforme al estándar en cada velocidad y reentrenamiento sin pérdidas, ambos modos pasan la suite completa en silicio · 287 comprobaciones automáticas · 17 dic: capa de transacción completa, sueño del enlace hasta L1.2 y un receptor universal, todo en silicio · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
+estado: "24 dic 2026: todas las pruebas superadas en silicio, 0 errores, 0 retransmisiones · enlace activo sin tráfico: tres de cuatro etapas necesitan su reloj en menos del 1 % de los ciclos, dos nunca · 21 dic: conforme al estándar por defecto · 16 dic: capa de transacción completa, sueño del enlace hasta L1.2 · 1.5 billones de palabras en una hora, cero errores · 2.8 GB/s a 16 GT/s en cuatro carriles · Gen5 diseñada y simulada · COTS y tolerante a radiación"
 hidecover: true
 seotitle: "PCIE_G5: IP de controlador PCI Express Gen4/Gen5 europeo, COTS y tolerante a radiación — Hercoss"
-summary: "Un controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss: 1.5 billones de palabras en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío, sin IP de terceros. En silicio a 16 GT/s en cuatro carriles mueve 2.8 GB/s de datos comprobados palabra por palabra, duerme hasta L1.2 cuando está ocioso (84 % del tiempo) y despierta en 20 µs, y su receptor universal acepta cualquier flujo de paquetes conforme con cero paquetes perdidos. Gen5 (32 GT/s) está diseñada y simulada. Variantes COTS y tolerante a radiación desde el mismo código, hechas para producción en serie."
+summary: "Un controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss: 1.5 billones de palabras en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace. PCIE_G5 es el núcleo PCI Express propio de Hercoss para el HERCOSS Exxo A1, escrito desde un archivo vacío, sin IP de terceros. En silicio a 16 GT/s en cuatro carriles mueve 2.8 GB/s de datos comprobados palabra por palabra, duerme hasta L1.2 cuando está ocioso (84 % del tiempo) y despierta en unos 21 µs, y su receptor universal acepta cualquier flujo de paquetes conforme con cero paquetes perdidos. Gen5 (32 GT/s) está diseñada y simulada. Variantes COTS y tolerante a radiación desde el mismo código, hechas para producción en serie."
 datos:
   - "Controlador PCI Express completo: las tres capas propias"
   - "1.5 billones de palabras en una hora en silicio, 0 errores"
@@ -17,17 +17,72 @@ datos:
   - "Enlace conforme al estándar en cada velocidad (20 dic)"
   - "Conforme al estándar por defecto, sin costo en rendimiento ni consumo (21 dic)"
   - "Cada capa es nuestra: ningún bloque de protocolo de terceros"
-  - "292 comprobaciones automáticas en cada versión"
+  - "En calma con el enlace: 3 de 4 etapas usan su reloj menos del 1 %, en silicio (24 dic)"
+  - "295 corridas de regresión automáticas antes de cada versión"
   - "COTS y tolerante a radiación desde el mismo código"
 ---
 
 {{< stats >}}
-{{< stat "1.5 billones" "de palabras movidas en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace (tasa de error de bit menor a 7.8 × 10⁻¹⁴)" >}}
-{{< stat "84 %" "del tiempo ocioso en el estado de sueño más profundo del estándar (L1.2), en silicio; despierta en 20 µs" >}}
+{{< stat "1.5 × 10¹²" "palabras (1.5 billones) movidas en una hora en silicio con cero errores, cero retransmisiones y cero recuperaciones de enlace (tasa de error de bit menor a 7.8 × 10⁻¹⁴)" >}}
+{{< stat "84 %" "del tiempo ocioso en el estado de sueño más profundo del estándar (L1.2), en silicio; de vuelta a pleno funcionamiento en unos 21 µs" >}}
+{{< stat "< 1 %" "de los ciclos de reloj necesitan tres de las cuatro etapas vigiladas con el enlace activo y sin tráfico, dos de ellas ninguno; medido en silicio (24 dic)" >}}
 {{< stat "2.8 GB/s" "de datos de usuario en silicio a 16 GT/s en cuatro carriles, cada palabra escrita, releída y comprobada" >}}
 {{< stat "1.28 µs" "desde que sale un paquete hasta que vuelve su acuse de recibo, a través de toda la pila y del enlace físico, en silicio" >}}
-{{< stat "292" "comprobaciones automáticas en cada versión, incluidos monitores independientes que vigilan cada frontera de paquete en el cable" >}}
+{{< stat "295" "corridas de regresión automáticas antes de cada versión, incluidos monitores independientes que vigilan cada frontera de paquete en el cable" >}}
 {{< /stats >}}
+
+## Nuevo, 24 de diciembre: un camino de recepción que se calma cuando el enlace se calma {#quiet}
+
+**La última versión de PCIE_G5 superó todas las pruebas en silicio en nuestro
+laboratorio con cero errores y cero retransmisiones,** a 16 GT/s en cuatro
+carriles, moviendo **más de 2.8 GB/s** de datos verificados.
+
+{{< fig "pcie-hero24.es.svg" "La última versión en silicio en nuestro laboratorio, con nuestro propio núcleo en ambos extremos del enlace." >}}
+
+### Medido, no supuesto
+
+El núcleo lleva ahora un **monitor de actividad integrado** que informa, etapa
+por etapa, con qué frecuencia cada parte del camino de datos necesita de verdad
+su reloj. Con el enlace activo pero sin tráfico, **tres de las cuatro etapas
+vigiladas necesitan su reloj en menos del 1 % de los ciclos; dos de ellas,
+nunca.**
+
+{{< fig "pcie-quiet24.es.svg" "Necesidad de reloj de las cuatro etapas vigiladas con el enlace activo y sin tráfico, medida en silicio. Las etapas están ordenadas por necesidad de reloj, no por su lugar en el núcleo." >}}
+
+En un chip, cada uno de esos ciclos ociosos es un reloj que se puede apagar,
+**sin salir del estado activo del enlace y sin ninguna espera al despertar.** Es
+el descanso entre dos paquetes, para el que los estados de sueño del estándar
+son demasiado lentos.
+
+### Un sueño profundo que despierta rápido
+
+Cuando la pausa es más larga, el enlace duerme. Su estado de menor consumo se
+mantiene el **84 % del tiempo** en el ciclo de despertares de la prueba y vuelve
+a pleno funcionamiento en **unos 21 µs;** el sueño ligero despierta en
+**1.3 µs.**
+
+{{< fig "pcie-rest24.es.svg" "Tres formas de descansar: en calma con el enlace activo, prevista para el chip, y los dos estados de sueño del estándar, medidos en silicio." >}}
+
+### Más margen de timing
+
+Un rediseño de la lógica de control del receptor acortó su camino más largo en
+**cerca de un tercio según nuestras estimaciones** y recuperó un margen cómodo
+en el diseño completo. **El receptor ya no es lo que limita la velocidad del
+reloj.**
+
+{{< fig "pcie-path24.es.svg" "El camino de control más largo del receptor, antes y después del rediseño. Estimación de diseño." >}}
+
+### Hecho según el estándar, y claro sobre lo que falta
+
+El núcleo sigue las reglas de encuadre de la especificación **por defecto en cada
+velocidad,** validado con **295 corridas de regresión automáticas** antes de cada
+versión.
+
+{{< fig "pcie-proof24.es.svg" "Qué está medido en silicio, qué es estimación de diseño y qué sigue siendo objetivo de diseño." >}}
+
+Las cifras de consumo son estimaciones de diseño hasta medirlas en nuestro propio
+chip. Interoperar con dispositivos de terceros es un objetivo de diseño; la
+validación actual une dos instancias de nuestro propio núcleo.
 
 ## Nuevo, 21 de diciembre: conforme al estándar por defecto, cada paquete contado {#dec21}
 
@@ -54,8 +109,8 @@ cada palabra comprobada):
   sueño ligero despierta en **1.25 µs.**
 - **Conforme al estándar por defecto, sin costo en rendimiento ni consumo:** el
   mantenimiento del enlace ocurre solo entre paquetes, exactamente como exige
-  la especificación, así que el núcleo está listo para hablar con equipos más
-  allá de nuestros propios chips.
+  la especificación, como necesitará un enlace con equipos
+  más allá de nuestros propios chips.
 
 {{< fig "pcie-rtt21.es.svg" "Un paquete sale y su acuse vuelve en 1.28 µs, en silicio; 61.8 millones de paquetes enviados y recibidos en orden, ninguno perdido, ninguno reenviado. Ilustración del resultado, no del método." >}}
 
@@ -657,12 +712,15 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 
 ## Dónde está
 
-| Elemento | Estado al 21 de diciembre de 2026 |
+| Elemento | Estado al 24 de diciembre de 2026 |
 |---|---|
 | Velocidad de línea | **16 GT/s (Gen4) en 4 carriles, en silicio** |
 | Capas física, de enlace de datos y de transacción | **En silicio** |
 | Requester y completer, espacio de configuración, MSI | **En silicio** |
-| Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en 20 µs (profundo) y 1.25 µs (ligero) |
+| Gestión de energía del enlace hasta L1.1 / L1.2 | **En silicio:** 84 % del tiempo ocioso en L1.2, despertar en unos 21 µs (profundo) y 1.3 µs (ligero) |
+| Necesidad de reloj con el enlace activo y sin tráfico | **Medido en silicio:** menos del 1 % de los ciclos en tres de cuatro etapas vigiladas, cero en dos de ellas; apagar esos relojes llega con el chip |
+| Lógica de control del receptor | Camino más largo cerca de un tercio más corto (estimación); margen de timing cómodo recuperado en el diseño completo |
+| Dispositivos de terceros | Objetivo de diseño: la validación actual une dos instancias de nuestro propio núcleo |
 | Receptor universal (cualquier flujo conforme) | **En silicio:** 0 paquetes perdidos |
 | Enlace conforme al estándar | **En silicio, ahora por defecto:** mismo rendimiento y consumo |
 | Reentrenamiento sin pérdidas y cambio de velocidad | **En silicio** a las velocidades altas; simulación a las bajas |
@@ -676,7 +734,7 @@ Todos los resultados de esta sección son **en simulación**, 28 de noviembre de
 | Variante tolerante a radiación, cargas de 512 bytes | **En silicio: 2145.0 MB/s** |
 | Variante tolerante a radiación, mezcla pequeña | **En silicio: 1461.1 MB/s** |
 | Corrida limpia más larga | **3,600 s, 1.5 billones de palabras, 0 errores,** 0 retransmisiones, 0 recuperaciones de enlace |
-| Regresión | **292 comprobaciones automáticas** en cada versión, con monitores independientes de fronteras de paquete |
+| Regresión | **295 corridas de regresión automáticas** antes de cada versión, con monitores independientes de fronteras de paquete |
 | Timing | Cada bloque cierra a 250 MHz por sí solo |
 | Consumo | Cerca de un cuarto de vatio en una FPGA (estimación de la herramienta) |
 | Gen5 (32 GT/s) | Diseñado para ello, aún no en silicio |
@@ -706,8 +764,10 @@ arquitectura.**
 
 ## Límites, con honestidad
 
-- **Las mediciones son en una placa FPGA, con el núcleo en lazo consigo
-  mismo.** El núcleo aún no se ha conectado a un dispositivo de otro fabricante.
+- **Las mediciones son en un prototipo FPGA, con nuestro propio núcleo en ambos
+  extremos del enlace.** Interoperar con dispositivos de terceros es un objetivo
+  de diseño; el núcleo aún no se ha conectado a un dispositivo de otro
+  fabricante.
 - **No se afirma cumplimiento de PCI Express;** diseñado para PCI Express Gen4 y
   Gen5, las pruebas de cumplimiento están planeadas.
 - **La velocidad Gen5 (32 GT/s) está diseñada y aún no se ha mostrado en
@@ -716,7 +776,9 @@ arquitectura.**
 - **La variante tolerante a radiación lo es por diseño** (paridad de carril,
   corrección de errores, configuración que se cura sola); **no se ha probado
   bajo radiación.**
-- **Las cifras de potencia son estimaciones de la herramienta en una FPGA.**
+- **Las cifras de consumo son estimaciones de diseño** hasta medirlas en nuestro
+  propio chip. La actividad de reloj del 24 de diciembre está medida, pero no es
+  una cifra de consumo.
 - **La corrida limpia más larga dura una hora.** Faltan corridas de días; las
   corridas anteriores de diez minutos siguen en esta página.
 - En estas mediciones **el enlace está ocupado el 66 % (paquetes pequeños) y el
@@ -748,14 +810,15 @@ arquitectura.**
    errores.**
 9. **Hecho, 17–21 dic 2026:** una capa de enlace de datos para cada velocidad, reentrenamiento sin pérdidas, y el comportamiento conforme al estándar como modo por defecto en silicio sin costo en rendimiento ni consumo.
 10. **Hecho en simulación, 21 dic 2026:** reentrenamiento sin pérdidas a las velocidades bajas, y diferencias de reloj de cuatro veces el límite del estándar toleradas con los paquetes más largos.
-11. **El enlace de baja velocidad en silicio con el cambio automático de velocidad.**
-12. **Interoperación con equipos de otros fabricantes.**
-13. **Los estados de enlace y modos de prueba restantes del estándar.**
-14. **La versión tolerante a radiación de las funciones nuevas.**
-15. **Gen5 (32 GT/s) en silicio.**
-16. **Interfaz AXI4 con el resto del
+11. **Hecho, 24 dic 2026:** monitor de actividad integrado en silicio, y un receptor que ya no limita la velocidad del reloj.
+12. **El enlace de baja velocidad en silicio con el cambio automático de velocidad.**
+13. **Interoperación con equipos de otros fabricantes.**
+14. **Los estados de enlace y modos de prueba restantes del estándar.**
+15. **La versión tolerante a radiación de las funciones nuevas.**
+16. **Gen5 (32 GT/s) en silicio.**
+17. **Interfaz AXI4 con el resto del
     [HERCOSS Exxo A1](/es/projects/hercoss-exxo-a1/).**
-17. **Pruebas de cumplimiento.**
+18. **Pruebas de cumplimiento.**
 
 ## Parte de la familia IP de Hercoss
 

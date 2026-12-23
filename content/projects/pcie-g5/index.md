@@ -4,10 +4,10 @@ build:
 title: "PCIE_G5: a complete PCI Express Gen4/Gen5 controller, one hour with zero errors on silicon"
 layout: article
 weight: 8
-estado: "21 Dec 2026: standard-conformant by default at no cost, 61.8 million packets sent and received in order with 0 lost and 0 resent, 1.28 µs round trip, 51.5 million packets per second on silicon · lossless retraining and 4× clock tolerance in simulation at the lower speeds · 292 automated checks · 20 Dec 2026: standard-conformant link behaviour at every speed and lossless retraining, both modes passing the full suite on silicon · 287 automated checks · 17 Dec: complete transaction layer, link sleep down to L1.2 and a universal receiver, all on silicon · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
+estado: "24 Dec 2026: every test passed on silicon, 0 errors, 0 retransmissions · link up, no traffic: three of four stages need their clock in under 1 % of cycles, two never · 21 Dec: standard-conformant by default · 16 Dec: complete transaction layer, link sleep down to L1.2 · 1.5 trillion words in one hour, zero errors · 2.8 GB/s at 16 GT/s on four lanes · Gen5 designed and simulated · COTS and radiation-tolerant"
 hidecover: true
 seotitle: "PCIE_G5: European PCI Express Gen4/Gen5 controller IP, COTS and radiation-tolerant — Hercoss"
-summary: "A complete PCI Express Gen4/Gen5 controller, all three layers Hercoss's own: 1.5 trillion words in one hour on silicon with zero errors, zero retransmissions and zero link recoveries. PCIE_G5 is Hercoss's own PCI Express core for the HERCOSS Exxo A1, written from an empty file, with no third-party IP. On silicon at 16 GT/s on four lanes it moves 2.8 GB/s of data checked word by word, sleeps down to L1.2 when idle (84 % of the time) and wakes in 20 µs, and its universal receiver accepts any compliant packet stream with zero packets lost. Gen5 (32 GT/s) is designed and simulated. COTS and radiation-tolerant variants from the same source, built for series production."
+summary: "A complete PCI Express Gen4/Gen5 controller, all three layers Hercoss's own: 1.5 trillion words in one hour on silicon with zero errors, zero retransmissions and zero link recoveries. PCIE_G5 is Hercoss's own PCI Express core for the HERCOSS Exxo A1, written from an empty file, with no third-party IP. On silicon at 16 GT/s on four lanes it moves 2.8 GB/s of data checked word by word, sleeps down to L1.2 when idle (84 % of the time) and wakes in about 21 µs, and its universal receiver accepts any compliant packet stream with zero packets lost. Gen5 (32 GT/s) is designed and simulated. COTS and radiation-tolerant variants from the same source, built for series production."
 datos:
   - "Complete PCI Express controller: all three layers our own"
   - "1.5 trillion words in one hour on silicon, 0 errors"
@@ -17,17 +17,68 @@ datos:
   - "Standard-conformant link behaviour at every speed (20 Dec)"
   - "Standard-conformant by default, no cost in throughput or power (21 Dec)"
   - "Every layer our own: no third-party protocol blocks"
-  - "292 automated checks in every release"
+  - "Quiet when the link is: 3 of 4 stages under 1 % clock need, on silicon (24 Dec)"
+  - "295 automated regression runs before each release"
   - "COTS and radiation-tolerant from one source"
 ---
 
 {{< stats >}}
 {{< stat "1.5 T" "words moved in a one-hour run on silicon with zero errors, zero retransmissions and zero link recoveries (bit error rate below 7.8 × 10⁻¹⁴)" >}}
-{{< stat "84 %" "of idle time in the deepest sleep state of the standard (L1.2), on silicon; wake-up in 20 µs" >}}
+{{< stat "84 %" "of idle time in the deepest sleep state of the standard (L1.2), on silicon; back at full operation in about 21 µs" >}}
+{{< stat "< 1 %" "of clock cycles needed by three of the four monitored stages with the link up and no traffic, two of them never; measured on silicon (24 Dec)" >}}
 {{< stat "2.8 GB/s" "of user data on silicon at 16 GT/s on four lanes, every word written, read back and checked" >}}
 {{< stat "1.28 µs" "from a packet leaving to its acknowledgement coming back, across the whole stack and the physical link, on silicon" >}}
-{{< stat "292" "automated checks in every release, including independent monitors that watch every packet boundary on the wire" >}}
+{{< stat "295" "automated regression runs before each release, including independent monitors that watch every packet boundary on the wire" >}}
 {{< /stats >}}
+
+## New on 24 December: a receive path that goes quiet when the link does {#quiet}
+
+**The latest release of PCIE_G5 passed every test on silicon in our own lab with
+zero errors and zero retransmissions,** at 16 GT/s on four lanes, while moving
+**more than 2.8 GB/s** of verified data.
+
+{{< fig "pcie-hero24.svg" "The latest release on silicon in our own lab, with our own core at both ends of the link." >}}
+
+### Measured, not assumed
+
+The core now carries a **built-in activity monitor** that reports, stage by
+stage, how often each part of the data path really needs its clock. With the
+link up but carrying no traffic, **three of the four monitored stages need their
+clock in under 1 % of cycles; two of them never.**
+
+{{< fig "pcie-quiet24.svg" "Clock need of the four monitored stages with the link up and no traffic, measured on silicon. Stages are sorted by clock need, not by their place in the core." >}}
+
+In a chip, every one of those idle cycles is a clock that can be switched off,
+**without leaving the active link state and without any wake-up delay.** That is
+the rest between two packets that the standard's sleep states are too slow to
+use.
+
+### Deep sleep that wakes fast
+
+When the pause is longer, the link sleeps. Its lowest-power state is held for
+**84 % of the time** under the test's wake cycle and returns to full operation in
+**about 21 µs;** the lighter sleep state wakes in **1.3 µs.**
+
+{{< fig "pcie-rest24.svg" "Three ways to rest: quiet with the link active, planned for the chip, and the two sleep states of the standard, measured on silicon." >}}
+
+### More timing headroom
+
+A redesign of the receiver's control logic shortened its longest path by **about
+a third in our estimates** and restored comfortable margin in the full design.
+**The receiver is no longer what limits the clock speed.**
+
+{{< fig "pcie-path24.svg" "The receiver's longest control path, before and after the redesign. Design estimate." >}}
+
+### Built to the standard, and clear about what is still ahead
+
+The core follows the specification's framing rules **by default at every speed,**
+validated by **295 automated regression runs** before each release.
+
+{{< fig "pcie-proof24.svg" "What is measured on silicon, what is a design estimate and what is still a design goal." >}}
+
+Power figures are design estimates until measured on our own chip.
+Interoperability with third-party devices is a design goal; current validation
+links two instances of our own core.
 
 ## New on 21 December: standard-conformant by default, every packet accounted for {#dec21}
 
@@ -53,7 +104,7 @@ checked):
   wakes in **1.25 µs.**
 - **Standard-conformant by default, at no cost in throughput or power:** link
   maintenance happens only between packets, exactly as the specification
-  requires, so the core is ready to talk to equipment beyond our own chips.
+  requires, as a link to equipment beyond our own chips will need.
 
 {{< fig "pcie-rtt21.svg" "A packet out and its acknowledgement back in 1.28 µs, on silicon; 61.8 million packets sent and received in order, none lost, none resent. Illustration of the result, not of the method." >}}
 
@@ -609,12 +660,15 @@ All results in this section are **in simulation**, 28 November 2026.
 
 ## Where it stands
 
-| Item | Status on 21 December 2026 |
+| Item | Status on 24 December 2026 |
 |---|---|
 | Line rate | **16 GT/s (Gen4) on 4 lanes, on silicon** |
 | Physical, data link and transaction layers | **On silicon** |
 | Requester and completer, configuration space, MSI | **On silicon** |
-| Link power management down to L1.1 / L1.2 | **On silicon:** 84 % of idle time in L1.2, wake-up in 20 µs (deep) and 1.25 µs (light) |
+| Link power management down to L1.1 / L1.2 | **On silicon:** 84 % of idle time in L1.2, wake-up in about 21 µs (deep) and 1.3 µs (light) |
+| Clock need with the link up and no traffic | **Measured on silicon:** under 1 % of cycles in three of four monitored stages, zero in two of them; switching those clocks off comes with the chip |
+| Receiver control logic | Longest path about a third shorter (estimate); comfortable timing margin restored in the full design |
+| Third-party devices | Design goal: current validation links two instances of our own core |
 | Universal receiver (any compliant packet stream) | **On silicon:** 0 packets lost |
 | Standard-conformant link behaviour | **On silicon, now the default:** same throughput and power |
 | Lossless retraining and speed change | **On silicon** at the higher speeds; simulation at the lower ones |
@@ -628,7 +682,7 @@ All results in this section are **in simulation**, 28 November 2026.
 | Radiation-tolerant variant, 512-byte payloads | **On silicon: 2145.0 MB/s** |
 | Radiation-tolerant variant, small-packet mix | **On silicon: 1461.1 MB/s** |
 | Longest clean run | **3,600 s, 1.5 trillion words, 0 errors,** 0 retransmissions, 0 link recoveries |
-| Regression | **292 automated checks** in every release, with independent packet-boundary monitors |
+| Regression | **295 automated regression runs** before each release, with independent packet-boundary monitors |
 | Timing | Every block closes at 250 MHz on its own |
 | Power | About a quarter of a watt on an FPGA (tool estimate) |
 | Gen5 (32 GT/s) | Designed for, not yet on silicon |
@@ -658,8 +712,9 @@ architecture.**
 
 ## Honest limits
 
-- **The measurements are on an FPGA board, in a loopback of the core with
-  itself.** The core has not yet been linked to a device of another vendor.
+- **The measurements are on an FPGA prototype, with our own core at both ends
+  of the link.** Interoperability with third-party devices is a design goal; the
+  core has not yet been linked to a device of another vendor.
 - **PCI Express compliance is not claimed;** designed for PCI Express Gen4 and
   Gen5, compliance testing is planned.
 - **Gen5 speed (32 GT/s) is designed for and not yet shown on silicon.**
@@ -667,7 +722,8 @@ architecture.**
 - **The radiation-tolerant variant is tolerant by design** (lane parity, error
   correction, self-healing configuration); **it has not been tested under
   radiation.**
-- **The power figures are tool estimates on an FPGA.**
+- **Power figures are design estimates** until measured on our own chip. The
+  clock activity of 24 December is measured, but it is not a power figure.
 - **The longest clean run lasts one hour.** Runs of days are still to do; the
   earlier runs of ten minutes each remain on this page.
 - In these measurements **the link is busy in 66 % (small packets) and 83 %
@@ -696,14 +752,15 @@ architecture.**
    silicon, **one hour with 1.5 trillion words and zero errors.**
 9. **Done, 17–21 Dec 2026:** one data link layer for every speed, lossless retraining, and the standard-conformant behaviour as the default on silicon at no cost in throughput or power.
 10. **Done in simulation, 21 Dec 2026:** lossless retraining at the lower speeds, and clock differences four times the standard's limit tolerated with the longest packets.
-11. **The low-speed link in silicon with the automatic speed change.**
-12. **Interoperation with equipment from other vendors.**
-13. **The remaining link states and test modes of the standard.**
-14. **The radiation-tolerant build of the new functions.**
-15. **Gen5 (32 GT/s) on silicon.**
-16. **AXI4 interface to the rest of the
+11. **Done, 24 Dec 2026:** built-in activity monitor on silicon, and a receiver that no longer limits the clock speed.
+12. **The low-speed link in silicon with the automatic speed change.**
+13. **Interoperation with equipment from other vendors.**
+14. **The remaining link states and test modes of the standard.**
+15. **The radiation-tolerant build of the new functions.**
+16. **Gen5 (32 GT/s) on silicon.**
+17. **AXI4 interface to the rest of the
     [HERCOSS Exxo A1](/projects/hercoss-exxo-a1/).**
-17. **Compliance testing.**
+18. **Compliance testing.**
 
 ## Part of the Hercoss IP family
 

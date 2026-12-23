@@ -112,7 +112,7 @@
 - nombre: PCIE_G5
   cat: Enlaces
   estado: validado
-  que: "Controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss, en una variante COTS y una tolerante a radiación desde un solo código. En silicio a 16 GT/s en cuatro carriles: 2.8 GB/s, 1.5 billones de palabras en una hora con cero errores, sueño del enlace hasta L1.2 (84 % del tiempo ocioso), receptor universal con 0 paquetes perdidos. Gen5 diseñada y simulada. Desde el 21 dic: cada capa es nuestra, conforme al estándar por defecto y sin costo; en silicio 61.8 millones de paquetes enviados y recibidos en orden, 0 perdidos, 0 reenviados, 1.28 µs de ida y vuelta; reentrenamiento sin pérdidas y tolerancia de reloj 4× verificados en simulación a las velocidades bajas; 292 comprobaciones automáticas."
+  que: "Controlador PCI Express Gen4/Gen5 completo, las tres capas propias de Hercoss, en una variante COTS y una tolerante a radiación desde un solo código. En silicio a 16 GT/s en cuatro carriles: 2.8 GB/s, 1.5 billones de palabras en una hora con cero errores, sueño del enlace hasta L1.2 (84 % del tiempo ocioso), receptor universal con 0 paquetes perdidos. Gen5 diseñada y simulada. Desde el 21 dic: cada capa es nuestra, conforme al estándar por defecto y sin costo; en silicio 61.8 millones de paquetes enviados y recibidos en orden, 0 perdidos, 0 reenviados, 1.28 µs de ida y vuelta; reentrenamiento sin pérdidas y tolerancia de reloj 4× verificados en simulación a las velocidades bajas. Desde el 24 dic: con el enlace activo y sin tráfico, tres de cuatro etapas vigiladas necesitan su reloj en menos del 1 % de los ciclos, dos nunca (medido en silicio); 295 corridas de regresión automáticas."
   a1: 3 × Gen5 x16
 - nombre: MIPI CSI-2
   cat: Enlaces
