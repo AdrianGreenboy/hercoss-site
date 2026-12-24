@@ -16,7 +16,7 @@ hl3: "Programme bestehen auf Silizium mit unserer neuen IEEE-754-Gleitkomma-Einh
 hl4_n: "36 / 36"
 hl4: "absichtlich blockierte Slaves unter voller Last in unserem Network-on-Chip: jeder in etwa 1 ms abgeschottet, kein Master wartet"
 hl5_n: "0"
-hl5: "schlechte Frames: unser 1.6T-Ethernet hat mehr als eine Billion Frames auf Silizium gefahren; seit dem 22. Dezember ruht auch sein Leitungscodierer auf Silizium mit dem Link, 0 Registerladungen im Leerlauf, mit 0 Fehlern auf der Leitung"
+hl5: "schlechte Frames bei mehr als einer Billion auf Silizium. Sie im Sekundentakt zu zählen würde über 31.000 Jahre dauern; unser 1.6T-Ethernet-Core trug sie in gut drei Teststunden, und sein Leitungscodierer ruht jetzt, wenn der Link ruht"
 hl6_n: "35 / 35"
 hl6: "NIST-ACVP-Vektoren, die unser Post-Quanten-Sicherheitsknoten trifft: geschützte ML-KEM-1024-Entkapselung in 2,86 ms"
 hl_note: "Gemessen auf Silizium im eigenen Labor, mit eigenen Methoden (FPGA-Prototypen). Patente in Prüfung."

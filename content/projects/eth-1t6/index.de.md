@@ -4,27 +4,21 @@ build:
 title: "ETH_1T6 — 1,6-Tb/s-Ethernet: mehr als eine Billion Frames ohne einen einzigen Fehler"
 layout: article
 weight: 6
-estado: "22. Dez. 2026: der Leitungscodierer ruht auf Silizium mit dem Link, 0 Registerladungen in je 60 Millionen Leerlauftakten pro Richtung und 27 % weniger Ladungen unter Volllast, 0 Fehler · 71 automatische Testläufe · 21. Dez. 2026 (b): Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs auf Silizium validiert, 0 Codierfehler, 43,4 Millionen Frames danach mit 0 falsch, 50 von 50 Eintritten · 21. Dez. 2026: zehn Minuten mit den kürzesten Abständen auf Silizium, 23 von 24 Frames direkt hinter dem vorigen, 54,8 Milliarden Frames, 0 falsch: insgesamt mehr als eine Billion fehlerfreie Frames auf Silizium · beide Richtungen gegen unabhängige Referenzen in der Simulation geprüft · 20. Dez. 2026: empfängt die kürzesten Abstände, die eine Leitung tragen kann, auf Silizium (27,3 Millionen Frames, 0 falsch) · 18. Dez.: zwei weitere Stundentests auf Silizium, je 317,3 Milliarden Frames, 0 schlecht: mehr als 940 Milliarden Frames ohne Fehler · der Standard-Abstand von 12 Bytes zwischen Frames auf Silizium, 44,1 Millionen Frames, 0 falsch, 1,45 % mehr Frames · 16. Dez.: VLAN-Tag-Entfernung, eine Verbindung, die sich selbst prüft, und automatisches Auffüllen (81,5 Millionen getaggte Frames, 0 falsch; 15 von 15 Zählern gleich über 43,4 Millionen Frames; 28,6 Millionen kurze Frames, 0 falsch) · 15. Dez.: sparsame Selbstprüfung, 16.000 Logikzellen weniger · 312,8 Milliarden Frames pro Stunde, keiner schlecht · Hardware-Uhr mit 15 fs · 1,6-Tb/s-Breite in der Simulation verifiziert"
+estado: "Dezember 2026: mehr als eine Billion Frames auf Silizium, 0 schlecht · 16 auf Silizium validierte Meilensteine in zwölf Tagen · 22. Dez.: Leitungscodierung, die mit dem Link ruht · 21. Dez.: Energy-Efficient-Ethernet-Signalisierung, zehn Minuten mit 23 von 24 Frames direkt hintereinander · 71 automatische Testläufe · volle 1,6-Tb/s-Breite in der Simulation verifiziert"
 hidecover: true
 seotitle: "ETH_1T6: 1,6-Tb/s-Ethernet-IP-Core mit MAC, PCS, RS-FEC und IEEE-1588-Präzisionszeit — Hercoss"
 summary: "Ein 1,6-Tb/s-Ethernet-Core, der schon mehr als eine Billion Frames auf Silizium ohne einen einzigen Fehler gefahren hat. ETH_1T6 ist die eigene Ethernet-Engine von Hercoss für den HERCOSS Exxo A1: MAC, PCS und Vorwärtsfehlerkorrektur eines 1,6-Terabit-Ports, von einem leeren Blatt entworfen. Im eigenen Labor bestand er Stundentests unter Volllast ohne schlechten Frame, zusammen mit IEEE-1588-Zeitsynchronisation vollständig in Hardware, und seine Logik schaltet nur, wenn Verkehr fließt."
 datos:
-  - "Mehr als 1 Billion Frames auf Silizium in vier Läufen (drei Stundentests und ein Zehn-Minuten-Lauf mit kürzesten Abständen), 0 schlecht"
-  - "Hardware-Uhr mit 15 fs Auflösung, Tageszeit bis aufs letzte Bit gekoppelt"
+  - "Ein Design: 200G, 400G, 800G, 1.6T"
   - "One-Step-Zeitstempel und Grandmaster-Sync mit Leitungsrate"
   - "Abgangszeit vor dem Bau des Frames bekannt: 0 verfehlt"
-  - "Ein Design: 200G, 400G, 800G, 1.6T"
   - "Selbstprüfung der eigenen Ausgabe auf Silizium: 0 schlecht, 16.000 Logikzellen weniger"
-  - "Selbstprüfende Verbindung auf Silizium: 15 von 15 Zählern gleich über 43,4 Mio. Frames"
   - "VLAN-Tags beim Empfang entfernt, auf Silizium: 81,5 Mio. Frames, 0 falsch"
-  - "Standard-Abstand von 12 Bytes auf Silizium: 44,1 Mio. Frames, 0 falsch"
-  - "Empfängt die kürzesten Abstände der Leitung, auf Silizium (20. Dez.)"
-  - "Zehn Minuten mit 23 von 24 Frames direkt hintereinander, auf Silizium: 54,8 Mrd. Frames, 0 falsch (21. Dez.)"
   - "Beide Richtungen gegen unabhängige Referenzen geprüft (Simulation)"
-  - "Energy-Efficient-Ethernet-Signalisierung auf Silizium: 0 Codierfehler, 50 / 50 Eintritte (21. Dez.)"
-  - "Leitungscodierung, die mit dem Link ruht, auf Silizium: 0 Registerladungen im Leerlauf (22. Dez.)"
   - "71 automatische Testläufe"
 ---
+
+{{< fig "eth-trails24.de.svg" "Ein Design, vier Port-Geschwindigkeiten. 1,6 Tb/s ist das Ziel der Architektur, in der Simulation bei voller Breite verifiziert; die Silizium-Ergebnisse stammen von einer schmaleren Konfiguration desselben Designs." >}}
 
 {{< stats >}}
 {{< stat "1 Bio.+" "Frames ohne einen einzigen Fehler auf Silizium unter Volllast, insgesamt: 312,8 Milliarden am 12. Dezember, zweimal 317,3 Milliarden am 18. Dezember und 54,8 Milliarden in zehn Minuten mit den kürzesten Abständen am 21. Dezember" >}}
@@ -53,7 +47,26 @@ ruhender oder wenig genutzter Link kaum dynamische Leistung.
 
 {{< fig "eth-hero21.de.svg" "ETH_1T6 auf Silizium im eigenen Labor gemessen, Dezember 2026: mehr als eine Billion Frames ohne Fehler in vier Läufen unter Volllast." >}}
 
-{{< fig "eth-blocks.de.svg" "Blockdiagramm des ETH_1T6-Cores: Client, MAC, Flusskontrolle, PCS, RS-FEC, Lanes, Präzisionszeit-Einheit, Registerbank, Aktivitäts-Gating." >}}
+## Zwölf Tage, eine Billion Frames, null Fehler {#scale}
+
+**Zwischen dem 11. und 22. Dezember 2026 hat ETH_1T6 auf Silizium im eigenen Labor
+16 Meilensteine bestanden und mehr als eine Billion Frames ohne einen einzigen
+schlechten getragen.** Solche Zahlen sind schwer vorstellbar; das bedeuten drei
+davon.
+
+{{< fig "eth-big24.de.svg" "Drei Silizium-Ergebnisse, ins Verhältnis gesetzt. Die 15 Femtosekunden sind die Auflösung der Hardware-Uhr, nicht die Genauigkeit eines ganzen Netzes." >}}
+
+- **Eine Billion Frames.** Einen pro Sekunde zu zählen würde **mehr als 31.000
+  Jahre** dauern. ETH_1T6 trug sie in drei Läufen von einer Stunde und einem von
+  zehn Minuten und prüfte jeden einzelnen.
+- **15 Femtosekunden.** Das ist die Auflösung der Hardware-Uhr. In dieser Zeit
+  legt Licht **4,5 Tausendstel Millimeter** zurück. Die Tageszeit ist bis aufs
+  letzte Bit an diese Uhr gekoppelt.
+- **312,8 Milliarden Abgangszeiten, 0 verfehlt.** Der Core weiß, wann ein Frame
+  abgeht, **bevor der Frame gebaut ist,** und liegt jedes Mal richtig. So kann er
+  die genaue Zeit beim Abgang in den Frame schreiben, ohne zusätzlichen Puffer.
+
+{{< fig "eth-days24.de.svg" "Sechzehn auf Silizium validierte Meilensteine in zwölf Tagen, 11. bis 22. Dezember 2026. Die ganze Tabelle steht weiter unten." >}}
 
 ## Neu am 22. Dezember: Leitungscodierung, die mit dem Link ruht {#coder}
 
@@ -82,13 +95,12 @@ Aktivitäts-Gating des MAC und der Leerlauf-Signalisierung vom 21. Dezember ist
 damit der Energieschritt der Roadmap erledigt, der sich vor der Verbindung mit
 dem Transceiver zeigen lässt.
 
-{{< fig "eth-prod22.de.svg" "Serienstand von ETH_1T6 am 22. Dezember 2026: entworfen, in der Simulation verifiziert, auf Silizium validiert." >}}
+{{< fig "eth-prod24.de.svg" "Serienstand von ETH_1T6 am 22. Dezember 2026: entworfen, in der Simulation verifiziert, auf Silizium validiert." >}}
 
 Die Verifikationssuite umfasst jetzt **71 automatische Testläufe.** Mit diesem
-Release kommt auch eine ehrliche Korrektur: die Konfiguration doppelter Breite
-muss nach einer späteren Timing-Änderung neu getimt werden; bis dieser Lauf
-erledigt ist, sagen wir nicht mehr, dass sie das Timing beim Prototyp-Takt
-schließt. Ihre Funktionen bleiben in der Simulation verifiziert.
+Release kommt auch eine ehrliche Korrektur: nach einer späteren Timing-Änderung erreicht die
+Konfiguration doppelter Breite den Prototyp-Takt nicht mehr. Wir haben sie am
+23. Dezember zur Sicherheit neu getimt, und die Timing-Arbeit läuft weiter. Ihre Funktionen bleiben in der Simulation verifiziert.
 
 ## Neu am 21. Dezember: Energy Efficient Ethernet auf Silizium {#eee}
 
@@ -201,7 +213,7 @@ korrekt.**
 Mit dieser Version ist der erste Roadmap-Schritt, die Serien-MAC-Grundlagen,
 erledigt und auf Silizium validiert. Die Konfiguration doppelter Breite wurde am
 selben Tag neu getimt und **schloss das Timing wieder mit allen bis dahin
-validierten Funktionen** (eine erneute Prüfung nach späteren Timing-Arbeiten steht aus, siehe 22. Dezember). Die Verifikationssuite wuchs auf **44 automatische
+validierten Funktionen** (im aktuellen Release nicht, siehe 22. Dezember). Die Verifikationssuite wuchs auf **44 automatische
 Testläufe.**
 
 ## Neu am 16. Dezember: eine Verbindung, die sich selbst prüft {#audit}
@@ -252,7 +264,7 @@ jeweils einen Frame auf.
 **Am 15. Dezember lief er auf Silizium im eigenen Labor unter voller
 Leitungslast: 18,8 Millionen gesendete Frames pro Testphase verifiziert, einer
 von 24, mit 0 schlechten.** Bei doppelter Breite spart er **16.000
-Logikzellen**, und das Timing war damals erfüllt (eine erneute Prüfung nach späteren Timing-Arbeiten steht aus). In der Simulation beurteilt
+Logikzellen**, und das Timing war damals erfüllt (im aktuellen Release nicht). In der Simulation beurteilt
 er jeden guten und jeden beschädigten Frame bei 8, 16 und 32 Blöcken pro Takt
 richtig.
 
@@ -351,7 +363,7 @@ vergleichen.
 - **Volle 1,6-Tb/s-Breite:** die breiteste Konfiguration, mit mehreren Frames
   pro Takt, besteht jeden One-Step-Test Byte für Byte mit **null
   Abweichungen.**
-- **Doppelte Breite** (das Doppelte der auf Silizium validierten Konfiguration): alle bisher validierten Funktionen sind in der Simulation verifiziert; ihr Timing beim Prototyp-Takt wird nach einer späteren Timing-Änderung neu bestätigt, und wir nennen es erst wieder, wenn dieser Lauf erledigt ist.
+- **Doppelte Breite** (das Doppelte der auf Silizium validierten Konfiguration): alle bisher validierten Funktionen sind in der Simulation verifiziert; im aktuellen Release erreicht sie den Prototyp-Takt nicht, und die Timing-Arbeit läuft weiter. Die auf Silizium validierte Konfiguration erreicht ihn und hat ihre Silizium-Tests am 24. Dezember erneut bestanden.
 - **Stichproben-Sendewächter in jeder Breite:** bei 8, 16 und 32 Blöcken pro Takt wurde jeder gute und jeder beschädigte Testframe richtig beurteilt (auf Silizium bei 8 Blöcken pro Takt am 15. Dezember validiert).
 - **Empfänger gegen einen unabhängigen Leitungsschreiber (20. Dezember):** ein nur aus dem Text des Standards gebauter Schreiber speiste den Empfänger lückenlos, in allen vier Breiten: je 2.000 von 2.000 gut. Ein Beleg, dass der Empfänger dem Standard folgt; noch kein Test gegen Geräte anderer Hersteller.
 - **Sender gegen einen unabhängigen Encoder (21. Dezember):** jeder Abstand der gesendeten Leitung entspricht bytegenau dem, was ein separat aus dem Standard geschriebener Encoder berechnet, mit und ohne die 12-Byte-Mittelwert-Regel. Zusammen mit dem Leitungsschreiber auf der Empfangsseite werden jetzt beide Richtungen gegen Referenzen verglichen, die nichts mit dem Core teilen; noch kein Test gegen Geräte anderer Hersteller.
@@ -411,13 +423,13 @@ ETH_1T6 ist für einen Serienchip geschrieben, nicht als Labordemonstrator.
 
 Die Frage, die ein Investor zu einem solchen Core stellt, ist einfach: Was ist
 noch zu beweisen? **Das meiste ist bereits erledigt.** Die Ethernet-Logik, die
-Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung, der Standard-Abstand zwischen Frames und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite hat alle Funktionen verifiziert, ihr Timing wird nach späteren Timing-Arbeiten neu bestätigt.
+Präzisionszeit, die Leistung, die dem Verkehr folgt, die Selbstprüfung, die selbstprüfenden Zähler, das automatische Auffüllen, die VLAN-Tag-Entfernung, der Standard-Abstand zwischen Frames und der Serien-Selbsttest laufen auf Silizium im eigenen Labor. Die volle 1,6-Tb/s-Breite und die Selbstprüfung in jeder Breite bestehen in der Simulation, und die doppelte Breite hat alle Funktionen verifiziert, und die Timing-Arbeit, sie zurück auf den Prototyp-Takt zu bringen, läuft.
 
 Seit dem 21. Dezember läuft auch die Energy-Efficient-Ethernet-Signalisierung des sparsamen Leerlaufs fehlerfrei auf Silizium.
 
 Seit dem 21. Dezember hat der Empfänger auf Silizium auch zehn Minuten nahezu lückenlosen Verkehr direkt hintereinander verarbeitet, und beide Richtungen stimmen in der Simulation mit unabhängigen Referenzen überein.
 
-{{< fig "eth-risk22.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
+{{< fig "eth-risk24.de.svg" "Was auf Silizium erledigt ist, was in der Simulation erledigt ist und was vor dem Chip bleibt." >}}
 
 Was bleibt, ist kurz und bekannt: die volle Breite auf dem A1-Testchip, der
 Serientakt im Prozess des Chips, der 224G-PAM4-SerDes, den Hercoss entwirft
@@ -453,7 +465,7 @@ Die Zahl von mehr als einer Billion Frames ist die Summe von vier Läufen auf Si
 
 Energy Efficient Ethernet ist als Signalisierung validiert, auf der eigenen Schleife des Cores und noch nicht gegen den Port eines anderen Herstellers; eine Leistungszahl wurde dafür nicht gemessen.
 
-Der ruhende Codierer wird in Registerladungen gemessen, nicht in Watt; eine Leistungszahl dafür gibt es nicht. Die Timing-Aussage zur doppelten Breite ist zurückgezogen, bis die Konfiguration neu getimt ist.
+Der ruhende Codierer wird in Registerladungen gemessen, nicht in Watt; eine Leistungszahl dafür gibt es nicht. Die Konfiguration doppelter Breite wurde neu getimt und erreicht den Prototyp-Takt im aktuellen Release nicht; wir sagen es, sobald sie es tut.
 
 ## Die Methode
 

@@ -4,27 +4,21 @@ build:
 title: "ETH_1T6 — Ethernet de 1.6 Tb/s: más de un billón de tramas sin un solo error"
 layout: article
 weight: 6
-estado: "22 dic 2026: el codificador de línea descansa con el enlace en silicio, 0 cargas de registro en 60 millones de ciclos en reposo por sentido y 27 % de cargas omitidas a carga completa, 0 errores · 71 corridas de prueba automáticas · 21 dic 2026 (b): señalización de reposo de bajo consumo Energy Efficient Ethernet validada en silicio, 0 errores de codificación, 43.4 millones de tramas al salir de él con 0 errores, 50 de 50 entradas · 21 dic 2026: diez minutos con las separaciones mínimas en silicio, 23 de cada 24 tramas justo detrás de la anterior, 54.8 mil millones de tramas, 0 errores: más de un billón de tramas sin error en silicio en total · ambas direcciones comprobadas contra referencias independientes en simulación · 20 dic 2026: recibe las separaciones más cortas que puede llevar una línea, en silicio (27.3 millones de tramas, 0 errores) · 18 dic: dos pruebas más de una hora en silicio, 317,300 millones de tramas cada una, 0 malas: más de 940 mil millones de tramas sin un error · la separación estándar de 12 bytes entre tramas en silicio, 44.1 millones de tramas, 0 errores, 1.45 % más tramas · 16 dic: retirada de etiquetas VLAN, un enlace que se audita a sí mismo y relleno automático (81.5 millones de tramas etiquetadas, 0 errores; 15 de 15 contadores iguales en 43.4 millones de tramas; 28.6 millones de tramas cortas, 0 errores) · 15 dic: autocomprobación de bajo consumo, 16,000 celdas lógicas menos · 312,800 millones de tramas por hora, ninguna mala · reloj de hardware de 15 fs · ancho de 1.6 Tb/s verificado en simulación"
+estado: "Diciembre de 2026: más de un billón de tramas en silicio, 0 malas · 16 hitos validados en silicio en doce días · 22 dic: codificación de línea que descansa con el enlace · 21 dic: señalización Energy Efficient Ethernet, diez minutos con 23 de 24 tramas pegadas · 71 corridas de prueba automáticas · ancho completo de 1.6 Tb/s verificado en simulación"
 hidecover: true
 seotitle: "ETH_1T6: núcleo IP Ethernet 1.6 Tb/s con MAC, PCS, RS-FEC y tiempo de precisión IEEE 1588 — Hercoss"
 summary: "Un núcleo Ethernet de 1.6 Tb/s que ya ha corrido más de un billón de tramas en silicio sin un solo error. ETH_1T6 es el motor Ethernet propio de Hercoss para el HERCOSS Exxo A1: las capas MAC, PCS y de corrección de errores de un puerto de 1.6 terabits por segundo, diseñado desde una hoja en blanco. En nuestro laboratorio pasó pruebas de una hora a carga completa sin ninguna trama mala, junto con sincronización de tiempo IEEE 1588 hecha por completo en hardware, y su lógica solo conmuta cuando fluye tráfico."
 datos:
-  - "Más de un billón de tramas en silicio en cuatro pruebas (tres de una hora y una de diez minutos con separaciones mínimas), 0 malas"
-  - "Reloj de hardware con resolución de 15 fs, hora del día enganchada hasta el último bit"
+  - "Un diseño: 200G, 400G, 800G, 1.6T"
   - "Marcas de tiempo de un paso y Sync de grandmaster a velocidad de línea"
   - "Hora de salida conocida antes de construir la trama: 0 fallos"
-  - "Un diseño: 200G, 400G, 800G, 1.6T"
   - "Autocomprobación de su propia salida en silicio: 0 malas, 16,000 celdas lógicas menos"
-  - "Enlace que se audita solo, en silicio: 15 de 15 contadores iguales en 43.4 M tramas"
   - "Etiquetas VLAN retiradas en recepción, en silicio: 81.5 M tramas, 0 errores"
-  - "Separación estándar de 12 bytes en silicio: 44.1 M tramas, 0 errores"
-  - "Recibe las separaciones más cortas de la línea, en silicio (20 dic)"
-  - "Diez minutos con 23 de 24 tramas pegadas, en silicio: 54.8 mil M de tramas, 0 errores (21 dic)"
   - "Ambas direcciones comprobadas contra referencias independientes (simulación)"
-  - "Señalización Energy Efficient Ethernet en silicio: 0 errores de codificación, 50 / 50 entradas (21 dic)"
-  - "Codificación de línea que descansa con el enlace, en silicio: 0 cargas de registro en reposo (22 dic)"
   - "71 corridas de prueba automáticas"
 ---
+
+{{< fig "eth-trails24.es.svg" "Un diseño, cuatro velocidades de puerto. 1.6 Tb/s es el objetivo de la arquitectura, verificado en simulación a ancho completo; los resultados en silicio vienen de una configuración más estrecha del mismo diseño." >}}
 
 {{< stats >}}
 {{< stat "1 billón+" "de tramas sin un solo error en silicio a carga completa, en total: 312,800 millones el 12 de diciembre, 317,300 millones dos veces el 18 de diciembre y 54,800 millones en diez minutos con las separaciones mínimas el 21 de diciembre" >}}
@@ -54,7 +48,26 @@ dinámica.
 
 {{< fig "eth-hero21.es.svg" "ETH_1T6 medido en silicio en nuestro laboratorio, diciembre de 2026: más de un billón de tramas sin error en cuatro pruebas a carga completa." >}}
 
-{{< fig "eth-blocks.es.svg" "Diagrama de bloques del núcleo ETH_1T6: cliente, MAC, control de flujo, PCS, RS-FEC, carriles, unidad de tiempo de precisión, banco de registros, desactivación por actividad." >}}
+## Doce días, un billón de tramas, cero errores {#scale}
+
+**Entre el 11 y el 22 de diciembre de 2026, ETH_1T6 superó 16 hitos en silicio en
+nuestro laboratorio y llevó más de un billón de tramas sin una sola mala.**
+Números así son difíciles de imaginar, así que esto es lo que significan tres de
+ellos.
+
+{{< fig "eth-big24.es.svg" "Tres resultados en silicio, puestos en perspectiva. Los 15 femtosegundos son la resolución del reloj de hardware, no la exactitud de una red completa." >}}
+
+- **Un billón de tramas.** Contarlas una por segundo llevaría **más de 31,000
+  años.** ETH_1T6 las llevó en tres pruebas de una hora y una de diez minutos, y
+  comprobó cada una.
+- **15 femtosegundos.** Es la resolución del reloj de hardware. En ese tiempo la
+  luz recorre **4.5 milésimas de milímetro.** La hora del día está enganchada a
+  este reloj hasta el último bit.
+- **312,800 millones de horas de salida, 0 fallos.** El núcleo sabe cuándo saldrá
+  una trama **antes de construirla,** y acierta siempre. Eso le permite escribir la
+  hora exacta en la trama mientras sale, sin memoria intermedia adicional.
+
+{{< fig "eth-days24.es.svg" "Dieciséis hitos validados en silicio en doce días, del 11 al 22 de diciembre de 2026. La tabla completa está más abajo." >}}
 
 ## Nuevo el 22 de diciembre: codificación de línea que descansa con el enlace {#coder}
 
@@ -84,13 +97,12 @@ señalización de reposo del 21 de diciembre, esto completa el paso de energía 
 la hoja de ruta que se puede demostrar antes de unir el núcleo a su
 transceptor.
 
-{{< fig "eth-prod22.es.svg" "Estado de producción de ETH_1T6 al 22 de diciembre de 2026: diseñado, verificado en simulación, validado en silicio." >}}
+{{< fig "eth-prod24.es.svg" "Estado de producción de ETH_1T6 al 22 de diciembre de 2026: diseñado, verificado en simulación, validado en silicio." >}}
 
 La suite de verificación tiene ahora **71 corridas de prueba automáticas.** Con
-esta versión llega también una corrección honesta: la configuración de doble
-ancho debe volver a medirse en timing tras un cambio de timing posterior, así
-que hasta que esa corrida esté hecha ya no afirmamos que cierre timing con el
-reloj del prototipo. Sus funciones siguen verificadas en simulación.
+esta versión llega también una corrección honesta: tras un cambio de timing posterior, la
+configuración de doble ancho ya no cumple el reloj del prototipo. La volvimos a
+medir el 23 de diciembre para estar seguros, y el trabajo de timing continúa. Sus funciones siguen verificadas en simulación.
 
 ## Nuevo el 21 de diciembre: Energy Efficient Ethernet en silicio {#eee}
 
@@ -204,7 +216,7 @@ correcto.**
 Con esta versión, el primer paso de la hoja de ruta, lo esencial de un MAC de
 producción, está hecho y validado en silicio. La configuración de doble ancho
 se reajustó el mismo día y **volvió a cerrar timing con todas las funciones
-validadas hasta ese día** (queda pendiente una nueva comprobación tras un trabajo de timing posterior, ver 22 de diciembre). La suite de verificación creció a **44 corridas de
+validadas hasta ese día** (en la versión actual no lo cumple, ver 22 de diciembre). La suite de verificación creció a **44 corridas de
 prueba automáticas.**
 
 ## Nuevo el 16 de diciembre: un enlace que se audita a sí mismo {#audit}
@@ -253,7 +265,7 @@ vez.
 **El 15 de diciembre corrió en silicio en nuestro laboratorio a carga completa
 de línea: 18.8 millones de tramas transmitidas verificadas por fase de prueba,
 una de cada 24, con 0 malas.** A doble ancho ahorra **16,000 celdas lógicas** y
-el timing se cumplía entonces (queda pendiente una nueva comprobación tras un trabajo de timing posterior). En simulación da el veredicto correcto para cada
+el timing se cumplía entonces (en la versión actual no). En simulación da el veredicto correcto para cada
 trama buena y cada trama corrupta a 8, 16 y 32 bloques por ciclo.
 
 {{< fig "eth-guard15.es.svg" "La autocomprobación muestreada en la ruta de transmisión 1.6T: una trama de cada 24 verificada a carga completa, 0 malas. Ilustración del resultado, no del método." >}}
@@ -351,7 +363,7 @@ independiente.
 - **Ancho completo de 1.6 Tb/s:** la configuración más ancha, con varias tramas
   por ciclo, corre cada prueba de marcas de un paso byte a byte con **cero
   diferencias.**
-- **Doble ancho** (el doble de la configuración validada en silicio): todas las funciones validadas hasta hoy están verificadas en simulación; su timing con el reloj del prototipo se está reconfirmando tras un cambio de timing posterior, y lo volveremos a afirmar cuando esa corrida esté hecha.
+- **Doble ancho** (el doble de la configuración validada en silicio): todas las funciones validadas hasta hoy están verificadas en simulación; en la versión actual no cumple el reloj del prototipo, y el trabajo de timing continúa. La configuración validada en silicio sí lo cumple, y volvió a superar sus pruebas en silicio el 24 de diciembre.
 - **Guardia de transmisión muestreada, en cada ancho:** a 8, 16 y 32 bloques por ciclo, cada trama de prueba buena y corrupta recibió el veredicto correcto (validada en silicio a 8 bloques por ciclo el 15 de diciembre).
 - **Receptor contra un escritor de línea independiente (20 de diciembre):** un escritor hecho solo con el texto del estándar alimentó al receptor con todas las tramas pegadas, en los cuatro anchos: 2,000 de 2,000 bien en cada uno. Evidencia de que el receptor sigue el estándar; aún no es una prueba contra equipos de otro fabricante.
 - **Transmisor contra un codificador independiente (21 de diciembre):** cada separación de la línea transmitida es igual, al byte, a la que calcula un codificador escrito aparte a partir del estándar, con y sin la regla de 12 bytes de media. Con el escritor de línea en recepción, ambas direcciones se comparan ahora con referencias que no comparten nada con el núcleo; aún no es una prueba contra equipos de otro fabricante.
@@ -413,13 +425,13 @@ laboratorio.
 
 La pregunta que un inversionista hace sobre un núcleo así es sencilla: ¿qué
 falta por demostrar? **La mayor parte ya está resuelta.** La lógica Ethernet,
-el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN, la separación estándar entre tramas y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho tiene todas las funciones verificadas, con su timing en reconfirmación tras un trabajo de timing posterior.
+el tiempo de precisión, el consumo que sigue al tráfico, la autocomprobación, los contadores que se auditan solos, el relleno automático, la retirada de etiquetas VLAN, la separación estándar entre tramas y la autoprueba de producción corren en silicio en nuestro laboratorio. El ancho completo de 1.6 Tb/s y la autocomprobación en cada ancho pasan en simulación, y el doble ancho tiene todas las funciones verificadas, con trabajo de timing en curso para devolverlo al reloj del prototipo.
 
 Desde el 21 de diciembre, la señalización de reposo de bajo consumo Energy Efficient Ethernet también corre en silicio con cero errores.
 
 Desde el 21 de diciembre, el receptor también ha aguantado diez minutos de tráfico casi continuo con tramas pegadas en silicio, y ambas direcciones coinciden con referencias independientes en simulación.
 
-{{< fig "eth-risk22.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que queda antes del chip." >}}
+{{< fig "eth-risk24.es.svg" "Lo ya resuelto en silicio, lo resuelto en simulación y lo que queda antes del chip." >}}
 
 Lo que falta es corto y conocido: la configuración de ancho completo en el chip
 de prueba A1, el reloj de producción en el proceso del chip, el SerDes PAM4 de
@@ -457,7 +469,7 @@ La cifra de más de un billón de tramas es la suma de cuatro pruebas en silicio
 
 Energy Efficient Ethernet está validado como señalización, en el propio lazo del núcleo y aún no contra el puerto de otro fabricante; no se ha medido ninguna cifra de consumo.
 
-El codificador en reposo se mide en cargas de registro, no en vatios; no existe cifra de consumo para él. La afirmación de timing del doble ancho queda retirada hasta que la configuración se vuelva a medir.
+El codificador en reposo se mide en cargas de registro, no en vatios; no existe cifra de consumo para él. La configuración de doble ancho se volvió a medir y no cumple el reloj del prototipo en la versión actual; lo diremos cuando lo cumpla.
 
 ## El método
 

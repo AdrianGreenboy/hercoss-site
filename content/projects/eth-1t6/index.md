@@ -4,27 +4,21 @@ build:
 title: "ETH_1T6 — 1.6 Tb/s Ethernet: more than one trillion frames without a single error"
 layout: article
 weight: 6
-estado: "22 Dec 2026: the line coder rests with the link on silicon, 0 register loads in 60 million idle clocks each way and 27 % of loads skipped at full load, 0 errors · 71 automated test runs · 21 Dec 2026 (b): Energy Efficient Ethernet low-power idle signalling validated on silicon, 0 coding errors, 43.4 million frames out of it with 0 wrong, 50 of 50 entries · 21 Dec 2026: ten minutes at the shortest gaps on silicon, 23 of every 24 frames directly behind the previous one, 54.8 billion frames, 0 wrong: more than one trillion error-free frames on silicon in total · both directions checked against independent references in simulation · 20 Dec 2026: receives the shortest gaps a line can carry, on silicon (27.3 million frames, 0 wrong) · 18 Dec: two more one-hour soaks on silicon, 317.3 billion frames each, 0 bad: more than 940 billion frames without an error · the standard 12-byte gap between frames on silicon, 44.1 million frames, 0 wrong, 1.45 % more frames · 16 Dec: VLAN tag removal, a link that audits itself and automatic padding (81.5 million tagged frames, 0 wrong; 15 of 15 counters equal over 43.4 million frames; 28.6 million short frames, 0 wrong) · 15 Dec: low-power self-check, 16,000 fewer logic cells · 312.8 billion frames per hour, zero bad · 15 fs hardware clock · 1.6 Tb/s width verified in simulation"
+estado: "December 2026: more than one trillion frames on silicon, 0 bad · 16 milestones validated on silicon in twelve days · 22 Dec: line coding that rests with the link · 21 Dec: Energy Efficient Ethernet signalling, ten minutes with 23 of 24 frames back to back · 71 automated test runs · full 1.6 Tb/s width verified in simulation"
 hidecover: true
 seotitle: "ETH_1T6: 1.6 Tb/s Ethernet MAC, PCS, RS-FEC and IEEE 1588 precision time IP core — Hercoss"
 summary: "A 1.6 Tb/s Ethernet core that has already run more than one trillion frames on silicon without a single error. ETH_1T6 is Hercoss's own Ethernet engine for the HERCOSS Exxo A1: the MAC, PCS and forward-error-correction layers of a 1.6 terabit-per-second port, designed from a blank page. In our own lab it has passed hour-long soaks at full load with zero bad frames, together with IEEE 1588 time synchronization done entirely in hardware, and its logic switches only when traffic flows."
 datos:
-  - "More than 1 trillion frames on silicon in four runs (three one-hour soaks and a ten-minute shortest-gap run), 0 bad"
-  - "Hardware clock with 15 fs resolution, time of day locked to the last bit"
+  - "One design: 200G, 400G, 800G, 1.6T"
   - "One-step time stamping and grandmaster Sync at line rate"
   - "Departure time known before the frame is built: 0 missed"
-  - "One design: 200G, 400G, 800G, 1.6T"
   - "Self-check of its own output on silicon: 0 bad, 16,000 fewer logic cells"
-  - "Self-auditing link on silicon: 15 of 15 counters equal over 43.4 M frames"
   - "VLAN tags removed on receive, on silicon: 81.5 M frames, 0 wrong"
-  - "Standard 12-byte frame gap on silicon: 44.1 M frames, 0 wrong"
-  - "Receives the shortest gaps a line can carry, on silicon (20 Dec)"
-  - "Ten minutes with 23 of 24 frames back to back, on silicon: 54.8 bn frames, 0 wrong (21 Dec)"
   - "Both directions checked against independent references (simulation)"
-  - "Energy Efficient Ethernet signalling on silicon: 0 coding errors, 50 / 50 entries (21 Dec)"
-  - "Line coding that rests with the link, on silicon: 0 register loads at idle (22 Dec)"
   - "71 automated test runs"
 ---
+
+{{< fig "eth-trails24.svg" "One design, four port speeds. 1.6 Tb/s is the architecture's target, verified in simulation at full width; the silicon results come from a narrower configuration of the same design." >}}
 
 {{< stats >}}
 {{< stat "1 T+" "frames without a single error on silicon at full load, in total: 312.8 billion on 12 December, 317.3 billion twice on 18 December and 54.8 billion in ten minutes at the shortest gaps on 21 December" >}}
@@ -53,7 +47,25 @@ link costs almost no dynamic power.
 
 {{< fig "eth-hero21.svg" "ETH_1T6 measured on silicon in our own lab, December 2026: more than one trillion frames without an error across four runs at full load." >}}
 
-{{< fig "eth-blocks.svg" "Block diagram of the ETH_1T6 core: client, MAC, flow control, PCS, RS-FEC, lanes, precision time unit, register bank, activity gating." >}}
+## Twelve days, one trillion frames, zero errors {#scale}
+
+**Between 11 and 22 December 2026, ETH_1T6 passed 16 milestones on silicon in our
+own lab and carried more than one trillion frames without a single bad one.**
+Numbers that large are hard to picture, so here is what three of them mean.
+
+{{< fig "eth-big24.svg" "Three silicon results, put into perspective. The 15 femtoseconds are the resolution of the hardware clock, not the accuracy of a whole network." >}}
+
+- **One trillion frames.** Counting them one per second would take **more than
+  31,000 years.** ETH_1T6 carried them in three runs of one hour and one of ten
+  minutes, and checked every one.
+- **15 femtoseconds.** That is the resolution of the hardware clock. In that time
+  light travels **4.5 thousandths of a millimetre.** The time of day is locked to
+  this clock to the last bit.
+- **312.8 billion departure times, 0 missed.** The core knows when a frame will
+  leave **before the frame is built,** and is right every time. That is what lets
+  it write the exact time into a frame on its way out, without extra buffering.
+
+{{< fig "eth-days24.svg" "Sixteen milestones validated on silicon in twelve days, 11 to 22 December 2026. The full table is further down." >}}
 
 ## New on 22 December: line coding that rests with the link {#coder}
 
@@ -80,12 +92,12 @@ gating of the MAC and the low-power-idle signalling of 21 December, this
 completes the energy step of the roadmap that can be shown before the core is
 joined to its transceiver.
 
-{{< fig "eth-prod22.svg" "Production status of ETH_1T6 on 22 December 2026: designed, verified in simulation, validated on silicon." >}}
+{{< fig "eth-prod24.svg" "Production status of ETH_1T6 on 22 December 2026: designed, verified in simulation, validated on silicon." >}}
 
 The verification suite now has **71 automated test runs.** One honest
-correction comes with this release: the double-width configuration has to be
-timed again after a later timing change, so until that run is done we no longer
-state that it closes timing at the prototype clock. Its functions remain
+correction comes with this release: after a later timing change, the double-width
+configuration no longer meets the prototype clock. We timed it again on
+23 December to be sure, and timing work goes on. Its functions remain
 verified in simulation.
 
 ## New on 21 December: Energy Efficient Ethernet on silicon {#eee}
@@ -192,7 +204,7 @@ time-stamped frame edited in time, every UDP checksum correct.**
 
 With this release the first roadmap step, the production MAC essentials, is
 done and validated on silicon. The double-width configuration was re-timed the
-same day and **closed timing again with every feature validated to date** (as of that day; a re-check after later timing work is pending, see 22 December). The
+same day and **closed timing again with every feature validated to date** (as of that day; it does not meet it in the current release, see 22 December). The
 verification suite grew to **44 automated test runs.**
 
 ## New on 16 December: a link that audits itself {#audit}
@@ -238,7 +250,7 @@ wakes for one frame at a time.
 
 **On 15 December it ran on silicon in our own lab at full line load: 18.8
 million transmitted frames verified per test phase, one in every 24, with 0
-bad.** At double width it saves **16,000 logic cells** and timing was met at the time (a re-check after later timing work is pending).
+bad.** At double width it saves **16,000 logic cells** and timing was met at the time (it is not in the current release).
 In simulation it gives the right verdict on every good and every corrupted
 frame at 8, 16 and 32 blocks per clock.
 
@@ -334,7 +346,7 @@ model.
 - **Full 1.6 Tb/s width:** the widest configuration, with several frames per
   clock, runs every one-step time-stamping test byte for byte with **zero
   differences.**
-- **Double width** (twice the silicon-validated configuration): every feature validated to date is verified in simulation; its timing at the prototype clock is being re-confirmed after a later timing change, and we will state it again once that run is done.
+- **Double width** (twice the silicon-validated configuration): every feature validated to date is verified in simulation; it does not meet the prototype clock in the current release, and timing work goes on. The silicon-validated configuration does, and passed its silicon tests again on 24 December.
 - **Sampled transmit guard, every width:** at 8, 16 and 32 blocks per clock, every good and every corrupted test frame received the right verdict (validated on silicon at 8 blocks per clock on 15 December).
 - **Receiver against an independent line writer (20 December):** a writer built only from the text of the standard fed the receiver every frame back to back, at all four widths: 2,000 of 2,000 good each. Evidence that the receiver follows the standard; not yet a test against another vendor's equipment.
 - **Transmitter against an independent encoder (21 December):** every gap of the transmitted line equals, to the byte, what an encoder written separately from the standard computes, with and without the 12-byte-average rule. With the line writer on the receive side, both directions are now compared against references that share nothing with the core; still not a test against another vendor's equipment.
@@ -392,13 +404,13 @@ ETH_1T6 is written for a production chip, not a laboratory demonstrator.
 
 The question an investor asks about a core like this is simple: what is left
 to prove? **Most of it is already retired.** The Ethernet logic, precision
-time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal, the standard frame gap and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width has every feature verified, with its timing being re-confirmed after later timing work.
+time, power that follows traffic, the self-check, the self-auditing counters, automatic padding, VLAN tag removal, the standard frame gap and the production self-test all run on silicon in our own lab. The full 1.6 Tb/s width and the self-check at every width pass in simulation, and the double width has every feature verified, with timing work still going on to bring it back to the prototype clock.
 
 Since 21 December, Energy Efficient Ethernet low-power idle signalling also runs on silicon with zero errors.
 
 Since 21 December, the receiver has also taken ten minutes of almost unbroken back-to-back traffic on silicon, and both directions agree with independent references in simulation.
 
-{{< fig "eth-risk22.svg" "What is retired on silicon, what is retired in simulation, and what remains before the chip." >}}
+{{< fig "eth-risk24.svg" "What is retired on silicon, what is retired in simulation, and what remains before the chip." >}}
 
 What remains is short and known: the full-width configuration on the A1 test
 chip, the production clock in the chip's process, the 224G PAM4 SerDes, which
@@ -434,7 +446,7 @@ The figure of more than one trillion frames is the sum of four silicon runs with
 
 Energy Efficient Ethernet is validated as signalling, on the core's own loop and not yet against another vendor's port; no power figure has been measured for it.
 
-The resting line coder is measured in register loads, not watts; no power figure exists for it. The double-width timing claim is withdrawn until the configuration is timed again.
+The resting line coder is measured in register loads, not watts; no power figure exists for it. The double-width configuration was timed again and does not meet the prototype clock in the current release; we will say so when it does.
 
 ## The method
 
